@@ -94,13 +94,24 @@ def step_data(errors: list[str]) -> None:
     parsed = {}
     for p in files:
         parsed[p] = load_json(p, errors)
-    # 收集角色 id
+    # 收集角色 id（含怪物，怪物也可以有台词）
     chars = {}
     cp = ROOT / "data" / "characters.json"
     if cp in parsed and isinstance(parsed[cp], dict):
         for c in parsed[cp].get("characters", []):
             if isinstance(c, dict) and "id" in c:
                 chars[c["id"]] = c
+    mp = ROOT / "data" / "monsters.json"
+    if mp in parsed and isinstance(parsed[mp], dict):
+        for m in parsed[mp].get("monsters", []):
+            if isinstance(m, dict) and "id" in m:
+                chars[m["id"]] = m
+    # 模型文件引用检查
+    for cid, c in chars.items():
+        model = c.get("model")
+        if model and isinstance(model, str) and model.startswith("res://"):
+            if not (ROOT / model.replace("res://", "")).exists():
+                errors.append(f"data: 角色 {cid} 的 model 不存在: {model}")
     # 对话说话人引用检查
     for p, obj in parsed.items():
         if obj is None:
