@@ -1,0 +1,12 @@
+# Godot
+.godot/
+*.translation
+
+# 构建产物
+build/
+
+# 工具与临时文件
+tools/_downloads/
+.workbuddy-ai/
+*.tmp
+*.log
