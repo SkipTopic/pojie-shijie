@@ -1,11 +1,10 @@
 class_name DialogueDB
 extends RefCounted
-## 读取角色表与对白数据（data/characters.json、data/dialogues/chapter0~2.json）
+## 读取角色表与对白数据（data/characters.json、data/dialogues/chapter1~2.json）
 
 const CHAR_PATH := "res://data/characters.json"
 const MON_PATH := "res://data/monsters.json"
 const DLG_PATHS := [
-	"res://data/dialogues/chapter0.json",
 	"res://data/dialogues/chapter1.json",
 	"res://data/dialogues/chapter2.json",
 ]

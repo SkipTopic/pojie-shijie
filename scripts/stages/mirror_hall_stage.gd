@@ -1,0 +1,171 @@
+class_name MirrorHallStage
+extends StageBase
+## 第一章 · 镜中大厅（镜界研究所 · 主城 / 出发点）
+## 宽阔大厅：成排电脑与显示器、满墙数据屏、主控台、服务器机柜、发光地板；
+## 钟怀远（博士）在主控台前，顾清岚 / 夏栀在大厅中央，研究员在电脑前值守。
+## 大厅是进入镜界后的落脚点（主城）：从这里可以去往周围各个区域（第二章开放）。
+
+const DOCTOR_POS := Vector3(0.0, 0.0, -3.4)
+const DOCTOR_TALK_DIST := 2.1
+
+var _t := 0.0
+var _screen_mat: StandardMaterial3D = null
+var _lights_nodes: Array = []
+
+
+func _ready() -> void:
+	player_model = "res://assets/models/characters/lin_zhou.glb"
+	bgm = "bgm_town.mp3"
+	spawn_point = Vector3(0.0, 0.0, 4.0)
+	walk_bounds = Rect2(-8.0, -5.0, 16.0, 9.4)
+
+	add_env(Color(0.03, 0.035, 0.07), Color(0.62, 0.7, 0.95), 0.62)
+
+	# 固定区域机位：整座大厅一屏可见
+	cam_offset = Vector3(0.0, 16.8, 9.0)
+	cam_look_offset = Vector3(0.0, 0.8, -0.5)
+	var anchor := Node3D.new()
+	anchor.name = "CamAnchor"
+	anchor.position = Vector3(0.0, 0.0, 0.3)
+	add_child(anchor)
+	cam_anchor = anchor
+
+	# 底座 + 地板
+	add_box(Vector3(0, -0.09, 0.0), Vector3(19.0, 0.16, 13.0), Color(0.06, 0.07, 0.1))
+	add_plane(Vector3(0, 0, 0.0), Vector2(18.0, 12.0), Color(0.1, 0.12, 0.19))
+	# 地板发光导引条（入口 → 中央平台 → 主控台）
+	add_box(Vector3(0, 0.012, 2.6), Vector3(0.14, 0.02, 2.6), Color(0.4, 0.78, 1.0), 1.4)
+	add_box(Vector3(0, 0.012, -2.9), Vector3(0.14, 0.02, 1.6), Color(0.4, 0.78, 1.0), 1.4)
+	# 中央平台（圆形）+ 发光边环
+	var ring := MeshInstance3D.new()
+	var rcm := CylinderMesh.new()
+	rcm.top_radius = 3.3
+	rcm.bottom_radius = 3.3
+	rcm.height = 0.03
+	ring.mesh = rcm
+	ring.material_override = make_mat(Color(0.36, 0.74, 1.0), 1.5)
+	ring.position = Vector3(0, 0.015, -0.4)
+	add_child(ring)
+	var plat := MeshInstance3D.new()
+	var pcm := CylinderMesh.new()
+	pcm.top_radius = 3.1
+	pcm.bottom_radius = 3.1
+	pcm.height = 0.08
+	plat.mesh = pcm
+	plat.material_override = make_mat(Color(0.16, 0.2, 0.32))
+	plat.position = Vector3(0, 0.04, -0.4)
+	add_child(plat)
+
+	_build_walls_and_screens()
+	_build_consoles()
+	_build_npcs()
+	_build_lights()
+
+
+func _build_walls_and_screens() -> void:
+	# 北墙（大屏墙）
+	add_solid_box(Vector3(0, 2.6, -6.0), Vector3(18.24, 5.2, 0.24), Color(0.14, 0.16, 0.24))
+	add_box(Vector3(0, 5.22, -6.0), Vector3(18.4, 0.1, 0.36), Color(0.3, 0.34, 0.44))
+	# 东/西墙
+	add_solid_box(Vector3(-9.06, 1.6, 0.0), Vector3(0.24, 3.2, 12.2), Color(0.13, 0.15, 0.22))
+	add_box(Vector3(-9.06, 3.24, 0.0), Vector3(0.34, 0.1, 12.3), Color(0.3, 0.34, 0.44))
+	add_solid_box(Vector3(9.06, 1.6, 0.0), Vector3(0.24, 3.2, 12.2), Color(0.13, 0.15, 0.22))
+	add_box(Vector3(9.06, 3.24, 0.0), Vector3(0.34, 0.1, 12.3), Color(0.3, 0.34, 0.44))
+	# 南墙：矮剖切 + 入口门洞
+	add_solid_box(Vector3(-4.8, 0.55, 6.0), Vector3(8.7, 1.1, 0.16), Color(0.16, 0.18, 0.26))
+	add_box(Vector3(-4.8, 1.12, 6.0), Vector3(8.8, 0.06, 0.24), Color(0.3, 0.34, 0.42))
+	add_solid_box(Vector3(4.8, 0.55, 6.0), Vector3(8.7, 1.1, 0.16), Color(0.16, 0.18, 0.26))
+	add_box(Vector3(4.8, 1.12, 6.0), Vector3(8.8, 0.06, 0.24), Color(0.3, 0.34, 0.42))
+	add_box(Vector3(0, 1.5, 6.0), Vector3(1.0, 3.0, 0.24), Color(0.1, 0.12, 0.2))
+	add_label(Vector3(0.0, 2.4, 5.84), "入 口", 28, Color(0.72, 0.86, 1.0), 0.008, false)
+
+	# 大屏（发光）
+	_screen_mat = StandardMaterial3D.new()
+	_screen_mat.albedo_color = Color(0.12, 0.22, 0.42)
+	_screen_mat.emission_enabled = true
+	_screen_mat.emission = Color(0.18, 0.36, 0.66)
+	_screen_mat.emission_energy_multiplier = 0.9
+	# 中央主屏 4.4×2.3
+	var s0 := MeshInstance3D.new()
+	var b0 := BoxMesh.new()
+	b0.size = Vector3(4.4, 2.3, 0.08)
+	s0.mesh = b0
+	s0.material_override = _screen_mat
+	s0.position = Vector3(0.0, 3.0, -5.84)
+	add_child(s0)
+	add_box(Vector3(0, 4.2, -5.82), Vector3(4.6, 0.08, 0.12), Color(0.28, 0.32, 0.42))
+	add_box(Vector3(0, 1.8, -5.82), Vector3(4.6, 0.08, 0.12), Color(0.28, 0.32, 0.42))
+	add_label(Vector3(0.0, 3.35, -5.78), "镜 界 研 究 所", 64, Color(0.82, 0.94, 1.0), 0.0095, false)
+	add_label(Vector3(0.0, 2.62, -5.78), "镜界观测系统 · 运行中", 30, Color(0.62, 0.86, 1.0), 0.0078, false)
+	add_label(Vector3(0.0, 2.22, -5.78), "外界 1 小时 ＝ 镜界 8 小时", 26, Color(0.9, 0.86, 0.6), 0.0072, false)
+	# 左屏 2.8×1.7：观测数据
+	var s1 := add_box(Vector3(-4.9, 3.0, -5.84), Vector3(2.8, 1.7, 0.08), Color(0.1, 0.2, 0.34), 0.75)
+	s1.name = "ScreenLeft"
+	add_label(Vector3(-4.9, 3.45, -5.78), "镜界观测", 34, Color(0.66, 0.88, 1.0), 0.008, false)
+	add_label(Vector3(-4.9, 2.92, -5.78), "裂隙波动 ▁▃▅▂▇▄", 24, Color(0.5, 0.86, 0.74), 0.007, false)
+	add_label(Vector3(-4.9, 2.52, -5.78), "镜屑活动 · 外围", 22, Color(0.9, 0.8, 0.5), 0.0068, false)
+	# 右屏 2.8×1.7：区域出击（待开放）
+	add_box(Vector3(4.9, 3.0, -5.84), Vector3(2.8, 1.7, 0.08), Color(0.1, 0.18, 0.32), 0.75)
+	add_label(Vector3(4.9, 3.45, -5.78), "区域出击", 34, Color(0.66, 0.88, 1.0), 0.008, false)
+	add_label(Vector3(4.9, 2.92, -5.78), "外围区域 · 待开放", 24, Color(0.95, 0.78, 0.5), 0.007, false)
+	add_label(Vector3(4.9, 2.52, -5.78), "（第二章开放）", 22, Color(0.8, 0.84, 0.92), 0.0068, false)
+
+	# 主控台（博士面前的长桌 + 显示器）
+	add_solid_box(Vector3(0.0, 0.42, -4.55), Vector3(3.4, 0.84, 0.8), Color(0.18, 0.2, 0.28))
+	add_box(Vector3(0.0, 0.86, -4.55), Vector3(3.5, 0.06, 0.9), Color(0.28, 0.32, 0.42))
+	for i in 3:
+		add_box(Vector3(-0.95 + i * 0.95, 1.15, -4.68), Vector3(0.8, 0.46, 0.05), Color(0.14, 0.28, 0.52), 0.9)
+		add_box(Vector3(-0.95 + i * 0.95, 0.94, -4.68), Vector3(0.5, 0.06, 0.1), Color(0.1, 0.11, 0.14))
+	add_label(Vector3(0.0, 1.52, -4.7), "主控台", 24, Color(0.72, 0.86, 1.0), 0.007, true)
+
+
+func _build_consoles() -> void:
+	# 左右两排电脑桌（每排 3 台显示器 + 椅子 + 键盘）
+	for side in [-1.0, 1.0]:
+		var cx: float = 5.5 * side
+		add_solid_box(Vector3(cx, 0.4, 0.75), Vector3(3.2, 0.8, 0.85), Color(0.2, 0.22, 0.3))
+		add_box(Vector3(cx, 0.83, 0.75), Vector3(3.3, 0.06, 0.95), Color(0.3, 0.34, 0.44))
+		for i in 3:
+			var mx: float = cx - 1.0 + i * 1.0
+			add_box(Vector3(mx, 1.14, 0.52), Vector3(0.76, 0.46, 0.05), Color(0.16, 0.32, 0.6), 0.95)
+			add_box(Vector3(mx, 0.92, 0.52), Vector3(0.12, 0.14, 0.1), Color(0.1, 0.11, 0.15))
+			add_box(Vector3(mx, 0.88, 0.86), Vector3(0.46, 0.03, 0.16), Color(0.14, 0.15, 0.19))
+			# 椅子（在桌子南侧，面向北）
+			add_box(Vector3(mx, 0.44, 1.55), Vector3(0.44, 0.05, 0.44), Color(0.16, 0.18, 0.24))
+			add_box(Vector3(mx, 0.72, 1.76), Vector3(0.44, 0.42, 0.05), Color(0.16, 0.18, 0.24))
+			add_box(Vector3(mx, 0.22, 1.55), Vector3(0.06, 0.42, 0.06), Color(0.1, 0.11, 0.14))
+	# 两侧服务器机柜（带闪烁指示灯）
+	for side in [-1.0, 1.0]:
+		for j in 4:
+			var rz: float = -3.6 + j * 2.2
+			add_solid_box(Vector3(8.5 * side, 1.15, rz), Vector3(0.7, 2.3, 1.2), Color(0.1, 0.12, 0.17))
+			for k in 4:
+				var lc := Color(0.35, 0.95, 0.7) if (j + k) % 2 == 0 else Color(0.95, 0.72, 0.3)
+				add_box(Vector3((8.5 - 0.37) * side, 0.55 + k * 0.45, rz - 0.3), Vector3(0.03, 0.06, 0.12), lc, 1.6)
+				add_box(Vector3((8.5 - 0.37) * side, 0.55 + k * 0.45, rz + 0.3), Vector3(0.03, 0.06, 0.12), lc, 1.2)
+	# 入口两侧的发光立柱
+	for side in [-1.0, 1.0]:
+		add_box(Vector3(1.9 * side, 1.3, 5.1), Vector3(0.34, 2.6, 0.34), Color(0.16, 0.2, 0.3))
+		add_box(Vector3(1.9 * side, 2.62, 5.1), Vector3(0.4, 0.08, 0.4), Color(0.42, 0.8, 1.0), 1.5)
+
+
+func _build_npcs() -> void:
+	add_npc("zhong_huaiyuan", "钟怀远", "zhong_huaiyuan", DOCTOR_POS, 180.0, 2.4, "")
+	add_npc("gu_qinglan", "顾清岚", "gu_qinglan", Vector3(-2.3, 0.0, -0.4), 145.0, 2.2, "")
+	add_npc("xia_zhi", "夏栀", "xia_zhi", Vector3(2.3, 0.0, -0.4), 215.0, 2.2, "")
+	add_decor_npc("res_a", "researcher_a", Vector3(-7.4, 0.0, -0.6), 90.0, false)
+	add_decor_npc("res_b", "researcher_b", Vector3(7.4, 0.0, 0.4), 270.0, false)
+
+
+func _build_lights() -> void:
+	_lights_nodes.append(add_omni(Vector3(0.0, 4.2, 1.0), Color(0.8, 0.88, 1.0), 1.35, 20.0))
+	_lights_nodes.append(add_omni(Vector3(0.0, 2.8, -4.2), Color(0.52, 0.72, 1.0), 1.05, 11.0))
+	_lights_nodes.append(add_omni(Vector3(-5.5, 2.8, 0.6), Color(0.54, 0.76, 1.0), 0.85, 10.0))
+	_lights_nodes.append(add_omni(Vector3(5.5, 2.8, 0.6), Color(0.54, 0.76, 1.0), 0.85, 10.0))
+	_lights_nodes.append(add_omni(Vector3(0.0, 2.6, 4.4), Color(0.6, 0.76, 1.0), 0.75, 8.0))
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _screen_mat != null:
+		_screen_mat.emission_energy_multiplier = 0.88 + 0.08 * sin(_t * 2.2)

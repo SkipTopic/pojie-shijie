@@ -70,6 +70,14 @@
 - **`docs/design/游戏完整流程.md`**：游戏实际可玩到的全部流程/对白场景/选项/战斗/结局清单。**每次改动流程、对白、触发、章节入口后必须同步更新本文件**。
 - 2026-12-19 16:25 流程与剧情评审：`docs/meetings/2026-12-19-流程与剧情评审会纪要.md`（专家检索仍不可用，内部多角色评审）；列出 P0 问题 D1–D4（序章与作者要求不符、第一天夜里进镜界缺失、自我介绍被删、双面生活数值/多结局未实现）与 P1/P2 文本矛盾；**待作者拍板 1–7 项前不改现有剧情代码**。
 
-## 当前进度（2026-12-19 15:40）
-- 移动版 v0.4 已交付：章节选择 + 教室「上课→下课→认识同学」流程 + 头顶五角星标记 + 已认识档案 + 重复对话确认框；APK 在 `build/android/pojie_shijie_v0.4.apk`（35.9MB，v0.4(4)），验收说明见 `README-手机版验收.md`，交接见 `交接文档.md` 与 `docs/handoff/2026-12-19-step9-*.md`。
-- 下一步：等作者真机验收 v0.4 与作者自测反馈；之后按需做第三幕（chapter3.json + 标记接入警觉度/精力/成绩/好感度与多结局）。
+## 移动版 v0.5 约定（2026-12-19 17:55 · 剧情全量重置）
+- **作者 17:30 指令：整个游戏全部重新返回、严格按口述修改、没有说的剧情不要制作。** 旧序章/旧三天剧情/回合制战斗/旧场景脚本与数据已删除（`lab_*/home/rift/school_stage.gd`、`battle_system.gd`、`battle_ui.gd`、`confirm_dialog.gd`、`chapter0.json`、`prologue.json`、`battle.json`、旧截图）。不要恢复它们。
+- 当前流程（`scripts/boot/main.gd`）：标题章节选择（0=第一章 · 镜之门 / 1=第二章 · 正式生活待续）→ `ClassroomStage`（黄昏值日打扫，走到 `DOOR_POINT`）→ `SchoolCorridorStage`（走到 `z<LISTEN_Z` 触发 `p_corridor`，`open_club_door()`，`z<ENTER_Z` 进社团教室）→ `ClubroomStage`（走近 `MIRROR_POS` 触发 `p_clubroom` 被吸入）→ `MirrorArenaStage`（`p_mirror_arrive` → 捡铁管 → `ActionCombat.start_tutorial()`）→ 教学完成 `_on_arena_clear()`（`show_senpais()` → `p_senpai_arrive`）→ `MirrorHallStage`（`p_hall_arrive`，走到 `DOCTOR_POS` 附近触发 `p_hall_doctor` + `p_hall_captain`）→ 结束画面。
+- **实时动作战斗** `ActionCombat`（`scripts/systems/action_combat.gd`）+ `ActionHUD`（`scripts/ui/action_hud.gd`）：挥刀（前方扇形 1.75m / ±68° 判定，伤害 20，硬直 ×1.5）、震刀（0.42s 弹反窗口 → 硬直 1.45s + 反击 24）、镜屑 AI（追击 → 蓄力 0.62s 红圈+「!」→ 扑击）、HP 100、战败重来当前步骤、4 步教学（移动→挥刀→震刀→清场）、`auto` 自动游玩。数值在文件顶部常量。`CharacterRig.play_attack(kind, dur)` 提供挥刀/震刀姿态。
+- 约定：`ActionCombat` 通过 `get_node_or_null("/root/AudioManager")` 取音频（不要直接写 `AudioManager`，否则 `--check-only` 级联报错）；角色朝向 `rotation.y=0` 面向 +Z（南），面向北用 `(0,180,0)`；`_forward(yaw)=(sin yaw,0,cos yaw)`。
+- 第二章未制作：只有章节选择入口/待续画面 + 大厅右屏「区域出击 · 外围区域 · 待开放（第二章开放）」。**等作者补充第二章剧情后再做，不要自行编造。**
+
+## 当前进度（2026-12-19 17:55）
+- 移动版 v0.5 已交付（剧情全量重置）：第一章「镜之门」（教室值日 → 走廊偷听 → 社团教室镜门 → 镜中世界实时动作战斗教学 → 学姐赶到 → 镜中大厅 → 博士邀请当队长 → 第二章待续）；APK 在 `build/android/pojie_shijie_v0.5.apk`（35.9MB，v0.5(5)），验收说明 `README-手机版验收.md`，流程 `docs/design/游戏完整流程.md`，交接 `交接文档.md` + `docs/handoff/2026-12-19-step10-story-reset.md`。
+- 验证：validate PASS（22 脚本 / 4 JSON）；`--flow`（自动对白+自动战斗）FLOW_OK 52.9s；8 张 v5 截图复核；APK 校验通过。
+- 下一步：等作者真机验收 v0.5 与补充第二章「正式生活」剧情/区域出击设定。

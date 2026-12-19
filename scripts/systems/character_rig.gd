@@ -22,6 +22,11 @@ var talking := false
 var look_node: Node3D = null
 var sitting := false   # 坐姿（教室同学等）：降髋、屈腿前伸、手放桌面
 
+# 实时动作战斗用的挥击/招架姿态（覆盖右臂/左臂/髋部旋转，结束后自动恢复）
+var attack_t := -1.0
+var attack_dur := 0.34
+var attack_kind := 0   # 0=挥刀（抬臂-斜劈-收势）；1=震刀（双臂前架）
+
 var _has_look_point := false
 var _look_point := Vector3.ZERO
 var _body_yaw := 0.0
@@ -91,6 +96,13 @@ func set_talking(on: bool) -> void:
 	talking = on
 	if on:
 		_gest_t = _rng.randf() * 2.0
+
+
+## 播放一次挥击/招架姿态（kind: 0=挥刀 1=震刀）
+func play_attack(kind := 0, dur := 0.34) -> void:
+	attack_kind = kind
+	attack_dur = dur
+	attack_t = 0.0
 
 
 # ---------------------------------------------------------------- 主循环
@@ -252,6 +264,50 @@ func _process(delta: float) -> void:
 		head.rotation.x = _head_pitch + o_head_pitch
 	if model_root != null:
 		model_root.rotation.y = _body_yaw
+
+	# ---- 5. 挥刀 / 震刀姿态覆盖（最后写入，优先于上面的基础姿态） ----
+	if attack_t >= 0.0:
+		attack_t += delta
+		var ap := clampf(attack_t / maxf(attack_dur, 0.05), 0.0, 1.0)
+		if attack_kind == 0:
+			# 挥刀：0~0.28 抬臂 → 0.28~0.58 斜劈 → 0.58~1 收势
+			var ax := 0.0
+			if ap < 0.28:
+				ax = lerpf(0.0, -2.35, ap / 0.28)
+			elif ap < 0.58:
+				ax = lerpf(-2.35, -0.45, (ap - 0.28) / 0.30)
+			else:
+				ax = lerpf(-0.45, 0.0, (ap - 0.58) / 0.42)
+			if arm_r != null:
+				arm_r.rotation.x = ax
+				arm_r.rotation.z = 0.15 + sin(ap * PI) * 0.35
+			if fore_r != null:
+				fore_r.rotation.x = lerpf(-0.2, -0.85, sin(ap * PI))
+			if arm_l != null:
+				arm_l.rotation.x = -0.35 * sin(ap * PI)
+			if fore_l != null:
+				fore_l.rotation.x = -0.45 * sin(ap * PI)
+			if hips != null:
+				hips.rotation.y = sin(clampf((ap - 0.22) / 0.55, 0.0, 1.0) * PI) * 0.5
+		else:
+			# 震刀：双臂前架、身体微沉
+			var s := sin(ap * PI)
+			if arm_r != null:
+				arm_r.rotation.x = -1.55 * s
+				arm_r.rotation.z = 0.25 * s
+			if arm_l != null:
+				arm_l.rotation.x = -1.35 * s
+				arm_l.rotation.z = -0.25 * s
+			if fore_r != null:
+				fore_r.rotation.x = -1.15 * s
+			if fore_l != null:
+				fore_l.rotation.x = -1.0 * s
+			if hips != null:
+				hips.position.y = _hips_y - 0.07 * s
+		if attack_t >= attack_dur:
+			attack_t = -1.0
+			if hips != null:
+				hips.rotation.y = 0.0
 
 
 # ---------------------------------------------------------------- 注视
