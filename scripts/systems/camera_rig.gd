@@ -2,10 +2,14 @@ class_name CameraRig
 extends Camera3D
 ## 俯视 2.5D 跟随相机 + 震屏
 
+## 上帝俯视（MOBA 式）默认机位：俯角约 61.5°，角色约占屏高 9%，可见前方约 7.9m
+const DEFAULT_OFFSET := Vector3(0.0, 11.0, 5.0)
+const DEFAULT_LOOK_OFFSET := Vector3(0.0, 0.7, -0.6)
+
 var target: Node3D = null
-var offset := Vector3(0.0, 8.6, 7.0)
-var look_offset := Vector3(0.0, 1.0, 0.0)
-var follow_speed := 6.0
+var offset := DEFAULT_OFFSET
+var look_offset := DEFAULT_LOOK_OFFSET
+var follow_speed := 7.0
 var _shake_time := 0.0
 var _shake_strength := 0.0
 var _base_pos := Vector3.ZERO

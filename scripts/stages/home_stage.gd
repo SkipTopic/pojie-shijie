@@ -15,10 +15,10 @@ func _ready() -> void:
 	add_env(Color(0.05, 0.05, 0.08), Color(1.0, 0.9, 0.8), 0.55)
 
 	# 地板 / 墙 / 天花板
-	add_plane(Vector3(0, 0, -1.0), Vector2(10.4, 10.6), Color(0.36, 0.27, 0.20))
+	add_plane(Vector3(0, 0, 0.6), Vector2(10.4, 13.8), Color(0.36, 0.27, 0.20))
 	add_box(Vector3(0, 1.4, -6.2), Vector3(10.4, 2.8, 0.3), Color(0.6, 0.55, 0.47))
-	add_box(Vector3(-5.1, 1.4, -1.0), Vector3(0.3, 2.8, 10.6), Color(0.63, 0.58, 0.5))
-	add_box(Vector3(5.1, 1.4, -1.0), Vector3(0.3, 2.8, 10.6), Color(0.63, 0.58, 0.5))
+	add_box(Vector3(-5.1, 1.4, 0.6), Vector3(0.3, 2.8, 13.8), Color(0.63, 0.58, 0.5))
+	add_box(Vector3(5.1, 1.4, 0.6), Vector3(0.3, 2.8, 13.8), Color(0.63, 0.58, 0.5))
 
 	# 窗户（北墙左侧，晨光）
 	add_box(Vector3(-3.4, 1.85, -6.02), Vector3(1.9, 1.35, 0.08), Color(0.66, 0.8, 0.94), 0.9)

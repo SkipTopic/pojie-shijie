@@ -296,8 +296,8 @@ func _setup_player(st: StageBase, spawn: Vector3, model_path: String) -> void:
 	player.setup(model_path, spawn, st.walk_bounds, st.obstacles)
 	if player.model != null:
 		player.model.rotation_degrees = Vector3(0, 180.0, 0)
-	cam.offset = st.cam_offset if st.cam_offset != Vector3.ZERO else Vector3(0.0, 8.6, 7.0)
-	cam.look_offset = st.cam_look_offset if st.cam_look_offset != Vector3.ZERO else Vector3(0.0, 1.0, 0.0)
+	cam.offset = st.cam_offset if st.cam_offset != Vector3.ZERO else CameraRig.DEFAULT_OFFSET
+	cam.look_offset = st.cam_look_offset if st.cam_look_offset != Vector3.ZERO else CameraRig.DEFAULT_LOOK_OFFSET
 	cam.target = player
 	cam.snap()
 

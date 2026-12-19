@@ -1,0 +1,212 @@
+{
+  "id": "chapter1",
+  "title": "第一章 · 镜界初探",
+  "day": 2,
+  "scenes": [
+    {
+      "id": "d2_home_morning",
+      "name": "家 · 第二天清晨",
+      "bg": "home",
+      "lines": [
+        { "speaker": "narration", "text": "闹钟还没响，林昼就先醒了。天花板上映着窗帘的影子，一动不动。" },
+        { "speaker": "lin_zhou", "text": "……又是梦。镜子里站着一个人，我眨眼，他也眨眼。我停下，他还在眨。", "think": true },
+        { "speaker": "narration", "text": "他摸了摸自己的脸，手心一层薄汗。" },
+        { "speaker": "su_qing", "text": "林昼！喊你两遍了！校服衬衫熨好挂在椅背上，别又穿那件皱的。", "emote": "angry" },
+        { "speaker": "lin_zhou", "text": "知道了——这就起。", "emote": "normal" },
+        { "speaker": "narration", "text": "餐桌上摆着热好的豆浆和鸡蛋。苏晴一边解围裙，一边盯着他把鸡蛋吃完。" },
+        { "speaker": "su_qing", "text": "昨天第一天，老师没说什么吧？作业都记全了没有？", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "记全了。妈，我又不是去打仗。", "emote": "normal" },
+        { "speaker": "narration", "text": "林岳已经站在玄关穿鞋了。他弯腰拎起林昼的书包，手在侧兜里停了一下。" },
+        { "speaker": "lin_yue", "text": "路上车多，走人行道。", "emote": "normal" },
+        { "speaker": "narration", "text": "书包递回来的时候，侧兜沉了一点。林昼低头一看——多了一支小号手电。" },
+        { "speaker": "lin_zhou", "text": "……什么时候放进去的。", "think": true },
+        { "speaker": "lin_zhou", "text": "第一天，还什么都不知道。只知道今晚，得再去一次。", "think": true }
+      ]
+    },
+    {
+      "id": "d2_school_morning",
+      "name": "学校 · 课间",
+      "bg": "school",
+      "lines": [
+        { "speaker": "narration", "text": "课间十分钟，走廊里挤满了人。林昼靠着窗台，正想打个盹。" },
+        { "speaker": "xia_zhi", "text": "林昼！找你半天了！", "emote": "smile" },
+        { "speaker": "narration", "text": "夏栀从人群里钻出来，双马尾一甩，差点撞翻别人的水杯。" },
+        { "speaker": "xia_zhi", "text": "跟你说个事——今晚那边有动静，顾学姐说要去看看。", "emote": "smile" },
+        { "speaker": "lin_zhou", "text": "那边？……你是说，镜子里面？", "emote": "surprised" },
+        { "speaker": "xia_zhi", "text": "嘘——小声点！不过对，就是里面。你昨晚不是也进去了吗，别装。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "我那是被拽进去的。", "emote": "normal" },
+        { "speaker": "xia_zhi", "text": "结果都一样嘛。还有，镜钥只够开一次门，进了裂隙可别乱跑，学姐可没带备用的。", "emote": "smile" },
+        { "speaker": "narration", "text": "一个抱着资料的身影从走廊那头走过来。夏栀的话像被掐断了一样停在半路。" },
+        { "speaker": "gu_qinglan", "text": "走廊上别乱说。", "emote": "cold" },
+        { "speaker": "xia_zhi", "text": "学、学姐早……", "emote": "sad" },
+        { "speaker": "gu_qinglan", "text": "高二（2）班的，别在走廊扎堆。……我不认识你。", "emote": "cold" },
+        { "speaker": "narration", "text": "她头也不回地走了。夏栀冲她的背影吐了吐舌头，又转回来眼巴巴地看着林昼。" },
+        { "speaker": "lin_zhou", "text": "……连我在哪个班都清楚，还说不认识。", "think": true },
+        { "choice": [
+            { "text": "爽快答应她", "reply": "「行啊，今晚算我一个。」夏栀眼睛一亮，用力拍了下他的胳膊：「说定了！放学别跑！」", "effect": { "flag": "d2_xiazhi_warm" } },
+            { "text": "含糊地推掉", "reply": "「……我考虑考虑。」夏栀撇撇嘴：「考虑什么呀，你人都进去过了。」说完自己先笑了。", "effect": { "flag": "d2_xiazhi_cool" } }
+        ] }
+      ]
+    },
+    {
+      "id": "d2_class_chenli",
+      "name": "教室 · 数学课",
+      "bg": "school",
+      "lines": [
+        { "speaker": "narration", "text": "第二节课，数学。黑板上的函数图像一条条叠在一起，像催眠的波纹。" },
+        { "speaker": "chen_li", "text": "看黑板。这道题，昨天讲过一遍，今天换个数字再讲一遍。", "emote": "normal" },
+        { "speaker": "narration", "text": "粉笔头敲在黑板上，笃、笃、笃。林昼的眼皮跟着一下一下往下掉。" },
+        { "speaker": "lin_zhou", "text": "昨晚……到底几点睡的。不对，昨晚根本没睡。", "think": true },
+        { "speaker": "narration", "text": "他在镜界里走了大半夜，回来时天都快亮了。" },
+        { "speaker": "chen_li", "text": "林昼。", "emote": "cold" },
+        { "speaker": "lin_zhou", "text": "——到！", "emote": "surprised" },
+        { "speaker": "chen_li", "text": "把这道题的辅助线画出来。上来。", "emote": "normal" },
+        { "speaker": "narration", "text": "全班的目光齐刷刷转过来。黑板上那道题，他连题目都还没读完。" },
+        { "speaker": "lin_zhou", "text": "完了。脑子像一团泡了水的棉花。", "think": true },
+        { "choice": [
+            { "text": "咬牙撑住，盯着黑板重新看题", "reply": "他狠狠掐了一下手心，硬把思路从浆糊里拽出来，勉强跟上了那道辅助线。陈立点点头，让他坐下了。", "effect": { "flag": "d2_class_focus" } },
+            { "text": "撑不住了，趴下补觉", "reply": "额头刚贴上胳膊就睡了过去。陈立推了推眼镜，在花名册上冷冷划了一下——放学留下来「聊聊」。", "effect": { "flag": "d2_class_sleep" } }
+        ] }
+      ]
+    },
+    {
+      "id": "d2_home_evening",
+      "name": "家 · 晚饭",
+      "bg": "home",
+      "lines": [
+        { "speaker": "narration", "text": "傍晚，饭桌上三菜一汤。电视开着，谁也没在看。" },
+        { "speaker": "su_qing", "text": "第一天感觉怎么样？同学好不好相处？", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "还行。有个隔壁班的，话特别多。", "emote": "normal" },
+        { "speaker": "su_qing", "text": "话多好啊，说明人家热络。对了，摸底考的成绩什么时候出？", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……妈，才第二天。", "emote": "normal" },
+        { "speaker": "su_qing", "text": "问问嘛。你上学期数学掉得厉害，陈老师要是打电话来，我可替你兜不住。", "emote": "normal" },
+        { "speaker": "narration", "text": "林昼低头扒饭，没接话。对面的林岳放下筷子，端起汤碗，像只是随口一提。" },
+        { "speaker": "lin_yue", "text": "你昨晚说梦话了。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……我说什么了？", "emote": "surprised" },
+        { "speaker": "lin_yue", "text": "一直在喊「别开门」。喊了三遍。", "emote": "normal" },
+        { "speaker": "narration", "text": "汤碗放回桌上，轻轻一声响。苏晴的筷子也停了。" },
+        { "speaker": "lin_zhou", "text": "……我说梦话了？我自己一点都不知道。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "他们听见了多少？昨晚我出门的时候，他们到底醒着没有？", "think": true },
+        { "choice": [
+            { "text": "老实说最近有点累", "reply": "「就是……最近睡得不太好，有点累。」苏晴皱了皱眉，说周末给你炖点安神的汤。林岳没说话，只是多看了他一眼。", "effect": { "flag": "d2_honest" } },
+            { "text": "编个理由搪塞过去", "reply": "「大概是看了个恐怖片，吓的。」他挠挠头，笑得很自然。林岳「嗯」了一声，低头喝汤，看不出信了没有。", "effect": { "flag": "d2_excuse" } }
+        ] }
+      ]
+    },
+    {
+      "id": "d2_home_night",
+      "name": "家 · 深夜",
+      "bg": "home",
+      "lines": [
+        { "speaker": "narration", "text": "夜里十一点半。房间里只亮着手机屏幕的一点余光。" },
+        { "speaker": "narration", "text": "门外传来脚步声，很轻。走到他门口，停住了。" },
+        { "speaker": "lin_zhou", "text": "……还没睡。", "think": true },
+        { "speaker": "narration", "text": "门缝下透进来的光里，影子一动不动。隔着一块木板，他甚至能听见呼吸声。" },
+        { "speaker": "narration", "text": "过了半分钟，脚步声才重新响起来，慢慢挪回主卧。" },
+        { "speaker": "narration", "text": "主卧的门「咔哒」一声合上了。" },
+        { "speaker": "lin_zhou", "text": "数到一百。再数到一百。", "think": true },
+        { "speaker": "narration", "text": "他掀开被子，赤脚踩在地板上，从书桌最底下的抽屉里摸出那个冰凉的金属块——镜钥。" },
+        { "speaker": "narration", "text": "浴室的镜子蒙着一层薄薄的水汽。他把镜钥按在镜面左下角。" },
+        { "speaker": "narration", "text": "「咔」的一声轻响。镜面从指尖的位置荡开一圈水波，倒影里的自己慢慢变了形。" },
+        { "speaker": "lin_zhou", "text": "这一次，是我自己要走进去的。", "think": true },
+        { "choice": [
+            { "text": "多等一分钟，确认父母睡熟", "reply": "他贴着门板又听了一会儿，直到主卧那边彻底没了动静，才把手掌按回镜面。", "effect": { "flag": "d2_wait" } },
+            { "text": "等不及了，现在就开", "reply": "多等一秒，他都怕自己反悔。林昼吸了口气，直接把手按进了水波里。", "effect": { "flag": "d2_rush" } }
+        ] }
+      ]
+    },
+    {
+      "id": "d2_rift_arrive",
+      "name": "镜界 · 裂隙",
+      "bg": "rift",
+      "lines": [
+        { "speaker": "narration", "text": "脚下一空，又稳稳落地。林昼睁开眼，第一反应是——这个世界装反了。" },
+        { "speaker": "narration", "text": "街道倒悬在头顶，路灯朝下生长，亮着冷白色的光。天空碎成一块一块，像打翻的拼图，缝隙里什么也没有。" },
+        { "speaker": "narration", "text": "无数镜片浮在半空，缓缓旋转，每一片里都映着他自己的脸。" },
+        { "speaker": "lin_zhou", "text": "……这什么地方。", "emote": "surprised" },
+        { "speaker": "narration", "text": "远处，另一个「林昼」正沿着倒悬的马路往前走，动作和他一模一样，只是慢了半拍。他停下，那个身影还在走。" },
+        { "speaker": "lin_zhou", "text": "……应该是眼花。", "think": true },
+        { "speaker": "xia_zhi", "text": "林昼！这边！", "emote": "smile" },
+        { "speaker": "narration", "text": "夏栀站在一截断掉的斑马线上冲他挥手，顾清岚抱臂立在一旁，细剑已经出了鞘。" },
+        { "speaker": "gu_qinglan", "text": "别东张西望。这里是镜界的裂隙，镜界最浅的一层。", "emote": "cold" },
+        { "speaker": "gu_qinglan", "text": "外面的一个小时，在这里是八个小时。天亮之前时间多得是，但你的身体只撑得住一个晚上。", "emote": "normal" },
+        { "speaker": "gu_qinglan", "text": "别碰那些发光的裂缝。碰了，会被拽到更深的地方去。", "emote": "cold" },
+        { "speaker": "gu_qinglan", "text": "你要做的只有一件事：把游荡的「镜屑」清掉。它们会扑人，别站着发呆。", "emote": "normal" },
+        { "speaker": "narration", "text": "话音未落，夏栀已经凑了过来，把一把短刀塞进他手里。刀身像一截凝住的镜面，映出半张陌生的脸。" },
+        { "speaker": "xia_zhi", "text": "拿着！「裂镜」，你觉醒的时候凝出来的，只有你能用。丢了可没处补啊！", "emote": "smile" },
+        { "speaker": "lin_zhou", "text": "……我还什么都没答应呢。", "emote": "normal" },
+        { "speaker": "narration", "text": "短刀比想象中沉。握紧的瞬间，刀身上流过一道冷光，像在认人。" }
+      ]
+    },
+    {
+      "id": "d2_rift_after_battle1",
+      "name": "镜界 · 第一波镜屑之后",
+      "bg": "rift",
+      "lines": [
+        { "speaker": "narration", "text": "最后一片镜屑在刀尖下碎成光点。林昼拄着刀，大口喘气，手心全是汗。" },
+        { "speaker": "xia_zhi", "text": "哇！第一次上手就全清了？你真的是第一次吗？", "emote": "smile" },
+        { "speaker": "lin_zhou", "text": "……我闭着眼睛砍的。", "emote": "normal" },
+        { "speaker": "gu_qinglan", "text": "运气好而已。挥刀的时候把眼睛睁开，没人替你数背后有几只。", "emote": "cold" },
+        { "speaker": "narration", "text": "她嘴上不饶人，手里的霜线却往他这边偏了半步，把最靠近他的那片空当挡住了。" },
+        { "speaker": "narration", "text": "话音未落，前方的地面裂开一道缝。一只漆黑的影手从里面探出来，五指抠着地面，指尖往下滴着黑雾。" },
+        { "speaker": "narration", "text": "裂缝上方，一只巨大的眼球缓缓转了过来，虹膜像一枚冰冷的镜头，直直对准了他。" },
+        { "speaker": "xia_zhi", "text": "热身结束——前面那俩，看起来不太友好。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……这叫「不太友好」？", "think": true }
+      ]
+    },
+    {
+      "id": "d2_rift_after_battle2",
+      "name": "镜界 · 裂缝深处",
+      "bg": "rift",
+      "lines": [
+        { "speaker": "narration", "text": "影手缩回裂缝，窥眼的瞳孔一点点暗下去，「啪」地碎成一地玻璃渣。" },
+        { "speaker": "xia_zhi", "text": "赢了！学姐，你看见没有，我刚才那一下——", "emote": "smile" },
+        { "speaker": "gu_qinglan", "text": "安静。", "emote": "cold" },
+        { "speaker": "narration", "text": "顾清岚没有看她。她盯着裂缝深处，握剑的手背上青筋都绷了起来。" },
+        { "speaker": "narration", "text": "裂缝深处，一块拳头大的碎片缓缓浮起，通体泛着柔和的白光，像一颗缓慢跳动的心脏。" },
+        { "speaker": "lin_zhou", "text": "那是什么？", "emote": "normal" },
+        { "speaker": "gu_qinglan", "text": "镜核。裂隙里很少能见到……", "emote": "normal" },
+        { "speaker": "narration", "text": "她顿了一下，声音低了下去。" },
+        { "speaker": "gu_qinglan", "text": "这种波动……和七年前那晚一样。", "emote": "sad" },
+        { "speaker": "lin_zhou", "text": "七年前？", "emote": "surprised" },
+        { "speaker": "narration", "text": "没有人回答他。远处的镜片阵里，一个身影一闪而过——深蓝校服，黑色短发，和林昼一模一样。" },
+        { "speaker": "lin_zhou", "text": "……那是我？", "emote": "surprised" },
+        { "choice": [
+            { "text": "追上去看看", "reply": "他刚迈出一步，剑鞘横在了他胸前。顾清岚的声音冷得像铁：「今晚够了。那不是你该追的东西。」", "effect": { "flag": "d2_chase" } },
+            { "text": "听学姐的，先撤", "reply": "林昼把迈出去的脚收了回来。夏栀拍拍他的肩：「别盯着看，看久了会觉得它在学你。」", "effect": { "flag": "d2_retreat" } }
+        ] }
+      ]
+    },
+    {
+      "id": "d2_home_back",
+      "name": "家 · 回来之后",
+      "bg": "home",
+      "lines": [
+        { "speaker": "narration", "text": "浴室镜面的光忽然亮了一瞬，又暗下去。再睁眼，他已经站在自家的瓷砖上，窗外还是深夜。" },
+        { "speaker": "lin_zhou", "text": "……回来了。身上一点伤都没有，像做了场梦。", "think": true },
+        { "speaker": "narration", "text": "他轻手轻脚溜回房间，把自己摔进被子里，刚合上眼——" },
+        { "speaker": "narration", "text": "门外，脚步声停在了门口。" },
+        { "speaker": "narration", "text": "门把手被慢慢拧开，一道光从门缝里斜斜地切进来。林昼屏住呼吸，一动不动。" },
+        { "speaker": "narration", "text": "门被推开一条缝。林岳站在门口，没有开灯，就那么看了一会儿。" },
+        { "speaker": "lin_yue", "text": "……被子又踢了。", "emote": "normal" },
+        { "speaker": "narration", "text": "他走进来，把滑到地上的被角轻轻拉回来，一直掖到林昼肩膀。" },
+        { "speaker": "narration", "text": "手在他额头上停了一下，很快又收了回去。门被轻轻带上，脚步声走远了。" },
+        { "speaker": "lin_zhou", "text": "……他们什么都不知道。", "think": true },
+        { "speaker": "lin_zhou", "text": "又好像，什么都知道。", "think": true }
+      ]
+    },
+    {
+      "id": "d2_end",
+      "name": "家 · 夜尽",
+      "bg": "home",
+      "lines": [
+        { "speaker": "narration", "text": "窗帘缝里，天色一点点泛白。" },
+        { "speaker": "narration", "text": "第二天，就这么过去了。" },
+        { "speaker": "narration", "text": "镜界里的时间还在走。倒悬的街道，碎掉的天空，还有那个慢了半拍的倒影。" },
+        { "speaker": "lin_zhou", "text": "……明天还要早起上学。", "think": true },
+        { "speaker": "narration", "text": "他把脸埋进枕头里。床头柜上，那支小号手电安静地躺着。" },
+        { "speaker": "narration", "text": "而夜晚，还很长。" }
+      ]
+    }
+  ]
+}
