@@ -1,9 +1,14 @@
 class_name DialogueDB
 extends RefCounted
-## 读取角色表与对白数据（data/characters.json、data/dialogues/chapter0.json）
+## 读取角色表与对白数据（data/characters.json、data/dialogues/chapter0~2.json）
 
 const CHAR_PATH := "res://data/characters.json"
-const DLG_PATH := "res://data/dialogues/chapter0.json"
+const MON_PATH := "res://data/monsters.json"
+const DLG_PATHS := [
+	"res://data/dialogues/chapter0.json",
+	"res://data/dialogues/chapter1.json",
+	"res://data/dialogues/chapter2.json",
+]
 
 static var _chars: Dictionary = {}
 static var _scenes: Dictionary = {}
@@ -21,8 +26,18 @@ static func _ensure_loaded() -> void:
 			for c in data.get("characters", []):
 				if c is Dictionary:
 					_chars[str(c.get("id", ""))] = c
-	var df := FileAccess.open(DLG_PATH, FileAccess.READ)
-	if df != null:
+	# 怪物也可以有台词（如 reflection_linzhou），把中文名/配色并入名字表
+	var mf := FileAccess.open(MON_PATH, FileAccess.READ)
+	if mf != null:
+		var mdata: Variant = JSON.parse_string(mf.get_as_text())
+		if mdata is Dictionary:
+			for m in mdata.get("monsters", []):
+				if m is Dictionary and not _chars.has(str(m.get("id", ""))):
+					_chars[str(m.get("id", ""))] = m
+	for path in DLG_PATHS:
+		var df := FileAccess.open(path, FileAccess.READ)
+		if df == null:
+			continue
 		var ddata: Variant = JSON.parse_string(df.get_as_text())
 		if ddata is Dictionary:
 			for sc in ddata.get("scenes", []):

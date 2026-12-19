@@ -4,6 +4,7 @@ extends StageBase
 ## 布局按上帝俯视（俯角约 61.5°）收紧：出生点即可看到校门墙与「临江二中」招牌
 
 var door_pos := Vector3(0.0, 0.0, -1.55)
+var npc_filter: Array = []   # 非空时只放指定 id 的 NPC（第二/三天按剧情需要）
 
 
 func _ready() -> void:
@@ -58,7 +59,10 @@ func _ready() -> void:
 		add_box(Vector3(fx - 0.45, 0.34, -1.1), Vector3(0.2, 0.14, 0.2), Color(0.9, 0.55, 0.62))
 		add_box(Vector3(fx + 0.4, 0.34, -1.1), Vector3(0.2, 0.14, 0.2), Color(0.95, 0.85, 0.35))
 
-	# NPC：夏栀 / 顾清岚 / 陈立
-	add_npc("xia_zhi", "夏栀", "xia_zhi", Vector3(-2.6, 0, 0.9), 0.0, 2.2, "对话")
-	add_npc("gu_qinglan", "顾清岚", "gu_qinglan", Vector3(2.8, 0, -0.3), 0.0, 2.2, "对话")
-	add_npc("chen_li", "陈立", "chen_li", Vector3(0.25, 0, -0.85), 0.0, 2.2, "对话")
+	# NPC：夏栀 / 顾清岚 / 陈立（npc_filter 非空时只放指定角色）
+	if npc_filter.is_empty() or npc_filter.has("xia_zhi"):
+		add_npc("xia_zhi", "夏栀", "xia_zhi", Vector3(-2.6, 0, 0.9), 0.0, 2.2, "对话")
+	if npc_filter.is_empty() or npc_filter.has("gu_qinglan"):
+		add_npc("gu_qinglan", "顾清岚", "gu_qinglan", Vector3(2.8, 0, -0.3), 0.0, 2.2, "对话")
+	if npc_filter.is_empty() or npc_filter.has("chen_li"):
+		add_npc("chen_li", "陈立", "chen_li", Vector3(0.25, 0, -0.85), 0.0, 2.2, "对话")

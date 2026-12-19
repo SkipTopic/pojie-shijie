@@ -1,16 +1,21 @@
 extends Node3D
-## 《破裂的世界》移动版主流程控制器
-## 流程：标题 → 序章·实验室通道 → 三号镜室（实验/事故/黑屏）→ 七年后·家 → 第一天·学校 → 结束
+## 《破裂的世界》移动版主流程控制器（第一幕）
+## 序章·镜界研究所 → 第一天·临江二中 → 第一章·镜界初探（第二天：家/学校/夜晚→镜界裂隙→两场遭遇战→回房）
+## → 第二章·倒影（第三天：家/学校/夜晚→镜界深层→倒影·林昼→清晨）→ 第一幕 · 完
 
 const STAGE_TITLE := "title"
 const STAGE_LAB_CORRIDOR := "lab_corridor"
 const STAGE_LAB_ROOM := "lab_room"
 const STAGE_HOME := "home"
 const STAGE_SCHOOL := "school"
+const STAGE_RIFT := "rift"
 const STAGE_END := "end"
 
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
-const SCHOOL_NPCS := ["xia_zhi", "gu_qinglan", "chen_li"]
+const BATTLE_PATH := "res://data/battle.json"
+const SCHOOL_DAY1 := ["xia_zhi", "gu_qinglan", "chen_li"]
+const SCHOOL_DAY2 := ["xia_zhi", "chen_li"]
+const SCHOOL_DAY3 := ["xia_zhi", "gu_qinglan"]
 
 var current_stage := ""
 var busy := false
@@ -24,10 +29,23 @@ var interact_btn: Button = null
 var ui_world: CanvasLayer = null
 var title_layer: CanvasLayer = null
 var end_layer: CanvasLayer = null
+var battle_ui: BattleUI = null
+var battle: BattleSystem = null
+var battle_data: Dictionary = {}
 
+var day := 1
+var school_npcs: Array = SCHOOL_DAY1
 var _near_npc: Dictionary = {}
 var _frame := 0
 var _font: Font = null
+
+# 流程触发开关
+var _home_living_armed := false
+var _home_exit_armed := false
+var _home_bed_armed := false
+var _school_exit_armed := false
+var _rift_step := 0        # 镜界·裂隙：1=第一战前 2=第二战前 4=返回出口
+var _rift_deep_step := 0   # 镜界·深层：1=Boss 前
 
 # 调试 / 截图参数
 var _shot_path := ""
@@ -36,13 +54,20 @@ var _shot_done := false
 var _auto_advance := 0
 var _debug_stage := ""
 var _debug_say := ""
+var _debug_battle := ""
 var _debug_flow := false
 var _stop_at_choice := false
 var _auto_walk := 0
+var _auto_battle := false
 
 
 func _ready() -> void:
 	_font = load(FONT_PATH)
+	var bf := FileAccess.open(BATTLE_PATH, FileAccess.READ)
+	if bf != null:
+		var bd: Variant = JSON.parse_string(bf.get_as_text())
+		if bd is Dictionary:
+			battle_data = bd
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot="):
 			_shot_path = a.substr(7)
@@ -54,6 +79,8 @@ func _ready() -> void:
 			_debug_stage = a.substr(8)
 		elif a.begins_with("--say="):
 			_debug_say = a.substr(6)
+		elif a.begins_with("--battle="):
+			_debug_battle = a.substr(9)
 		elif a == "--flow":
 			_debug_flow = true
 		elif a == "--stop-choice":
@@ -62,6 +89,8 @@ func _ready() -> void:
 			_auto_walk = 1
 		elif a == "--autowalk=back":
 			_auto_walk = -1
+		elif a == "--auto-battle":
+			_auto_battle = true
 
 	_build_ui()
 	cam = CameraRig.new()
@@ -70,6 +99,9 @@ func _ready() -> void:
 
 	if _debug_flow:
 		debug_full_flow()
+		return
+	if _debug_battle != "":
+		_debug_start_battle(_debug_battle)
 		return
 	if _debug_stage != "":
 		_debug_jump(_debug_stage)
@@ -91,6 +123,16 @@ func _build_ui() -> void:
 	dialogue.name = "Dialogue"
 	add_child(dialogue)
 	dialogue.line_started.connect(_on_dialogue_line)
+
+	battle = BattleSystem.new()
+	battle.name = "BattleSystem"
+	add_child(battle)
+
+	battle_ui = BattleUI.new()
+	battle_ui.name = "BattleUI"
+	add_child(battle_ui)
+	battle_ui.action_pressed.connect(_on_battle_action)
+	battle_ui.target_selected.connect(_on_battle_target)
 
 	ui_world = CanvasLayer.new()
 	ui_world.name = "WorldUI"
@@ -146,6 +188,30 @@ func _make_label(parent: Control, text: String, pos: Vector2, fsize: int, color:
 	return l
 
 
+func _make_button(parent: Control, text: String, pos: Vector2, sz: Vector2, fsize: int) -> Button:
+	var btn := Button.new()
+	btn.text = text
+	btn.position = pos
+	btn.size = sz
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.add_theme_font_override("font", _font)
+	btn.add_theme_font_size_override("font_size", fsize)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.12, 0.2, 0.36, 0.92)
+	sb.border_color = Color(0.62, 0.76, 0.98, 0.95)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(8)
+	btn.add_theme_stylebox_override("normal", sb)
+	var sbh := sb.duplicate()
+	sbh.bg_color = Color(0.2, 0.32, 0.54, 0.96)
+	btn.add_theme_stylebox_override("hover", sbh)
+	btn.add_theme_stylebox_override("pressed", sbh)
+	btn.add_theme_stylebox_override("focus", sbh)
+	btn.add_theme_color_override("font_color", Color(1, 1, 1))
+	parent.add_child(btn)
+	return btn
+
+
 # ---------------------------------------------------------------- 标题 / 结束画面
 
 func _build_title_screen() -> void:
@@ -174,10 +240,10 @@ func _build_title_screen() -> void:
 		shard.rotation = deg_to_rad(-28.0 + i * 9.0)
 		shard.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(shard)
-	_make_label(root, "破裂的世界", Vector2(0, 190), 96, Color(0.95, 0.97, 1.0))
-	_make_label(root, "序章 · 镜界研究所　｜　第一天", Vector2(0, 318), 30, Color(0.7, 0.82, 1.0))
-	_make_label(root, "—— 点击屏幕开始 ——", Vector2(0, 470), 28, Color(1.0, 0.92, 0.62))
-	_make_label(root, "移动版 v0.1 ｜ 2026-12-19 ｜ 720P 横屏", Vector2(0, 668), 18, Color(0.55, 0.6, 0.7))
+	_make_label(root, "破裂的世界", Vector2(0, 176), 96, Color(0.95, 0.97, 1.0))
+	_make_label(root, "序章 · 镜界研究所　｜　第一幕 · 双面生活", Vector2(0, 304), 30, Color(0.7, 0.82, 1.0))
+	_make_label(root, "—— 点击屏幕开始 ——", Vector2(0, 452), 28, Color(1.0, 0.92, 0.62))
+	_make_label(root, "移动版 v0.2 ｜ 2026-12-19 ｜ 720P 横屏", Vector2(0, 668), 18, Color(0.55, 0.6, 0.7))
 
 
 func _free_title_screen() -> void:
@@ -208,31 +274,13 @@ func _show_end_screen() -> void:
 	bg.size = Vector2(1280, 720)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bg)
-	_make_label(root, "序 章 完", Vector2(0, 150), 84, Color(1, 1, 1))
-	_make_label(root, "双面生活，才刚刚开始。", Vector2(0, 282), 32, Color(0.82, 0.9, 1.0))
-	_make_label(root, "感谢试玩《破裂的世界》移动版 v0.1", Vector2(0, 356), 24, Color(0.72, 0.76, 0.86))
-	_make_label(root, "—— 七年前的事故，与七年后的第一天 ——", Vector2(0, 400), 20, Color(0.5, 0.56, 0.68))
-	var btn := Button.new()
-	btn.text = "重新开始"
-	btn.position = Vector2(540, 500)
-	btn.size = Vector2(200, 64)
-	btn.focus_mode = Control.FOCUS_NONE
-	btn.add_theme_font_override("font", _font)
-	btn.add_theme_font_size_override("font_size", 26)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.12, 0.2, 0.36, 0.92)
-	sb.border_color = Color(0.62, 0.76, 0.98, 0.95)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(8)
-	btn.add_theme_stylebox_override("normal", sb)
-	var sbh := sb.duplicate()
-	sbh.bg_color = Color(0.2, 0.32, 0.54, 0.96)
-	btn.add_theme_stylebox_override("hover", sbh)
-	btn.add_theme_stylebox_override("pressed", sbh)
-	btn.add_theme_stylebox_override("focus", sbh)
-	btn.add_theme_color_override("font_color", Color(1, 1, 1))
+	_make_label(root, "第 一 幕 · 完", Vector2(0, 140), 84, Color(1, 1, 1))
+	_make_label(root, "镜中的另一个你，暂时安静了。", Vector2(0, 270), 32, Color(0.82, 0.9, 1.0))
+	_make_label(root, "但生活还在继续——白天，和夜晚。", Vector2(0, 330), 26, Color(0.74, 0.82, 0.96))
+	_make_label(root, "感谢试玩《破裂的世界》移动版 v0.2", Vector2(0, 402), 22, Color(0.66, 0.7, 0.8))
+	_make_label(root, "—— 七年前的事故 · 七年后，双面生活的开始 ——", Vector2(0, 444), 19, Color(0.48, 0.54, 0.66))
+	var btn := _make_button(root, "重新开始", Vector2(540, 516), Vector2(200, 64), 26)
 	btn.pressed.connect(_on_restart_pressed)
-	root.add_child(btn)
 
 
 func _free_end_screen() -> void:
@@ -243,6 +291,7 @@ func _free_end_screen() -> void:
 
 func show_title() -> void:
 	current_stage = STAGE_TITLE
+	day = 1
 	busy = false
 	_clear_world()
 	_free_end_screen()
@@ -262,6 +311,7 @@ func _on_start_pressed() -> void:
 	_free_title_screen()
 	await hud.fade_to(1.0, 0.35)
 	busy = false
+	day = 1
 	_enter_lab_corridor(false)
 
 
@@ -274,12 +324,15 @@ func _on_restart_pressed() -> void:
 	await hud.fade_to(1.0, 0.3)
 	busy = false
 	GameState.reset()
+	battle.auto = false
 	show_title()
 
 
 # ---------------------------------------------------------------- 世界管理
 
 func _clear_world() -> void:
+	if battle_ui != null:
+		battle_ui.close()
 	if stage_obj != null:
 		stage_obj.queue_free()
 		stage_obj = null
@@ -289,8 +342,15 @@ func _clear_world() -> void:
 	if cam != null:
 		cam.target = null
 	_near_npc = {}
+	_home_living_armed = false
+	_home_exit_armed = false
+	_home_bed_armed = false
+	_school_exit_armed = false
+	_rift_step = 0
+	_rift_deep_step = 0
 	GameState.set_objective("")
 	hud.set_alarm(false)
+	hud.set_prompt("")
 	interact_btn.visible = false
 
 
@@ -313,6 +373,22 @@ func _show_gameplay_ui() -> void:
 	joystick.enabled = true
 	joystick.reset()
 	interact_btn.visible = false
+
+
+func _lock_player() -> void:
+	busy = true
+	if player != null:
+		player.locked = true
+	joystick.enabled = false
+	interact_btn.visible = false
+	hud.set_prompt("")
+
+
+func _unlock_player() -> void:
+	busy = false
+	if player != null:
+		player.locked = false
+	joystick.enabled = true
 
 
 func _wait(t: float) -> void:
@@ -354,25 +430,20 @@ func _enter_lab_corridor(skip_intro: bool) -> void:
 	AudioManager.play_bgm(st.bgm, true, -13.0)
 	await hud.fade_to(0.0, 0.45)
 	if skip_intro:
-		player.locked = false
-		busy = false
+		_unlock_player()
 		return
 	player.locked = true
 	joystick.enabled = false
 	await hud.title_card("序章 · 镜界研究所", "七年前 · 实验当晚", 1.5)
 	await _play_dialogue("lab_broadcast")
 	GameState.set_objective("前往通道尽头的三号镜室（可先和研究员交谈）")
-	player.locked = false
-	joystick.enabled = true
-	busy = false
+	_unlock_player()
 
 
 # ---------------------------------------------------------------- 阶段 2：三号镜室 + 事故
 
 func _goto_lab_room() -> void:
-	busy = true
-	player.locked = true
-	joystick.enabled = false
+	_lock_player()
 	AudioManager.play_sfx("door_open.ogg", -6.0)
 	await hud.fade_to(1.0, 0.35)
 	_clear_world()
@@ -418,67 +489,72 @@ func _run_accident_sequence() -> void:
 	await hud.black_text("镜界研究所被强制关停。", 1.5)
 	await hud.black_text("那场事故，被列为最高机密。", 1.7)
 	await hud.title_card("七 年 后", "", 1.8)
-	_enter_home(true, false)
+	_enter_home_day1()
 
 
-# ---------------------------------------------------------------- 阶段 3：家
+# ---------------------------------------------------------------- 家的通用构建
 
-func _enter_home(from_black: bool, skip_intro: bool) -> void:
-	current_stage = STAGE_HOME
-	busy = true
+func _build_home(mode: String, spawn: Vector3, bgm_vol: float) -> HomeStage:
 	_clear_world()
-	GameState.set_objective("起床，去客厅吃早饭")
+	current_stage = STAGE_HOME
 	var st := HomeStage.new()
 	st.name = "HomeStage"
-	stage_obj = st
+	st.mode = mode
+	st.spawn_point = spawn
 	add_child(st)
+	stage_obj = st
 	_setup_player(st, st.spawn_point, st.player_model)
 	_show_gameplay_ui()
 	joystick.enabled = false
 	player.locked = true
-	AudioManager.play_bgm(st.bgm, true, -12.0)
+	AudioManager.play_bgm(st.bgm, true, bgm_vol)
+	return st
+
+
+# ---------------------------------------------------------------- 阶段 3：第一天 · 家 → 学校
+
+func _enter_home_day1() -> void:
+	busy = true
+	_build_home("morning", Vector3(0.9, 0.0, 2.8), -12.0)
+	GameState.set_objective("起床，去客厅吃早饭")
 	await hud.fade_to(0.0, 0.6)
-	if skip_intro:
-		GameState.set_flag("home_morning_done")
-		player.locked = false
-		joystick.enabled = true
-		busy = false
-		return
 	await hud.title_card("林昼的家", "开学第一天 · 清晨", 1.4)
 	await _play_dialogue("home_morning")
 	GameState.set_flag("home_morning_done")
 	GameState.set_objective("去客厅吃早饭，然后出门")
-	player.locked = false
-	joystick.enabled = true
-	busy = false
+	_home_living_armed = true
+	_unlock_player()
 
 
 func _play_home_livingroom() -> void:
-	busy = true
-	player.locked = true
-	joystick.enabled = false
+	_lock_player()
 	await _play_dialogue("home_livingroom")
 	GameState.set_flag("home_livingroom_done")
+	_home_living_armed = false
 	GameState.set_objective("从玄关出门，去学校")
-	player.locked = false
-	joystick.enabled = true
-	busy = false
+	_home_exit_armed = true
+	_unlock_player()
 
 
-# ---------------------------------------------------------------- 阶段 4：学校
-
-func _goto_school() -> void:
-	busy = true
-	player.locked = true
-	joystick.enabled = false
+func _goto_school(d: int) -> void:
+	day = d
+	_lock_player()
 	AudioManager.play_sfx("door_open.ogg", -6.0)
 	await hud.fade_to(1.0, 0.4)
 	_clear_world()
 	current_stage = STAGE_SCHOOL
+	if d == 1:
+		school_npcs = SCHOOL_DAY1
+	elif d == 2:
+		school_npcs = SCHOOL_DAY2
+	else:
+		school_npcs = SCHOOL_DAY3
 	GameState.talk_count.clear()
-	GameState.set_objective("和同学们打个招呼（0/3）")
+	GameState.set_objective("和同学们打个招呼（0/%d）" % school_npcs.size())
 	var st := SchoolStage.new()
 	st.name = "SchoolStage"
+	if d != 1:
+		st.npc_filter = school_npcs.duplicate()
 	stage_obj = st
 	add_child(st)
 	_setup_player(st, st.spawn_point, st.player_model)
@@ -487,38 +563,308 @@ func _goto_school() -> void:
 	player.locked = true
 	AudioManager.play_bgm(st.bgm, true, -10.0)
 	await hud.fade_to(0.0, 0.5)
-	await hud.title_card("第一天 · 临江二中", "新学期，新学校", 1.4)
-	player.locked = false
-	joystick.enabled = true
-	busy = false
+	if d == 1:
+		await hud.title_card("第一天 · 临江二中", "新学期，新学校", 1.4)
+	elif d == 2:
+		await hud.title_card("第二天 · 临江二中", "白天，还是要照常上学", 1.4)
+	else:
+		await hud.title_card("第三天 · 临江二中", "黑眼圈，藏不住了", 1.4)
+	_school_exit_armed = true
+	_unlock_player()
 
 
 func _school_talked_count() -> int:
 	var n := 0
-	for id in SCHOOL_NPCS:
-		if GameState.talked(id):
+	for id in school_npcs:
+		if GameState.talked(str(id)):
 			n += 1
 	return n
 
 
-# ---------------------------------------------------------------- 阶段 5：结束
+func _on_school_exit() -> void:
+	_school_exit_armed = false
+	if day == 1:
+		_day1_end()
+	elif day == 2:
+		_day2_evening()
+	else:
+		_day3_night()
 
-func _goto_end() -> void:
-	busy = true
-	player.locked = true
-	joystick.enabled = false
-	interact_btn.visible = false
-	hud.set_prompt("")
+
+# ---------------------------------------------------------------- 第一天结束 → 第二天
+
+func _day1_end() -> void:
+	_lock_player()
 	AudioManager.play_sfx("door_open.ogg", -6.0)
-	# 走进教学楼 → 放学收尾旁白 → 结束画面
 	await _play_dialogue("school_end")
+	await _day2_morning()
+
+
+func _day2_morning() -> void:
+	day = 2
+	busy = true
 	await hud.fade_to(1.0, 0.5)
+	_build_home("morning", Vector3(0.9, 0.0, 2.8), -12.0)
+	await hud.fade_to(0.0, 0.5)
+	await hud.title_card("第二天 · 清晨", "开学第一天，好像已经很远了", 1.3)
+	await _play_dialogue("d2_home_morning")
+	GameState.set_objective("出门上学")
+	_home_exit_armed = true
+	_unlock_player()
+
+
+func _day2_evening() -> void:
+	busy = true
+	await hud.fade_to(1.0, 0.4)
+	_build_home("evening", Vector3(0.9, 0.0, 0.6), -12.0)
+	await hud.fade_to(0.0, 0.5)
+	await hud.title_card("傍晚 · 林昼的家", "晚饭时间", 1.3)
+	await _play_dialogue("d2_home_evening")
+	GameState.set_objective("回房间休息（走到床边）")
+	_home_bed_armed = true
+	_unlock_player()
+
+
+# ---------------------------------------------------------------- 家的触发出口
+
+func _on_home_exit() -> void:
+	_home_exit_armed = false
+	if day == 1:
+		_goto_school(1)
+	elif day == 2:
+		_goto_school(2)
+	else:
+		_goto_school(3)
+
+
+func _on_home_bed() -> void:
+	_home_bed_armed = false
+	if day == 2:
+		_day2_night()
+	else:
+		_day3_night()
+
+
+func _day2_night() -> void:
+	_lock_player()
+	await hud.fade_to(1.0, 0.45)
+	_build_home("night", Vector3(0.9, 0.0, 1.4), -14.0)
+	await hud.fade_to(0.0, 0.5)
+	await hud.title_card("深夜", "听，门外的脚步声", 1.3)
+	await _play_dialogue("d2_home_night")
+	var st := stage_obj as HomeStage
+	if st != null:
+		st.boost_mirror(2.6)
+	await hud.black_text("镜面像水一样荡开——", 1.2)
+	await hud.fade_to(1.0, 0.5)
+	_goto_rift(false)
+
+
+func _day3_night() -> void:
+	_lock_player()
+	await hud.fade_to(1.0, 0.45)
+	_build_home("night", Vector3(0.9, 0.0, 1.4), -14.0)
+	await hud.fade_to(0.0, 0.5)
+	await hud.title_card("深夜", "今晚，要去更深的地方", 1.3)
+	await _play_dialogue("d3_home_night")
+	await hud.black_text("镜面像水一样荡开——", 1.2)
+	await hud.fade_to(1.0, 0.5)
+	_goto_rift(true)
+
+
+# ---------------------------------------------------------------- 镜界（第一章：裂隙 / 第二章：深层）
+
+func _goto_rift(deep: bool) -> void:
+	_clear_world()
+	current_stage = STAGE_RIFT
+	var st := RiftStage.new()
+	st.name = "RiftStage"
+	st.deep = deep
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, st.spawn_point, st.player_model)
+	_show_gameplay_ui()
+	joystick.enabled = false
+	player.locked = true
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	await hud.fade_to(0.0, 0.5)
+	if deep:
+		await hud.title_card("镜界 · 深层", "黑色巨镜之下", 1.5)
+		st.show_boss()
+		await _play_dialogue("d3_rift_deep_arrive")
+		GameState.set_objective("走向倒影·林昼")
+		_rift_deep_step = 1
+	else:
+		await hud.title_card("镜界 · 裂隙", "外界 1 小时 = 镜界 8 小时", 1.5)
+		await _play_dialogue("d2_rift_arrive")
+		GameState.set_objective("向前走，清理裂隙里的镜屑")
+		_rift_step = 1
+	_unlock_player()
+
+
+func _on_rift_battle1() -> void:
+	_rift_step = 0
+	_lock_player()
+	var st := stage_obj as RiftStage
+	var res := await _run_encounter("rift_1", st, [Vector3(-1.5, 0.0, -0.5), Vector3(1.5, 0.0, -0.8)])
+	if res != "win":
+		return
+	await _play_dialogue("d2_rift_after_battle1")
+	GameState.set_objective("继续向前，看看裂缝里有什么")
+	_rift_step = 2
+	_unlock_player()
+
+
+func _on_rift_battle2() -> void:
+	_rift_step = 0
+	_lock_player()
+	var st := stage_obj as RiftStage
+	var res := await _run_encounter("rift_2", st, [Vector3(-1.5, 0.0, -2.6), Vector3(1.6, 0.0, -2.8)])
+	if res != "win":
+		return
+	st.show_core()
+	st.show_shadow()
+	await _wait(0.5)
+	await _play_dialogue("d2_rift_after_battle2")
+	st.hide_shadow()
+	GameState.set_objective("回到来时的镜面，返回现实")
+	_rift_step = 4
+	_unlock_player()
+
+
+func _on_rift_exit() -> void:
+	_rift_step = 0
+	_lock_player()
+	await hud.fade_to(1.0, 0.45)
+	_build_home("night", Vector3(0.9, 0.0, 1.4), -14.0)
+	await hud.fade_to(0.0, 0.5)
+	await hud.title_card("回到房间", "镜面变亮了", 1.3)
+	await _play_dialogue("d2_home_back")
+	await _play_dialogue("d2_end")
+	await _day3_morning()
+
+
+func _day3_morning() -> void:
+	day = 3
+	busy = true
+	await hud.fade_to(1.0, 0.5)
+	_build_home("morning", Vector3(0.9, 0.0, 2.8), -12.0)
+	await hud.fade_to(0.0, 0.5)
+	await hud.title_card("第三天 · 清晨", "没睡够的早晨", 1.3)
+	await _play_dialogue("d3_home_morning")
+	GameState.set_objective("出门上学")
+	_home_exit_armed = true
+	_unlock_player()
+
+
+func _on_boss() -> void:
+	_rift_deep_step = 0
+	_lock_player()
+	await _play_dialogue("d3_boss_pre")
+	var st := stage_obj as RiftStage
+	var pre: Array = []
+	if st != null and st.boss_node != null:
+		pre = [st.boss_node]
+	var res := await _run_encounter("boss", st, [], pre)
+	if res != "win":
+		return
+	await _wait(0.4)
+	if st != null:
+		st.hide_boss()
+	await _play_dialogue("d3_boss_after")
+	await _day3_back_home()
+
+
+func _day3_back_home() -> void:
+	busy = true
+	await hud.fade_to(1.0, 0.5)
+	_build_home("morning", Vector3(0.9, 0.0, 1.6), -12.0)
+	await hud.fade_to(0.0, 0.6)
+	await hud.title_card("清晨 · 林昼的家", "天刚蒙蒙亮", 1.4)
+	await _play_dialogue("d3_home_back")
+	await _play_dialogue("d3_end")
+	await _show_final_end()
+
+
+func _show_final_end() -> void:
+	busy = true
+	await hud.fade_to(1.0, 0.6)
 	_clear_world()
 	current_stage = STAGE_END
 	joystick.visible = false
 	_show_end_screen()
-	await hud.fade_to(0.0, 0.5)
+	await hud.fade_to(0.0, 0.6)
 	busy = false
+
+
+# ---------------------------------------------------------------- 战斗
+
+func _on_battle_action(action: String) -> void:
+	if battle != null:
+		battle.player_action(action)
+
+
+func _on_battle_target(i: int) -> void:
+	if battle != null:
+		battle.set_target(i)
+
+
+## 执行一场遭遇战，返回 "win"（失败会自动重来）。pre_enemies 非空时直接使用已有敌人节点（Boss）。
+func _run_encounter(enc_id: String, st: RiftStage, positions: Array, pre_enemies: Array = []) -> String:
+	var enc: Dictionary = battle_data.get("encounters", {}).get(enc_id, {})
+	if enc.is_empty():
+		return "win"
+	var enemy_nodes: Array = []
+	if pre_enemies.size() > 0:
+		enemy_nodes = pre_enemies.duplicate()
+	elif st != null:
+		var enemy_ids: Array = []
+		for ed in enc.get("enemies", []):
+			enemy_ids.append(str(ed.get("id", "mirror_shard")))
+		enemy_nodes = st.spawn_enemies(enemy_ids, positions)
+	var ally_nodes: Dictionary = {}
+	for a in enc.get("allies", []):
+		var r := _npc_rig(str(a))
+		if r != null:
+			ally_nodes[str(a)] = r
+	# 记录各节点初始位置/缩放（失败重来时恢复）
+	var base_pos: Dictionary = {}
+	var base_scale: Dictionary = {}
+	var all_nodes: Array = []
+	if player != null and player.model != null:
+		all_nodes.append(player.model)
+	for k in ally_nodes.keys():
+		all_nodes.append(ally_nodes[k])
+	for n in enemy_nodes:
+		all_nodes.append(n)
+	for n in all_nodes:
+		if n != null and is_instance_valid(n):
+			base_pos[n] = n.position
+			base_scale[n] = n.scale
+
+	AudioManager.play_bgm(str(enc.get("bgm", "bgm_battle.ogg")), true, -10.0)
+	var saved_obj: String = GameState.objective
+	GameState.set_objective("")  # 战斗中隐藏 HUD 目标，避免与战斗标题重叠
+	var result := ""
+	while true:
+		battle.start(enc, battle_data, {"player": _player_rig(), "allies": ally_nodes, "enemies": enemy_nodes})
+		battle_ui.open(battle, enc)
+		result = await battle.finished
+		battle_ui.close()
+		if result == "win":
+			break
+		# 失败：恢复节点后重来
+		for n in all_nodes:
+			if n != null and is_instance_valid(n):
+				n.position = base_pos[n]
+				n.scale = base_scale[n]
+		hud.flash(Color(0.6, 0.05, 0.05), 0.5)
+		await hud.black_text("……你倒下了。再试一次。", 1.2)
+	AudioManager.play_bgm(st.bgm if st != null else "bgm_rift.ogg", true, -12.0)
+	GameState.set_objective(saved_obj)
+	if pre_enemies.is_empty() and st != null:
+		st.clear_enemies()
+	return result
 
 
 # ---------------------------------------------------------------- 交互 / 触发
@@ -534,15 +880,28 @@ func _dialogue_for_npc(id: String) -> String:
 				"zhong_huaiyuan":
 					return "lab_zhong"
 		STAGE_SCHOOL:
-			match id:
-				"xia_zhi":
-					return "school_xiazhi"
-				"gu_qinglan":
-					return "school_guqinglan"
-				"chen_li":
-					return "school_chenli"
+			if day == 1:
+				match id:
+					"xia_zhi":
+						return "school_xiazhi"
+					"gu_qinglan":
+						return "school_guqinglan"
+					"chen_li":
+						return "school_chenli"
+			elif day == 2:
+				match id:
+					"xia_zhi":
+						return "d2_school_morning"
+					"chen_li":
+						return "d2_class_chenli"
+			else:
+				match id:
+					"xia_zhi":
+						return "d3_school_xiazhi"
+					"gu_qinglan":
+						return "d3_school_guqinglan"
 		STAGE_HOME:
-			if not bool(GameState.get_flag("home_livingroom_done", false)):
+			if day == 1 and _home_living_armed:
 				return "home_livingroom"
 	return ""
 
@@ -554,37 +913,33 @@ func _on_interact_pressed() -> void:
 
 
 func _talk_to(npc: Dictionary) -> void:
-	busy = true
-	player.locked = true
-	joystick.enabled = false
-	hud.set_prompt("")
-	interact_btn.visible = false
+	_lock_player()
 	AudioManager.play_sfx("ui_click.ogg", -10.0)
 	var scene_id := _dialogue_for_npc(str(npc.id))
 	if scene_id != "":
 		await _play_dialogue(scene_id)
 	GameState.add_talk(str(npc.id))
 	_after_talk(str(npc.id))
-	busy = false
-	player.locked = false
-	joystick.enabled = true
+	_unlock_player()
 
 
 func _after_talk(id: String) -> void:
-	if current_stage == STAGE_HOME:
+	if current_stage == STAGE_HOME and day == 1:
 		if not bool(GameState.get_flag("home_livingroom_done", false)):
 			GameState.set_flag("home_livingroom_done")
+			_home_living_armed = false
 			GameState.set_objective("从玄关出门，去学校")
+			_home_exit_armed = true
 	elif current_stage == STAGE_SCHOOL:
 		var n := _school_talked_count()
-		if n >= 3:
-			GameState.set_objective("走进教学楼，去教室上课")
+		if n >= school_npcs.size():
+			GameState.set_objective("走进校门，去教室")
 		else:
-			GameState.set_objective("和同学们打个招呼（%d/3）" % n)
+			GameState.set_objective("和同学们打个招呼（%d/%d）" % [n, school_npcs.size()])
 
 
 func _update_near_npc() -> void:
-	if stage_obj == null or player == null or busy or dialogue.active or current_stage == STAGE_END or current_stage == STAGE_TITLE:
+	if stage_obj == null or player == null or busy or dialogue.active or battle_ui.visible or current_stage == STAGE_END or current_stage == STAGE_TITLE:
 		_near_npc = {}
 		hud.set_prompt("")
 		interact_btn.visible = false
@@ -608,21 +963,33 @@ func _update_near_npc() -> void:
 
 
 func _check_triggers() -> void:
-	if stage_obj == null or player == null or busy or dialogue.active:
+	if stage_obj == null or player == null or busy or dialogue.active or battle_ui.visible:
 		return
 	if current_stage == STAGE_LAB_CORRIDOR:
 		if player.position.z < stage_obj.exit_z:
 			_goto_lab_room()
 	elif current_stage == STAGE_HOME:
-		if not bool(GameState.get_flag("home_livingroom_done", false)):
+		if _home_bed_armed:
+			if player.position.distance_to(Vector3(0.9, 0.0, 2.7)) < 1.15:
+				_on_home_bed()
+		elif _home_exit_armed:
+			if player.position.distance_to(stage_obj.exit_pos) < 1.25:
+				_on_home_exit()
+		elif _home_living_armed:
 			if player.position.z < stage_obj.living_trigger_z:
 				_play_home_livingroom()
-		else:
-			if player.position.distance_to(stage_obj.exit_pos) < 1.25:
-				_goto_school()
 	elif current_stage == STAGE_SCHOOL:
-		if _school_talked_count() >= 3 and player.position.distance_to(stage_obj.door_pos) < 1.35:
-			_goto_end()
+		if _school_exit_armed and _school_talked_count() >= school_npcs.size() and player.position.distance_to(stage_obj.door_pos) < 1.35:
+			_on_school_exit()
+	elif current_stage == STAGE_RIFT:
+		if _rift_step == 1 and player.position.z < 1.2:
+			_on_rift_battle1()
+		elif _rift_step == 2 and player.position.z < -1.0:
+			_on_rift_battle2()
+		elif _rift_step == 4 and player.position.z > 4.4:
+			_on_rift_exit()
+		elif _rift_deep_step == 1 and player.position.z < 0.9:
+			_on_boss()
 
 
 func _process(_delta: float) -> void:
@@ -649,8 +1016,8 @@ func _process(_delta: float) -> void:
 		joystick.value = Vector2(0.0, -1.0 if _auto_walk > 0 else 1.0)  # 调试：自动向前/向后走（截图走路姿态用）
 	_update_near_npc()
 	_check_triggers()
-	# 对话/过场期间隐藏摇杆（避免禁用状态下的圆环露在对话框上方）
-	var want_joy := joystick.enabled and not dialogue.active
+	# 对话/过场/战斗期间隐藏摇杆（避免禁用状态下的圆环露在界面上方）
+	var want_joy := joystick.enabled and not dialogue.active and not battle_ui.visible
 	if joystick.visible != want_joy:
 		joystick.visible = want_joy
 
@@ -777,9 +1144,24 @@ func _debug_jump(stage_id: String) -> void:
 		"lab_accident":
 			_debug_enter_lab_room(true)
 		"home":
-			_enter_home(false, true)
+			_debug_enter_home("morning")
+		"home_evening":
+			_debug_enter_home("evening")
+		"home_night":
+			_debug_enter_home("night")
 		"school":
-			_debug_enter_school()
+			day = 1
+			_debug_enter_school(SCHOOL_DAY1)
+		"school_day2":
+			day = 2
+			_debug_enter_school(SCHOOL_DAY2)
+		"school_day3":
+			day = 3
+			_debug_enter_school(SCHOOL_DAY3)
+		"rift":
+			_debug_enter_rift(false)
+		"rift_deep":
+			_debug_enter_rift(true)
 		"end":
 			_clear_world()
 			current_stage = STAGE_END
@@ -810,21 +1192,81 @@ func _debug_enter_lab_room(accident: bool) -> void:
 		cam.add_shake(0.22, 12.0)
 
 
-func _debug_enter_school() -> void:
+func _debug_enter_home(mode: String) -> void:
+	var sp := Vector3(0.9, 0.0, 2.8)
+	if mode == "evening":
+		sp = Vector3(0.9, 0.0, 0.6)
+	elif mode == "night":
+		sp = Vector3(0.9, 0.0, 1.4)
+	_build_home(mode, sp, -13.0)
+	hud.fade_to(0.0, 0.0)
+	GameState.set_objective("起床，去客厅吃早饭" if mode == "morning" else ("晚饭时间" if mode == "evening" else "深夜 · 听门外的脚步声"))
+	_unlock_player()
+
+
+func _debug_enter_school(npcs: Array) -> void:
 	current_stage = STAGE_SCHOOL
+	school_npcs = npcs
 	_clear_world()
 	GameState.talk_count.clear()
-	GameState.set_objective("和同学们打个招呼（0/3）")
+	GameState.set_objective("和同学们打个招呼（0/%d）" % npcs.size())
 	var st := SchoolStage.new()
 	st.name = "SchoolStage"
+	if day != 1:
+		st.npc_filter = npcs.duplicate()
 	stage_obj = st
 	add_child(st)
 	_setup_player(st, st.spawn_point, st.player_model)
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -10.0)
 	hud.fade_to(0.0, 0.0)
-	player.locked = false
-	busy = false
+	_school_exit_armed = true
+	_unlock_player()
+
+
+func _debug_enter_rift(deep: bool) -> void:
+	current_stage = STAGE_RIFT
+	_clear_world()
+	var st := RiftStage.new()
+	st.name = "RiftStage"
+	st.deep = deep
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, st.spawn_point, st.player_model)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	hud.fade_to(0.0, 0.0)
+	if deep:
+		st.show_boss()
+		_rift_deep_step = 1
+		GameState.set_objective("走向倒影·林昼")
+	else:
+		_rift_step = 1
+		GameState.set_objective("向前走，清理裂隙里的镜屑")
+	_unlock_player()
+
+
+func _debug_start_battle(enc_id: String) -> void:
+	if _auto_battle:
+		battle.auto = true
+	if enc_id == "boss":
+		_debug_enter_rift(true)
+		player.position.z = 1.0
+		cam.snap()
+		await _wait(0.25)
+		_on_boss()
+	elif enc_id == "rift_2":
+		_debug_enter_rift(false)
+		player.position.z = -1.2
+		cam.snap()
+		await _wait(0.25)
+		_on_rift_battle2()
+	else:
+		_debug_enter_rift(false)
+		player.position.z = 1.3
+		cam.snap()
+		await _wait(0.25)
+		_on_rift_battle1()
 
 
 func _debug_say_scene(scene_id: String) -> void:
@@ -839,30 +1281,63 @@ func _debug_say_scene(scene_id: String) -> void:
 	dialogue.play_scene(scene_id)
 
 
-## 自动通关全流程（用于回归测试）：需带 --flow 参数运行
+## 自动通关全流程（回归测试）：--flow
 func debug_full_flow() -> void:
 	dialogue.auto_play = true
-	show_title()  # 必须先进入标题状态，_on_start_pressed 才会响应
+	battle.auto = true
+	show_title()
 	await get_tree().create_timer(0.2).timeout
 	var t0 := Time.get_ticks_msec()
 	_on_start_pressed()
 	await _wait_until(func() -> bool: return current_stage == STAGE_LAB_CORRIDOR and not busy and not player.locked, 40.0)
 	print("FLOW stage=lab_corridor")
-	await _wait(0.3)
+	await _wait(0.2)
 	_goto_lab_room()
-	await _wait_until(func() -> bool: return current_stage == STAGE_HOME and not busy, 120.0)
-	print("FLOW stage=home")
-	await _wait_until(func() -> bool: return not busy and not player.locked, 20.0)
+	await _wait_until(func() -> bool: return current_stage == STAGE_HOME and day == 1 and not busy and not player.locked, 120.0)
+	print("FLOW stage=home(day1)")
 	_play_home_livingroom()
-	await _wait_until(func() -> bool: return bool(GameState.get_flag("home_livingroom_done", false)) and not busy, 30.0)
-	_goto_school()
-	await _wait_until(func() -> bool: return current_stage == STAGE_SCHOOL and not busy and not player.locked, 30.0)
-	print("FLOW stage=school")
-	for npc in stage_obj.npcs.duplicate():
-		_talk_to(npc)
-		await _wait_until(func() -> bool: return not busy, 40.0)
-	await _wait_until(func() -> bool: return not busy, 10.0)
-	_goto_end()
-	await _wait_until(func() -> bool: return current_stage == STAGE_END and not busy, 20.0)
+	await _wait_until(func() -> bool: return bool(GameState.get_flag("home_livingroom_done", false)) and not busy, 40.0)
+	_goto_school(1)
+	await _wait_until(func() -> bool: return current_stage == STAGE_SCHOOL and day == 1 and not busy and not player.locked, 30.0)
+	print("FLOW stage=school(day1)")
+	await _flow_talk_all()
+	_on_school_exit()
+	await _wait_until(func() -> bool: return current_stage == STAGE_HOME and day == 2 and not busy and not player.locked, 90.0)
+	print("FLOW stage=home(day2 morning)")
+	_on_home_exit()
+	await _wait_until(func() -> bool: return current_stage == STAGE_SCHOOL and day == 2 and not busy and not player.locked, 40.0)
+	print("FLOW stage=school(day2)")
+	await _flow_talk_all()
+	_on_school_exit()
+	await _wait_until(func() -> bool: return current_stage == STAGE_HOME and day == 2 and _home_bed_armed and not busy and not player.locked, 60.0)
+	print("FLOW stage=home(day2 evening)")
+	_on_home_bed()
+	await _wait_until(func() -> bool: return current_stage == STAGE_RIFT and _rift_step == 1 and not busy and not player.locked, 90.0)
+	print("FLOW stage=rift")
+	_on_rift_battle1()
+	await _wait_until(func() -> bool: return current_stage == STAGE_RIFT and _rift_step == 2 and not busy and not player.locked, 120.0)
+	print("FLOW stage=rift_battle1_done")
+	_on_rift_battle2()
+	await _wait_until(func() -> bool: return current_stage == STAGE_RIFT and _rift_step == 4 and not busy and not player.locked, 120.0)
+	print("FLOW stage=rift_battle2_done")
+	_on_rift_exit()
+	await _wait_until(func() -> bool: return current_stage == STAGE_HOME and day == 3 and not busy and not player.locked, 90.0)
+	print("FLOW stage=home(day3 morning)")
+	_on_home_exit()
+	await _wait_until(func() -> bool: return current_stage == STAGE_SCHOOL and day == 3 and not busy and not player.locked, 40.0)
+	print("FLOW stage=school(day3)")
+	await _flow_talk_all()
+	_on_school_exit()
+	await _wait_until(func() -> bool: return current_stage == STAGE_RIFT and _rift_deep_step == 1 and not busy and not player.locked, 90.0)
+	print("FLOW stage=rift_deep")
+	_on_boss()
+	await _wait_until(func() -> bool: return current_stage == STAGE_END and not busy, 200.0)
 	print("FLOW_OK stage=", current_stage, " elapsed=%.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	get_tree().quit()
+
+
+func _flow_talk_all() -> void:
+	for npc in stage_obj.npcs.duplicate():
+		_talk_to(npc)
+		await _wait_until(func() -> bool: return not busy, 60.0)
+	await _wait(0.1)
