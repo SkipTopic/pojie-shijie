@@ -42,6 +42,14 @@
 - 自动通关回归：`"$GODOT" --path . --rendering-method gl_compatibility --rendering-driver opengl3_angle -- --flow` → 应输出 `FLOW_OK stage=end elapsed=...`。
 - 触屏要点：摇杆走原始 `InputEventScreenTouch/Drag`；Godot 只把第一根手指模拟为鼠标，所以「对话」按钮在 `main._input` 里另有原始触摸兜底；`emulate_mouse_from_touch` 保持默认开启。
 
+## 移动版 v0.2 约定（2026-12-19 13:40）
+- 镜头：`CameraRig.DEFAULT_OFFSET=(0,11,5)` / `DEFAULT_LOOK_OFFSET=(0,0.7,-0.6)`（上帝俯视，俯角约 61.5°）；新场景遵守 `docs/handoff/2026-12-19-step1-godview-camera.md` 的可见性规则，不要放天花板/悬空大灯带。
+- 角色：GLB 为关节层级（`Hips → Head / ArmL→ForeL / ArmR→ForeR / LegL / LegR`），由 `CharacterRig` 驱动；`add_npc` 自动创建 rig；`PlayerController.model` 即 rig；不要再把角色当单网格 join。
+- 对白：`DialogueDB` 读 `data/dialogues/chapter0/1/2.json`（新章节加入 `DLG_PATHS`）+ `monsters.json` 名字；`DialogueUI.line_started` 驱动 `main._on_dialogue_line` 的注视/手势。
+- 战斗：`data/battle.json` + `BattleSystem` + `BattleUI`；`main._run_encounter()` 统一入口（先 `battle.start` 再 `battle_ui.open`）。
+- 回归：`--flow` 覆盖三天全流程（约 3.5 分钟）→ 期望 `FLOW_OK stage=end`；`--battle=rift_1|rift_2|boss` 可单场调试。
+- 交接：每完成一步在 `docs/handoff/` 写一份 `YYYY-MM-DD-stepN-*.md` 并更新本文件进度与根目录 `交接文档.md`。
+
 ## 当前进度（2026-12-19）
-- 移动版 v0.1 已交付：新序章（镜界研究所 通道→三号镜室→事故）+ 七年后第一天（家→临江二中→放学旁白→序章完），摇杆/对话/选项/HUD，APK 在 `build/android/pojie_shijie_v0.1.apk`，验收说明见 `README-手机版验收.md`，交接见 `交接文档.md`。
-- 下一步：作者真机验收反馈 → 回到主方案 M1 序列（战斗、昼夜/警觉度、存读档）。
+- 移动版 v0.2 已交付：上帝俯视镜头 + 角色关节动画 + 三天完整剧情（序章/第一天/第一章「镜界初探」/第二章「倒影」）+ 镜界裂隙/深层 + 3 场回合制战斗 + 第一幕结局；APK 在 `build/android/pojie_shijie_v0.2.apk`（35.9MB，v0.2(2)），验收说明见 `README-手机版验收.md`，交接见 `交接文档.md` 与 `docs/handoff/`。
+- 下一步：作者真机验收 v0.2 反馈；之后按需做第三幕（chapter3.json + 标记接入警觉度/精力/成绩/好感度与多结局）。

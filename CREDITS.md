@@ -42,7 +42,7 @@
 
 | 内容 | 生成方式 | 位置 |
 |---|---|---|
-| 10 个角色低模 GLB（316–388 三角面；含序章新增 许闻 / 方岚 / 高远） | `tools/gen_models.py`（Blender 无界面脚本按三视图生成） | `assets/models/characters/` |
+| 10 个角色低模 GLB（304–428 三角面；含序章新增 许闻 / 方岚 / 高远；**v0.2 起为关节层级**：Hips/Head/ArmL/ArmR/ForeL/ForeR/LegL/LegR，供 CharacterRig 程序化动画） | `tools/gen_models.py`（Blender 无界面脚本按三视图生成） | `assets/models/characters/` |
 | 6 个怪物低模 GLB（48–352 三角面） | 同上 | `assets/models/monsters/` |
 | 9 张角色三视图 / 怪物设定图 | WorkBuddy ImageGen 生成（参考图，不直接进游戏包） | `generated-images/` |
 | 应用图标 192px / 432px（`icon_192.png` / `icon_432.png`） | `tools/gen_icon.gd` 从 `generated-images/bosses_lineup.png` 裁切「倒影·林昼」头像 | `assets/` |
