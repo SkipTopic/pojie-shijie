@@ -5,6 +5,9 @@ extends RefCounted
 const CHAR_PATH := "res://data/characters.json"
 const MON_PATH := "res://data/monsters.json"
 const DLG_PATHS := [
+	"res://data/dialogues/chapter0.json",
+	"res://data/dialogues/chapter_day2.json",
+	"res://data/dialogues/chapter_day3.json",
 	"res://data/dialogues/chapter1.json",
 	"res://data/dialogues/chapter2.json",
 ]

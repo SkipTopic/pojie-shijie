@@ -81,3 +81,16 @@
 - 移动版 v0.5 已交付（剧情全量重置）：第一章「镜之门」（教室值日 → 走廊偷听 → 社团教室镜门 → 镜中世界实时动作战斗教学 → 学姐赶到 → 镜中大厅 → 博士邀请当队长 → 第二章待续）；APK 在 `build/android/pojie_shijie_v0.5.apk`（35.9MB，v0.5(5)），验收说明 `README-手机版验收.md`，流程 `docs/design/游戏完整流程.md`，交接 `交接文档.md` + `docs/handoff/2026-12-19-step10-story-reset.md`。
 - 验证：validate PASS（22 脚本 / 4 JSON）；`--flow`（自动对白+自动战斗）FLOW_OK 52.9s；8 张 v5 截图复核；APK 校验通过。
 - 下一步：等作者真机验收 v0.5 与补充第二章「正式生活」剧情/区域出击设定。
+
+## 移动版 v0.6 约定（2026-12-19 18:10 · 恢复旧剧情，新旧两线并存）
+- **作者 17:52：把之前删掉的剧情捡回来（序章实验室剧情 + 上学剧情），不要删掉，添加回来。** 旧主线已从 `1ee158a` 恢复并与新线并存，**不要再删除任何一条线**。
+- 旧主线（v0.4 剧情）：`lab_corridor_stage/lab_room_stage/home_stage/classroom_stage(ClassroomStage)/rift_stage` + `battle_system.gd/battle_ui.gd/confirm_dialog.gd/battle.json` + 对白 `chapter0.json`（序章+第一天）、`chapter_day2.json`（旧第二天）、`chapter_day3.json`（旧第三天）+ `characters.json` 16 角色（含许闻/方岚/高远/林岳/苏晴/周航/同学甲乙丙）。
+- 新线（v0.5）：值日教室改名 **`ClassroomCleanStage`（`classroom_clean_stage.gd`）** 避免与旧 `ClassroomStage` 冲突；对白 `chapter1.json`（`p_*`）+ `chapter2.json`（`ch2_teaser`）。
+- 标题章节选择 **6 个入口**：0 序章（七年前实验室）/ 1 第一天（家→教室）/ 2 第一章·镜界初探（第二天）/ 3 第二章·倒影（第三天）/ 4 第一章·镜之门（新线）/ 5 第二章·正式生活（待续）。`_show_end_screen(mode)`：`act1` 旧「第一幕·完」/ `ch1` 新「第一章·完」/ `ch2` 第二章待续。
+- 调试：`--flow`＝旧主线全自动回归（约 254s）；`--flow-new`＝新线全自动回归（约 58s）；`--stage=` 旧（title/lab_corridor/lab_room/lab_accident/home/home_evening/home_night/school/school_day2/school_day3/rift/rift_deep/end）+ 新（clean/corridor/clubroom/arena/hall/end_ch1/end_ch2）；`--chapter=0..5`。
+- 坑：`_on_chapter_selected` 会 `battle.auto=false` → `_run_encounter` 里用 `if _auto_battle or _debug_flow: battle.auto=true`；`DialogueDB.DLG_PATHS` 需加载 5 个对白文件。
+
+## 当前进度（2026-12-19 18:10）
+- 移动版 v0.6 已交付：旧主线（序章七年前实验室 + 上学三天 + 回合制战斗 + 第一幕完）恢复，与新线（第一章 · 镜之门 实时动作战斗 + 镜中大厅/博士/队长 + 第二章待续）并存；APK `build/android/pojie_shijie_v0.6.apk`（37,765,970 字节，v0.6(6)，SHA-256 a3930b23…40f6），验收 `README-手机版验收.md`，流程 `docs/design/游戏完整流程.md`，交接 `交接文档.md` + `docs/handoff/2026-12-19-step11-restore-legacy.md`。
+- 验证：validate PASS（31 脚本 / 8 JSON / 角色 22）；`--flow-new` FLOW_NEW_OK 58.0s；`--flow`（旧主线）FLOW_OK 254.2s；`--stage=school --repeat-test` 通过；v6 截图复核；APK 校验通过。
+- 下一步：等作者真机验收 v0.6；等作者补充新线第二章「正式生活」剧情与区域出击设定。

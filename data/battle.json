@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "player": {
+    "id": "lin_zhou",
+    "name": "林昼",
+    "hp": 80,
+    "sp": 30,
+    "atk": 14
+  },
+  "skills": [
+    {
+      "id": "attack",
+      "name": "攻击",
+      "cost": 0,
+      "power": 1.0,
+      "element": "斩",
+      "target": "single",
+      "desc": "用「裂镜」挥出一刀。"
+    },
+    {
+      "id": "skill_slash",
+      "name": "裂镜·斩",
+      "cost": 6,
+      "power": 1.9,
+      "element": "斩",
+      "target": "single",
+      "desc": "凝聚镜刃的一击（消耗 6 SP）。"
+    },
+    {
+      "id": "skill_spin",
+      "name": "镜旋",
+      "cost": 10,
+      "power": 1.15,
+      "element": "斩",
+      "target": "all",
+      "desc": "回旋斩击全体敌人（消耗 10 SP）。"
+    },
+    {
+      "id": "guard",
+      "name": "防御",
+      "cost": 0,
+      "power": 0.0,
+      "element": "",
+      "target": "self",
+      "desc": "本回合受到的伤害减半。"
+    },
+    {
+      "id": "item_patch",
+      "name": "创可贴",
+      "cost": 0,
+      "power": 0.0,
+      "element": "",
+      "target": "self",
+      "desc": "恢复 35 HP（每场 2 个）。"
+    }
+  ],
+  "items": {
+    "patch": {
+      "name": "创可贴",
+      "heal": 35,
+      "count": 2
+    }
+  },
+  "allies": {
+    "gu_qinglan": {
+      "id": "gu_qinglan",
+      "name": "顾清岚",
+      "hp": 70,
+      "atk": 12,
+      "element": "冰",
+      "skill": {
+        "name": "霜线",
+        "power": 1.5,
+        "element": "冰"
+      }
+    },
+    "xia_zhi": {
+      "id": "xia_zhi",
+      "name": "夏栀",
+      "hp": 60,
+      "atk": 11,
+      "element": "火",
+      "skill": {
+        "name": "橘焰",
+        "power": 1.5,
+        "element": "火"
+      }
+    }
+  },
+  "encounters": {
+    "rift_1": {
+      "title": "遭遇战 · 镜屑",
+      "bgm": "bgm_battle.ogg",
+      "allies": [
+        "xia_zhi"
+      ],
+      "enemies": [
+        {
+          "id": "mirror_shard",
+          "name": "镜屑",
+          "hp": 30,
+          "atk": 7,
+          "weak": "斩"
+        },
+        {
+          "id": "mirror_shard",
+          "name": "镜屑",
+          "hp": 30,
+          "atk": 7,
+          "weak": "斩"
+        }
+      ]
+    },
+    "rift_2": {
+      "title": "遭遇战 · 影手与窥眼",
+      "bgm": "bgm_battle.ogg",
+      "allies": [
+        "gu_qinglan"
+      ],
+      "enemies": [
+        {
+          "id": "shadow_hand",
+          "name": "影手",
+          "hp": 44,
+          "atk": 9,
+          "weak": "火"
+        },
+        {
+          "id": "watcher_eye",
+          "name": "窥眼",
+          "hp": 40,
+          "atk": 10,
+          "weak": "雷"
+        }
+      ]
+    },
+    "boss": {
+      "title": "决战 · 倒影·林昼",
+      "bgm": "bgm_battle.ogg",
+      "allies": [
+        "gu_qinglan",
+        "xia_zhi"
+      ],
+      "enemies": [
+        {
+          "id": "reflection_linzhou",
+          "name": "倒影·林昼",
+          "hp": 280,
+          "atk": 12,
+          "weak": "斩"
+        }
+      ]
+    }
+  }
+}
