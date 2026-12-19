@@ -198,8 +198,7 @@
         { "speaker": "narration", "text": "放学铃响了。第一天的课，比想象中过得快。" },
         { "speaker": "narration", "text": "教室里吵吵嚷嚷，林昼把最后一本课本塞进书包，望向窗外。" },
         { "speaker": "narration", "text": "夕阳下面，旧校舍的影子被拉得很长很长。" },
-        { "speaker": "lin_zhou", "text": "新的学校，新的开始……大概吧。", "think": true },
-        { "speaker": "narration", "text": "——序章 完——" }
+        { "speaker": "lin_zhou", "text": "新的学校，新的开始……大概吧。", "think": true }
       ]
     }
   ]

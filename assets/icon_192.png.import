@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7ximcim30740"
-path="res://.godot/imported/_crop_room_top.png-3d6bfce967bfc6355c8c247472055569.ctex"
+uid="uid://dmrknrta0m7aa"
+path="res://.godot/imported/icon_192.png-505e42e884ae36cba6d4f112f551ffb9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/reports/_crop_room_top.png"
-dest_files=["res://.godot/imported/_crop_room_top.png-3d6bfce967bfc6355c8c247472055569.ctex"]
+source_file="res://assets/icon_192.png"
+dest_files=["res://.godot/imported/icon_192.png-505e42e884ae36cba6d4f112f551ffb9.ctex"]
 
 [params]
 

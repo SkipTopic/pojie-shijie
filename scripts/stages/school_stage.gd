@@ -10,6 +10,8 @@ func _ready() -> void:
 	bgm = "bgm_town.mp3"
 	spawn_point = Vector3(0.0, 0.0, 4.8)
 	walk_bounds = Rect2(-8.4, -4.9, 16.8, 9.4)
+	# 更平缓的机位：让教学楼立面与“临江二中”招牌入画（俯角约 16°）
+	cam_offset = Vector3(0.0, 4.2, 11.2)
 
 	add_env(Color(0.52, 0.70, 0.9), Color(0.88, 0.92, 1.0), 0.7)
 	var sun := DirectionalLight3D.new()

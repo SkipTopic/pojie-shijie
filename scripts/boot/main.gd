@@ -37,6 +37,7 @@ var _auto_advance := 0
 var _debug_stage := ""
 var _debug_say := ""
 var _debug_flow := false
+var _stop_at_choice := false
 
 
 func _ready() -> void:
@@ -54,6 +55,8 @@ func _ready() -> void:
 			_debug_say = a.substr(6)
 		elif a == "--flow":
 			_debug_flow = true
+		elif a == "--stop-choice":
+			_stop_at_choice = true
 
 	_build_ui()
 	cam = CameraRig.new()
@@ -168,7 +171,7 @@ func _build_title_screen() -> void:
 	_make_label(root, "破裂的世界", Vector2(0, 190), 96, Color(0.95, 0.97, 1.0))
 	_make_label(root, "序章 · 镜界研究所　｜　第一天", Vector2(0, 318), 30, Color(0.7, 0.82, 1.0))
 	_make_label(root, "—— 点击屏幕开始 ——", Vector2(0, 470), 28, Color(1.0, 0.92, 0.62))
-	_make_label(root, "移动版 v0.1 ｜ 2026-12-18 ｜ 720P 横屏", Vector2(0, 668), 18, Color(0.55, 0.6, 0.7))
+	_make_label(root, "移动版 v0.1 ｜ 2026-12-19 ｜ 720P 横屏", Vector2(0, 668), 18, Color(0.55, 0.6, 0.7))
 
 
 func _free_title_screen() -> void:
@@ -497,6 +500,11 @@ func _goto_end() -> void:
 	busy = true
 	player.locked = true
 	joystick.enabled = false
+	interact_btn.visible = false
+	hud.set_prompt("")
+	AudioManager.play_sfx("door_open.ogg", -6.0)
+	# 走进教学楼 → 放学收尾旁白 → 结束画面
+	await _play_dialogue("school_end")
 	await hud.fade_to(1.0, 0.5)
 	_clear_world()
 	current_stage = STAGE_END
@@ -577,6 +585,8 @@ func _update_near_npc() -> void:
 	var best := {}
 	var best_d := 999.0
 	for npc in stage_obj.npcs:
+		if _dialogue_for_npc(str(npc.id)) == "":
+			continue  # 当前阶段没有对白的 NPC 不显示「对话」按钮
 		var d: float = player.position.distance_to(npc.pos)
 		if d < float(npc.radius) and d < best_d:
 			best = npc
@@ -620,15 +630,31 @@ func _process(_delta: float) -> void:
 		return
 	if _auto_advance > 0 and dialogue.active and _frame % 12 == 0:
 		if dialogue.is_choices_visible():
-			dialogue.choose_first()
+			if _stop_at_choice:
+				pass  # 截图调试：停在选项界面
+			else:
+				dialogue.choose_first()
+				_auto_advance -= 1
 		else:
 			dialogue.advance()
-		_auto_advance -= 1
+			_auto_advance -= 1
 	_update_near_npc()
 	_check_triggers()
+	# 对话/过场期间隐藏摇杆（避免禁用状态下的圆环露在对话框上方）
+	var want_joy := joystick.enabled and not dialogue.active
+	if joystick.visible != want_joy:
+		joystick.visible = want_joy
 
 
 func _input(event: InputEvent) -> void:
+	# 触屏兜底：Godot 只把第一根手指模拟为鼠标；按住摇杆时另一根手指点「对话」不会触发 Button，
+	# 这里直接用原始触摸事件判断是否落在按钮矩形内（重复触发由 busy 拦截）。
+	if event is InputEventScreenTouch and event.pressed:
+		if interact_btn.visible and not busy and not dialogue.active and not _near_npc.is_empty():
+			if interact_btn.get_global_rect().has_point(event.position):
+				_on_interact_pressed()
+				get_viewport().set_input_as_handled()
+				return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if current_stage == STAGE_TITLE and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
 			_on_start_pressed()
