@@ -12,6 +12,9 @@ var walk_bounds := Rect2(-2, -2, 4, 4)
 var obstacles: Array[Rect2] = []
 var player_model := "res://assets/models/characters/lin_zhou.glb"
 var bgm := "bgm_town.mp3"
+# 可选镜头覆盖：Vector3.ZERO 表示用 CameraRig 默认值
+var cam_offset := Vector3.ZERO
+var cam_look_offset := Vector3.ZERO
 
 var _font: Font = null
 var _mat_cache: Dictionary = {}

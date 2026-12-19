@@ -293,6 +293,8 @@ func _setup_player(st: StageBase, spawn: Vector3, model_path: String) -> void:
 	player.setup(model_path, spawn, st.walk_bounds, st.obstacles)
 	if player.model != null:
 		player.model.rotation_degrees = Vector3(0, 180.0, 0)
+	cam.offset = st.cam_offset if st.cam_offset != Vector3.ZERO else Vector3(0.0, 8.6, 7.0)
+	cam.look_offset = st.cam_look_offset if st.cam_look_offset != Vector3.ZERO else Vector3(0.0, 1.0, 0.0)
 	cam.target = player
 	cam.snap()
 
@@ -714,6 +716,7 @@ func _debug_say_scene(scene_id: String) -> void:
 ## 自动通关全流程（用于回归测试）：需带 --flow 参数运行
 func debug_full_flow() -> void:
 	dialogue.auto_play = true
+	show_title()  # 必须先进入标题状态，_on_start_pressed 才会响应
 	await get_tree().create_timer(0.2).timeout
 	var t0 := Time.get_ticks_msec()
 	_on_start_pressed()

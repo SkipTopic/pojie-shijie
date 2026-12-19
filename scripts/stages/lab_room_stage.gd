@@ -14,17 +14,17 @@ func _ready() -> void:
 	bgm = "bgm_rift.ogg"
 	spawn_point = Vector3(0.0, 0.0, 3.6)
 	walk_bounds = Rect2(-5.4, -3.0, 10.8, 8.0)
+	# 更平缓的机位：让出生点就能看到北墙的镜门（俯角约 25°）
+	cam_offset = Vector3(0.0, 5.4, 9.3)
 
 	add_env(Color(0.03, 0.04, 0.07), Color(0.52, 0.58, 0.74), 0.48)
 
 	# 地面 / 墙 / 天花板
-	add_plane(Vector3(0, 0, -0.5), Vector2(12.2, 13.2), Color(0.14, 0.16, 0.2))
+	add_plane(Vector3(0, 0, 1.0), Vector2(12.2, 16.2), Color(0.14, 0.16, 0.2))
 	add_box(Vector3(0, 1.9, -6.65), Vector3(12.2, 3.8, 0.3), Color(0.19, 0.22, 0.27))
-	add_box(Vector3(-6.15, 1.9, -0.5), Vector3(0.3, 3.8, 13.2), Color(0.2, 0.23, 0.28))
-	add_box(Vector3(6.15, 1.9, -0.5), Vector3(0.3, 3.8, 13.2), Color(0.2, 0.23, 0.28))
-	# 顶部灯带与灯光
-	for z in [-4.0, -0.5, 3.0]:
-		add_box(Vector3(0, 3.7, z), Vector3(2.4, 0.06, 0.5), Color(0.82, 0.9, 1.0), 1.6)
+	add_box(Vector3(-6.15, 1.9, 1.0), Vector3(0.3, 3.8, 16.2), Color(0.2, 0.23, 0.28))
+	add_box(Vector3(6.15, 1.9, 1.0), Vector3(0.3, 3.8, 16.2), Color(0.2, 0.23, 0.28))
+	# 灯光（不设悬空灯带：镜头俯视下会变成漂浮白块并挡住镜门）
 	for p in [Vector3(-3.2, 3.0, -2.0), Vector3(3.2, 3.0, -2.0), Vector3(0, 3.0, 2.0)]:
 		add_omni(p, Color(0.76, 0.85, 1.0), 1.05, 10.0)
 
@@ -38,15 +38,15 @@ func _ready() -> void:
 	_mirror_mat.emission_energy_multiplier = 0.55
 	var mirror := MeshInstance3D.new()
 	var mm := BoxMesh.new()
-	mm.size = Vector3(2.9, 3.3, 0.12)
+	mm.size = Vector3(2.9, 2.7, 0.12)
 	mirror.mesh = mm
 	mirror.material_override = _mirror_mat
-	mirror.position = Vector3(0, 2.1, -6.08)
+	mirror.position = Vector3(0, 1.7, -6.08)
 	add_child(mirror)
 	# 镜框上沿
-	add_box(Vector3(0, 3.82, -6.15), Vector3(3.6, 0.2, 0.3), Color(0.7, 0.58, 0.24))
-	add_label(Vector3(0, 4.25, -6.2), "镜界研究所 · 三号镜室", 58, Color(0.86, 0.94, 1.0), 0.012)
-	add_label(Vector3(2.3, 2.9, -6.0), "镜钥同步装置", 42, Color(0.6, 0.95, 1.0), 0.010)
+	add_box(Vector3(0, 3.15, -6.15), Vector3(3.6, 0.2, 0.3), Color(0.7, 0.58, 0.24))
+	add_label(Vector3(0, 3.56, -5.55), "镜界研究所 · 三号镜室", 42, Color(0.86, 0.94, 1.0), 0.010)
+	add_label(Vector3(-3.1, 2.3, -6.0), "镜钥同步装置", 38, Color(0.6, 0.95, 1.0), 0.010)
 
 	# 镜台与台阶
 	add_solid_box(Vector3(0, 0.15, -4.6), Vector3(4.6, 0.3, 2.6), Color(0.21, 0.25, 0.3))
@@ -62,8 +62,8 @@ func _ready() -> void:
 	add_box(Vector3(-3.4, 0.03, -3.6), Vector3(0.12, 0.05, 3.2), Color(0.06, 0.06, 0.08))
 	add_box(Vector3(3.4, 0.03, -3.6), Vector3(0.12, 0.05, 3.2), Color(0.06, 0.06, 0.08))
 	# 墙边管道
-	add_box(Vector3(-6.0, 2.9, -0.5), Vector3(0.16, 0.16, 13.0), Color(0.34, 0.38, 0.44))
-	add_box(Vector3(6.0, 2.9, -0.5), Vector3(0.16, 0.16, 13.0), Color(0.34, 0.38, 0.44))
+	add_box(Vector3(-6.0, 2.9, 1.0), Vector3(0.16, 0.16, 16.0), Color(0.34, 0.38, 0.44))
+	add_box(Vector3(6.0, 2.9, 1.0), Vector3(0.16, 0.16, 16.0), Color(0.34, 0.38, 0.44))
 
 	# 警报灯（平时暗，警报时闪烁）
 	_alarm_mat = StandardMaterial3D.new()

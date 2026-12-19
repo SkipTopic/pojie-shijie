@@ -8,6 +8,7 @@ var _font: Font
 var objective_label: Label
 var prompt_label: Label
 var alarm_label: Label
+var alarm_bg: Panel
 var title_label: Label
 var subtitle_label: Label
 var black_text_label: Label
@@ -47,7 +48,22 @@ func _ready() -> void:
 	objective_label.size = Vector2(760, 40)
 	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
-	alarm_label = _make_label(root, Vector2(0, 64), 36, Color(1.0, 0.25, 0.22))
+	# 警报横幅：深红半透明底衬 + 闪烁红字（避免直接压在场景亮部上读不清）
+	alarm_bg = Panel.new()
+	alarm_bg.position = Vector2(640 - 270, 54)
+	alarm_bg.size = Vector2(540, 62)
+	alarm_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var alarm_sb := StyleBoxFlat.new()
+	alarm_sb.bg_color = Color(0.24, 0.03, 0.03, 0.82)
+	alarm_sb.border_color = Color(1.0, 0.3, 0.24, 0.95)
+	alarm_sb.border_width_left = 6
+	alarm_sb.border_width_right = 6
+	alarm_sb.set_corner_radius_all(6)
+	alarm_bg.add_theme_stylebox_override("panel", alarm_sb)
+	alarm_bg.visible = false
+	root.add_child(alarm_bg)
+
+	alarm_label = _make_label(root, Vector2(0, 64), 36, Color(1.0, 0.42, 0.36))
 	alarm_label.size = Vector2(1280, 50)
 	alarm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	alarm_label.text = ""
@@ -105,6 +121,7 @@ func set_prompt(text: String) -> void:
 
 func set_alarm(on: bool, text: String = "警告：能量回流失控") -> void:
 	_alarm_on = on
+	alarm_bg.visible = on
 	alarm_label.visible = on
 	alarm_label.text = text if on else ""
 	alarm_label.modulate.a = 1.0
