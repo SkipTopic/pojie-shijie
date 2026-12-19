@@ -1,0 +1,126 @@
+class_name StageBase
+extends Node3D
+## 场景基类：几何/灯光/标签/NPC 搭建工具
+
+const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
+const CHAR_DIR := "res://assets/models/characters/"
+
+var npcs: Array[Dictionary] = []   # {id, name, node, pos, radius, prompt}
+var spawn_point := Vector3.ZERO
+var spawn_yaw := 180.0
+var walk_bounds := Rect2(-2, -2, 4, 4)
+var obstacles: Array[Rect2] = []
+var player_model := "res://assets/models/characters/lin_zhou.glb"
+var bgm := "bgm_town.mp3"
+
+var _font: Font = null
+var _mat_cache: Dictionary = {}
+
+
+func font() -> Font:
+	if _font == null:
+		_font = load(FONT_PATH)
+	return _font
+
+
+func make_mat(color: Color, emission := 0.0) -> StandardMaterial3D:
+	var key := "%s_%s" % [color.to_html(), str(emission)]
+	if _mat_cache.has(key):
+		return _mat_cache[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = 0.95
+	m.metallic = 0.0
+	if emission > 0.0:
+		m.emission_enabled = true
+		m.emission = color
+		m.emission_energy_multiplier = emission
+	_mat_cache[key] = m
+	return m
+
+
+func add_box(pos: Vector3, size: Vector3, color: Color, emission := 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = make_mat(color, emission)
+	mi.position = pos
+	add_child(mi)
+	return mi
+
+
+func add_plane(pos: Vector3, size: Vector2, color: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = size
+	mi.mesh = pm
+	mi.material_override = make_mat(color)
+	mi.position = pos
+	add_child(mi)
+	return mi
+
+
+func add_label(pos: Vector3, text: String, font_size := 64, color := Color(1, 1, 1), pixel_size := 0.012, billboard := true) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.font = font()
+	l.font_size = font_size
+	l.pixel_size = pixel_size
+	l.modulate = color
+	l.outline_size = 14
+	l.outline_modulate = Color(0, 0, 0, 0.9)
+	if billboard:
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.position = pos
+	add_child(l)
+	return l
+
+
+func add_omni(pos: Vector3, color: Color, energy := 1.2, light_range := 9.0) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.position = pos
+	l.light_color = color
+	l.light_energy = energy
+	l.omni_range = light_range
+	add_child(l)
+	return l
+
+
+func add_solid_box(pos: Vector3, size: Vector3, color: Color, emission := 0.0, obstacle := true) -> MeshInstance3D:
+	var mi := add_box(pos, size, color, emission)
+	if obstacle:
+		obstacles.append(Rect2(pos.x - size.x * 0.5, pos.z - size.z * 0.5, size.x, size.z))
+	return mi
+
+
+func add_npc(id: String, display_name: String, model_id: String, pos: Vector3, yaw_deg := 0.0, radius := 2.1, prompt := "对话") -> Dictionary:
+	var ps: PackedScene = load(CHAR_DIR + model_id + ".glb")
+	var node: Node3D = null
+	if ps != null:
+		node = ps.instantiate()
+	else:
+		node = Node3D.new()
+	node.position = pos
+	node.rotation_degrees = Vector3(0, yaw_deg, 0)
+	add_child(node)
+	var npc := {"id": id, "name": display_name, "node": node, "pos": pos, "radius": radius, "prompt": prompt}
+	npcs.append(npc)
+	return npc
+
+
+func add_env(bg: Color, ambient_color: Color, ambient_energy: float, fog := false, fog_color := Color(0.1, 0.12, 0.2), fog_density := 0.02) -> WorldEnvironment:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = bg
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = ambient_color
+	env.ambient_light_energy = ambient_energy
+	if fog:
+		env.fog_enabled = true
+		env.fog_light_color = fog_color
+		env.fog_density = fog_density
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	return we

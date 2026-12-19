@@ -254,6 +254,8 @@ def build_human(spec):
             parts.append(box("strap", (sx * 0.105, -0.105, 1.28), (0.032, 0.022, 0.30), bp))
     if spec.get("book"):
         parts.append(box("book", (0.245, -0.055, 0.93), (0.05, 0.16, 0.22), mat(spec["book"])))
+    if spec.get("badge"):
+        parts.append(box("badge", (0.105, -0.103, 1.30), (0.06, 0.022, 0.08), mat(spec["badge"])))
 
     # 缩放至目标身高
     scale = spec["height"] / 1.755
@@ -287,6 +289,15 @@ CHARACTERS = [
          apron="#7a5a3c", shirt_strip=True, shoe=C_BROWN_SHOE),
     dict(id="chen_li", name="陈立", height=1.74, jacket=C_CHARCOAL, pants="#2a2c32", hair=C_HAIR,
          hair_style="sidepart", glasses="#8a8d90", tie=C_NAVY, shirt_strip=True, book="#5a3c26", shoe=C_SHOE),
+    # ---- 序章（七年前·镜界研究所）新增角色 ----
+    dict(id="xu_wen", name="许闻", height=1.74, jacket=C_WHITE, pants="#23262c", hair=C_HAIR,
+         hair_style="short", labcoat=True, shirt_strip=True, shirt="#2a3550", badge="#d9a441", shoe=C_SHOE),
+    dict(id="fang_lan", name="方岚", height=1.64, jacket=C_WHITE, pants="#2f3340", hair=C_HAIR,
+         hair_style="bun", labcoat=True, shirt_strip=True, shirt="#4a5a70", glasses="#2a2a2e", badge="#4aa3c0",
+         shoe=C_BROWN_SHOE),
+    dict(id="gao_yuan", name="高远", height=1.76, jacket=C_WHITE, pants="#2a2d33", hair="#2c2620",
+         hair_style="sidepart", labcoat=True, shirt_strip=True, shirt="#3a4a66", glasses="#8a8d90",
+         badge="#4aa3c0", shoe=C_BROWN_SHOE),
 ]
 
 

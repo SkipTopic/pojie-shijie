@@ -1,0 +1,206 @@
+{
+  "id": "chapter0",
+  "title": "序章 · 镜界研究所",
+  "day": 0,
+  "scenes": [
+    {
+      "id": "lab_broadcast",
+      "name": "研究所通道 · 广播",
+      "bg": "lab_corridor",
+      "lines": [
+        { "speaker": "narration", "text": "地下通道的灯管闪了一下，又稳稳亮起。白大褂的下摆擦过冰冷的金属扶手。" },
+        { "speaker": "xu_wen", "text": "……三号镜室，三号镜室。", "think": true },
+        { "speaker": "narration", "text": "【广播】全体研究人员注意，镜界同步实验将于十分钟后开始。" },
+        { "speaker": "narration", "text": "【广播】请所有科学家到三号镜室集合。重复，请所有科学家到三号镜室集合。" },
+        { "speaker": "xu_wen", "text": "终于到这一天了。", "think": true },
+        { "speaker": "narration", "text": "他把手插进口袋，又抽出来。掌心里一层薄薄的汗。" },
+        { "speaker": "xu_wen", "text": "镜钥已就位……这次应该不会出问题吧。", "think": true },
+        { "speaker": "narration", "text": "通道尽头，三号镜室的门缝里透出一线冷白色的光。" },
+        { "speaker": "xu_wen", "text": "好。别紧张，许闻。你是来见证历史的。", "emote": "normal" }
+      ]
+    },
+    {
+      "id": "lab_fanglan",
+      "name": "通道 · 方岚",
+      "bg": "lab_corridor",
+      "lines": [
+        { "speaker": "narration", "text": "方岚靠在通道墙边，手里攥着一叠打印纸，眉头拧得很紧。" },
+        { "speaker": "xu_wen", "text": "方老师？您怎么还在这儿，广播都催过一遍了。", "emote": "normal" },
+        { "speaker": "fang_lan", "text": "三号镜室的读数，昨晚又跳了。", "emote": "cold" },
+        { "speaker": "xu_wen", "text": "跳了？……钟博士看过报告了吗？", "emote": "surprised" },
+        { "speaker": "fang_lan", "text": "看了。他说是仪器受潮，让我别在实验前自己吓自己。", "emote": "angry" },
+        { "speaker": "fang_lan", "text": "上面的人只想要结果。数据不对劲，他们只当是噪声。", "emote": "cold" },
+        { "speaker": "xu_wen", "text": "可是前几次试运行都很平稳……", "emote": "normal" },
+        { "speaker": "fang_lan", "text": "我不觉得这是好兆头。", "emote": "sad" },
+        { "speaker": "fang_lan", "text": "许闻，等会儿站远一点。别嫌我啰嗦。", "emote": "normal" },
+        { "choice": [
+            { "text": "也许只是仪器误差", "reply": "方岚没再争辩，只把报告折好塞进他胸前的口袋：「那你就带着它，站远一点。」", "effect": { "flag": "fanglan_doubt" } },
+            { "text": "你太紧张了吧", "reply": "方岚冷笑了一声，转身先走了：「希望等会儿，是我太紧张。」", "effect": { "flag": "fanglan_dismiss" } }
+        ] }
+      ]
+    },
+    {
+      "id": "lab_gaoyuan",
+      "name": "通道 · 高远",
+      "bg": "lab_corridor",
+      "lines": [
+        { "speaker": "narration", "text": "高远从后面快步追上来，一拍许闻的肩膀，眼镜片后面的眼睛亮得吓人。" },
+        { "speaker": "gao_yuan", "text": "许闻！你感觉到了没有？今天这气氛，跨时代！", "emote": "smile" },
+        { "speaker": "xu_wen", "text": "高老师，您小点声……走廊里都是回音。", "emote": "normal" },
+        { "speaker": "gao_yuan", "text": "回音怎么了？过了今天，教科书都得给我们重写！", "emote": "smile" },
+        { "speaker": "gao_yuan", "text": "镜界如果能稳定开启，你想想那意味着什么？", "emote": "smile" },
+        { "speaker": "xu_wen", "text": "意味着……什么？", "emote": "normal" },
+        { "speaker": "gao_yuan", "text": "人类第一次，摸到了另一个世界的门把手！", "emote": "smile" },
+        { "speaker": "gao_yuan", "text": "你听听，多带劲。我这辈子就等这一下。", "emote": "smile" },
+        { "speaker": "xu_wen", "text": "可方老师那边好像很担心，说读数不太稳。", "emote": "normal" },
+        { "speaker": "gao_yuan", "text": "她啊，太保守了。小数点后面抖两下就喊天塌了。", "emote": "normal" },
+        { "speaker": "gao_yuan", "text": "走吧走吧，去晚了博士该瞪人了！", "emote": "smile" }
+      ]
+    },
+    {
+      "id": "lab_zhong",
+      "name": "通道 · 钟怀远",
+      "bg": "lab_corridor",
+      "lines": [
+        { "speaker": "narration", "text": "钟怀远站在三号镜室门口，正低头看着手里的记录板。听见脚步，他抬起头。" },
+        { "speaker": "zhong_huaiyuan", "text": "许闻，来了。进去以后，先检查一遍镜钥的固定带。", "emote": "normal" },
+        { "speaker": "xu_wen", "text": "是。四条固定带，我早上已经校过一次了。", "emote": "normal" },
+        { "speaker": "zhong_huaiyuan", "text": "再校一次。今天……容不得半点马虎。", "emote": "normal" },
+        { "speaker": "xu_wen", "text": "博士，您脸色不太好，是不是昨晚没睡好？", "emote": "normal" },
+        { "speaker": "zhong_huaiyuan", "text": "……老毛病了。如果今天成功，我们都能睡个好觉。", "emote": "sad" },
+        { "speaker": "zhong_huaiyuan", "text": "对了，备用的镜钥只剩最后一枚了，放在柜子最上层。别乱碰。", "emote": "normal" },
+        { "speaker": "zhong_huaiyuan", "text": "……七年前，我也是站在这个门口。进去吧。", "emote": "sad" }
+      ]
+    },
+    {
+      "id": "lab_experiment",
+      "name": "三号镜室 · 实验",
+      "bg": "lab_room",
+      "lines": [
+        { "speaker": "narration", "text": "三号镜室中央，一面三米高的镀银镜静静立着。镜面边缘，镜钥的指示灯一圈圈亮起。" },
+        { "speaker": "zhong_huaiyuan", "text": "各就各位。同步实验，现在开始。", "emote": "normal" },
+        { "speaker": "narration", "text": "低沉的嗡鸣声从镜面深处传来，空气像被什么轻轻推了一下。" },
+        { "speaker": "gao_yuan", "text": "能量读数在爬升！百分之四十……六十！稳得漂亮！", "emote": "smile" },
+        { "speaker": "xu_wen", "text": "镜钥的固定带没有松动，温度也正常。", "emote": "normal" },
+        { "speaker": "gao_yuan", "text": "百分之八十五！博士，我们真的要成了！", "emote": "smile" },
+        { "speaker": "narration", "text": "镜面上浮起一层水波似的纹路。倒影里的房间，好像和眼前的不太一样。" },
+        { "speaker": "fang_lan", "text": "等等……这个读数不对——", "emote": "surprised" },
+        { "speaker": "narration", "text": "镜中的房间开始变形：天花板的灯在往下滴，墙壁的接缝在向两侧撕开。" },
+        { "speaker": "xu_wen", "text": "……博士？", "emote": "scared" },
+        { "choice": [
+            { "text": "要不要提醒博士读数不对", "reply": "许闻张了张嘴：「博士，读数——」话音未落，警报已经先一步尖叫起来。", "effect": { "flag": "lab_warned" } },
+            { "text": "应该没事，再等等", "reply": "许闻把到了嘴边的话咽了回去。他告诉自己，再等一秒，就一秒。", "effect": { "flag": "lab_waited" } }
+        ] },
+        { "speaker": "narration", "text": "镜面深处，有什么东西睁开了眼睛。" },
+        { "speaker": "fang_lan", "text": "不是误差！镜钥在倒吸能量，快切断！", "emote": "scared" },
+        { "speaker": "zhong_huaiyuan", "text": "关闭镜钥！快关——", "emote": "scared" },
+        { "speaker": "xu_wen", "text": "关不掉！它……它在自己转！", "emote": "scared" },
+        { "speaker": "narration", "text": "镜面炸开一道白光。" },
+        { "speaker": "xu_wen", "text": "——！", "emote": "scared" },
+        { "speaker": "narration", "text": "紧接着，整座实验室开始坍塌。" }
+      ]
+    },
+    {
+      "id": "home_morning",
+      "name": "家 · 清晨",
+      "bg": "home_bedroom",
+      "lines": [
+        { "speaker": "narration", "text": "闹钟响到第三遍。窗帘缝里漏进来的阳光，落在被子上。" },
+        { "speaker": "su_qing", "text": "林昼！起床了！开学第一天想迟到吗？", "emote": "angry" },
+        { "speaker": "narration", "text": "门外的脚步声来回踱了两趟，又停在门口。" },
+        { "speaker": "lin_zhou", "text": "……又是那个梦。", "think": true },
+        { "speaker": "narration", "text": "白光。刺眼的白光，然后是金属扭曲的巨响，头顶的一切都在往下塌。" },
+        { "speaker": "lin_zhou", "text": "……那个实验室里，到底有谁？", "think": true },
+        { "speaker": "lin_zhou", "text": "……我怎么会梦到那种地方。", "think": true },
+        { "speaker": "su_qing", "text": "林昼！听见没有？再不起我把你被子掀了！", "emote": "angry" },
+        { "speaker": "lin_zhou", "text": "起了起了——已经在穿了。", "emote": "normal" },
+        { "speaker": "narration", "text": "他抹了把脸，翻身下床。枕头上还留着冷汗压出的印子。" },
+        { "speaker": "su_qing", "text": "刷牙刷满三分钟。书包我检查过了，作业本、饭卡都在侧兜。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "知道了知道了……妈，我又不是小学生。", "think": true },
+        { "speaker": "lin_yue", "text": "快点，我在楼下等你。", "emote": "normal" }
+      ]
+    },
+    {
+      "id": "home_livingroom",
+      "name": "家 · 客厅",
+      "bg": "home_livingroom",
+      "lines": [
+        { "speaker": "narration", "text": "餐桌上摆着白粥、煎蛋和一碟小菜。苏晴把筷子往他手边一放。" },
+        { "speaker": "su_qing", "text": "早饭在桌上，吃完再走。空着肚子上课，脑子能转得动？", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "嗯。", "emote": "normal" },
+        { "speaker": "su_qing", "text": "第一天别迟到了。校牌、钥匙、水杯，都带齐了没有？", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "带齐了，都检查三遍了。", "emote": "normal" },
+        { "speaker": "narration", "text": "林岳坐在玄关换鞋，头也没抬，声音闷闷的。" },
+        { "speaker": "lin_yue", "text": "今天开学，别惹事。放学我来接你。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……知道了。", "emote": "normal" },
+        { "speaker": "narration", "text": "他低头扒了两口粥。总觉得父亲那句「别惹事」，像是说给别的什么听的。" }
+      ]
+    },
+    {
+      "id": "school_xiazhi",
+      "name": "学校 · 夏栀",
+      "bg": "school",
+      "lines": [
+        { "speaker": "narration", "text": "新学校的教学楼比原来那所旧得多。林昼正对着教室门牌发呆，背后忽然冒出个声音。" },
+        { "speaker": "xia_zhi", "text": "你就是新来的林昼吧？我叫夏栀，隔壁班的！", "emote": "smile" },
+        { "speaker": "lin_zhou", "text": "……你怎么知道我的名字？", "emote": "surprised" },
+        { "speaker": "xia_zhi", "text": "全年级就你一个新面孔，早上又在办公室门口站了半天，想不知道都难。", "emote": "smile" },
+        { "speaker": "lin_zhou", "text": "……我表现得有那么明显吗。", "think": true },
+        { "speaker": "xia_zhi", "text": "高二（2）班在三楼左拐。小卖部在食堂后面，第二节课下课去人最少。", "emote": "smile" },
+        { "speaker": "xia_zhi", "text": "还有还有，旧校舍晚上别去，听说里面有怪声哦。", "emote": "smile" },
+        { "speaker": "lin_zhou", "text": "怪声？什么样的怪声？", "emote": "normal" },
+        { "speaker": "xia_zhi", "text": "说不清，有人说像玻璃在响，还有人说听见有人喊名字。", "emote": "smile" },
+        { "speaker": "xia_zhi", "text": "反正晚上别去就对了。白天嘛……白天其实也没什么。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……你这话说了等于没说。", "think": true },
+        { "speaker": "xia_zhi", "text": "对了，要是在走廊碰到学生会那位冰山美人，记得礼貌点。", "emote": "smile" },
+        { "speaker": "xia_zhi", "text": "顾清岚学姐，副会长，高三的。好看是真好看，冷也是真冷。", "emote": "normal" },
+        { "speaker": "xia_zhi", "text": "行啦，我回班了。有事来（3）班找我！", "emote": "smile" }
+      ]
+    },
+    {
+      "id": "school_guqinglan",
+      "name": "学校 · 顾清岚",
+      "bg": "school",
+      "lines": [
+        { "speaker": "narration", "text": "走廊拐角，一个佩戴学生会袖标的女生正抱着一摞资料迎面走来。" },
+        { "speaker": "gu_qinglan", "text": "新来的？走廊别跑。", "emote": "cold" },
+        { "speaker": "lin_zhou", "text": "我没跑……我只是走得比较快。", "emote": "normal" },
+        { "speaker": "gu_qinglan", "text": "那就走慢点。地砖滑。", "emote": "cold" },
+        { "speaker": "lin_zhou", "text": "那个……学姐，我想问一下，旧校舍那边是怎么回事？", "emote": "normal" },
+        { "speaker": "narration", "text": "她的脚步停了。抱着资料的手指，不自觉地收紧了一下。" },
+        { "speaker": "gu_qinglan", "text": "……旧校舍那边，别靠近。", "emote": "cold" },
+        { "speaker": "lin_zhou", "text": "听说晚上有怪声，是真的吗？", "emote": "normal" },
+        { "speaker": "gu_qinglan", "text": "跟你没关系。你只要管好你的课本。", "emote": "cold" },
+        { "speaker": "narration", "text": "她侧身从他旁边走过去，走出两步，又头也不回地丢下一句。" },
+        { "speaker": "gu_qinglan", "text": "……第一节课要迟到了。还不走？", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……这人，好像也没那么不近人情。", "think": true }
+      ]
+    },
+    {
+      "id": "school_chenli",
+      "name": "学校 · 陈立",
+      "bg": "school",
+      "lines": [
+        { "speaker": "narration", "text": "高二（2）班门口，一个夹着三角尺的男人上下打量了他一眼。" },
+        { "speaker": "chen_li", "text": "你就是林昼？我是你的班主任，陈立。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "陈老师好。", "emote": "normal" },
+        { "speaker": "chen_li", "text": "第一节课别迟到。我的课，铃响之前人必须坐在位子上。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……是。", "emote": "normal" },
+        { "speaker": "chen_li", "text": "还有，这学期数学别给我掉链子。", "emote": "normal" },
+        { "speaker": "chen_li", "text": "进去吧，靠窗第三排。", "emote": "normal" }
+      ]
+    },
+    {
+      "id": "school_end",
+      "name": "学校 · 放学",
+      "bg": "school",
+      "lines": [
+        { "speaker": "narration", "text": "放学铃响了。第一天的课，比想象中过得快。" },
+        { "speaker": "narration", "text": "教室里吵吵嚷嚷，林昼把最后一本课本塞进书包，望向窗外。" },
+        { "speaker": "narration", "text": "夕阳下面，旧校舍的影子被拉得很长很长。" },
+        { "speaker": "lin_zhou", "text": "新的学校，新的开始……大概吧。", "think": true },
+        { "speaker": "narration", "text": "——序章 完——" }
+      ]
+    }
+  ]
+}

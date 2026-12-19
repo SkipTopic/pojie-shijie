@@ -77,6 +77,39 @@
       "color": "#33363c",
       "bio": "严厉。上课补觉被抓 → 告状 → 父母警觉度上升。",
       "weapon": ""
+    },
+    {
+      "id": "xu_wen",
+      "name": "许闻",
+      "role": "序章视角 · 镜界研究所实验员",
+      "age": 28,
+      "title": "镜界研究所 · 实验员（七年前）",
+      "model": "res://assets/models/characters/xu_wen.glb",
+      "color": "#2a3550",
+      "bio": "七年前实验事故当晚的值班实验员，玩家在序章中扮演他。",
+      "weapon": ""
+    },
+    {
+      "id": "fang_lan",
+      "name": "方岚",
+      "role": "序章 NPC · 怀疑派科学家",
+      "age": 34,
+      "title": "镜界研究所 · 研究员（七年前）",
+      "model": "res://assets/models/characters/fang_lan.glb",
+      "color": "#4a5a70",
+      "bio": "直言、警惕，认为三号镜室的读数异常“不是好兆头”。",
+      "weapon": ""
+    },
+    {
+      "id": "gao_yuan",
+      "name": "高远",
+      "role": "序章 NPC · 乐观派科学家",
+      "age": 31,
+      "title": "镜界研究所 · 研究员（七年前）",
+      "model": "res://assets/models/characters/gao_yuan.glb",
+      "color": "#3a4a66",
+      "bio": "兴奋、话多，认为镜界实验是“跨时代”的突破。",
+      "weapon": ""
     }
   ]
 }

@@ -1,0 +1,75 @@
+class_name PlayerController
+extends Node3D
+## 玩家控制器：虚拟摇杆 / 键盘移动 + 边界与障碍限制 + 模型朝向与走路起伏
+
+var speed := 3.4
+var bounds := Rect2(-2.0, -2.0, 4.0, 4.0)  # XZ 平面：x, z, w, d
+var obstacles: Array[Rect2] = []
+var joystick: TouchJoystick = null
+var locked := false
+var model: Node3D = null
+var body_radius := 0.28
+var _bob_t := 0.0
+
+
+func setup(model_path: String, spawn: Vector3, walk_bounds: Rect2, obs: Array[Rect2] = []) -> void:
+	bounds = walk_bounds
+	obstacles = obs
+	position = spawn
+	set_model(model_path)
+
+
+func set_model(model_path: String) -> void:
+	if model != null:
+		model.queue_free()
+		model = null
+	var ps: PackedScene = load(model_path)
+	if ps != null:
+		model = ps.instantiate()
+	else:
+		model = Node3D.new()
+	add_child(model)
+
+
+func _physics_process(delta: float) -> void:
+	if model == null:
+		return
+	var dir := Vector2.ZERO
+	if not locked:
+		if joystick != null:
+			dir += joystick.value
+		var kx := 0.0
+		var ky := 0.0
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+			kx -= 1.0
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+			kx += 1.0
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+			ky -= 1.0
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+			ky += 1.0
+		dir += Vector2(kx, ky)
+	if dir.length() > 1.0:
+		dir = dir.normalized()
+	if dir.length() > 0.05 and not locked:
+		var dx := dir.x * speed * delta
+		var dz := dir.y * speed * delta
+		var nx := clampf(position.x + dx, bounds.position.x + body_radius, bounds.position.x + bounds.size.x - body_radius)
+		var nz := clampf(position.z + dz, bounds.position.y + body_radius, bounds.position.y + bounds.size.y - body_radius)
+		if not _blocked(nx, position.z):
+			position.x = nx
+		if not _blocked(position.x, nz):
+			position.z = nz
+		var target_yaw := atan2(dir.x, dir.y)
+		model.rotation.y = lerp_angle(model.rotation.y, target_yaw, clampf(delta * 12.0, 0.0, 1.0))
+		_bob_t += delta * 11.0
+		model.position.y = absf(sin(_bob_t)) * 0.035
+	else:
+		model.position.y = lerpf(model.position.y, 0.0, clampf(delta * 10.0, 0.0, 1.0))
+
+
+func _blocked(x: float, z: float) -> bool:
+	for r in obstacles:
+		if r.grow(body_radius).has_point(Vector2(x, z)):
+			return true
+	return false
