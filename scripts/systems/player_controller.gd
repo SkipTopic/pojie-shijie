@@ -8,8 +8,8 @@ var obstacles: Array[Rect2] = []
 var joystick: TouchJoystick = null
 var locked := false
 var model: Node3D = null
+var rig: CharacterRig = null
 var body_radius := 0.28
-var _bob_t := 0.0
 
 
 func setup(model_path: String, spawn: Vector3, walk_bounds: Rect2, obs: Array[Rect2] = []) -> void:
@@ -20,15 +20,17 @@ func setup(model_path: String, spawn: Vector3, walk_bounds: Rect2, obs: Array[Re
 
 
 func set_model(model_path: String) -> void:
-	if model != null:
-		model.queue_free()
+	if rig != null:
+		rig.queue_free()
+		rig = null
 		model = null
+	rig = CharacterRig.new()
+	rig.name = "Rig"
+	add_child(rig)
+	model = rig
 	var ps: PackedScene = load(model_path)
-	if ps != null:
-		model = ps.instantiate()
-	else:
-		model = Node3D.new()
-	add_child(model)
+	var inst: Node3D = ps.instantiate() if ps != null else Node3D.new()
+	rig.setup(inst)
 
 
 func _physics_process(delta: float) -> void:
@@ -62,10 +64,12 @@ func _physics_process(delta: float) -> void:
 			position.z = nz
 		var target_yaw := atan2(dir.x, dir.y)
 		model.rotation.y = lerp_angle(model.rotation.y, target_yaw, clampf(delta * 12.0, 0.0, 1.0))
-		_bob_t += delta * 11.0
-		model.position.y = absf(sin(_bob_t)) * 0.035
+		if rig != null:
+			rig.moving = true
+			rig.move_speed = dir.length()
 	else:
-		model.position.y = lerpf(model.position.y, 0.0, clampf(delta * 10.0, 0.0, 1.0))
+		if rig != null:
+			rig.moving = false
 
 
 func _blocked(x: float, z: float) -> bool:

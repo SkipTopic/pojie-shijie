@@ -99,15 +99,14 @@ func add_solid_box(pos: Vector3, size: Vector3, color: Color, emission := 0.0, o
 
 func add_npc(id: String, display_name: String, model_id: String, pos: Vector3, yaw_deg := 0.0, radius := 2.1, prompt := "对话") -> Dictionary:
 	var ps: PackedScene = load(CHAR_DIR + model_id + ".glb")
-	var node: Node3D = null
-	if ps != null:
-		node = ps.instantiate()
-	else:
-		node = Node3D.new()
-	node.position = pos
-	node.rotation_degrees = Vector3(0, yaw_deg, 0)
-	add_child(node)
-	var npc := {"id": id, "name": display_name, "node": node, "pos": pos, "radius": radius, "prompt": prompt}
+	var rig := CharacterRig.new()
+	rig.name = "Npc_" + id
+	rig.position = pos
+	rig.rotation_degrees = Vector3(0, yaw_deg, 0)
+	add_child(rig)
+	var inst: Node3D = ps.instantiate() if ps != null else Node3D.new()
+	rig.setup(inst)
+	var npc := {"id": id, "name": display_name, "node": rig, "rig": rig, "pos": pos, "radius": radius, "prompt": prompt}
 	npcs.append(npc)
 	return npc
 

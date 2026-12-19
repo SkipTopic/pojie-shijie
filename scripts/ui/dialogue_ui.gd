@@ -3,6 +3,7 @@ extends CanvasLayer
 ## 对话界面：底部面板 + 打字机 + 点击/按键继续 + 选项分支
 
 signal finished(scene_id: String)
+signal line_started(speaker: String)
 
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
 const CPS := 42.0  # 每秒显示字数
@@ -175,9 +176,11 @@ func _show_line(ln: Dictionary) -> void:
 	_typing = true
 	_text_label.visible_characters = 0
 	_hint_label.visible = false
+	line_started.emit(speaker)
 
 
 func _show_choices(choices: Array) -> void:
+	line_started.emit("__choice__")
 	_choices_visible = true
 	_clear_choices()
 	for ch in choices:

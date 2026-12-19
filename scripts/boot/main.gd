@@ -38,6 +38,7 @@ var _debug_stage := ""
 var _debug_say := ""
 var _debug_flow := false
 var _stop_at_choice := false
+var _auto_walk := 0
 
 
 func _ready() -> void:
@@ -57,6 +58,10 @@ func _ready() -> void:
 			_debug_flow = true
 		elif a == "--stop-choice":
 			_stop_at_choice = true
+		elif a == "--autowalk":
+			_auto_walk = 1
+		elif a == "--autowalk=back":
+			_auto_walk = -1
 
 	_build_ui()
 	cam = CameraRig.new()
@@ -85,6 +90,7 @@ func _build_ui() -> void:
 	dialogue = DialogueUI.new()
 	dialogue.name = "Dialogue"
 	add_child(dialogue)
+	dialogue.line_started.connect(_on_dialogue_line)
 
 	ui_world = CanvasLayer.new()
 	ui_world.name = "WorldUI"
@@ -329,6 +335,7 @@ func _play_dialogue(scene_id: String) -> void:
 		return
 	dialogue.play_scene(scene_id)
 	await dialogue.finished
+	_clear_dialogue_focus()
 
 
 # ---------------------------------------------------------------- 阶段 1：实验室通道
@@ -638,6 +645,8 @@ func _process(_delta: float) -> void:
 		else:
 			dialogue.advance()
 			_auto_advance -= 1
+	if _auto_walk != 0 and joystick != null:
+		joystick.value = Vector2(0.0, -1.0 if _auto_walk > 0 else 1.0)  # 调试：自动向前/向后走（截图走路姿态用）
 	_update_near_npc()
 	_check_triggers()
 	# 对话/过场期间隐藏摇杆（避免禁用状态下的圆环露在对话框上方）
@@ -662,6 +671,97 @@ func _input(event: InputEvent) -> void:
 			_on_restart_pressed()
 		elif event.keycode == KEY_E and not dialogue.active and not busy and not _near_npc.is_empty():
 			_on_interact_pressed()
+
+
+# ---------------------------------------------------------------- 对话表演：转头/注视/手势
+
+func _player_rig() -> CharacterRig:
+	if player != null and player.model is CharacterRig:
+		return player.model as CharacterRig
+	return null
+
+
+func _npc_rig(id: String) -> CharacterRig:
+	if stage_obj == null:
+		return null
+	for npc in stage_obj.npcs:
+		if str(npc.id) == id:
+			return npc.get("rig") as CharacterRig
+	return null
+
+
+func _nearest_npc_rig(max_dist := 6.0) -> CharacterRig:
+	if stage_obj == null or player == null:
+		return null
+	var best: CharacterRig = null
+	var bd := max_dist
+	for npc in stage_obj.npcs:
+		var d: float = player.position.distance_to(npc.pos)
+		if d < bd:
+			bd = d
+			best = npc.get("rig") as CharacterRig
+	return best
+
+
+func _all_rigs() -> Array:
+	var out: Array = []
+	var pr := _player_rig()
+	if pr != null:
+		out.append(pr)
+	if stage_obj != null:
+		for npc in stage_obj.npcs:
+			var r := npc.get("rig") as CharacterRig
+			if r != null:
+				out.append(r)
+	return out
+
+
+func _clear_dialogue_focus() -> void:
+	for r in _all_rigs():
+		r.clear_look()
+		r.talking = false
+
+
+## 每句台词开始时：说话人看向对方并做手势，其他在场角色转头看向说话人，玩家看向说话人
+func _on_dialogue_line(speaker: String) -> void:
+	if stage_obj == null:
+		return
+	var prig := _player_rig()
+	if speaker == "__choice__":
+		for r in _all_rigs():
+			r.talking = false
+		return
+	if speaker == "narration" or speaker == "":
+		_clear_dialogue_focus()
+		return
+	var srig := _npc_rig(speaker)
+	var is_player := speaker == "lin_zhou" or speaker == "xu_wen"
+	if is_player and prig != null:
+		var target := _nearest_npc_rig()
+		for r in _all_rigs():
+			r.clear_look()
+			r.talking = false
+		if target != null:
+			prig.set_look(target)
+		prig.talking = true
+		for npc in stage_obj.npcs:
+			var r2 := npc.get("rig") as CharacterRig
+			if r2 != null and player.position.distance_to(npc.pos) < 4.8:
+				r2.set_look(prig)
+	elif srig != null:
+		for r in _all_rigs():
+			r.clear_look()
+			r.talking = false
+		if prig != null:
+			prig.set_look(srig)
+		srig.set_look(prig)
+		srig.talking = true
+		for npc in stage_obj.npcs:
+			var r3 := npc.get("rig") as CharacterRig
+			if r3 != null and r3 != srig:
+				r3.set_look(srig)
+	else:
+		_clear_dialogue_focus()
 
 
 # ---------------------------------------------------------------- 调试 / 自动测试

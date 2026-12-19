@@ -5,6 +5,7 @@
 """
 import bpy
 import math
+from mathutils import Matrix
 import os
 import sys
 
@@ -153,11 +154,23 @@ C_SHOE = "#1c1c22"
 C_BROWN_SHOE = "#5a3c26"
 
 
-# ---------------------------------------------------------------- 人形角色
+# ---------------------------------------------------------------- 人形角色（分件 + 关节层级）
+
+# 关节枢轴（base 1.75m 坐标系，未按身高缩放）
+JOINT_HIPS = (0.0, 0.0, 0.90)
+JOINT_LEG_L = (-0.0975, 0.0, 0.90)
+JOINT_LEG_R = (0.0975, 0.0, 0.90)
+JOINT_ARM_L = (-0.215, 0.0, 1.42)
+JOINT_ARM_R = (0.215, 0.0, 1.42)
+JOINT_FORE_L = (-0.222, 0.0, 1.14)
+JOINT_FORE_R = (0.222, 0.0, 1.14)
+JOINT_HEAD = (0.0, 0.0, 1.47)
+
 
 def build_human(spec):
-    """按 base 1.75m 建模后按目标身高缩放。spec 见下方角色表。"""
-    parts = []
+    """按 base 1.75m 建模后按目标身高缩放。返回分组部件 dict：
+    hips / head / arm_l / arm_r / fore_l / fore_r / leg_l / leg_r"""
+    g = {k: [] for k in ("hips", "head", "arm_l", "arm_r", "fore_l", "fore_r", "leg_l", "leg_r")}
     skin = mat(C_SKIN, "skin")
     eye = mat(C_EYE, "eye")
 
@@ -169,107 +182,108 @@ def build_human(spec):
     shirt = mat(spec.get("shirt", C_WHITE))
 
     is_skirt = spec.get("skirt", False)
-    # 鞋
+    # 鞋 + 腿（左右各一组，挂在髋关节下）
     for sx in (-1, 1):
-        parts.append(box("shoe", (sx * 0.09, -0.035, 0.04), (0.105, 0.25, 0.08), shoe))
-    # 腿
-    for sx in (-1, 1):
+        leg = g["leg_l"] if sx < 0 else g["leg_r"]
+        leg.append(box("shoe", (sx * 0.09, -0.035, 0.04), (0.105, 0.25, 0.08), shoe))
         if is_skirt:
-            # 小腿（袜子/皮肤）与大腿（皮肤）
-            parts.append(frustum("calf", (sx * 0.095, 0.0, 0.27), (0.085, 0.09), (0.11, 0.115), 0.40, mat(spec.get("socks", C_BLACK))))
-            parts.append(frustum("thigh", (sx * 0.095, 0.0, 0.68), (0.115, 0.12), (0.14, 0.145), 0.46, skin))
+            leg.append(frustum("calf", (sx * 0.095, 0.0, 0.27), (0.085, 0.09), (0.11, 0.115), 0.40, mat(spec.get("socks", C_BLACK))))
+            leg.append(frustum("thigh", (sx * 0.095, 0.0, 0.68), (0.115, 0.12), (0.14, 0.145), 0.46, skin))
         else:
-            parts.append(frustum("calf", (sx * 0.095, 0.0, 0.27), (0.10, 0.105), (0.12, 0.125), 0.40, pants))
-            parts.append(frustum("thigh", (sx * 0.10, 0.0, 0.68), (0.125, 0.13), (0.15, 0.155), 0.44, pants))
-    # 裙
+            leg.append(frustum("calf", (sx * 0.095, 0.0, 0.27), (0.10, 0.105), (0.12, 0.125), 0.40, pants))
+            leg.append(frustum("thigh", (sx * 0.10, 0.0, 0.68), (0.125, 0.13), (0.15, 0.155), 0.44, pants))
+    # 裙 / 躯干 / 领口等 → hips
+    hips = g["hips"]
     if is_skirt:
-        parts.append(frustum("skirt", (0.0, 0.0, 0.84), (0.44, 0.36), (0.30, 0.20), 0.32, mat(spec.get("skirt_color", C_NAVY))))
-    # 躯干（外套/上衣）
-    parts.append(frustum("torso", (0.0, 0.0, 1.15), (0.30, 0.18), (0.37, 0.20), 0.58, jacket))
-    # 衬衫领/胸口
-    parts.append(box("collar", (0.0, -0.096, 1.405), (0.11, 0.03, 0.075), shirt))
+        hips.append(frustum("skirt", (0.0, 0.0, 0.84), (0.44, 0.36), (0.30, 0.20), 0.32, mat(spec.get("skirt_color", C_NAVY))))
+    hips.append(frustum("torso", (0.0, 0.0, 1.15), (0.30, 0.18), (0.37, 0.20), 0.58, jacket))
+    hips.append(box("collar", (0.0, -0.096, 1.405), (0.11, 0.03, 0.075), shirt))
     if spec.get("shirt_strip"):
-        parts.append(box("shirt_strip", (0.0, -0.097, 1.16), (0.085, 0.025, 0.44), shirt))
+        hips.append(box("shirt_strip", (0.0, -0.097, 1.16), (0.085, 0.025, 0.44), shirt))
     if spec.get("tie"):
-        parts.append(box("tie", (0.0, -0.102, 1.26), (0.045, 0.02, 0.26), mat(spec["tie"])))
+        hips.append(box("tie", (0.0, -0.102, 1.26), (0.045, 0.02, 0.26), mat(spec["tie"])))
     if spec.get("bow"):
         bc = mat(spec["bow"])
-        parts.append(box("bow_c", (0.0, -0.105, 1.385), (0.055, 0.03, 0.05), bc))
-        parts.append(box("bow_l", (-0.065, -0.102, 1.385), (0.075, 0.025, 0.055), bc))
-        parts.append(box("bow_r", (0.065, -0.102, 1.385), (0.075, 0.025, 0.055), bc))
+        hips.append(box("bow_c", (0.0, -0.105, 1.385), (0.055, 0.03, 0.05), bc))
+        hips.append(box("bow_l", (-0.065, -0.102, 1.385), (0.075, 0.025, 0.055), bc))
+        hips.append(box("bow_r", (0.065, -0.102, 1.385), (0.075, 0.025, 0.055), bc))
     if spec.get("apron"):
-        parts.append(box("apron", (0.0, -0.105, 0.93), (0.27, 0.02, 0.46), mat(spec["apron"])))
+        hips.append(box("apron", (0.0, -0.105, 0.93), (0.27, 0.02, 0.46), mat(spec["apron"])))
     if spec.get("labcoat"):
-        parts.append(frustum("coat_skirt", (0.0, 0.005, 0.72), (0.42, 0.28), (0.32, 0.20), 0.52, jacket))
+        hips.append(frustum("coat_skirt", (0.0, 0.005, 0.72), (0.42, 0.28), (0.32, 0.20), 0.52, jacket))
     if spec.get("jacket_hem"):
-        parts.append(frustum("hem", (0.0, 0.0, 0.90), (0.34, 0.21), (0.31, 0.19), 0.10, jacket_d))
+        hips.append(frustum("hem", (0.0, 0.0, 0.90), (0.34, 0.21), (0.31, 0.19), 0.10, jacket_d))
 
-    # 手臂
+    # 手臂：上臂挂肩关节，前臂+手挂肘关节
     for sx in (-1, 1):
-        parts.append(frustum("upper_arm", (sx * 0.215, 0.0, 1.28), (0.09, 0.10), (0.11, 0.115), 0.30, jacket))
-        parts.append(frustum("forearm", (sx * 0.225, 0.0, 1.00), (0.08, 0.09), (0.095, 0.10), 0.28, jacket))
-        parts.append(box("hand", (sx * 0.228, 0.0, 0.83), (0.075, 0.085, 0.10), skin))
-    # 脖子
-    parts.append(cone("neck", (0.0, 0.0, 1.455), 0.05, 0.05, 0.09, skin, verts=8))
-    # 头
-    parts.append(frustum("head", (0.0, 0.0, 1.60), (0.16, 0.17), (0.19, 0.20), 0.22, skin))
-    # 眼睛
+        arm = g["arm_l"] if sx < 0 else g["arm_r"]
+        fore = g["fore_l"] if sx < 0 else g["fore_r"]
+        arm.append(frustum("upper_arm", (sx * 0.215, 0.0, 1.28), (0.09, 0.10), (0.11, 0.115), 0.30, jacket))
+        fore.append(frustum("forearm", (sx * 0.225, 0.0, 1.00), (0.08, 0.09), (0.095, 0.10), 0.28, jacket))
+        fore.append(box("hand", (sx * 0.228, 0.0, 0.83), (0.075, 0.085, 0.10), skin))
+
+    # 脖子留在躯干，头（含发型/眼镜/眼睛）挂颈关节
+    hips.append(cone("neck", (0.0, 0.0, 1.455), 0.05, 0.05, 0.09, skin, verts=8))
+    hd = g["head"]
+    hd.append(frustum("head", (0.0, 0.0, 1.60), (0.16, 0.17), (0.19, 0.20), 0.22, skin))
     for sx in (-1, 1):
-        parts.append(box("eye", (sx * 0.042, -0.099, 1.60), (0.028, 0.012, 0.030), eye))
+        hd.append(box("eye", (sx * 0.042, -0.099, 1.60), (0.028, 0.012, 0.030), eye))
     if spec.get("glasses"):
         gc = mat(spec["glasses"])
         for sx in (-1, 1):
-            parts.append(box("g_lens", (sx * 0.048, -0.104, 1.60), (0.066, 0.012, 0.048), gc))
-        parts.append(box("g_bridge", (0.0, -0.104, 1.61), (0.03, 0.012, 0.012), gc))
+            hd.append(box("g_lens", (sx * 0.048, -0.104, 1.60), (0.066, 0.012, 0.048), gc))
+        hd.append(box("g_bridge", (0.0, -0.104, 1.61), (0.03, 0.012, 0.012), gc))
         for sx in (-1, 1):
-            parts.append(box("g_temple", (sx * 0.088, -0.04, 1.605), (0.01, 0.125, 0.012), gc))
+            hd.append(box("g_temple", (sx * 0.088, -0.04, 1.605), (0.01, 0.125, 0.012), gc))
 
-    # 发型
+    # 发型（全部跟头）
     style = spec.get("hair_style", "short")
-    parts.append(box("hair_top", (0.0, 0.005, 1.72), (0.205, 0.215, 0.065), hair))
-    parts.append(box("hair_bangs", (0.0, -0.098, 1.665), (0.195, 0.035, 0.075), hair))
-    parts.append(box("hair_back", (0.0, 0.10, 1.63), (0.20, 0.045, 0.13), hair))
+    hd.append(box("hair_top", (0.0, 0.005, 1.72), (0.205, 0.215, 0.065), hair))
+    hd.append(box("hair_bangs", (0.0, -0.098, 1.665), (0.195, 0.035, 0.075), hair))
+    hd.append(box("hair_back", (0.0, 0.10, 1.63), (0.20, 0.045, 0.13), hair))
     if style == "long":
-        parts.append(box("hair_long", (0.0, 0.12, 1.38), (0.22, 0.055, 0.52), hair))
+        hd.append(box("hair_long", (0.0, 0.12, 1.38), (0.22, 0.055, 0.52), hair))
         for sx in (-1, 1):
-            parts.append(box("hair_side", (sx * 0.105, -0.03, 1.50), (0.045, 0.06, 0.36), hair))
+            hd.append(box("hair_side", (sx * 0.105, -0.03, 1.50), (0.045, 0.06, 0.36), hair))
     elif style == "twintails":
         for sx in (-1, 1):
-            parts.append(frustum("tail", (sx * 0.17, 0.03, 1.52), (0.075, 0.075), (0.05, 0.05), 0.28, hair, rot=(0, sx * 18, 0)))
-            parts.append(box("ribbon", (sx * 0.125, 0.0, 1.675), (0.05, 0.05, 0.06), mat(spec.get("ribbon", C_ORANGE))))
+            hd.append(frustum("tail", (sx * 0.17, 0.03, 1.52), (0.075, 0.075), (0.05, 0.05), 0.28, hair, rot=(0, sx * 18, 0)))
+            hd.append(box("ribbon", (sx * 0.125, 0.0, 1.675), (0.05, 0.05, 0.06), mat(spec.get("ribbon", C_ORANGE))))
     elif style == "bun":
-        parts.append(sphere("bun", (0.0, 0.075, 1.745), 0.075, hair, segments=8, rings=5))
+        hd.append(sphere("bun", (0.0, 0.075, 1.745), 0.075, hair, segments=8, rings=5))
     elif style == "messy":
-        parts.append(box("tuft1", (-0.07, 0.0, 1.765), (0.07, 0.14, 0.05), hair, ))
-        parts.append(box("tuft2", (0.06, 0.02, 1.77), (0.08, 0.13, 0.05), hair))
-        parts.append(box("tuft3", (0.0, 0.08, 1.76), (0.12, 0.07, 0.05), hair))
+        hd.append(box("tuft1", (-0.07, 0.0, 1.765), (0.07, 0.14, 0.05), hair))
+        hd.append(box("tuft2", (0.06, 0.02, 1.77), (0.08, 0.13, 0.05), hair))
+        hd.append(box("tuft3", (0.0, 0.08, 1.76), (0.12, 0.07, 0.05), hair))
     elif style == "sidepart":
-        parts.append(box("part", (-0.04, -0.02, 1.755), (0.13, 0.17, 0.035), hair))
+        hd.append(box("part", (-0.04, -0.02, 1.755), (0.13, 0.17, 0.035), hair))
 
     # 配饰
     if spec.get("backpack"):
         bp = mat(spec["backpack"])
-        parts.append(box("backpack", (0.0, 0.175, 1.17), (0.27, 0.12, 0.36), bp))
+        hips.append(box("backpack", (0.0, 0.175, 1.17), (0.27, 0.12, 0.36), bp))
         for sx in (-1, 1):
-            parts.append(box("strap", (sx * 0.105, -0.105, 1.28), (0.032, 0.022, 0.30), bp))
+            hips.append(box("strap", (sx * 0.105, -0.105, 1.28), (0.032, 0.022, 0.30), bp))
     if spec.get("book"):
-        parts.append(box("book", (0.245, -0.055, 0.93), (0.05, 0.16, 0.22), mat(spec["book"])))
+        # 教案本拿在右手（挂右肘关节）
+        g["fore_r"].append(box("book", (0.245, -0.055, 0.93), (0.05, 0.16, 0.22), mat(spec["book"])))
     if spec.get("badge"):
-        parts.append(box("badge", (0.105, -0.103, 1.30), (0.06, 0.022, 0.08), mat(spec["badge"])))
+        hips.append(box("badge", (0.105, -0.103, 1.30), (0.06, 0.022, 0.08), mat(spec["badge"])))
 
-    # 缩放至目标身高
+    # 缩放至目标身高：先缩放位置与尺寸，再应用缩放
     scale = spec["height"] / 1.755
-    # 用空物体法：直接对所有部件应用缩放
-    for o in parts:
-        o.location = (o.location.x * scale, o.location.y * scale, o.location.z * scale)
-        o.scale = (o.scale.x * scale, o.scale.y * scale, o.scale.z * scale)
-    # 应用缩放后再 join
+    all_parts = []
+    for key in g:
+        for o in g[key]:
+            o.location = (o.location.x * scale, o.location.y * scale, o.location.z * scale)
+            o.scale = (o.scale.x * scale, o.scale.y * scale, o.scale.z * scale)
+            all_parts.append(o)
     bpy.ops.object.select_all(action="DESELECT")
-    for o in parts:
+    for o in all_parts:
         o.select_set(True)
-    bpy.context.view_layer.objects.active = parts[0]
+    bpy.context.view_layer.objects.active = all_parts[0]
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    return parts
+    return g, scale
 
 
 CHARACTERS = [
@@ -278,7 +292,7 @@ CHARACTERS = [
     dict(id="gu_qinglan", name="顾清岚", height=1.72, jacket=C_NAVY, pants=C_BLACK, skirt=True, skirt_color=C_NAVY_D,
          hair=C_HAIR, hair_style="long", bow=C_WINE, socks=C_BLACK),
     dict(id="xia_zhi", name="夏栀", height=1.58, jacket=C_NAVY, pants=C_BLACK, skirt=True, skirt_color=C_NAVY,
-         hair=C_CHESTNUT, hair_style="twintails", ribbon=C_ORANGE, bow=C_ORANGE, socks=C_WHITE,
+         hair=C_HAIR_BROWN, hair_style="twintails", ribbon=C_ORANGE, bow=C_ORANGE, socks=C_WHITE,
          shirt_strip=True, shoe="#e8e6e0"),
     dict(id="zhong_huaiyuan", name="钟怀远", height=1.68, jacket=C_WHITE, pants="#2a2d33", hair=C_HAIR_GRAY,
          hair_style="messy", glasses="#2a2a2e", labcoat=True, shirt_strip=True, shirt="#22304a",
@@ -301,10 +315,66 @@ CHARACTERS = [
 ]
 
 
+def export_rig(groups, scale, name, path):
+    """把分组部件挂到关节空物体层级下导出 GLB：Hips → [torso 部件, Head, ArmL→ForeL, ArmR→ForeR, LegL, LegR]"""
+    def mk_empty(nm, parent, local):
+        e = bpy.data.objects.new(nm, None)
+        e.empty_display_size = 0.04
+        bpy.context.collection.objects.link(e)
+        if parent is not None:
+            e.parent = parent
+            e.matrix_parent_inverse = Matrix.Identity(4)
+        e.location = local
+        return e
+
+    def sp(p):
+        return (p[0] * scale, p[1] * scale, p[2] * scale)
+
+    hips_p = sp(JOINT_HIPS)
+    hips = mk_empty("Hips", None, hips_p)
+    joints = {
+        "hips": (hips, hips_p),
+        "leg_l": (mk_empty("LegL", hips, sp((JOINT_LEG_L[0], 0.0, JOINT_LEG_L[2] - JOINT_HIPS[2]))), sp(JOINT_LEG_L)),
+        "leg_r": (mk_empty("LegR", hips, sp((JOINT_LEG_R[0], 0.0, JOINT_LEG_R[2] - JOINT_HIPS[2]))), sp(JOINT_LEG_R)),
+        "head": (mk_empty("Head", hips, sp((0.0, 0.0, JOINT_HEAD[2] - JOINT_HIPS[2]))), sp(JOINT_HEAD)),
+    }
+    arm_l, arm_lp = mk_empty("ArmL", hips, sp((JOINT_ARM_L[0], 0.0, JOINT_ARM_L[2] - JOINT_HIPS[2]))), sp(JOINT_ARM_L)
+    arm_r, arm_rp = mk_empty("ArmR", hips, sp((JOINT_ARM_R[0], 0.0, JOINT_ARM_R[2] - JOINT_HIPS[2]))), sp(JOINT_ARM_R)
+    joints["arm_l"] = (arm_l, arm_lp)
+    joints["arm_r"] = (arm_r, arm_rp)
+    joints["fore_l"] = (mk_empty("ForeL", arm_l, sp((JOINT_FORE_L[0] - JOINT_ARM_L[0], 0.0, JOINT_FORE_L[2] - JOINT_ARM_L[2]))), sp(JOINT_FORE_L))
+    joints["fore_r"] = (mk_empty("ForeR", arm_r, sp((JOINT_FORE_R[0] - JOINT_ARM_R[0], 0.0, JOINT_FORE_R[2] - JOINT_ARM_R[2]))), sp(JOINT_FORE_R))
+
+    all_objs = [j[0] for j in joints.values()]
+    tris = 0
+    for key, parts in groups.items():
+        empty, jp = joints[key]
+        for o in parts:
+            o.parent = empty
+            o.matrix_parent_inverse = Matrix.Identity(4)
+            o.location = (o.location.x - jp[0], o.location.y - jp[1], o.location.z - jp[2])
+            all_objs.append(o)
+            tris += sum(len(p.vertices) - 2 for p in o.data.polygons)
+
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in all_objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = hips
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True)
+    print(f"RIG {name}: tris={tris} nodes={len(all_objs)} -> {path}")
+    return tris
+
+
+def reset_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    _MATS.clear()
+
+
 def build_character(spec):
-    parts = build_human(spec)
+    reset_scene()
+    groups, scale = build_human(spec)
     path = os.path.join(OUT_CHAR, spec["id"] + ".glb")
-    return join_export(parts, spec["id"], path)
+    return export_rig(groups, scale, spec["id"], path)
 
 
 # ---------------------------------------------------------------- 怪物
@@ -463,12 +533,12 @@ def build_reflection():
 
 
 def main():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
     total = 0
     for spec in CHARACTERS:
         total += build_character(spec)
     for fn in (build_mirror_shard, build_shadow_hand, build_watcher_eye, build_cracked_mask,
                build_shard_guardian, build_reflection):
+        reset_scene()
         total += fn()
     print(f"ALL DONE total_tris={total}")
 
