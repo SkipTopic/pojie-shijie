@@ -18,6 +18,9 @@
 - [地图场景（一个地图一个场景）](#地图场景一个地图一个场景)
 - [技术要点](#技术要点)
 - [文档](#文档)
+- [技术细节](#技术细节)
+- [注意事项与已知限制](#注意事项与已知限制)
+- [AI 开发与模型测试说明](#ai-开发与模型测试说明)
 - [素材与许可](#素材与许可)
 - [开发说明](#开发说明)
 
@@ -205,6 +208,86 @@ python tools/validate.py
 - **地图烘焙**：`tools/bake_maps.gd` 把舞台脚本搭出的静态节点树打包为 `scenes/maps/*.tscn`；`StageBase.baked` 为真时脚本跳过搭建、只绑定运行期引用与生成动态对象。
 - **数据驱动**：角色/怪物/对白全部在 `data/*.json`，`tools/validate.py` 做语法、资源导入、冒烟、数据引用、包体统计五步校验。
 - **移动端**：虚拟摇杆 + 圆形动作按钮（原始触摸兜底，支持左手摇杆 + 右手按钮同时操作）；横屏 `userLandscape`；16:9 居中黑边。
+
+---
+
+## 技术细节
+
+### 1. 场景与地图：静态烘焙 + 运行期绑定
+
+- 每个地图是 `scenes/maps/*.tscn` 一个独立场景，根节点挂 `scripts/stages/<name>_stage.gd`（继承 `StageBase`）。
+- `StageBase` 的 `spawn_point / walk_bounds / obstacles / player_model / bgm / cam_offset / cam_look_offset / cam_anchor` 都是 `@export`，随 `.tscn` 保存；另有两个字段：
+  - `baked`：场景为 `true` 时，舞台脚本 `_ready()` 直接 `bind_baked()` 并返回，不再用代码搭几何；
+  - `bake_skip_runtime`：烘焙工具专用，`true` 时只搭静态几何/灯光/材质，跳过 `_setup_runtime()`。
+- **静态**（几何、材质、灯光、Label3D、碰撞矩形、机位锚点）由脚本的搭建代码在烘焙时生成并保存进 `.tscn`；**动态**（可对话 NPC、坐姿/走动同学、头顶星标、游走研究员、战斗控制器、道具显隐、材质呼吸/闪烁动画）在运行时由 `_setup_runtime()` 生成，或在 `bind_baked()` 里按节点名重新取引用（`CamAnchor / ClubDoorPivot / DoorLight / DoorOmni / MirrorSurface / DeviceLight / WeaponProp / FloatShard_* / MainScreen / BlinkLamp_* / AlarmLamp_* / BathMirror`）。
+- 烘焙流程（`tools/bake_maps.gd`）：实例化舞台脚本（`bake_skip_runtime=true`，必要时预设 `mode="morning"` / `deep=false|true`）→ 加入场景树触发 `_ready` 搭建 → 置 `baked=true` → 递归设置 `owner` → `PackedScene.pack()` → `ResourceSaver.save("res://scenes/maps/<key>.tscn")`。
+- `main.gd` 用 `_load_map(key)` 从 `MAP_SCENES` 表加载对应 `.tscn` 并 `as XxxStage` 强转；`spawn_point / mode / phase` 等可在 `add_child` 之前按剧情覆盖。
+- **改地图的两种方式**：① 直接在 Godot 编辑器里打开 `scenes/maps/*.tscn` 改节点；② 改舞台脚本里的搭建代码后重新运行 `tools/bake_maps.gd` 覆盖生成（注意后者会覆盖编辑器里的手工修改）。
+
+### 2. 实时动作战斗（`scripts/systems/action_combat.gd` + `ui/action_hud.gd`）
+
+- 玩家用 `PlayerController`（摇杆/WASD）移动；出刀/震刀期间 `locked=true` 锁定移动；攻击前自动面向 2.4m 内最近敌人。
+- **挥刀**：冷却 0.44s，动作 0.34s（抬臂 → 斜劈 → 收势，由 `CharacterRig.play_attack(0, dur)` 覆盖右臂/髋部姿态）；第 0.10s 结算一次命中：以角色朝向 `(sin yaw, 0, cos yaw)` 为中线，**扇形范围半径 1.75m、半角 68°**，对范围内全部存活镜屑造成 20 伤害（`stagger` 硬直状态 ×1.5 = 30）并沿方向击退 0.42m；附带 `SurfaceTool` 生成的扇形刀光网格（直观显示范围）。
+- **震刀**：冷却 0.80s，按下后 0.42s 弹反窗口（`_parry_t`），姿态为双臂前架；窗口内若有镜屑的扑击命中判定落在玩家 → 弹反成功：该镜屑进入 `stagger` 1.45s、受 24 点反击伤害、金色震屏 + toast「震刀成功！」；否则照常受伤（10 伤害、红屏、震屏、击退 0.5m）。
+- **镜屑 AI 状态机**：`chase`（1.45m/s 追击，进入 1.35m 且冷却结束）→ `telegraph`（0.62s：脚下红圈收拢 + 头顶 `!` + 身体膨胀抖动 + 滴答音）→ `strike`（向前冲 0.20s，结算一次命中判定，射程 1.8m）→ `recover`（0.42s）→ `chase`（冷却 1.15s）；被震刀 → `stagger` → `chase`。HP 40，头顶血条，死亡碎成光点并播放碎裂音效。
+- 玩家 HP 100；归零 → 黑屏文字「……被镜屑扑倒了。」「再来一次。」→ HP 回满、重来当前教学步骤（`restart_step()`）。
+- **教学 4 步**：0 移动（累计 2m）→ 1 挥刀（1 只镜屑）→ 2 震刀（2 只，至少弹反 1 次；若都被打死还没弹反会补 1 只）→ 3 清场（追加 2 只，全部清空）→ 4 完成发射 `tutorial_finished`。
+- `auto=true`（`--flow` / `--auto-combat`）：自动走位、等蓄力末段（`telegraph` 且 `t < 0.26`）再按震刀、硬直/冷却结束后挥刀——仅用于开发侧自动回归。
+- 数值集中在 `action_combat.gd` 顶部常量，便于调手感。
+
+### 3. 角色与程序化动画（`scripts/systems/character_rig.gd`）
+
+- 角色 GLB 为**分件关节层级**（`Hips → Head / ArmL→ForeL / ArmR→ForeR / LegL / LegR`），无骨骼蒙皮；`CharacterRig` 每帧直接旋转关节：
+  - 走路：双腿前后摆、双臂反相摆 + 屈肘、髋部起伏与侧摆；
+  - 待机：呼吸起伏 + 5 种随机小动作（张望 / 整理袖口 / 换重心 / 抬头 / 挠头）；
+  - 对话：身体与头转向说话对象（`set_look`）、说话手势、倾听点头；
+  - 坐姿：`sitting=true`（降髋、屈腿、手放桌面），用于教室同学；
+  - 挥刀/震刀：`play_attack(kind, dur)` 在基础姿态之后覆盖右臂/左臂/前臂/髋部旋转，结束后自动恢复。
+- 朝向约定：`rotation.y = atan2(dir.x, dir.z)`，**`rotation.y = 0` 面向 +Z（南 / 镜头方向）**；面向北（屏幕上方）用 `(0, 180, 0)`；`ActionCombat._forward(yaw) = (sin yaw, 0, cos yaw)`。
+- 游走群演 `WandererNpc`：在 `Rect2` 区域内随机选点慢走/停顿，避让障碍、玩家、其他游走者与 `avoid` 列表中的静止 NPC。
+
+### 4. 相机与画面
+
+- `CameraRig`（`Camera3D`，FOV 42）：俯角约 61.5° 的上帝俯视；`offset / look_offset` 可由场景覆盖（x 必须为 0，否则画面倾斜）；`cam_anchor` 非空时固定区域机位（整间教室 / 大厅一屏可见），否则跟随玩家。
+- 1280×720 窗口、`stretch/mode=canvas_items`、`stretch/aspect="keep"`（16:9 居中 + 左右黑边）、`handheld/orientation=4`（Sensor Landscape，整型枚举）、`gl_compatibility`（OpenGL ES 3.0）、`import_etc2_astc=true`。
+- 低模风格：`BoxMesh` / `PlaneMesh` / `CylinderMesh` 纯色或自发光材质；教室课桌椅 30 套用 `SurfaceTool` 顶点色合并成单个 `DesksMesh` 减少 draw call；不设天花板/悬空灯带（俯视会挡镜头）。
+
+### 5. 对白、数据与校验
+
+- 对白在 `data/dialogues/chapter*.json`：`{scenes:[{id,name,bg,lines:[{speaker,text,emote,think} | {choice:[{text,reply,effect:{flag}}]}]}]}`；`speaker` 必须在 `characters.json` 或 `monsters.json` 中，`narration` 为旁白。
+- `DialogueDB` 启动时合并角色表 + 怪物表 + 对白场景；`DialogueUI` 负责打字机（42 cps）、点击/按键推进、选项与 `line_started` 信号（驱动注视/手势）。
+- `GameState`（autoload）：`flags`、`objective`（信号驱动 HUD）、`talk_count`（重复对话档案）。
+- `tools/validate.py` 五步校验：① `--headless --import` 资源导入；② 全部 `.gd` `--check-only` 语法检查；③ 主场景 headless 冒烟 60 帧；④ `data/**/*.json` 解析 + 角色模型路径 + 对白说话人引用；⑤ `assets/ + build/` 包体统计（硬上限 1GB）。
+
+### 6. 移动端输入与打包
+
+- 虚拟摇杆（`TouchJoystick`）用原始 `InputEventScreenTouch/Drag`，支持左手摇杆 + 右手按钮同时操作；Godot 只把第一根手指模拟为鼠标，因此「对话」「挥刀」「震刀」按钮都额外做了原始触摸兜底（`_input` 里按圆形/矩形判定）。
+- Android 导出：`export_presets.cfg`（arm64-v8a only、`export_filter=all_resources`、排除 `tests/ docs/ generated-images/ tools/`、`version 0.7(7)`）；需要 JDK 17、Android SDK（build-tools 35.0.0 / android-35）与 debug keystore；导出后可用 `aapt2 dump badging` / `xmltree`、`apksigner verify`、`zipalign -c -P 16 4` 校验。
+
+---
+
+## 注意事项与已知限制
+
+1. **未在真机上实测**：本项目在无 GPU、无安卓设备的云桌面 VM 上开发，靠真实窗口截图 + 主线自动回归（`--flow`）+ APK 静态校验把关；真机上的触控手感（尤其左手摇杆 + 右手「挥刀/震刀」同时操作）与性能表现请以实测为准。
+2. **APK 为 debug 签名**：仅供试玩安装，不能上架；系统可能提示「未知来源」；**仅 arm64-v8a**。
+3. **Godot 版本**：工程按 Godot 4.7.x（GDScript）编写，使用 4.7.2-stable 导出；更低版本可能不兼容。
+4. **第二章未制作**：标题「第二章 · 正式生活」只有待续画面；镜中大厅右屏「区域出击 · 外围区域 · 待开放（第二章开放）」为占位。
+5. **旧第二天/第三天已归档未接入主线**：`chapter_day2.json` / `chapter_day3.json`（旧回合制裂隙 / 倒影 Boss）、`battle_system.gd` / `battle_ui.gd` / `battle.json`、`rift_outer.tscn` / `rift_deep.tscn` 保留在仓库但不在主线流程内；旧教室选项目前只写 `flags`，不影响数值与结局。
+6. **动作战斗为简化版**：只有「挥刀」「震刀」两种动作与「镜屑」一种敌人；无闪避/技能/连段/锁定；武器以扇形刀光与特效表现，没有挂在手上的武器模型；角色为程序化关节动画（无骨骼蒙皮）。
+7. **修改地图注意**：直接改 `scenes/maps/*.tscn` 可保留手工修改；若改舞台脚本的搭建代码，需重新运行 `tools/bake_maps.gd` 烘焙（会覆盖 `.tscn` 的旧内容）。运行期对象（NPC/星标/战斗控制器）不在场景里，属于正常设计。
+8. **无存档 / 无设置菜单**：退出即从头开始；章节选择 4 个入口都从该章节起点开始。
+9. **资源路径与忽略项**：`.godot/`（缓存）、`.workbuddy-ai/`（开发记忆）、`tools/_downloads/`（下载缓存）与旧版本 APK 未入库；仓库内 `build/android/pojie_shijie_v0.7.apk` 为随仓库提供的最新试玩包。
+10. **非商业个人作品**：素材许可（CC0 / OFL / MIT）见 [`CREDITS.md`](CREDITS.md)；玩法结构参考了「白天日常 + 夜晚异世界 / 弱点追击」类型，但角色、名称、剧情与美术均为原创，与任何商业作品无关。
+
+---
+
+## AI 开发与模型测试说明
+
+- **本项目从立项（2026-12-18）到 v0.7（2026-12-19）全程由 AI 编程助手完成开发**：作者口述需求、给反馈与验收，AI 负责写设计文档、场景/系统/战斗代码、对白数据、截图与 APK 打包、文档与提交。仓库里的 `docs/handoff/step1–step12`、`docs/meetings/` 与 git 提交历史记录了完整过程。
+- 本项目同时是一次**「AI 模型开发游戏」的对比测试**：
+  - **v0.1 – v0.4（2026-12-18 晚 – 12-19 15:40）**：测试 **GLM-5.3-Flash** 开发游戏——完成移动版从零到三天剧情、上帝俯视镜头、角色关节动画、户型图重建的家、教室场景、章节选择与教室引导（五角星/档案/重复对话确认框）等。
+  - **v0.5 – v0.7（2026-12-19 17:30 – 21:40）**：测试 **DeepSeek 4.1 Flash（1214）** 开发游戏——按作者口述做「第一章 · 镜之门」全量重写（实时动作战斗教学：挥刀/震刀/扇形范围判定 + 镜中大厅/博士/队长）、从 git 历史恢复旧序章与上学剧情、合并为一条主线、把全部地图拆成 11 个独立 `.tscn` 场景（烘焙/绑定机制）、以及 README 与 GitHub 仓库发布。
+- 说明：以上仅为开发过程记录，模型版本名以作者提供为准（"GLM-5.3-Flash"、"DeepSeek 4.1 Flash 1214"）。
 
 ---
 
