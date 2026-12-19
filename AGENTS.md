@@ -37,7 +37,7 @@
 ## Android 导出（2026-12-19 已打通）
 - 工具链：`D:/Android/jdk17`（JDK 17）、`D:/Android/sdk`（platform-tools 37.0.3 / build-tools 35.0.0 / platforms/android-35）、`C:/Users/admin/.android/debug.keystore`（alias `androiddebugkey`，口令 `android`）；Godot 编辑器设置 `export/android/{java_sdk_path,android_sdk_path,debug_keystore,debug_keystore_user}` 已配好。
 - 预设：根目录 `export_presets.cfg`（Android，arm64-v8a only，排除 `tests/ docs/ generated-images/ tools/`）；`project.godot` 必须保留 `textures/vram_compression/import_etc2_astc=true`（否则 Android 导出报错）、`window/handheld/orientation=4`（整型枚举，4=Sensor Landscape；写字符串会静默回落为 0 固定横屏）、`window/stretch/aspect="keep"`（16:9 居中 + 左右黑边）。
-- 导出：`"$GODOT" --headless --path "C:/Users/admin/Desktop/破裂的世界" --export-debug "Android" "C:/Users/admin/Desktop/破裂的世界/build/android/pojie_shijie_v0.1.apk"`（日志里 `adb.exe kill-server` 的报错是无设备时的无害噪声）。
+- 导出：`"$GODOT" --headless --path "C:/Users/admin/Desktop/破裂的世界" --export-debug "Android" "C:/Users/admin/Desktop/破裂的世界/build/android/pojie_shijie_v0.3.apk"`（日志里 `adb.exe kill-server` 的报错是无设备时的无害噪声）。
 - 校验：`aapt2 dump badging`（包名/架构/图标）、`aapt2 dump xmltree --file AndroidManifest.xml`（screenOrientation=11=userLandscape）、`apksigner.bat verify`（需 `JAVA_HOME=D:/Android/jdk17`）、`zipalign -c -P 16 4`。
 - 自动通关回归：`"$GODOT" --path . --rendering-method gl_compatibility --rendering-driver opengl3_angle -- --flow` → 应输出 `FLOW_OK stage=end elapsed=...`。
 - 触屏要点：摇杆走原始 `InputEventScreenTouch/Drag`；Godot 只把第一根手指模拟为鼠标，所以「对话」按钮在 `main._input` 里另有原始触摸兜底；`emulate_mouse_from_touch` 保持默认开启。
@@ -50,6 +50,13 @@
 - 回归：`--flow` 覆盖三天全流程（约 3.5 分钟）→ 期望 `FLOW_OK stage=end`；`--battle=rift_1|rift_2|boss` 可单场调试。
 - 交接：每完成一步在 `docs/handoff/` 写一份 `YYYY-MM-DD-stepN-*.md` 并更新本文件进度与根目录 `交接文档.md`。
 
-## 当前进度（2026-12-19）
-- 移动版 v0.2 已交付：上帝俯视镜头 + 角色关节动画 + 三天完整剧情（序章/第一天/第一章「镜界初探」/第二章「倒影」）+ 镜界裂隙/深层 + 3 场回合制战斗 + 第一幕结局；APK 在 `build/android/pojie_shijie_v0.2.apk`（35.9MB，v0.2(2)），验收说明见 `README-手机版验收.md`，交接见 `交接文档.md` 与 `docs/handoff/`。
-- 下一步：作者真机验收 v0.2 反馈；之后按需做第三幕（chapter3.json + 标记接入警觉度/精力/成绩/好感度与多结局）。
+## 移动版 v0.3 约定（2026-12-19 15:05）
+- 群演：`StageBase.add_wanderer(id, model_id, pos, bounds, speed)` → `WandererNpc`（在 `Rect2` 内随机慢走、避让玩家/其他游走者；不在 `npcs` 里 → 无「对话」按钮；`main._setup_player` 把每个游走者注册进 `player.dynamic_blockers` 做圆形碰撞）；`StageBase.add_decor_npc(id, model_id, pos, yaw, sitting)` → 纯装饰/坐姿群演（无碰撞、不可对话）。
+- 家：`HomeStage` 按 `docs/design/2026-12-19-户型图与教室参考.md` 的平面坐标搭建（两室一厅一厨一卫一阳台）；第一天 `_build_home("morning", BED_WAKE_POS)` + `_set_player_lying(true)` → 对话 → `_stand_up_from_bed()`；各天出生点用 `BED_SIDE_POINT / LIVING_POINT / MIRROR_FRONT_POINT`；夜晚浴室镜演出用 `_goto_mirror_view()`。
+- 教室：`ClassroomStage`（`STAGE_SCHOOL` 现在指教室；`SchoolStage` 已弃用）；`cam_anchor` 固定区域机位（`cam_offset=(0,12.8,6.1)`、`cam_look_offset=(0,0.7,-0.5)`、锚点 `(0,0,0.25)`）；课桌椅用 `SurfaceTool` 顶点色合并为 `DesksMesh`；坐姿同学用 `add_decor_npc(..., 180.0, true)`；`SEAT_POINT/FRONT_POINT/DOOR_POINT`。
+- 第一天学校流程：`_goto_school(1)` 出生 `DOOR_POINT` → 黑屏就位 `FRONT_POINT` → 标题卡 → 自动播 `class_intro`（转学生自我介绍，选项 `intro_plain/intro_joke`）→ `_goto_class_seat()` 到 `SEAT_POINT` → 与夏栀/顾清岚/陈立对话 → 走到 `ClassroomStage.DOOR_POINT` 离校。离校判定统一用 `ClassroomStage.DOOR_POINT`（不再用 `stage_obj.door_pos`）。
+- 镜头注意：`cam_offset / cam_look_offset` 的 x 必须为 0（否则画面倾斜）；需要整间房入画且玩家会走到边缘时，用 `StageBase.cam_anchor`。
+
+## 当前进度（2026-12-19 15:05）
+- 移动版 v0.3 已交付：序章通道游走科学家群演（不可对话 + 碰撞）+ 按真实户型图重建的家（两室一厅一厨一卫一阳台）+ 第一天床上醒来 + 教室场景（6×5 课桌椅全部建模、坐姿同学、黑板讲台）+ 家→教室直达与转学生自我介绍；APK 在 `build/android/pojie_shijie_v0.3.apk`（35.9MB，v0.3(3)），验收说明见 `README-手机版验收.md`，交接见 `交接文档.md` 与 `docs/handoff/2026-12-19-step6..8-*.md`。
+- 下一步：作者真机验收 v0.3 反馈；之后按需做第三幕（chapter3.json + 标记接入警觉度/精力/成绩/好感度与多结局）。

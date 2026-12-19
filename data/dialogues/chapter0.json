@@ -137,63 +137,93 @@
       ]
     },
     {
-      "id": "school_xiazhi",
-      "name": "学校 · 夏栀",
-      "bg": "school",
+      "id": "class_intro",
+      "name": "教室 · 新同学",
+      "bg": "classroom",
       "lines": [
-        { "speaker": "narration", "text": "新学校的教学楼比原来那所旧得多。林昼正对着教室门牌发呆，背后忽然冒出个声音。" },
-        { "speaker": "xia_zhi", "text": "你就是新来的林昼吧？我叫夏栀，隔壁班的！", "emote": "smile" },
-        { "speaker": "lin_zhou", "text": "……你怎么知道我的名字？", "emote": "surprised" },
-        { "speaker": "xia_zhi", "text": "全年级就你一个新面孔，早上又在办公室门口站了半天，想不知道都难。", "emote": "smile" },
+        { "speaker": "narration", "text": "门在身后合上。早读铃还没响，教室里几十双眼睛齐刷刷转了过来。" },
+        { "speaker": "chen_li", "text": "安静。早读开始之前——给大家介绍一位新同学。", "emote": "normal" },
+        { "speaker": "narration", "text": "陈立用三角尺敲了敲讲台，粉笔灰簌簌落下来。" },
+        { "speaker": "chen_li", "text": "林昼，这学期转来我们高二（2）班。以后大家多照应。", "emote": "normal" },
+        { "speaker": "narration", "text": "他侧过身，把讲台让出一半，下巴朝林昼抬了抬。" },
+        { "speaker": "chen_li", "text": "来，站上来，跟大家做个自我介绍。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……自我介绍。昨晚明明在被窝里演练过三遍的。", "think": true },
+        { "choice": [
+            { "text": "简单直接：「我叫林昼，请多关照」", "reply": "「我叫林昼。昼是白昼的昼。」他顿了顿，「以后请多关照。」", "effect": { "flag": "intro_plain" } },
+            { "text": "稍微放松一点：「白昼的昼」", "reply": "「我叫林昼，白昼的昼。」他指了指窗外，「就是白天那个昼。」教室里响起几声轻笑。", "effect": { "flag": "intro_joke" } }
+        ] },
+        { "speaker": "narration", "text": "教室里静了一瞬，随即响起稀稀拉拉的掌声，还有几声压不住的笑。" },
+        { "speaker": "xia_zhi", "text": "白昼的昼！我记住了！", "emote": "smile" },
+        { "speaker": "narration", "text": "第二排靠东侧过道的女生举着手挥了挥，笑得眼睛都弯了。" },
+        { "speaker": "chen_li", "text": "好了。林昼，你的座位在靠窗第三排，课本在桌斗里。坐下吧。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……谢谢老师。", "emote": "normal" },
+        { "speaker": "narration", "text": "他走下讲台，穿过一排排课桌。窗外的梧桐叶被风翻了个面，亮晃晃的。" },
+        { "speaker": "lin_zhou", "text": "新的学校，新的班级。这一次……应该能安安稳稳地过完吧。", "think": true }
+      ]
+    },
+    {
+      "id": "school_xiazhi",
+      "name": "教室 · 夏栀",
+      "bg": "classroom",
+      "lines": [
+        { "speaker": "narration", "text": "过道边，刚才第一个鼓掌的女生正背着手等他，马尾上别着一枚草莓发夹。" },
+        { "speaker": "xia_zhi", "text": "林昼！白昼的昼，对吧？我叫夏栀，就坐你斜后方的过道边。", "emote": "smile" },
+        { "speaker": "lin_zhou", "text": "……你怎么连我的名字都记住了？", "emote": "surprised" },
+        { "speaker": "xia_zhi", "text": "转学生哎！全年级就你一个新面孔，早读前又在讲台上站了半天，想不记住都难。", "emote": "smile" },
         { "speaker": "lin_zhou", "text": "……我表现得有那么明显吗。", "think": true },
-        { "speaker": "xia_zhi", "text": "高二（2）班在三楼左拐。小卖部在食堂后面，第二节课下课去人最少。", "emote": "smile" },
-        { "speaker": "xia_zhi", "text": "还有还有，旧校舍晚上别去，听说里面有怪声哦。", "emote": "smile" },
+        { "speaker": "xia_zhi", "text": "小卖部在食堂后面，第二节课下课去人最少。还有，陈老师的数学课千万别打瞌睡，他粉笔头扔得可准了。", "emote": "smile" },
+        { "speaker": "xia_zhi", "text": "对了对了，放学别往旧校舍那边走，听说里面有怪声哦。", "emote": "smile" },
         { "speaker": "lin_zhou", "text": "怪声？什么样的怪声？", "emote": "normal" },
         { "speaker": "xia_zhi", "text": "说不清，有人说像玻璃在响，还有人说听见有人喊名字。", "emote": "smile" },
         { "speaker": "xia_zhi", "text": "反正晚上别去就对了。白天嘛……白天其实也没什么。", "emote": "normal" },
         { "speaker": "lin_zhou", "text": "……你这话说了等于没说。", "think": true },
-        { "speaker": "xia_zhi", "text": "对了，要是在走廊碰到学生会那位冰山美人，记得礼貌点。", "emote": "smile" },
-        { "speaker": "xia_zhi", "text": "顾清岚学姐，副会长，高三的。好看是真好看，冷也是真冷。", "emote": "normal" },
-        { "speaker": "xia_zhi", "text": "行啦，我回班了。有事来（3）班找我！", "emote": "smile" }
+        { "speaker": "xia_zhi", "text": "还有啊，咱们班和学生会打交道的事，都是顾清岚学姐管。高三的副会长，好看是真好看，冷也是真冷。", "emote": "smile" },
+        { "speaker": "xia_zhi", "text": "她今天好像要来咱们班发通知。你说话客气点，别惹她。", "emote": "normal" },
+        { "speaker": "xia_zhi", "text": "行啦，我先回座位了。有事来我这儿找我！", "emote": "smile" }
       ]
     },
     {
       "id": "school_guqinglan",
-      "name": "学校 · 顾清岚",
-      "bg": "school",
+      "name": "教室 · 顾清岚",
+      "bg": "classroom",
       "lines": [
-        { "speaker": "narration", "text": "走廊拐角，一个佩戴学生会袖标的女生正抱着一摞资料迎面走来。" },
-        { "speaker": "gu_qinglan", "text": "新来的？走廊别跑。", "emote": "cold" },
-        { "speaker": "lin_zhou", "text": "我没跑……我只是走得比较快。", "emote": "normal" },
-        { "speaker": "gu_qinglan", "text": "那就走慢点。地砖滑。", "emote": "cold" },
+        { "speaker": "narration", "text": "教室后部过道，一个佩戴学生会袖标的女生抱着一摞通知单走进来，在靠窗一侧停下。" },
+        { "speaker": "gu_qinglan", "text": "新来的？", "emote": "cold" },
+        { "speaker": "lin_zhou", "text": "嗯……我叫林昼。", "emote": "normal" },
+        { "speaker": "gu_qinglan", "text": "我知道。今天早上全年级都在传讲台上那个「白昼的昼」。", "emote": "cold" },
+        { "speaker": "lin_zhou", "text": "……传得这么快。", "emote": "normal" },
+        { "speaker": "gu_qinglan", "text": "学生会的通知单，人手一份。值日表在背面，别弄丢。", "emote": "cold" },
+        { "speaker": "narration", "text": "她把一张通知单递过来。林昼伸手去接时，看见她袖口别着一枚旧得发暗的徽章。" },
         { "speaker": "lin_zhou", "text": "那个……学姐，我想问一下，旧校舍那边是怎么回事？", "emote": "normal" },
-        { "speaker": "narration", "text": "她的脚步停了。抱着资料的手指，不自觉地收紧了一下。" },
+        { "speaker": "narration", "text": "她的动作停了。捏着通知单的手指，不自觉地收紧了一下。" },
         { "speaker": "gu_qinglan", "text": "……旧校舍那边，别靠近。", "emote": "cold" },
         { "speaker": "lin_zhou", "text": "听说晚上有怪声，是真的吗？", "emote": "normal" },
         { "speaker": "gu_qinglan", "text": "跟你没关系。你只要管好你的课本。", "emote": "cold" },
         { "speaker": "narration", "text": "她侧身从他旁边走过去，走出两步，又头也不回地丢下一句。" },
-        { "speaker": "gu_qinglan", "text": "……第一节课要迟到了。还不走？", "emote": "normal" },
+        { "speaker": "gu_qinglan", "text": "……还有，第一节课快打铃了。回你座位上坐好。", "emote": "normal" },
         { "speaker": "lin_zhou", "text": "……这人，好像也没那么不近人情。", "think": true }
       ]
     },
     {
       "id": "school_chenli",
-      "name": "学校 · 陈立",
-      "bg": "school",
+      "name": "教室 · 陈立",
+      "bg": "classroom",
       "lines": [
-        { "speaker": "narration", "text": "高二（2）班门口，一个夹着三角尺的男人上下打量了他一眼。" },
-        { "speaker": "chen_li", "text": "你就是林昼？我是你的班主任，陈立。", "emote": "normal" },
-        { "speaker": "lin_zhou", "text": "陈老师好。", "emote": "normal" },
-        { "speaker": "chen_li", "text": "第一节课别迟到。我的课，铃响之前人必须坐在位子上。", "emote": "normal" },
+        { "speaker": "narration", "text": "讲台边，陈立把三角尺夹在腋下，正低头在教案本上写着什么。听见脚步声，他抬了抬眼皮。" },
+        { "speaker": "chen_li", "text": "林昼。自我介绍还算大方，没给我丢人。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……我昨晚背了三遍。", "emote": "normal" },
+        { "speaker": "chen_li", "text": "背三遍能背成这样，说明准备过。我教了十几年书，最怕的不是笨学生，是不准备的。", "emote": "normal" },
+        { "speaker": "narration", "text": "他用粉笔头在讲台上点了点。" },
+        { "speaker": "chen_li", "text": "第一节课是我的数学。铃响之前人必须坐在位子上，我的课，迟到一次，走廊站着听。", "emote": "normal" },
         { "speaker": "lin_zhou", "text": "……是。", "emote": "normal" },
-        { "speaker": "chen_li", "text": "还有，这学期数学别给我掉链子。", "emote": "normal" },
-        { "speaker": "chen_li", "text": "进去吧，靠窗第三排。", "emote": "normal" }
+        { "speaker": "chen_li", "text": "还有，这学期数学别给我掉链子。有不懂的，下课来办公室找我——别不好意思，也别攒着。", "emote": "normal" },
+        { "speaker": "chen_li", "text": "去吧，回你靠窗第三排的位子。", "emote": "normal" }
       ]
     },
     {
       "id": "school_end",
-      "name": "学校 · 放学",
-      "bg": "school",
+      "name": "教室 · 放学",
+      "bg": "classroom",
       "lines": [
         { "speaker": "narration", "text": "放学铃响了。第一天的课，比想象中过得快。" },
         { "speaker": "narration", "text": "教室里吵吵嚷嚷，林昼把最后一本课本塞进书包，望向窗外。" },

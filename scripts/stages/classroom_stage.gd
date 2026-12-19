@@ -46,6 +46,15 @@ func _ready() -> void:
 	sun.light_color = Color(1.0, 0.95, 0.84)
 	add_child(sun)
 
+	# 教室固定机位（区域镜头）：镜头锚在教室中心，整间教室尽收眼底
+	cam_offset = Vector3(0.0, 12.8, 6.1)
+	cam_look_offset = Vector3(0.0, 0.7, -0.5)
+	var anchor := Node3D.new()
+	anchor.name = "CamAnchor"
+	anchor.position = Vector3(0.0, 0.0, 0.25)
+	add_child(anchor)
+	cam_anchor = anchor
+
 	# 沙盘底座 + 地板
 	add_box(Vector3(0, -0.09, 0.2), Vector3(10.5, 0.16, 8.9), Color(0.12, 0.11, 0.10))
 	add_plane(Vector3(0, 0, 0.2), Vector2(9.6, 8.0), C_FLOOR)
@@ -101,7 +110,7 @@ func _build_walls() -> void:
 
 	# 西墙三扇大窗（z=-2.0 / 0.3 / 2.6）+ 窗框 + 窗帘
 	for wz in [-2.0, 0.3, 2.6]:
-		add_box(Vector3(-4.65, 1.68, wz), Vector3(0.06, 1.42, 1.66), C_SKY, 1.0)
+		add_box(Vector3(-4.65, 1.68, wz), Vector3(0.06, 1.42, 1.66), C_SKY, 0.45)
 		add_box(Vector3(-4.6, 1.68, wz), Vector3(0.05, 1.5, 0.07), Color(0.86, 0.88, 0.9))
 		add_box(Vector3(-4.6, 1.68, wz), Vector3(0.05, 0.07, 1.74), Color(0.86, 0.88, 0.9))
 		add_box(Vector3(-4.6, 1.68, wz - 0.42), Vector3(0.05, 1.42, 0.04), Color(0.86, 0.88, 0.9))
@@ -128,17 +137,17 @@ func _build_board() -> void:
 	add_box(Vector3(-1.0, 0.94, -3.56), Vector3(0.08, 0.04, 0.04), Color(0.95, 0.95, 0.92))
 	add_box(Vector3(1.1, 0.95, -3.56), Vector3(0.22, 0.07, 0.08), Color(0.3, 0.32, 0.36))
 	# 板书（固定朝向镜头，非 billboard）
-	add_label(Vector3(0, 1.78, -3.61), "f(x) = ax² + bx + c", 46, Color(0.93, 0.95, 0.9), 0.0095, false)
-	add_label(Vector3(-0.35, 1.36, -3.61), "二次函数 · 顶点式", 36, Color(0.86, 0.92, 0.86), 0.0085, false)
-	add_label(Vector3(1.15, 1.3, -3.61), "y = a(x - h)² + k", 34, Color(0.92, 0.86, 0.6), 0.008, false)
+	add_label(Vector3(0, 1.8, -3.61), "f(x) = ax² + bx + c", 40, Color(0.93, 0.95, 0.9), 0.0082, false)
+	add_label(Vector3(-1.05, 1.34, -3.61), "二次函数 · 顶点式", 28, Color(0.86, 0.92, 0.86), 0.0075, false)
+	add_label(Vector3(1.05, 1.34, -3.61), "y = a(x - h)² + k", 28, Color(0.92, 0.86, 0.6), 0.0075, false)
 	# 标语
-	add_label(Vector3(0, 2.55, -3.65), "好好学习  天天向上", 48, Color(1.0, 0.9, 0.66), 0.0105, false)
+	add_label(Vector3(0, 2.42, -3.65), "好好学习  天天向上", 44, Color(1.0, 0.9, 0.66), 0.0095, false)
 	# 挂钟（黑板右侧）
-	add_box(Vector3(3.5, 2.2, -3.65), Vector3(0.56, 0.56, 0.07), Color(0.9, 0.9, 0.88))
-	add_box(Vector3(3.5, 2.2, -3.61), Vector3(0.46, 0.46, 0.04), Color(0.96, 0.96, 0.94))
-	add_box(Vector3(3.5, 2.28, -3.58), Vector3(0.03, 0.2, 0.02), Color(0.12, 0.12, 0.14))
-	add_box(Vector3(3.58, 2.2, -3.58), Vector3(0.18, 0.03, 0.02), Color(0.12, 0.12, 0.14))
-	add_label(Vector3(3.5, 1.78, -3.6), "8:05", 30, Color(0.96, 0.94, 0.86), 0.008, false)
+	add_box(Vector3(3.5, 2.15, -3.65), Vector3(0.56, 0.56, 0.07), Color(0.9, 0.9, 0.88))
+	add_box(Vector3(3.5, 2.15, -3.61), Vector3(0.46, 0.46, 0.04), Color(0.96, 0.96, 0.94))
+	add_box(Vector3(3.5, 2.23, -3.58), Vector3(0.03, 0.2, 0.02), Color(0.12, 0.12, 0.14))
+	add_box(Vector3(3.58, 2.15, -3.58), Vector3(0.18, 0.03, 0.02), Color(0.12, 0.12, 0.14))
+	add_label(Vector3(3.5, 1.72, -3.6), "8:05", 28, Color(0.96, 0.94, 0.86), 0.0075, false)
 
 	# 讲台（抬高 0.16m）+ 讲桌
 	add_solid_box(Vector3(0, 0.08, -3.0), Vector3(2.6, 0.16, 1.2), C_WOOD)
@@ -170,8 +179,8 @@ func _build_door_and_east() -> void:
 	add_box(Vector3(4.64, 1.55, 2.1), Vector3(0.04, 1.0, 1.9), Color(0.3, 0.44, 0.34))
 	for i in 6:
 		var pz := 1.35 + (i % 3) * 0.62
-		var py := 1.32 + float(i / 3) * 0.5
-		var pc := [Color(0.92, 0.9, 0.82), Color(0.86, 0.78, 0.62), Color(0.8, 0.88, 0.92)][i % 3]
+		var py: float = 1.32 + floorf(float(i) / 3.0) * 0.5
+		var pc: Color = [Color(0.92, 0.9, 0.82), Color(0.86, 0.78, 0.62), Color(0.8, 0.88, 0.92)][i % 3]
 		add_box(Vector3(4.61, py, pz), Vector3(0.03, 0.34, 0.44), pc)
 	# 卫生角（东南角）：扫把 + 水桶 + 书柜
 	add_solid_box(Vector3(4.42, 0.5, 3.65), Vector3(0.5, 1.0, 0.7), C_WOOD)

@@ -17,6 +17,7 @@ var bgm := "bgm_town.mp3"
 # 可选镜头覆盖：Vector3.ZERO 表示用 CameraRig 默认值
 var cam_offset := Vector3.ZERO
 var cam_look_offset := Vector3.ZERO
+var cam_anchor: Node3D = null   # 非空时相机固定在锚点（区域固定机位），不跟随玩家
 
 var _font: Font = null
 var _mat_cache: Dictionary = {}

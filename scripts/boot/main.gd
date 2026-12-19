@@ -370,7 +370,7 @@ func _setup_player(st: StageBase, spawn: Vector3, model_path: String) -> void:
 		player.model.rotation_degrees = Vector3(0, 180.0, 0)
 	cam.offset = st.cam_offset if st.cam_offset != Vector3.ZERO else CameraRig.DEFAULT_OFFSET
 	cam.look_offset = st.cam_look_offset if st.cam_look_offset != Vector3.ZERO else CameraRig.DEFAULT_LOOK_OFFSET
-	cam.target = player
+	cam.target = st.cam_anchor if st.cam_anchor != null else player
 	cam.snap()
 
 
@@ -600,10 +600,13 @@ func _goto_school(d: int) -> void:
 		school_npcs = SCHOOL_DAY3
 	GameState.talk_count.clear()
 	GameState.set_objective("和同学们打个招呼（0/%d）" % school_npcs.size())
-	var st := SchoolStage.new()
-	st.name = "SchoolStage"
+	# v0.3：过场后直接进高二（2）班教室（不再有校门/走廊场景）
+	var st := ClassroomStage.new()
+	st.name = "ClassroomStage"
+	st.spawn_point = ClassroomStage.DOOR_POINT
 	if d != 1:
 		st.npc_filter = school_npcs.duplicate()
+		st.spawn_point = ClassroomStage.SEAT_POINT
 	stage_obj = st
 	add_child(st)
 	_setup_player(st, st.spawn_point, st.player_model)
@@ -611,15 +614,37 @@ func _goto_school(d: int) -> void:
 	joystick.enabled = false
 	player.locked = true
 	AudioManager.play_bgm(st.bgm, true, -10.0)
+	if d == 1:
+		# 第一天：进教室后站到讲台前（黑屏中就位，淡入时已在讲台边）
+		player.position = ClassroomStage.FRONT_POINT
+		if player.model != null:
+			player.model.rotation_degrees = Vector3(0.0, 0.0, 0.0)
+		cam.snap()
 	await hud.fade_to(0.0, 0.5)
 	if d == 1:
-		await hud.title_card("第一天 · 临江二中", "新学期，新学校", 1.4)
+		await hud.title_card("第一天 · 临江二中", "高二（2）班 · 早读前", 1.4)
+		# 新同学（林昼）自我介绍 → 接后续自由活动
+		await _play_dialogue("class_intro")
+		GameState.set_flag("class_intro_done")
+		GameState.set_objective("和同学们打个招呼（0/%d）" % school_npcs.size())
+		await _goto_class_seat()
 	elif d == 2:
-		await hud.title_card("第二天 · 临江二中", "白天，还是要照常上学", 1.4)
+		await hud.title_card("第二天 · 临江二中", "高二（2）班 · 课间", 1.4)
 	else:
-		await hud.title_card("第三天 · 临江二中", "黑眼圈，藏不住了", 1.4)
+		await hud.title_card("第三天 · 临江二中", "高二（2）班 · 午休", 1.4)
 	_school_exit_armed = true
 	_unlock_player()
+
+
+## 第一天自我介绍结束后：黑屏把主角从讲台挪回座位旁（靠窗第三排）
+func _goto_class_seat() -> void:
+	await hud.fade_to(1.0, 0.2)
+	if player != null:
+		player.position = ClassroomStage.SEAT_POINT
+		if player.model != null:
+			player.model.rotation_degrees = Vector3(0.0, 0.0, 0.0)
+		cam.snap()
+	await hud.fade_to(0.0, 0.25)
 
 
 func _school_talked_count() -> int:
@@ -999,7 +1024,7 @@ func _after_talk(id: String) -> void:
 	elif current_stage == STAGE_SCHOOL:
 		var n := _school_talked_count()
 		if n >= school_npcs.size():
-			GameState.set_objective("走进校门，去教室")
+			GameState.set_objective("从教室前门离开，放学回家")
 		else:
 			GameState.set_objective("和同学们打个招呼（%d/%d）" % [n, school_npcs.size()])
 
@@ -1048,7 +1073,7 @@ func _check_triggers() -> void:
 			if home.living_trigger_rect.has_point(Vector2(player.position.x, player.position.z)):
 				_play_home_livingroom()
 	elif current_stage == STAGE_SCHOOL:
-		if _school_exit_armed and _school_talked_count() >= school_npcs.size() and player.position.distance_to(stage_obj.door_pos) < 1.35:
+		if _school_exit_armed and _school_talked_count() >= school_npcs.size() and player.position.distance_to(ClassroomStage.DOOR_POINT) < 1.35:
 			_on_school_exit()
 	elif current_stage == STAGE_RIFT:
 		if _rift_step == 1 and player.position.z < 1.2:
@@ -1286,8 +1311,9 @@ func _debug_enter_school(npcs: Array) -> void:
 	_clear_world()
 	GameState.talk_count.clear()
 	GameState.set_objective("和同学们打个招呼（0/%d）" % npcs.size())
-	var st := SchoolStage.new()
-	st.name = "SchoolStage"
+	var st := ClassroomStage.new()
+	st.name = "ClassroomStage"
+	st.spawn_point = ClassroomStage.SEAT_POINT
 	if day != 1:
 		st.npc_filter = npcs.duplicate()
 	stage_obj = st
