@@ -17,6 +17,9 @@ var _shard_nodes: Array = []
 
 
 func _ready() -> void:
+	if baked:
+		bind_baked()
+		return
 	player_model = "res://assets/models/characters/lin_zhou.glb"
 	bgm = "bgm_rift.ogg"
 	if deep:
@@ -29,9 +32,19 @@ func _ready() -> void:
 
 func _shard(pos: Vector3, size: Vector3, rot_deg: Vector3, col: Color, em: float = 0.5) -> MeshInstance3D:
 	var mi := add_box(pos, size, col, em)
+	mi.name = "FloatShard_%d" % _shard_nodes.size()
 	mi.rotation_degrees = rot_deg
 	_shard_nodes.append(mi)
 	return mi
+
+
+## 烘焙场景加载后：恢复悬浮镜片引用（spawn/bounds 随场景保存）
+func bind_baked() -> void:
+	super.bind_baked()
+	_shard_nodes.clear()
+	for c in get_children():
+		if String(c.name).begins_with("FloatShard_"):
+			_shard_nodes.append(c)
 
 
 func _crack(pos: Vector3, length: float, rot_y: float, col: Color = Color(0.45, 0.85, 1.0)) -> void:

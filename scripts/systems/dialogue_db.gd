@@ -4,10 +4,10 @@ extends RefCounted
 
 const CHAR_PATH := "res://data/characters.json"
 const MON_PATH := "res://data/monsters.json"
+## 主线（合并后）：chapter0 = 序章七年前实验室 + 第一天家/教室；chapter1 = 第一章·镜之门；chapter2 = 第二章待续
+## chapter_day2.json / chapter_day3.json 为旧第二天/第三天剧情（回合制裂隙/倒影），已归档未接入主线
 const DLG_PATHS := [
 	"res://data/dialogues/chapter0.json",
-	"res://data/dialogues/chapter_day2.json",
-	"res://data/dialogues/chapter_day3.json",
 	"res://data/dialogues/chapter1.json",
 	"res://data/dialogues/chapter2.json",
 ]

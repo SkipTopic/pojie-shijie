@@ -14,6 +14,9 @@ var _lights_nodes: Array = []
 
 
 func _ready() -> void:
+	if baked:
+		bind_baked()
+		return
 	player_model = "res://assets/models/characters/lin_zhou.glb"
 	bgm = "bgm_town.mp3"
 	spawn_point = Vector3(0.0, 0.0, 4.0)
@@ -58,8 +61,9 @@ func _ready() -> void:
 
 	_build_walls_and_screens()
 	_build_consoles()
-	_build_npcs()
 	_build_lights()
+	if not bake_skip_runtime:
+		_setup_runtime()
 
 
 func _build_walls_and_screens() -> void:
@@ -87,6 +91,7 @@ func _build_walls_and_screens() -> void:
 	_screen_mat.emission_energy_multiplier = 0.9
 	# 中央主屏 4.4×2.3
 	var s0 := MeshInstance3D.new()
+	s0.name = "MainScreen"
 	var b0 := BoxMesh.new()
 	b0.size = Vector3(4.4, 2.3, 0.08)
 	s0.mesh = b0
@@ -169,3 +174,19 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _screen_mat != null:
 		_screen_mat.emission_energy_multiplier = 0.88 + 0.08 * sin(_t * 2.2)
+
+
+## 运行期对象：博士 / 顾清岚 / 夏栀 / 研究员群演（NPC 不烘焙进场景，运行时按当前代码生成）
+func _setup_runtime() -> void:
+	if not npcs.is_empty() or not decor_npcs.is_empty():
+		return
+	_build_npcs()
+
+
+## 烘焙场景加载后：重新绑定主屏材质与 NPC
+func bind_baked() -> void:
+	super.bind_baked()
+	var ms := get_node_or_null("MainScreen") as MeshInstance3D
+	if ms != null:
+		_screen_mat = ms.material_override as StandardMaterial3D
+	_setup_runtime()

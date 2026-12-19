@@ -28,6 +28,9 @@ const C_SKY := Color(0.98, 0.62, 0.38)   # 黄昏窗外
 
 
 func _ready() -> void:
+	if baked:
+		bind_baked()   # 场景几何/灯光已保存在 scenes/maps/classroom_clean.tscn
+		return
 	player_model = "res://assets/models/characters/lin_zhou.glb"
 	bgm = "bgm_town.mp3"
 	if spawn_point == Vector3.ZERO:

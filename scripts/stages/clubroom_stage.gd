@@ -13,6 +13,9 @@ var _t := 0.0
 
 
 func _ready() -> void:
+	if baked:
+		bind_baked()
+		return
 	player_model = "res://assets/models/characters/lin_zhou.glb"
 	bgm = "bgm_town.mp3"
 	spawn_point = Vector3(0.0, 0.0, 1.9)
@@ -78,6 +81,7 @@ func _build_mirror() -> void:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(1.12, 2.02, 0.04)
+	mi.name = "MirrorSurface"
 	mi.mesh = bm
 	mi.material_override = _mirror_mat
 	mi.position = Vector3(0, 1.22, -1.93)
@@ -89,6 +93,7 @@ func _build_mirror() -> void:
 	add_box(Vector3(-0.42, 0.4, -1.88), Vector3(0.18, 0.22, 0.07), Color(0.3, 0.33, 0.38))
 	add_box(Vector3(-0.42, 0.44, -1.84), Vector3(0.06, 0.06, 0.03), Color(0.4, 0.9, 0.6))
 	_device_light = add_box(Vector3(-0.42, 0.35, -1.84), Vector3(0.1, 0.04, 0.02), Color(0.4, 1.0, 0.7), 2.0)
+	_device_light.name = "DeviceLight"
 	add_label(Vector3(0.0, 2.56, -1.98), "镜界 · 镜门", 28, Color(0.72, 0.88, 1.0), 0.008, true)
 
 
@@ -129,3 +134,12 @@ func _process(delta: float) -> void:
 		_mirror_mat.emission_energy_multiplier = 0.7 + 0.12 * sin(_t * 2.4)
 	if _device_light != null:
 		_device_light.visible = sin(_t * 6.0) > -0.3
+
+
+## 烘焙场景加载后：重新绑定镜面材质与镜钥指示灯
+func bind_baked() -> void:
+	super.bind_baked()
+	var ms := get_node_or_null("MirrorSurface") as MeshInstance3D
+	if ms != null:
+		_mirror_mat = ms.material_override as StandardMaterial3D
+	_device_light = get_node_or_null("DeviceLight") as MeshInstance3D

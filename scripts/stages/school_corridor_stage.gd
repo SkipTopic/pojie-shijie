@@ -15,6 +15,9 @@ var _t := 0.0
 
 
 func _ready() -> void:
+	if baked:
+		bind_baked()
+		return
 	player_model = "res://assets/models/characters/lin_zhou.glb"
 	bgm = "bgm_town.mp3"
 	spawn_point = Vector3(0.0, 0.0, 4.4)
@@ -100,8 +103,10 @@ func _build_north_end() -> void:
 	add_box(Vector3(1.0, 1.05, 0.07), Vector3(0.08, 0.16, 0.08), Color(0.84, 0.74, 0.44)).reparent(_club_door_pivot)
 	# 门缝暖光 + 门牌
 	_door_light = add_box(Vector3(0.0, 0.03, -7.46), Vector3(1.06, 0.05, 0.08), Color(1.0, 0.86, 0.55), 1.8)
+	_door_light.name = "DoorLight"
 	add_label(Vector3(0.0, 2.46, -7.5), "社团活动室", 32, Color(1.0, 0.9, 0.66), 0.009, false)
 	_door_omni = add_omni(Vector3(0.0, 0.5, -7.2), Color(1.0, 0.8, 0.5), 0.6, 5.0)
+	_door_omni.name = "DoorOmni"
 
 
 ## 偷听结束后调用：门被推开一条缝（没锁）
@@ -150,3 +155,12 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _door_light != null and _door_opened:
 		_door_light.scale.x = 1.0 + 0.04 * sin(_t * 5.0)
+
+
+## 烘焙场景加载后：重新绑定动态节点引用（门轴 / 门缝光 / 门缝点光）
+func bind_baked() -> void:
+	super.bind_baked()
+	_club_door_pivot = get_node_or_null("ClubDoorPivot") as Node3D
+	_door_light = get_node_or_null("DoorLight") as MeshInstance3D
+	_door_omni = get_node_or_null("DoorOmni") as OmniLight3D
+	_door_opened = false

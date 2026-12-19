@@ -11,6 +11,9 @@ var _t := 0.0
 
 
 func _ready() -> void:
+	if baked:
+		bind_baked()
+		return
 	player_model = "res://assets/models/characters/xu_wen.glb"
 	bgm = "bgm_rift.ogg"
 	spawn_point = Vector3(0.0, 0.0, 2.0)
@@ -37,6 +40,7 @@ func _ready() -> void:
 	_mirror_mat.emission = Color(0.5, 0.86, 1.0)
 	_mirror_mat.emission_energy_multiplier = 0.55
 	var mirror := MeshInstance3D.new()
+	mirror.name = "MirrorSurface"
 	var mm := BoxMesh.new()
 	mm.size = Vector3(2.6, 2.3, 0.12)
 	mirror.mesh = mm
@@ -69,24 +73,47 @@ func _ready() -> void:
 	_alarm_mat.emission_enabled = true
 	_alarm_mat.emission = Color(1.0, 0.12, 0.08)
 	_alarm_mat.emission_energy_multiplier = 0.15
-	for p in [Vector3(-5.9, 3.05, -2.3), Vector3(5.9, 3.05, -2.3), Vector3(-5.9, 3.05, 2.2), Vector3(5.9, 3.05, 2.2), Vector3(0, 3.42, -2.86)]:
+	var alarm_pos := [Vector3(-5.9, 3.05, -2.3), Vector3(5.9, 3.05, -2.3), Vector3(-5.9, 3.05, 2.2), Vector3(5.9, 3.05, 2.2), Vector3(0, 3.42, -2.86)]
+	for ai in alarm_pos.size():
 		var lamp := MeshInstance3D.new()
+		lamp.name = "AlarmLamp_%d" % ai
 		var bm := BoxMesh.new()
 		bm.size = Vector3(0.42, 0.22, 0.16)
 		lamp.mesh = bm
 		lamp.material_override = _alarm_mat
-		lamp.position = p
+		lamp.position = alarm_pos[ai]
 		add_child(lamp)
 
-	# NPC：钟怀远 / 高远 / 方岚（站在镜台前）
+	if not bake_skip_runtime:
+		_setup_runtime()
+
+
+## 运行期对象：三名科学家 NPC
+func _setup_runtime() -> void:
+	if not npcs.is_empty():
+		return
 	add_npc("zhong_huaiyuan", "钟怀远", "zhong_huaiyuan", Vector3(-1.75, 0, 0.05), 0.0, 2.0, "对话")
 	add_npc("gao_yuan", "高远", "gao_yuan", Vector3(1.6, 0, 0.1), 0.0, 2.0, "对话")
 	add_npc("fang_lan", "方岚", "fang_lan", Vector3(2.95, 0, -0.95), 0.0, 2.0, "对话")
 
 
+## 烘焙场景加载后：重新绑定镜面/警报灯材质与 NPC
+func bind_baked() -> void:
+	super.bind_baked()
+	_alarm_on = false
+	_mirror_boost = 0.0
+	var ms := get_node_or_null("MirrorSurface") as MeshInstance3D
+	if ms != null:
+		_mirror_mat = ms.material_override as StandardMaterial3D
+	var al := get_node_or_null("AlarmLamp_0") as MeshInstance3D
+	if al != null:
+		_alarm_mat = al.material_override as StandardMaterial3D
+	_setup_runtime()
+
+
 func set_alarm(on: bool) -> void:
 	_alarm_on = on
-	if not on:
+	if not on and _alarm_mat != null:
 		_alarm_mat.emission_energy_multiplier = 0.15
 
 
@@ -99,6 +126,7 @@ func _process(delta: float) -> void:
 	var base := 0.55 + 0.12 * sin(_t * 1.8) + _mirror_boost
 	if _alarm_on:
 		base += 0.6 + 0.4 * absf(sin(_t * 6.0))
-	_mirror_mat.emission_energy_multiplier = base
-	if _alarm_on:
+	if _mirror_mat != null:
+		_mirror_mat.emission_energy_multiplier = base
+	if _alarm_on and _alarm_mat != null:
 		_alarm_mat.emission_energy_multiplier = 0.4 + 2.8 * absf(sin(_t * 9.0))

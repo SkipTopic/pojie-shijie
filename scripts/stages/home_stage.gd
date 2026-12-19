@@ -38,6 +38,9 @@ const C_RAIL := Color(0.56, 0.72, 0.82)
 
 
 func _ready() -> void:
+	if baked:
+		bind_baked()
+		return
 	player_model = "res://assets/models/characters/lin_zhou.glb"
 	bgm = "bgm_town.mp3"
 	if spawn_point == Vector3.ZERO:
@@ -77,7 +80,15 @@ func _ready() -> void:
 	_build_balcony()
 	_build_lights()
 
-	# NPC：父母（深夜不出现；第三天深夜在沙发上有林岳）
+	if not bake_skip_runtime:
+		_setup_runtime()
+
+
+## 运行期对象：父母 NPC（深夜不出现；深夜带 show_dad_night 时林岳在客厅沙发）
+func _setup_runtime() -> void:
+	if not npcs.is_empty():
+		return
+	_night = mode == "night"
 	if _night:
 		if show_dad_night:
 			var d := add_npc("lin_yue", "林岳", "lin_yue", Vector3(-3.72, 0, 2.1), 90.0, 2.0, "对话")
@@ -89,6 +100,19 @@ func _ready() -> void:
 			add_npc("lin_yue", "林岳", "lin_yue", Vector3(-2.0, 0, -1.95), 0.0, 2.0, "对话")
 		else:
 			add_npc("lin_yue", "林岳", "lin_yue", Vector3(0.85, 0, -3.25), 0.0, 2.0, "对话")
+
+
+## 烘焙场景加载后（烘焙的是清晨版）：绑定浴室镜材质与父母 NPC
+func bind_baked() -> void:
+	super.bind_baked()
+	_night = mode == "night"
+	_mirror_boost = 0.0
+	_dad_node = null
+	_dad_npc = {}
+	var ms := get_node_or_null("BathMirror") as MeshInstance3D
+	if ms != null:
+		_mirror_mat = ms.material_override as StandardMaterial3D
+	_setup_runtime()
 
 
 # ---------------------------------------------------------------- 通用搭建
@@ -230,6 +254,7 @@ func _build_bathroom() -> void:
 	_mirror_mat.emission = Color(0.45, 0.78, 1.0)
 	_mirror_mat.emission_energy_multiplier = 0.12 if not _night else 0.5
 	var mg := MeshInstance3D.new()
+	mg.name = "BathMirror"
 	var mb := BoxMesh.new()
 	mb.size = Vector3(0.7, 0.8, 0.04)
 	mg.mesh = mb

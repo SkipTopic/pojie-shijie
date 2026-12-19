@@ -8,16 +8,19 @@ const CHAR_DIR := "res://assets/models/characters/"
 var npcs: Array[Dictionary] = []   # {id, name, node, pos, radius, prompt}
 var wanderers: Array[WandererNpc] = []   # 背景游走 NPC（不可对话，有碰撞）
 var decor_npcs: Array[CharacterRig] = []  # 纯装饰立绘/坐姿群演（不可对话、无碰撞）
-var spawn_point := Vector3.ZERO
-var spawn_yaw := 180.0
-var walk_bounds := Rect2(-2, -2, 4, 4)
-var obstacles: Array[Rect2] = []
-var player_model := "res://assets/models/characters/lin_zhou.glb"
-var bgm := "bgm_town.mp3"
+# 以下配置会随 .tscn 场景一起保存（烘焙地图用）
+@export var baked := false        # true = 该场景已烘焙为 scenes/maps/*.tscn（几何/灯光已保存在场景里，不再用代码搭建）
+@export var spawn_point := Vector3.ZERO
+@export var spawn_yaw := 180.0
+@export var walk_bounds := Rect2(-2, -2, 4, 4)
+@export var obstacles: Array[Rect2] = []
+@export var player_model := "res://assets/models/characters/lin_zhou.glb"
+@export var bgm := "bgm_town.mp3"
 # 可选镜头覆盖：Vector3.ZERO 表示用 CameraRig 默认值
-var cam_offset := Vector3.ZERO
-var cam_look_offset := Vector3.ZERO
-var cam_anchor: Node3D = null   # 非空时相机固定在锚点（区域固定机位），不跟随玩家
+@export var cam_offset := Vector3.ZERO
+@export var cam_look_offset := Vector3.ZERO
+@export var cam_anchor: Node3D = null   # 非空时相机固定在锚点（区域固定机位），不跟随玩家
+var bake_skip_runtime := false    # 烘焙工具用：只搭静态场景，不生成 NPC/游走者/战斗等运行期对象
 
 var _font: Font = null
 var _mat_cache: Dictionary = {}
@@ -155,3 +158,10 @@ func add_env(bg: Color, ambient_color: Color, ambient_energy: float, fog := fals
 	we.environment = env
 	add_child(we)
 	return we
+
+
+## 烘焙场景（.tscn）加载后调用：恢复运行期引用（子类在 _ready 里先调 super/bind_baked 再绑定自己的动态节点）
+func bind_baked() -> void:
+	obstacles = obstacles.duplicate()
+	if cam_anchor == null:
+		cam_anchor = get_node_or_null("CamAnchor") as Node3D

@@ -94,3 +94,16 @@
 - 移动版 v0.6 已交付：旧主线（序章七年前实验室 + 上学三天 + 回合制战斗 + 第一幕完）恢复，与新线（第一章 · 镜之门 实时动作战斗 + 镜中大厅/博士/队长 + 第二章待续）并存；APK `build/android/pojie_shijie_v0.6.apk`（37,765,970 字节，v0.6(6)，SHA-256 a3930b23…40f6），验收 `README-手机版验收.md`，流程 `docs/design/游戏完整流程.md`，交接 `交接文档.md` + `docs/handoff/2026-12-19-step11-restore-legacy.md`。
 - 验证：validate PASS（31 脚本 / 8 JSON / 角色 22）；`--flow-new` FLOW_NEW_OK 58.0s；`--flow`（旧主线）FLOW_OK 254.2s；`--stage=school --repeat-test` 通过；v6 截图复核；APK 校验通过。
 - 下一步：等作者真机验收 v0.6；等作者补充新线第二章「正式生活」剧情与区域出击设定。
+
+## 移动版 v0.7 约定（2026-12-19 19:40 · 合并单主线 + 一个地图一个场景）
+- **作者 19:28：不要两条线互不打扰，要合并；一个地图一个场景（Godot 编辑器里要能看到每个地图的场景，不能所有场景挤在一个场景里）。**
+- **主线已合并为一条**（`main.gd` 章节选择 4 个入口＝同一条主线的起点）：序章·镜界研究所（七年前实验室）→ 第一天·临江二中（家清晨醒来→客厅→教室：陈立介绍转学生/数学课/下课/认识夏栀·顾清岚·周航→放学）→ 放学后被留下值日打扫、最后一个走（`ClassroomCleanStage`）→ 走廊偷听 → 社团教室镜门 → 镜中世界（捡铁管→实时动作战斗教学）→ 两位学姐赶到 → 镜中大厅 → 博士介绍并邀请当队长 → 第二章·正式生活（待续）。`_day1_end()` 播完 `school_end` 直接 `_enter_classroom_clean()`。
+- **地图场景文件化**：`scenes/maps/*.tscn`（11 个：lab_corridor / lab_room / home / classroom / classroom_clean / school_corridor / clubroom / mirror_arena / mirror_hall / rift_outer / rift_deep）；`scenes/boot/main.tscn` 只做入口。`main._load_map(key)` 加载地图场景并用 `as XxxStage` 强转。**新增/修改地图必须保持「一个地图一个 .tscn」**：舞台脚本 `_ready` 开头 `if baked: bind_baked(); return`；静态几何在 `baked=false` 时由代码搭出，再跑 `tools/bake_maps.gd` 烘焙（`bake_skip_runtime=true` 跳过 `_setup_runtime()`）；运行期对象（NPC/星标/游走者/战斗控制器）放 `_setup_runtime()`，动态材质/节点在 `bind_baked()` 里按节点名重新绑定。
+- 归档未接入主线（保留文件、不要删除）：旧第二天/第三天 `chapter_day2.json`/`chapter_day3.json`、`battle_system.gd`/`battle_ui.gd`/`battle.json`、`rift_outer/rift_deep.tscn`、`school_stage.gd`；`DialogueDB.DLG_PATHS` 只加载 chapter0/chapter1/chapter2。
+- 调试：`--flow`＝主线全自动回归（自动对白+自动动作战斗，约 152s）；`--stage=title|lab_corridor|lab_room|lab_accident|home|school|clean|corridor|clubroom|arena|hall|end_ch1|end_ch2`；`--chapter=0..3`；`--repeat-test`、`--confirm-shot`、`--auto-combat`。
+- 重新烘焙地图：`"$GODOT" --headless --path . --script res://tools/bake_maps.gd`。
+
+## 当前进度（2026-12-19 19:40）
+- 移动版 v0.7 已交付：单主线（序章实验室→上学第一天→放学后镜之门/动作战斗→镜中大厅→博士→队长→第二章待续）+ 11 个独立地图场景 `scenes/maps/*.tscn`；APK `build/android/pojie_shijie_v0.7.apk`（38,878,401 字节，0.7(7)，SHA-256 9da67d3f…9f10），验收 `README-手机版验收.md`，流程 `docs/design/游戏完整流程.md`，交接 `交接文档.md` + `docs/handoff/2026-12-19-step12-merge-single-line-and-map-scenes.md`。
+- 验证：validate PASS（31 脚本 / 8 JSON / 角色 22）；`--flow` FLOW_OK 151.9s；v7 截图复核；APK 校验通过。
+- 下一步：作者在 Godot 编辑器检查 `scenes/maps/*.tscn` + 真机试玩 v0.7；等作者补充第二章「正式生活」剧情与区域出击设定。

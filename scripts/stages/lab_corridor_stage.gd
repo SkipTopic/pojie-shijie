@@ -8,6 +8,9 @@ var exit_z := -27.4
 
 
 func _ready() -> void:
+	if baked:
+		bind_baked()
+		return
 	player_model = "res://assets/models/characters/xu_wen.glb"
 	bgm = "bgm_rift.ogg"
 	spawn_point = Vector3(0.0, 0.0, 0.4)
@@ -65,23 +68,41 @@ func _ready() -> void:
 	_blink_mat.emission_enabled = true
 	_blink_mat.emission = Color(1.0, 0.15, 0.1)
 	_blink_mat.emission_energy_multiplier = 1.6
-	for z in [-6.0, -17.0, -26.5]:
+	var lamp_z := [-6.0, -17.0, -26.5]
+	for li in lamp_z.size():
 		var lamp := MeshInstance3D.new()
+		lamp.name = "BlinkLamp_%d" % li
 		var bm := BoxMesh.new()
 		bm.size = Vector3(0.28, 0.16, 0.12)
 		lamp.mesh = bm
 		lamp.material_override = _blink_mat
-		lamp.position = Vector3(0, 2.95, z)
+		lamp.position = Vector3(0, 2.95, lamp_z[li])
 		add_child(lamp)
 
-	# NPC：怀疑派 / 乐观派 / 钟怀远
+	if not bake_skip_runtime:
+		_setup_runtime()
+
+
+## 运行期对象：通道里的 NPC 与游走研究员（烘焙场景加载后由 bind_baked 调用）
+func _setup_runtime() -> void:
+	if not npcs.is_empty() or not wanderers.is_empty():
+		return
 	add_npc("fang_lan", "方岚", "fang_lan", Vector3(-1.05, 0, -8.6), 0.0, 2.1, "对话")
 	add_npc("gao_yuan", "高远", "gao_yuan", Vector3(1.1, 0, -14.4), 0.0, 2.1, "对话")
 	add_npc("zhong_huaiyuan", "钟怀远", "zhong_huaiyuan", Vector3(0.35, 0, -22.6), 180.0, 2.1, "对话")
-
 	# 背景群演：两名在通道里来回走动的科学家（纯摆设，不可对话，有碰撞体积）
 	add_wanderer("researcher_a", "researcher_a", Vector3(-0.8, 0, -6.4), Rect2(-1.55, -27.2, 3.1, 25.4), 0.85)
 	add_wanderer("researcher_b", "researcher_b", Vector3(0.9, 0, -16.5), Rect2(-1.55, -27.2, 3.1, 25.4), 0.72)
+
+
+## 烘焙场景加载后：重新绑定警示灯材质与 NPC
+func bind_baked() -> void:
+	super.bind_baked()
+	_blink_mat = null
+	var l0 := get_node_or_null("BlinkLamp_0") as MeshInstance3D
+	if l0 != null:
+		_blink_mat = l0.material_override as StandardMaterial3D
+	_setup_runtime()
 
 
 func _process(delta: float) -> void:

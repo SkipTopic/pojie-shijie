@@ -17,6 +17,9 @@ var _senpais_shown := false
 
 
 func _ready() -> void:
+	if baked:
+		bind_baked()
+		return
 	player_model = "res://assets/models/characters/lin_zhou.glb"
 	bgm = "bgm_rift.ogg"
 	spawn_point = Vector3(0.0, 0.0, 2.6)
@@ -55,9 +58,11 @@ func _ready() -> void:
 		[Vector3(-6.2, 2.0, 2.4), Vector3(0.6, 1.0, 0.1), Vector3(8, 40, -20)],
 		[Vector3(6.4, 2.2, 3.4), Vector3(0.7, 1.2, 0.1), Vector3(-14, -28, 24)],
 	]
-	for sd in shard_defs:
+	for si in shard_defs.size():
+		var sd = shard_defs[si]
 		var mi2 := add_box(sd[0], sd[1], Color(0.55, 0.8, 0.96), 0.55)
 		mi2.rotation_degrees = sd[2]
+		mi2.name = "FloatShard_%d" % si
 		_shards.append(mi2)
 
 	# 远处的碎镜天空（高处的黑色镜面 + 裂光）
@@ -98,9 +103,29 @@ func _ready() -> void:
 	add_omni(Vector3(-3.8, 2.6, -1.0), Color(0.55, 0.7, 1.0), 0.9, 10.0)
 	add_omni(Vector3(3.8, 2.6, 0.5), Color(0.55, 0.7, 1.0), 0.9, 10.0)
 
+	if not bake_skip_runtime:
+		_setup_runtime()
+
+
+## 运行期对象（烘焙场景加载后由 bind_baked 调用）：战斗控制器节点
+func _setup_runtime() -> void:
+	if combat != null:
+		return
 	combat = ActionCombat.new()
 	combat.name = "ActionCombat"
 	add_child(combat)
+
+
+## 烘焙场景加载后：绑定铁管道具 / 悬浮碎镜动画节点 / 战斗控制器
+func bind_baked() -> void:
+	super.bind_baked()
+	_weapon = get_node_or_null("WeaponProp") as Node3D
+	_shards.clear()
+	for c in get_children():
+		if String(c.name).begins_with("FloatShard_"):
+			_shards.append(c)
+	_senpais_shown = false
+	_setup_runtime()
 
 
 func hide_weapon() -> void:

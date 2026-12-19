@@ -18,6 +18,7 @@ const CHAIR_OFFSET := 0.38
 var npc_filter: Array = []   # 非空时只放指定 id 的可对话 NPC（第二/三天按剧情需要）
 var phase := "normal"        # "class"＝第一天上课中（只有讲台上的陈立，无目标同学）；"normal"＝按 npc_filter 直接放人
 var _seated: Array = []      # 坐姿群演（不参与对话）
+var _runtime_done := false   # 运行期对象（坐姿同学 / NPC）是否已生成
 var _break_started := false  # 第一天：是否已下课（陈立离开、同学起身走动、目标同学出现）
 var _markers: Dictionary = {}  # npc id -> 头顶星标节点（Node3D）
 var _marker_t := 0.0
@@ -39,6 +40,9 @@ const C_SKY := Color(0.74, 0.87, 0.98)
 
 
 func _ready() -> void:
+	if baked:
+		bind_baked()
+		return
 	player_model = "res://assets/models/characters/lin_zhou.glb"
 	bgm = "bgm_town.mp3"
 	if spawn_point == Vector3.ZERO:
@@ -73,12 +77,30 @@ func _ready() -> void:
 	_build_desks()
 	_build_lights()
 
+	if not bake_skip_runtime:
+		_setup_runtime()
+
+
+## 运行期对象：坐姿同学（群演）+ 可对话 NPC（按 phase / npc_filter）
+func _setup_runtime() -> void:
+	if _runtime_done:
+		return
+	_runtime_done = true
+	# 坐姿同学（群演，不可对话）：选若干座位
+	var seats := [[1, 0], [3, 0], [4, 0], [2, 1], [5, 1], [1, 2], [3, 2], [4, 2], [2, 3], [0, 4], [3, 4], [5, 4]]
+	var models := ["student_a", "student_b", "student_c"]
+	for i in seats.size():
+		var ci: int = seats[i][0]
+		var ri: int = seats[i][1]
+		var sx: float = COL_X[ci]
+		var sz: float = ROW_Z[ri] + CHAIR_OFFSET
+		var rig := add_decor_npc("seat_%d" % i, models[i % models.size()], Vector3(sx, 0.0, sz), 180.0, true)
+		_seated.append(rig)
 	# 可对话 NPC
 	if phase == "class":
 		# 第一天上课中：只有讲台上的陈立（面向全班），目标同学要等下课才出现
 		add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.16, -2.75), 180.0, 2.2, "对话")
 	else:
-		# 第二天/第三天（或调试）：按 npc_filter 直接放人，并给每人头顶加星标
 		if npc_filter.is_empty() or npc_filter.has("chen_li"):
 			add_npc_marker(add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.16, -2.75), 180.0, 2.2, "对话"))
 		if npc_filter.is_empty() or npc_filter.has("xia_zhi"):
@@ -87,6 +109,16 @@ func _ready() -> void:
 			add_npc_marker(add_npc("gu_qinglan", "顾清岚", "gu_qinglan", Vector3(3.95, 0.0, 2.95), 270.0, 2.2, "对话"))
 		if npc_filter.is_empty() or npc_filter.has("zhou_hang"):
 			add_npc_marker(add_npc("zhou_hang", "周航", "zhou_hang", Vector3(-2.0, 0.0, -1.9), 180.0, 2.2, "对话"))
+
+
+## 烘焙场景加载后：恢复运行期对象（坐姿同学 / NPC / 星标）
+func bind_baked() -> void:
+	super.bind_baked()
+	_seated.clear()
+	_markers.clear()
+	_runtime_done = false
+	_break_started = false
+	_setup_runtime()
 
 
 ## 第一天：下课铃响后调用 —— 陈立离开教室，部分坐姿同学起身变成走动的群演，
@@ -386,17 +418,6 @@ func _build_desks() -> void:
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mi.material_override = mat
 	add_child(mi)
-
-	# 坐姿同学（群演，不可对话）：选若干座位
-	var seats := [[1, 0], [3, 0], [4, 0], [2, 1], [5, 1], [1, 2], [3, 2], [4, 2], [2, 3], [0, 4], [3, 4], [5, 4]]
-	var models := ["student_a", "student_b", "student_c"]
-	for i in seats.size():
-		var ci: int = seats[i][0]
-		var ri: int = seats[i][1]
-		var sx: float = COL_X[ci]
-		var sz: float = ROW_Z[ri] + CHAIR_OFFSET
-		var rig := add_decor_npc("seat_%d" % i, models[i % models.size()], Vector3(sx, 0.0, sz), 180.0, true)
-		_seated.append(rig)
 
 
 func _mesh_box(st: SurfaceTool, center: Vector3, size: Vector3, color: Color) -> void:
