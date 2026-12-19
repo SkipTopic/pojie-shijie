@@ -6,6 +6,8 @@ const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
 const CHAR_DIR := "res://assets/models/characters/"
 
 var npcs: Array[Dictionary] = []   # {id, name, node, pos, radius, prompt}
+var wanderers: Array[WandererNpc] = []   # 背景游走 NPC（不可对话，有碰撞）
+var decor_npcs: Array[CharacterRig] = []  # 纯装饰立绘/坐姿群演（不可对话、无碰撞）
 var spawn_point := Vector3.ZERO
 var spawn_yaw := 180.0
 var walk_bounds := Rect2(-2, -2, 4, 4)
@@ -109,6 +111,32 @@ func add_npc(id: String, display_name: String, model_id: String, pos: Vector3, y
 	var npc := {"id": id, "name": display_name, "node": rig, "rig": rig, "pos": pos, "radius": radius, "prompt": prompt}
 	npcs.append(npc)
 	return npc
+
+
+func add_wanderer(id: String, model_id: String, pos: Vector3, bounds: Rect2, speed := 0.85) -> WandererNpc:
+	var w := WandererNpc.new()
+	add_child(w)
+	w.setup(id, model_id, pos, bounds, speed)
+	w.obstacles = obstacles
+	w.others = wanderers
+	wanderers.append(w)
+	return w
+
+
+## 纯装饰群演（坐姿/站姿，不可对话、不参与交互）：sitting=true 时用坐姿
+func add_decor_npc(id: String, model_id: String, pos: Vector3, yaw_deg := 0.0, sitting := false) -> CharacterRig:
+	var ps: PackedScene = load(CHAR_DIR + model_id + ".glb")
+	var rig := CharacterRig.new()
+	rig.name = "Decor_" + id
+	rig.position = pos
+	rig.rotation_degrees = Vector3(0, yaw_deg, 0)
+	add_child(rig)
+	var inst: Node3D = ps.instantiate() if ps != null else Node3D.new()
+	rig.setup(inst)
+	if sitting:
+		rig.sitting = true
+	decor_npcs.append(rig)
+	return rig
 
 
 func add_env(bg: Color, ambient_color: Color, ambient_energy: float, fog := false, fog_color := Color(0.1, 0.12, 0.2), fog_density := 0.02) -> WorldEnvironment:

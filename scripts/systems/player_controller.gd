@@ -5,6 +5,7 @@ extends Node3D
 var speed := 3.4
 var bounds := Rect2(-2.0, -2.0, 4.0, 4.0)  # XZ 平面：x, z, w, d
 var obstacles: Array[Rect2] = []
+var dynamic_blockers: Array = []   # [{node: Node3D, radius: float}] 游走 NPC 等动态碰撞体
 var joystick: TouchJoystick = null
 var locked := false
 var model: Node3D = null
@@ -75,5 +76,14 @@ func _physics_process(delta: float) -> void:
 func _blocked(x: float, z: float) -> bool:
 	for r in obstacles:
 		if r.grow(body_radius).has_point(Vector2(x, z)):
+			return true
+	for b in dynamic_blockers:
+		var bn: Node3D = b.get("node") as Node3D
+		if bn == null or not is_instance_valid(bn):
+			continue
+		var dx := x - bn.position.x
+		var dz := z - bn.position.z
+		var rr := body_radius + float(b.get("radius", 0.32))
+		if dx * dx + dz * dz < rr * rr:
 			return true
 	return false

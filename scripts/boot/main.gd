@@ -360,6 +360,10 @@ func _setup_player(st: StageBase, spawn: Vector3, model_path: String) -> void:
 	add_child(player)
 	player.joystick = joystick
 	player.setup(model_path, spawn, st.walk_bounds, st.obstacles)
+	# 游走 NPC：绑定玩家引用，并注册为玩家的动态碰撞体
+	for w in st.wanderers:
+		w.player = player
+		player.dynamic_blockers.append({"node": w, "radius": w.radius})
 	if player.model != null:
 		player.model.rotation_degrees = Vector3(0, 180.0, 0)
 	cam.offset = st.cam_offset if st.cam_offset != Vector3.ZERO else CameraRig.DEFAULT_OFFSET

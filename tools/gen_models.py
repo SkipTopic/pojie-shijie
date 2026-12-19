@@ -312,6 +312,20 @@ CHARACTERS = [
     dict(id="gao_yuan", name="高远", height=1.76, jacket=C_WHITE, pants="#2a2d33", hair="#2c2620",
          hair_style="sidepart", labcoat=True, shirt_strip=True, shirt="#3a4a66", glasses="#8a8d90",
          badge="#4aa3c0", shoe=C_BROWN_SHOE),
+    # ---- v0.3 群演：序章通道游走研究员（不可对话）----
+    dict(id="researcher_a", name="研究员甲", height=1.72, jacket=C_WHITE, pants="#2b2f38", hair="#2a2620",
+         hair_style="short", labcoat=True, shirt_strip=True, shirt="#3a5a78", glasses="#2a2a2e",
+         badge="#4aa3c0", shoe=C_SHOE),
+    dict(id="researcher_b", name="研究员乙", height=1.60, jacket=C_WHITE, pants="#30343c", hair=C_HAIR_BROWN,
+         hair_style="long", labcoat=True, shirt_strip=True, shirt="#6a4a5c", badge="#4aa3c0",
+         shoe=C_BROWN_SHOE),
+    # ---- v0.3 教室同学（坐姿群演）----
+    dict(id="student_a", name="同学甲", height=1.70, jacket=C_NAVY, jacket_dark=C_NAVY_D, pants="#181820",
+         hair=C_HAIR, hair_style="short", jacket_hem=True, shoe=C_SHOE),
+    dict(id="student_b", name="同学乙", height=1.60, jacket=C_NAVY, pants=C_BLACK, skirt=True, skirt_color=C_NAVY_D,
+         hair=C_HAIR_BROWN, hair_style="long", bow=C_WINE, socks=C_WHITE, shoe="#e8e6e0"),
+    dict(id="student_c", name="同学丙", height=1.66, jacket=C_NAVY, jacket_dark=C_NAVY_D, pants="#181820",
+         hair="#2c2620", hair_style="messy", jacket_hem=True, glasses="#2a2a2e", shoe=C_SHOE),
 ]
 
 

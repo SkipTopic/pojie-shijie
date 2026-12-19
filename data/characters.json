@@ -110,6 +110,61 @@
       "color": "#3a4a66",
       "bio": "兴奋、话多，认为镜界实验是“跨时代”的突破。",
       "weapon": ""
+    },
+    {
+      "id": "researcher_a",
+      "name": "研究员甲",
+      "role": "序章群演 · 通道里走动的科学家",
+      "age": 30,
+      "title": "镜界研究所 · 研究员（七年前）",
+      "model": "res://assets/models/characters/researcher_a.glb",
+      "color": "#4a5a70",
+      "bio": "纯背景群演：在通道里随机走动，不可对话，有碰撞体积。",
+      "weapon": ""
+    },
+    {
+      "id": "researcher_b",
+      "name": "研究员乙",
+      "role": "序章群演 · 通道里走动的科学家",
+      "age": 28,
+      "title": "镜界研究所 · 研究员（七年前）",
+      "model": "res://assets/models/characters/researcher_b.glb",
+      "color": "#6a4a5c",
+      "bio": "纯背景群演：在通道里随机走动，不可对话，有碰撞体积。",
+      "weapon": ""
+    },
+    {
+      "id": "student_a",
+      "name": "同学甲",
+      "role": "教室群演 · 高二（2）班同学",
+      "age": 17,
+      "title": "临江二中 · 高二（2）班",
+      "model": "res://assets/models/characters/student_a.glb",
+      "color": "#23305c",
+      "bio": "坐姿群演，不可对话。",
+      "weapon": ""
+    },
+    {
+      "id": "student_b",
+      "name": "同学乙",
+      "role": "教室群演 · 高二（2）班同学",
+      "age": 17,
+      "title": "临江二中 · 高二（2）班",
+      "model": "res://assets/models/characters/student_b.glb",
+      "color": "#23305c",
+      "bio": "坐姿群演，不可对话。",
+      "weapon": ""
+    },
+    {
+      "id": "student_c",
+      "name": "同学丙",
+      "role": "教室群演 · 高二（2）班同学",
+      "age": 17,
+      "title": "临江二中 · 高二（2）班",
+      "model": "res://assets/models/characters/student_c.glb",
+      "color": "#23305c",
+      "bio": "坐姿群演，不可对话。",
+      "weapon": ""
     }
   ]
 }

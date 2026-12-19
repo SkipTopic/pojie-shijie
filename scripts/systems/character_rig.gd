@@ -20,6 +20,7 @@ var moving := false
 var move_speed := 1.0
 var talking := false
 var look_node: Node3D = null
+var sitting := false   # 坐姿（教室同学等）：降髋、屈腿前伸、手放桌面
 
 var _has_look_point := false
 var _look_point := Vector3.ZERO
@@ -98,6 +99,33 @@ func _process(delta: float) -> void:
 	if not _ready_done:
 		return
 	_t += delta
+
+	# ---- 0. 坐姿（教室同学）：固定坐姿 + 轻微呼吸/张望 ----
+	if sitting:
+		var sk := clampf(delta * 8.0, 0.0, 1.0)
+		if hips != null:
+			hips.position.y = lerpf(hips.position.y, _hips_y - 0.42, sk)
+			hips.rotation.z = lerpf(hips.rotation.z, 0.0, sk)
+		if leg_l != null:
+			leg_l.rotation.x = lerpf(leg_l.rotation.x, -1.42, sk)
+		if leg_r != null:
+			leg_r.rotation.x = lerpf(leg_r.rotation.x, -1.42, sk)
+		if arm_l != null:
+			arm_l.rotation.x = lerpf(arm_l.rotation.x, -0.55 + sin(_t * 1.4 + _seed) * 0.03, sk)
+			arm_l.rotation.z = lerpf(arm_l.rotation.z, -0.05, sk)
+		if arm_r != null:
+			arm_r.rotation.x = lerpf(arm_r.rotation.x, -0.55 + sin(_t * 1.4 + _seed + 1.0) * 0.03, sk)
+			arm_r.rotation.z = lerpf(arm_r.rotation.z, 0.05, sk)
+		if fore_l != null:
+			fore_l.rotation.x = lerpf(fore_l.rotation.x, -0.78, sk)
+		if fore_r != null:
+			fore_r.rotation.x = lerpf(fore_r.rotation.x, -0.78, sk)
+		if head != null:
+			head.rotation.y = lerpf(head.rotation.y, sin(_t * 0.45 + _seed) * 0.07, sk)
+			head.rotation.x = lerpf(head.rotation.x, 0.04 + sin(_t * 0.8 + _seed) * 0.02, sk)
+		if model_root != null:
+			model_root.rotation.y = lerpf(model_root.rotation.y, 0.0, sk)
+		return
 
 	# ---- 1. 基础姿态：走路 / 待机 ----
 	var o_arm_l := 0.0

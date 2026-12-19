@@ -79,6 +79,10 @@ func _ready() -> void:
 	add_npc("gao_yuan", "高远", "gao_yuan", Vector3(1.1, 0, -14.4), 0.0, 2.1, "对话")
 	add_npc("zhong_huaiyuan", "钟怀远", "zhong_huaiyuan", Vector3(0.35, 0, -22.6), 180.0, 2.1, "对话")
 
+	# 背景群演：两名在通道里来回走动的科学家（纯摆设，不可对话，有碰撞体积）
+	add_wanderer("researcher_a", "researcher_a", Vector3(-0.8, 0, -6.4), Rect2(-1.55, -27.2, 3.1, 25.4), 0.85)
+	add_wanderer("researcher_b", "researcher_b", Vector3(0.9, 0, -16.5), Rect2(-1.55, -27.2, 3.1, 25.4), 0.72)
+
 
 func _process(delta: float) -> void:
 	_t += delta
