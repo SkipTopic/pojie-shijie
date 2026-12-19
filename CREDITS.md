@@ -9,6 +9,8 @@
 | Godot Engine（标准版） | 4.7.2-stable | MIT | 游戏引擎 | https://godotengine.org |
 | Blender | 5.2.6 LTS | GPL-3.0（仅作建模工具，不随游戏分发） | 低模生成（`tools/gen_models.py` 无界面运行） | https://www.blender.org |
 | WorkBuddy AI 内置生图（ImageGen） | — | 生成内容归项目使用 | 角色三视图 / 怪物概念图（`generated-images/`） | 本机工具 |
+| OpenJDK | 17.0.2（Temurin 系） | GPL-2.0 with Classpath Exception（仅作打包工具，不随游戏分发） | Android APK 签名/构建（`D:/Android/jdk17`） | https://adoptium.net |
+| Android SDK Build-Tools / Platform / Platform-Tools | 35.0.0 / android-35 / 37.0.3 | Apache-2.0 等（仅作打包工具，不随游戏分发） | APK 打包、对齐、签名校验（`D:/Android/sdk`） | https://developer.android.com/studio |
 
 ## 音频（CC0）
 
@@ -40,9 +42,10 @@
 
 | 内容 | 生成方式 | 位置 |
 |---|---|---|
-| 7 个角色低模 GLB（316–388 三角面） | `tools/gen_models.py`（Blender 无界面脚本按三视图生成） | `assets/models/characters/` |
+| 10 个角色低模 GLB（316–388 三角面；含序章新增 许闻 / 方岚 / 高远） | `tools/gen_models.py`（Blender 无界面脚本按三视图生成） | `assets/models/characters/` |
 | 6 个怪物低模 GLB（48–352 三角面） | 同上 | `assets/models/monsters/` |
 | 9 张角色三视图 / 怪物设定图 | WorkBuddy ImageGen 生成（参考图，不直接进游戏包） | `generated-images/` |
+| 应用图标 192px / 432px（`icon_192.png` / `icon_432.png`） | `tools/gen_icon.gd` 从 `generated-images/bosses_lineup.png` 裁切「倒影·林昼」头像 | `assets/` |
 
 ## 命名与设定
 

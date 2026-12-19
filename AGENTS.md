@@ -34,6 +34,14 @@
 ## 提交规范
 - 一步一提交；commit message 写“改了什么 + 校验结果”，例：`feat: 角色/怪物低模 GLB + 查看器场景（validate PASS）`。
 
-## 当前进度（2026-12-18）
-- M0 完成：骨架、git、validate.py、渲染探测（`docs/reports/M0-render-probe.md`）。
-- 下一步：角色/怪物设定 → 三视图 → 低模 GLB → 查看器场景测试 → 序章对白数据。
+## Android 导出（2026-12-19 已打通）
+- 工具链：`D:/Android/jdk17`（JDK 17）、`D:/Android/sdk`（platform-tools 37.0.3 / build-tools 35.0.0 / platforms/android-35）、`C:/Users/admin/.android/debug.keystore`（alias `androiddebugkey`，口令 `android`）；Godot 编辑器设置 `export/android/{java_sdk_path,android_sdk_path,debug_keystore,debug_keystore_user}` 已配好。
+- 预设：根目录 `export_presets.cfg`（Android，arm64-v8a only，排除 `tests/ docs/ generated-images/ tools/`）；`project.godot` 必须保留 `textures/vram_compression/import_etc2_astc=true`（否则 Android 导出报错）、`window/handheld/orientation=4`（整型枚举，4=Sensor Landscape；写字符串会静默回落为 0 固定横屏）、`window/stretch/aspect="keep"`（16:9 居中 + 左右黑边）。
+- 导出：`"$GODOT" --headless --path "C:/Users/admin/Desktop/破裂的世界" --export-debug "Android" "C:/Users/admin/Desktop/破裂的世界/build/android/pojie_shijie_v0.1.apk"`（日志里 `adb.exe kill-server` 的报错是无设备时的无害噪声）。
+- 校验：`aapt2 dump badging`（包名/架构/图标）、`aapt2 dump xmltree --file AndroidManifest.xml`（screenOrientation=11=userLandscape）、`apksigner.bat verify`（需 `JAVA_HOME=D:/Android/jdk17`）、`zipalign -c -P 16 4`。
+- 自动通关回归：`"$GODOT" --path . --rendering-method gl_compatibility --rendering-driver opengl3_angle -- --flow` → 应输出 `FLOW_OK stage=end elapsed=...`。
+- 触屏要点：摇杆走原始 `InputEventScreenTouch/Drag`；Godot 只把第一根手指模拟为鼠标，所以「对话」按钮在 `main._input` 里另有原始触摸兜底；`emulate_mouse_from_touch` 保持默认开启。
+
+## 当前进度（2026-12-19）
+- 移动版 v0.1 已交付：新序章（镜界研究所 通道→三号镜室→事故）+ 七年后第一天（家→临江二中→放学旁白→序章完），摇杆/对话/选项/HUD，APK 在 `build/android/pojie_shijie_v0.1.apk`，验收说明见 `README-手机版验收.md`，交接见 `交接文档.md`。
+- 下一步：作者真机验收反馈 → 回到主方案 M1 序列（战斗、昼夜/警觉度、存读档）。
