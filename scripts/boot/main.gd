@@ -13,7 +13,7 @@ const STAGE_END := "end"
 
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
 const BATTLE_PATH := "res://data/battle.json"
-const SCHOOL_DAY1 := ["xia_zhi", "gu_qinglan", "chen_li"]
+const SCHOOL_DAY1 := ["xia_zhi", "gu_qinglan", "zhou_hang"]
 const SCHOOL_DAY2 := ["xia_zhi", "chen_li"]
 const SCHOOL_DAY3 := ["xia_zhi", "gu_qinglan"]
 
@@ -31,6 +31,7 @@ var title_layer: CanvasLayer = null
 var end_layer: CanvasLayer = null
 var battle_ui: BattleUI = null
 var battle: BattleSystem = null
+var confirm: ConfirmDialog = null
 var battle_data: Dictionary = {}
 
 var day := 1
@@ -60,6 +61,9 @@ var _debug_flow := false
 var _stop_at_choice := false
 var _auto_walk := 0
 var _auto_battle := false
+var _debug_repeat := false
+var _debug_confirm_shot := false
+var _debug_chapter := -1
 
 
 func _ready() -> void:
@@ -92,6 +96,12 @@ func _ready() -> void:
 			_auto_walk = -1
 		elif a == "--auto-battle":
 			_auto_battle = true
+		elif a == "--repeat-test":
+			_debug_repeat = true
+		elif a == "--confirm-shot":
+			_debug_confirm_shot = true
+		elif a.begins_with("--chapter="):
+			_debug_chapter = int(a.substr(10))
 
 	_build_ui()
 	cam = CameraRig.new()
@@ -101,6 +111,13 @@ func _ready() -> void:
 	if _debug_flow:
 		debug_full_flow()
 		return
+	if _debug_chapter >= 0:
+		# 调试：模拟在标题画面点击第 N 个章节按钮
+		show_title()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_on_chapter_selected(_debug_chapter)
+		return
 	if _debug_battle != "":
 		_debug_start_battle(_debug_battle)
 		return
@@ -108,6 +125,10 @@ func _ready() -> void:
 		_debug_jump(_debug_stage)
 		if _debug_say != "":
 			_debug_say_scene(_debug_say)
+		if _debug_repeat:
+			_debug_repeat_test()
+		elif _debug_confirm_shot:
+			_debug_show_confirm()
 	else:
 		show_title()
 
@@ -134,6 +155,10 @@ func _build_ui() -> void:
 	add_child(battle_ui)
 	battle_ui.action_pressed.connect(_on_battle_action)
 	battle_ui.target_selected.connect(_on_battle_target)
+
+	confirm = ConfirmDialog.new()
+	confirm.name = "Confirm"
+	add_child(confirm)
 
 	ui_world = CanvasLayer.new()
 	ui_world.name = "WorldUI"
@@ -225,7 +250,6 @@ func _build_title_screen() -> void:
 	root.position = Vector2.ZERO
 	root.size = Vector2(1280, 720)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.gui_input.connect(_on_title_gui_input)
 	title_layer.add_child(root)
 	var bg := ColorRect.new()
 	bg.color = Color(0.035, 0.045, 0.085)
@@ -241,10 +265,20 @@ func _build_title_screen() -> void:
 		shard.rotation = deg_to_rad(-28.0 + i * 9.0)
 		shard.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(shard)
-	_make_label(root, "破裂的世界", Vector2(0, 176), 96, Color(0.95, 0.97, 1.0))
-	_make_label(root, "序章 · 镜界研究所　｜　第一幕 · 双面生活", Vector2(0, 304), 30, Color(0.7, 0.82, 1.0))
-	_make_label(root, "—— 点击屏幕开始 ——", Vector2(0, 452), 28, Color(1.0, 0.92, 0.62))
-	_make_label(root, "移动版 v0.2 ｜ 2026-12-19 ｜ 720P 横屏", Vector2(0, 668), 18, Color(0.55, 0.6, 0.7))
+	_make_label(root, "破裂的世界", Vector2(0, 126), 96, Color(0.95, 0.97, 1.0))
+	_make_label(root, "序章 · 镜界研究所　｜　第一幕 · 双面生活", Vector2(0, 252), 26, Color(0.7, 0.82, 1.0))
+	_make_label(root, "—— 选择章节开始 ——", Vector2(0, 298), 24, Color(1.0, 0.92, 0.62))
+	# 章节选择（关卡选择）：从序章 / 第一天 / 第一章 / 第二章 任意一处开始
+	var chapters := [
+		["序章 · 镜界研究所　｜　七年前 · 从最开始", 0],
+		["第一天 · 临江二中　｜　家 → 教室", 1],
+		["第一章 · 镜界初探　｜　第二天 · 镜界裂隙", 2],
+		["第二章 · 倒影　｜　第三天 · 镜界深层", 3],
+	]
+	for i in chapters.size():
+		var btn := _make_button(root, str(chapters[i][0]), Vector2(250, 344 + i * 74), Vector2(780, 62), 24)
+		btn.pressed.connect(_on_chapter_selected.bind(int(chapters[i][1])))
+	_make_label(root, "移动版 v0.3 ｜ 2026-12-19 ｜ 720P 横屏", Vector2(0, 678), 18, Color(0.55, 0.6, 0.7))
 
 
 func _free_title_screen() -> void:
@@ -253,9 +287,30 @@ func _free_title_screen() -> void:
 		title_layer = null
 
 
-func _on_title_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_on_start_pressed()
+## 标题画面选择章节：0=序章（从头） 1=第一天（家→教室） 2=第一章（第二天） 3=第二章（第三天）
+func _on_chapter_selected(idx: int) -> void:
+	if busy or current_stage != STAGE_TITLE:
+		return
+	busy = true
+	AudioManager.play_sfx("ui_confirm.ogg", -8.0)
+	_free_title_screen()
+	await hud.fade_to(1.0, 0.35)
+	busy = false
+	GameState.reset()
+	battle.auto = false
+	match idx:
+		0:
+			day = 1
+			_enter_lab_corridor(false)
+		1:
+			day = 1
+			_enter_home_day1()
+		2:
+			day = 2
+			_day2_morning()
+		_:
+			day = 3
+			_day3_morning()
 
 
 func _show_end_screen() -> void:
@@ -305,15 +360,7 @@ func show_title() -> void:
 
 
 func _on_start_pressed() -> void:
-	if busy or current_stage != STAGE_TITLE:
-		return
-	busy = true
-	AudioManager.play_sfx("ui_confirm.ogg", -8.0)
-	_free_title_screen()
-	await hud.fade_to(1.0, 0.35)
-	busy = false
-	day = 1
-	_enter_lab_corridor(false)
+	_on_chapter_selected(0)
 
 
 func _on_restart_pressed() -> void:
@@ -599,12 +646,14 @@ func _goto_school(d: int) -> void:
 	else:
 		school_npcs = SCHOOL_DAY3
 	GameState.talk_count.clear()
-	GameState.set_objective("和同学们打个招呼（0/%d）" % school_npcs.size())
+	GameState.set_objective("")
 	# v0.3：过场后直接进高二（2）班教室（不再有校门/走廊场景）
 	var st := ClassroomStage.new()
 	st.name = "ClassroomStage"
 	st.spawn_point = ClassroomStage.DOOR_POINT
-	if d != 1:
+	if d == 1:
+		st.phase = "class"   # 上课中：只有讲台上的陈立，同学都坐在座位上
+	else:
 		st.npc_filter = school_npcs.duplicate()
 		st.spawn_point = ClassroomStage.SEAT_POINT
 	stage_obj = st
@@ -623,20 +672,50 @@ func _goto_school(d: int) -> void:
 	await hud.fade_to(0.0, 0.5)
 	if d == 1:
 		await hud.title_card("第一天 · 临江二中", "高二（2）班 · 早读前", 1.4)
-		# 新同学（林昼）自我介绍 → 接后续自由活动
+		# 陈立向全班介绍转学生，让林昼去靠窗第三排坐下（上课期间不能乱走）
 		await _play_dialogue("class_intro")
-		GameState.set_flag("class_intro_done")
-		GameState.set_objective("和同学们打个招呼（0/%d）" % school_npcs.size())
 		await _goto_class_seat()
+		# 第一节 · 数学（玩家锁定，只有对白与过场）
+		await hud.title_card("第一节 · 数学", "上课铃响了", 1.2)
+		await _play_dialogue("class_lesson")
+		await hud.fade_to(1.0, 0.35)
+		await hud.black_text("……", 0.8)
+		await hud.black_text("下课铃响了。", 1.0)
+		# 下课：陈立离开教室，同学们起身走动，三位可对话同学 + 头顶星标出现
+		st.start_break()
+		_bind_wanderers()
+		await hud.fade_to(0.0, 0.45)
+		await _play_dialogue("class_break")
+		GameState.set_flag("class_break_done")
+		GameState.set_objective("去认识一下班里的同学（0/%d）" % school_npcs.size())
+		_school_exit_armed = true
+		_unlock_player()
+		return
 	elif d == 2:
 		await hud.title_card("第二天 · 临江二中", "高二（2）班 · 课间", 1.4)
 	else:
 		await hud.title_card("第三天 · 临江二中", "高二（2）班 · 午休", 1.4)
+	GameState.set_objective("和同学们打个招呼（0/%d）" % school_npcs.size())
 	_school_exit_armed = true
 	_unlock_player()
 
 
-## 第一天自我介绍结束后：黑屏把主角从讲台挪回座位旁（靠窗第三排）
+## 把场景里后加入的游走 NPC 绑定到玩家（玩家碰撞 + 游走者避让玩家）
+func _bind_wanderers() -> void:
+	if stage_obj == null or player == null:
+		return
+	for w in stage_obj.wanderers:
+		w.player = player
+		var found := false
+		for b in player.dynamic_blockers:
+			if b.get("node") == w:
+				found = true
+				break
+		if not found:
+			player.dynamic_blockers.append({"node": w, "radius": w.radius})
+
+
+## 第一天：黑屏把主角从讲台挪到座位旁（靠窗第三排）
 func _goto_class_seat() -> void:
 	await hud.fade_to(1.0, 0.2)
 	if player != null:
@@ -977,8 +1056,8 @@ func _dialogue_for_npc(id: String) -> String:
 						return "school_xiazhi"
 					"gu_qinglan":
 						return "school_guqinglan"
-					"chen_li":
-						return "school_chenli"
+					"zhou_hang":
+						return "school_zhouhang"
 			elif day == 2:
 				match id:
 					"xia_zhi":
@@ -1005,13 +1084,29 @@ func _on_interact_pressed() -> void:
 
 func _talk_to(npc: Dictionary) -> void:
 	_lock_player()
+	var id := str(npc.id)
+	# 重复对话：先确认（已记录在案的人，再点「对话」会提示是否还要继续聊）
+	if GameState.talked(id) and confirm != null:
+		var yes: bool = await confirm.ask("已经和%s聊过了，\n确定还要继续对话吗？" % str(npc.name))
+		if not yes:
+			_unlock_player()
+			return
 	AudioManager.play_sfx("ui_click.ogg", -10.0)
-	var scene_id := _dialogue_for_npc(str(npc.id))
+	var scene_id := _dialogue_for_npc(id)
 	if scene_id != "":
 		await _play_dialogue(scene_id)
-	GameState.add_talk(str(npc.id))
-	_after_talk(str(npc.id))
+	GameState.add_talk(id)
+	_after_talk(id)
 	_unlock_player()
+
+
+## 已认识的同学名单（按 school_npcs 顺序）
+func _school_known_names() -> String:
+	var names: Array = []
+	for nid in school_npcs:
+		if GameState.talked(str(nid)):
+			names.append(DialogueDB.char_name(str(nid)))
+	return "、".join(names)
 
 
 func _after_talk(id: String) -> void:
@@ -1022,11 +1117,19 @@ func _after_talk(id: String) -> void:
 			GameState.set_objective("从玄关出门，去学校")
 			_home_exit_armed = true
 	elif current_stage == STAGE_SCHOOL:
+		var cls := stage_obj as ClassroomStage
+		if cls != null:
+			cls.clear_npc_marker(id)   # 聊过的人：头顶星标消失
 		var n := _school_talked_count()
 		if n >= school_npcs.size():
-			GameState.set_objective("从教室前门离开，放学回家")
+			GameState.set_objective("都认识过了。从教室前门离开，放学回家")
 		else:
-			GameState.set_objective("和同学们打个招呼（%d/%d）" % [n, school_npcs.size()])
+			var prefix := "去认识一下班里的同学" if day == 1 else "和同学们打个招呼"
+			var obj := "%s（%d/%d）" % [prefix, n, school_npcs.size()]
+			var known := _school_known_names()
+			if known != "":
+				obj += "　已认识：" + known
+			GameState.set_objective(obj)
 
 
 func _update_near_npc() -> void:
@@ -1126,8 +1229,17 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if current_stage == STAGE_TITLE and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
-			_on_start_pressed()
+		if current_stage == STAGE_TITLE:
+			if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
+				_on_chapter_selected(0)
+			elif event.keycode in [KEY_1, KEY_KP_1]:
+				_on_chapter_selected(0)
+			elif event.keycode in [KEY_2, KEY_KP_2]:
+				_on_chapter_selected(1)
+			elif event.keycode in [KEY_3, KEY_KP_3]:
+				_on_chapter_selected(2)
+			elif event.keycode in [KEY_4, KEY_KP_4]:
+				_on_chapter_selected(3)
 		elif current_stage == STAGE_END and event.keycode in [KEY_ENTER, KEY_SPACE, KEY_R]:
 			_on_restart_pressed()
 		elif event.keycode == KEY_E and not dialogue.active and not busy and not _near_npc.is_empty():
@@ -1310,14 +1422,21 @@ func _debug_enter_school(npcs: Array) -> void:
 	school_npcs = npcs
 	_clear_world()
 	GameState.talk_count.clear()
-	GameState.set_objective("和同学们打个招呼（0/%d）" % npcs.size())
 	var st := ClassroomStage.new()
 	st.name = "ClassroomStage"
 	st.spawn_point = ClassroomStage.SEAT_POINT
-	if day != 1:
+	if day == 1:
+		# 第一天调试入口：直接呈现「下课后」的教室（三位同学 + 星标 + 走动的同学）
+		st.phase = "class"
+	else:
 		st.npc_filter = npcs.duplicate()
 	stage_obj = st
 	add_child(st)
+	if day == 1:
+		st.start_break()
+		GameState.set_objective("去认识一下班里的同学（0/%d）" % npcs.size())
+	else:
+		GameState.set_objective("和同学们打个招呼（0/%d）" % npcs.size())
 	_setup_player(st, st.spawn_point, st.player_model)
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -10.0)
@@ -1383,6 +1502,37 @@ func _debug_say_scene(scene_id: String) -> void:
 	dialogue.play_scene(scene_id)
 
 
+## 调试：重复对话确认流程自测（--stage=school --repeat-test）
+## 第 1 次对话 → 第 2 次弹确认框并选「算了」（不应进入对话）→ 第 3 次弹框选「再聊一次」（应再次进入对话）
+func _debug_repeat_test() -> void:
+	dialogue.auto_play = true
+	await _wait(0.4)
+	var npc: Dictionary = stage_obj.npcs[0]
+	var nid := str(npc.id)
+	_talk_to(npc)
+	await _wait_until(func() -> bool: return not busy, 30.0)
+	print("REPEAT first talk_count=", int(GameState.talk_count.get(nid, 0)), " marker_left=", (stage_obj as ClassroomStage).has_npc_marker(nid))
+	_talk_to(npc)
+	await _wait(0.5)
+	print("REPEAT second confirm_open=", confirm.is_open())
+	confirm._on_answer(false)
+	await _wait(0.3)
+	print("REPEAT cancel busy=", busy, " dialogue_active=", dialogue.active, " talk_count=", int(GameState.talk_count.get(nid, 0)))
+	_talk_to(npc)
+	await _wait(0.5)
+	print("REPEAT third confirm_open=", confirm.is_open())
+	confirm._on_answer(true)
+	await _wait_until(func() -> bool: return not busy, 30.0)
+	print("REPEAT yes talk_count=", int(GameState.talk_count.get(nid, 0)), " dialogue_active=", dialogue.active, " confirm_open=", confirm.is_open())
+	get_tree().quit()
+
+
+## 调试：仅弹出确认框（截图用）
+func _debug_show_confirm() -> void:
+	await _wait(0.4)
+	confirm.ask("已经和夏栀聊过了，\n确定还要继续对话吗？")
+
+
 ## 自动通关全流程（回归测试）：--flow
 func debug_full_flow() -> void:
 	dialogue.auto_play = true
@@ -1400,7 +1550,7 @@ func debug_full_flow() -> void:
 	_play_home_livingroom()
 	await _wait_until(func() -> bool: return bool(GameState.get_flag("home_livingroom_done", false)) and not busy, 40.0)
 	_goto_school(1)
-	await _wait_until(func() -> bool: return current_stage == STAGE_SCHOOL and day == 1 and not busy and not player.locked, 30.0)
+	await _wait_until(func() -> bool: return current_stage == STAGE_SCHOOL and day == 1 and not busy and not player.locked, 90.0)
 	print("FLOW stage=school(day1)")
 	await _flow_talk_all()
 	_on_school_exit()

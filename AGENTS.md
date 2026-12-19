@@ -57,6 +57,15 @@
 - 第一天学校流程：`_goto_school(1)` 出生 `DOOR_POINT` → 黑屏就位 `FRONT_POINT` → 标题卡 → 自动播 `class_intro`（转学生自我介绍，选项 `intro_plain/intro_joke`）→ `_goto_class_seat()` 到 `SEAT_POINT` → 与夏栀/顾清岚/陈立对话 → 走到 `ClassroomStage.DOOR_POINT` 离校。离校判定统一用 `ClassroomStage.DOOR_POINT`（不再用 `stage_obj.door_pos`）。
 - 镜头注意：`cam_offset / cam_look_offset` 的 x 必须为 0（否则画面倾斜）；需要整间房入画且玩家会走到边缘时，用 `StageBase.cam_anchor`。
 
-## 当前进度（2026-12-19 15:05）
-- 移动版 v0.3 已交付：序章通道游走科学家群演（不可对话 + 碰撞）+ 按真实户型图重建的家（两室一厅一厨一卫一阳台）+ 第一天床上醒来 + 教室场景（6×5 课桌椅全部建模、坐姿同学、黑板讲台）+ 家→教室直达与转学生自我介绍；APK 在 `build/android/pojie_shijie_v0.3.apk`（35.9MB，v0.3(3)），验收说明见 `README-手机版验收.md`，交接见 `交接文档.md` 与 `docs/handoff/2026-12-19-step6..8-*.md`。
-- 下一步：作者真机验收 v0.3 反馈；之后按需做第三幕（chapter3.json + 标记接入警觉度/精力/成绩/好感度与多结局）。
+## 移动版 v0.4 约定（2026-12-19 15:40）
+- **测试分工（作者 15:34 明确）**：全流程/真机等所有测试由作者自己进行；开发侧只保证关键部分测试不出问题（`validate.py` PASS + 针对性自测，如 `--stage=school --repeat-test`、`--chapter=N`、截图复核）。`--flow` 仍保留，但不再作为交付前置必跑项。
+- 标题画面＝**章节选择**：`_on_chapter_selected(idx)`（0=序章 1=第一天 2=第一章 3=第二章）；`show_title()` 后不要整屏点击开始；`_on_start_pressed()` 等价于选序章；键盘 1–4/空格可用。
+- 教室第一天流程：`ClassroomStage.phase="class"`（只放讲台上的陈立，`add_npc("chen_li", …, 180.0)`）→ `class_intro` → `_goto_class_seat()` → 「第一节 · 数学」→ `class_lesson` → 黑屏「…… / 下课铃响了。」→ `st.start_break()` + `_bind_wanderers()` → `class_break` → 目标「去认识一下班里的同学（0/3）」。`start_break()` 在 `_setup_player` 之后调用时必须补 `_bind_wanderers()`。
+- 星标：`ClassroomStage.add_npc_marker(npc) / clear_npc_marker(id) / has_npc_marker(id)`（金色五角星，固定俯视相机朝向，`_process` 浮动自转）；`_after_talk` 里清星标；`npc_filter` 模式的第二/三天也自动加星标。
+- 重复对话：`_talk_to` 先判 `GameState.talked(id)` → `await confirm.ask("已经和%s聊过了，\n确定还要继续对话吗？")`，否则 `_unlock_player()` 返回；`confirm`（`ConfirmDialog`，CanvasLayer 36）在 `_build_ui` 创建。
+- 第一天可对话同学：夏栀 `xia_zhi` / 顾清岚 `gu_qinglan` / 周航 `zhou_hang`（`SCHOOL_DAY1`）；周航无独立 GLB，`add_npc("zhou_hang", "周航", "student_c", …)`，对白 `school_zhouhang`。
+- 目标栏文案：第一天「去认识一下班里的同学（n/3）　已认识：…」；第二/三天「和同学们打个招呼（n/N）」；全部完成后「都认识过了。从教室前门离开，放学回家」。
+
+## 当前进度（2026-12-19 15:40）
+- 移动版 v0.4 已交付：章节选择 + 教室「上课→下课→认识同学」流程 + 头顶五角星标记 + 已认识档案 + 重复对话确认框；APK 在 `build/android/pojie_shijie_v0.4.apk`（35.9MB，v0.4(4)），验收说明见 `README-手机版验收.md`，交接见 `交接文档.md` 与 `docs/handoff/2026-12-19-step9-*.md`。
+- 下一步：等作者真机验收 v0.4 与作者自测反馈；之后按需做第三幕（chapter3.json + 标记接入警觉度/精力/成绩/好感度与多结局）。

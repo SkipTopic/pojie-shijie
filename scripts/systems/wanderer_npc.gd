@@ -8,6 +8,7 @@ var bounds := Rect2(-1.5, -10.0, 3.0, 9.0)   # XZ 平面：x, z, w, d
 var obstacles: Array[Rect2] = []
 var player: Node3D = null
 var others: Array = []                        # 其他游走者节点（互相避让）
+var avoid: Array = []                         # 额外要避让的静止节点（站着的可对话 NPC 等）
 var speed := 0.85
 var radius := 0.34
 var target := Vector3.ZERO
@@ -107,5 +108,14 @@ func _near_other(p: Vector3) -> bool:
 		var ox := p.x - w.position.x
 		var oz := p.z - w.position.z
 		if ox * ox + oz * oz < 0.8 * 0.8:
+			return true
+	# 避让静止的 NPC（避免从站着说话的同学身上穿过去）
+	for a in avoid:
+		var av := a as Node3D
+		if av == null or not is_instance_valid(av):
+			continue
+		var ax := p.x - av.position.x
+		var az := p.z - av.position.z
+		if ax * ax + az * az < 0.85 * 0.85:
 			return true
 	return false

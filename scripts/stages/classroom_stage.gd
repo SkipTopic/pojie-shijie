@@ -16,7 +16,13 @@ const DESK_D := 0.42
 const CHAIR_OFFSET := 0.38
 
 var npc_filter: Array = []   # 非空时只放指定 id 的可对话 NPC（第二/三天按剧情需要）
+var phase := "normal"        # "class"＝第一天上课中（只有讲台上的陈立，无目标同学）；"normal"＝按 npc_filter 直接放人
 var _seated: Array = []      # 坐姿群演（不参与对话）
+var _break_started := false  # 第一天：是否已下课（陈立离开、同学起身走动、目标同学出现）
+var _markers: Dictionary = {}  # npc id -> 头顶星标节点（Node3D）
+var _marker_t := 0.0
+
+const MARKER_Y := 2.28       # 星标悬浮高度
 
 const C_FLOOR := Color(0.5, 0.41, 0.31)
 const C_WALL := Color(0.86, 0.82, 0.72)
@@ -67,13 +73,152 @@ func _ready() -> void:
 	_build_desks()
 	_build_lights()
 
-	# 可对话 NPC：陈立（讲台旁）/ 夏栀（东侧过道）/ 顾清岚（后部过道）
-	if npc_filter.is_empty() or npc_filter.has("chen_li"):
-		add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.16, -2.75), 0.0, 2.2, "对话")
-	if npc_filter.is_empty() or npc_filter.has("xia_zhi"):
-		add_npc("xia_zhi", "夏栀", "xia_zhi", Vector3(3.95, 0.0, 0.95), 270.0, 2.2, "对话")
-	if npc_filter.is_empty() or npc_filter.has("gu_qinglan"):
-		add_npc("gu_qinglan", "顾清岚", "gu_qinglan", Vector3(3.95, 0.0, 2.95), 270.0, 2.2, "对话")
+	# 可对话 NPC
+	if phase == "class":
+		# 第一天上课中：只有讲台上的陈立（面向全班），目标同学要等下课才出现
+		add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.16, -2.75), 180.0, 2.2, "对话")
+	else:
+		# 第二天/第三天（或调试）：按 npc_filter 直接放人，并给每人头顶加星标
+		if npc_filter.is_empty() or npc_filter.has("chen_li"):
+			add_npc_marker(add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.16, -2.75), 180.0, 2.2, "对话"))
+		if npc_filter.is_empty() or npc_filter.has("xia_zhi"):
+			add_npc_marker(add_npc("xia_zhi", "夏栀", "xia_zhi", Vector3(3.95, 0.0, 0.95), 270.0, 2.2, "对话"))
+		if npc_filter.is_empty() or npc_filter.has("gu_qinglan"):
+			add_npc_marker(add_npc("gu_qinglan", "顾清岚", "gu_qinglan", Vector3(3.95, 0.0, 2.95), 270.0, 2.2, "对话"))
+		if npc_filter.is_empty() or npc_filter.has("zhou_hang"):
+			add_npc_marker(add_npc("zhou_hang", "周航", "zhou_hang", Vector3(-2.0, 0.0, -1.9), 180.0, 2.2, "对话"))
+
+
+## 第一天：下课铃响后调用 —— 陈立离开教室，部分坐姿同学起身变成走动的群演，
+## 三个可对话的同学出现（夏栀 / 顾清岚 / 周航）并在头顶加金色五角星标记。
+func start_break() -> void:
+	if _break_started:
+		return
+	_break_started = true
+	# 1) 陈立离开教室：从 npcs 移除并隐藏
+	for npc in npcs.duplicate():
+		if str(npc.id) == "chen_li":
+			var cr := npc.get("rig") as Node3D
+			if cr != null:
+				cr.visible = false
+			clear_npc_marker("chen_li")
+			npcs.erase(npc)
+	# 2) 一半坐姿同学起身（空出座位，避免和走动的同学重叠）
+	for i in _seated.size():
+		if i % 2 == 1:
+			var r := _seated[i] as Node3D
+			if r != null:
+				r.visible = false
+	# 3) 下课后在过道里随意走动的同学（不可对话、有碰撞；会避开玩家和站着的同学）
+	var west := Rect2(-4.32, -3.0, 0.55, 6.6)
+	var east := Rect2(3.76, -3.0, 0.55, 6.6)
+	var walkers: Array = []
+	walkers.append(add_wanderer("break_a", "student_a", Vector3(-4.05, 0.0, 0.2), west, 0.78))
+	walkers.append(add_wanderer("break_b", "student_b", Vector3(-4.05, 0.0, 2.6), west, 0.72))
+	walkers.append(add_wanderer("break_c", "student_c", Vector3(-4.05, 0.0, -1.6), west, 0.8))
+	walkers.append(add_wanderer("break_d", "student_a", Vector3(4.02, 0.0, -0.6), east, 0.74))
+	walkers.append(add_wanderer("break_e", "student_b", Vector3(4.02, 0.0, 1.9), east, 0.7))
+	walkers.append(add_wanderer("break_f", "student_c", Vector3(4.02, 0.0, 3.3), east, 0.76))
+	# 4) 三个可对话的同学 + 头顶星标
+	add_npc_marker(add_npc("xia_zhi", "夏栀", "xia_zhi", Vector3(3.95, 0.0, 0.95), 270.0, 2.2, "对话"))
+	add_npc_marker(add_npc("gu_qinglan", "顾清岚", "gu_qinglan", Vector3(3.95, 0.0, 2.95), 270.0, 2.2, "对话"))
+	add_npc_marker(add_npc("zhou_hang", "周航", "student_c", Vector3(-2.0, 0.0, -1.9), 180.0, 2.2, "对话"))
+	# 走动的同学避开站着的三位同学
+	for w in walkers:
+		var wn := w as WandererNpc
+		if wn == null:
+			continue
+		for npc in npcs:
+			var rig := npc.get("rig") as Node3D
+			if rig != null:
+				wn.avoid.append(rig)
+
+
+## 给可对话 NPC 头顶加一颗悬浮金色五角星（朝向固定俯视相机，上下浮动 + 自转）
+func add_npc_marker(npc: Dictionary) -> void:
+	var id := str(npc.id)
+	if _markers.has(id):
+		return
+	var pos: Vector3 = npc.pos
+	var root := Node3D.new()
+	root.name = "Marker_" + id
+	root.position = Vector3(pos.x, MARKER_Y, pos.z)
+	add_child(root)
+	# 五角星平面：绕 X 轴倾斜，使正面朝向南上方的固定相机
+	var pivot := Node3D.new()
+	pivot.name = "Pivot"
+	pivot.rotation_degrees = Vector3(-64.0, 0.0, 0.0)
+	root.add_child(pivot)
+	# 深色描边星（稍大，垫在后面）
+	var back := MeshInstance3D.new()
+	back.name = "Back"
+	back.mesh = _star_mesh(0.33, 0.145)
+	var bm := StandardMaterial3D.new()
+	bm.albedo_color = Color(0.32, 0.18, 0.02)
+	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	back.material_override = bm
+	back.position = Vector3(0.0, 0.0, -0.012)
+	pivot.add_child(back)
+	# 金色五角星
+	var star := MeshInstance3D.new()
+	star.name = "Star"
+	star.mesh = _star_mesh(0.25, 0.108)
+	var sm := StandardMaterial3D.new()
+	sm.albedo_color = Color(1.0, 0.86, 0.25)
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	star.material_override = sm
+	pivot.add_child(star)
+	_markers[id] = root
+
+
+func has_npc_marker(id: String) -> bool:
+	return _markers.has(id)
+
+
+func clear_npc_marker(id: String) -> void:
+	if not _markers.has(id):
+		return
+	var m: Variant = _markers[id]
+	_markers.erase(id)
+	if m != null and is_instance_valid(m):
+		(m as Node).queue_free()
+
+
+## 五角星平面网格（XY 平面，法线 +Z，三角扇）
+func _star_mesh(r_out: float, r_in: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pts: Array = []
+	for i in 10:
+		var ang := -PI * 0.5 + float(i) * PI / 5.0
+		var r := r_out if i % 2 == 0 else r_in
+		pts.append(Vector3(cos(ang) * r, sin(ang) * r, 0.0))
+	for i in 10:
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[(i + 1) % 10]
+		st.set_normal(Vector3(0.0, 0.0, 1.0))
+		st.add_vertex(Vector3.ZERO)
+		st.add_vertex(a)
+		st.add_vertex(b)
+	return st.commit()
+
+
+func _process(delta: float) -> void:
+	_marker_t += delta
+	for id in _markers.keys():
+		var m := _markers[id] as Node3D
+		if m == null or not is_instance_valid(m):
+			continue
+		var phase_off := float(absi(hash(str(id))) % 100) * 0.06
+		m.position.y = MARKER_Y + sin(_marker_t * 3.4 + phase_off) * 0.07
+		var star := m.get_node_or_null("Pivot/Star") as Node3D
+		if star != null:
+			star.rotation.z += delta * 1.6
+		var back := m.get_node_or_null("Pivot/Back") as Node3D
+		if back != null:
+			back.rotation.z += delta * 1.6
 
 
 # ---------------------------------------------------------------- 墙体

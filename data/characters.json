@@ -28,7 +28,7 @@
       "name": "夏栀",
       "role": "同伴 / 第二幕同伴",
       "age": 17,
-      "title": "高二（3）班 · 镜界研究所新人 / 联络员",
+      "title": "高二（2）班 · 镜界研究所新人 / 联络员",
       "model": "res://assets/models/characters/xia_zhi.glb",
       "color": "#e08a2e",
       "bio": "活泼话多、胆大，先斩后奏型。序章争吵的当事人之一。",
@@ -131,6 +131,17 @@
       "model": "res://assets/models/characters/researcher_b.glb",
       "color": "#6a4a5c",
       "bio": "纯背景群演：在通道里随机走动，不可对话，有碰撞体积。",
+      "weapon": ""
+    },
+    {
+      "id": "zhou_hang",
+      "name": "周航",
+      "role": "高二（2）班 · 数学课代表",
+      "age": 17,
+      "title": "临江二中 · 高二（2）班 · 数学课代表",
+      "model": "res://assets/models/characters/student_c.glb",
+      "color": "#2e7d6b",
+      "bio": "戴眼镜的数学课代表，热心肠，对陈立的脾气摸得门儿清。",
       "weapon": ""
     },
     {
