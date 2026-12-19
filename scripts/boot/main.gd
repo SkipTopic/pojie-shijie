@@ -46,6 +46,7 @@ var _home_bed_armed := false
 var _school_exit_armed := false
 var _rift_step := 0        # 镜界·裂隙：1=第一战前 2=第二战前 4=返回出口
 var _rift_deep_step := 0   # 镜界·深层：1=Boss 前
+var _player_lying := false  # 第一天清晨：主角仰卧在床上（起床演出）
 
 # 调试 / 截图参数
 var _shot_path := ""
@@ -342,6 +343,7 @@ func _clear_world() -> void:
 	if cam != null:
 		cam.target = null
 	_near_npc = {}
+	_player_lying = false
 	_home_living_armed = false
 	_home_exit_armed = false
 	_home_bed_armed = false
@@ -519,15 +521,58 @@ func _build_home(mode: String, spawn: Vector3, bgm_vol: float) -> HomeStage:
 
 func _enter_home_day1() -> void:
 	busy = true
-	_build_home("morning", Vector3(0.9, 0.0, 2.8), -12.0)
+	_build_home("morning", HomeStage.BED_WAKE_POS, -12.0)
+	_set_player_lying(true)
 	GameState.set_objective("起床，去客厅吃早饭")
 	await hud.fade_to(0.0, 0.6)
 	await hud.title_card("林昼的家", "开学第一天 · 清晨", 1.4)
 	await _play_dialogue("home_morning")
+	await _stand_up_from_bed()
 	GameState.set_flag("home_morning_done")
 	GameState.set_objective("去客厅吃早饭，然后出门")
 	_home_living_armed = true
 	_unlock_player()
+
+
+## 起床演出：把主角摆成仰卧在床上（头朝北、面朝上）
+func _set_player_lying(on: bool) -> void:
+	_player_lying = on
+	if player == null or player.model == null:
+		return
+	if on:
+		player.model.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		if player.rig != null:
+			player.rig.moving = false
+		cam.snap()
+	else:
+		player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+
+
+## 起床演出：从床上起来站到床尾（面向房间）
+func _stand_up_from_bed() -> void:
+	if player == null or player.model == null:
+		_player_lying = false
+		return
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(player, "position", HomeStage.BED_SIDE_POINT, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(player.model, "rotation_degrees", Vector3(0.0, 0.0, 0.0), 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
+	_player_lying = false
+	if player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, 0.0, 0.0)
+	cam.snap()
+
+
+## 夜晚：短暂黑屏把主角挪到浴室镜前（面向镜子）
+func _goto_mirror_view() -> void:
+	await hud.fade_to(1.0, 0.22)
+	if player != null:
+		player.position = HomeStage.MIRROR_FRONT_POINT
+		if player.model != null:
+			player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+		cam.snap()
+	await hud.fade_to(0.0, 0.25)
 
 
 func _play_home_livingroom() -> void:
@@ -608,7 +653,7 @@ func _day2_morning() -> void:
 	day = 2
 	busy = true
 	await hud.fade_to(1.0, 0.5)
-	_build_home("morning", Vector3(0.9, 0.0, 2.8), -12.0)
+	_build_home("morning", HomeStage.BED_SIDE_POINT, -12.0)
 	await hud.fade_to(0.0, 0.5)
 	await hud.title_card("第二天 · 清晨", "开学第一天，好像已经很远了", 1.3)
 	await _play_dialogue("d2_home_morning")
@@ -620,7 +665,7 @@ func _day2_morning() -> void:
 func _day2_evening() -> void:
 	busy = true
 	await hud.fade_to(1.0, 0.4)
-	_build_home("evening", Vector3(0.9, 0.0, 0.6), -12.0)
+	_build_home("evening", HomeStage.LIVING_POINT, -12.0)
 	await hud.fade_to(0.0, 0.5)
 	await hud.title_card("傍晚 · 林昼的家", "晚饭时间", 1.3)
 	await _play_dialogue("d2_home_evening")
@@ -652,11 +697,12 @@ func _on_home_bed() -> void:
 func _day2_night() -> void:
 	_lock_player()
 	await hud.fade_to(1.0, 0.45)
-	_build_home("night", Vector3(0.9, 0.0, 1.4), -14.0)
+	_build_home("night", HomeStage.BED_SIDE_POINT, -14.0)
 	await hud.fade_to(0.0, 0.5)
 	await hud.title_card("深夜", "听，门外的脚步声", 1.3)
 	await _play_dialogue("d2_home_night")
 	var st := stage_obj as HomeStage
+	await _goto_mirror_view()
 	if st != null:
 		st.boost_mirror(2.6)
 	await hud.black_text("镜面像水一样荡开——", 1.2)
@@ -667,10 +713,26 @@ func _day2_night() -> void:
 func _day3_night() -> void:
 	_lock_player()
 	await hud.fade_to(1.0, 0.45)
-	_build_home("night", Vector3(0.9, 0.0, 1.4), -14.0)
+	_clear_world()
+	current_stage = STAGE_HOME
+	var st := HomeStage.new()
+	st.name = "HomeStage"
+	st.mode = "night"
+	st.spawn_point = Vector3(0.0, 0.0, -0.9)
+	st.show_dad_night = true
+	add_child(st)
+	stage_obj = st
+	_setup_player(st, st.spawn_point, st.player_model)
+	_show_gameplay_ui()
+	joystick.enabled = false
+	player.locked = true
+	AudioManager.play_bgm(st.bgm, true, -14.0)
 	await hud.fade_to(0.0, 0.5)
 	await hud.title_card("深夜", "今晚，要去更深的地方", 1.3)
 	await _play_dialogue("d3_home_night")
+	st.hide_dad()
+	await _goto_mirror_view()
+	st.boost_mirror(2.6)
 	await hud.black_text("镜面像水一样荡开——", 1.2)
 	await hud.fade_to(1.0, 0.5)
 	_goto_rift(true)
@@ -752,7 +814,7 @@ func _day3_morning() -> void:
 	day = 3
 	busy = true
 	await hud.fade_to(1.0, 0.5)
-	_build_home("morning", Vector3(0.9, 0.0, 2.8), -12.0)
+	_build_home("morning", HomeStage.BED_SIDE_POINT, -12.0)
 	await hud.fade_to(0.0, 0.5)
 	await hud.title_card("第三天 · 清晨", "没睡够的早晨", 1.3)
 	await _play_dialogue("d3_home_morning")
@@ -782,7 +844,7 @@ func _on_boss() -> void:
 func _day3_back_home() -> void:
 	busy = true
 	await hud.fade_to(1.0, 0.5)
-	_build_home("morning", Vector3(0.9, 0.0, 1.6), -12.0)
+	_build_home("morning", HomeStage.MIRROR_FRONT_POINT, -12.0)
 	await hud.fade_to(0.0, 0.6)
 	await hud.title_card("清晨 · 林昼的家", "天刚蒙蒙亮", 1.4)
 	await _play_dialogue("d3_home_back")
@@ -973,14 +1035,17 @@ func _check_triggers() -> void:
 		if player.position.z < stage_obj.exit_z:
 			_goto_lab_room()
 	elif current_stage == STAGE_HOME:
+		var home := stage_obj as HomeStage
+		if home == null:
+			return
 		if _home_bed_armed:
-			if player.position.distance_to(Vector3(0.9, 0.0, 2.7)) < 1.15:
+			if player.position.distance_to(HomeStage.BED_SIDE_POINT) < 1.15:
 				_on_home_bed()
 		elif _home_exit_armed:
-			if player.position.distance_to(stage_obj.exit_pos) < 1.25:
+			if player.position.distance_to(HomeStage.EXIT_POS) < 1.0:
 				_on_home_exit()
 		elif _home_living_armed:
-			if player.position.z < stage_obj.living_trigger_z:
+			if home.living_trigger_rect.has_point(Vector2(player.position.x, player.position.z)):
 				_play_home_livingroom()
 	elif current_stage == STAGE_SCHOOL:
 		if _school_exit_armed and _school_talked_count() >= school_npcs.size() and player.position.distance_to(stage_obj.door_pos) < 1.35:
@@ -1097,6 +1162,9 @@ func _clear_dialogue_focus() -> void:
 func _on_dialogue_line(speaker: String) -> void:
 	if stage_obj == null:
 		return
+	if _player_lying:
+		_clear_dialogue_focus()
+		return
 	var prig := _player_rig()
 	if speaker == "__choice__":
 		for r in _all_rigs():
@@ -1197,12 +1265,16 @@ func _debug_enter_lab_room(accident: bool) -> void:
 
 
 func _debug_enter_home(mode: String) -> void:
-	var sp := Vector3(0.9, 0.0, 2.8)
+	var sp := HomeStage.BED_SIDE_POINT
 	if mode == "evening":
-		sp = Vector3(0.9, 0.0, 0.6)
+		sp = HomeStage.LIVING_POINT
 	elif mode == "night":
-		sp = Vector3(0.9, 0.0, 1.4)
+		sp = HomeStage.BED_SIDE_POINT
+	elif mode == "morning":
+		sp = HomeStage.BED_WAKE_POS
 	_build_home(mode, sp, -13.0)
+	if mode == "morning":
+		_set_player_lying(true)
 	hud.fade_to(0.0, 0.0)
 	GameState.set_objective("起床，去客厅吃早饭" if mode == "morning" else ("晚饭时间" if mode == "evening" else "深夜 · 听门外的脚步声"))
 	_unlock_player()
