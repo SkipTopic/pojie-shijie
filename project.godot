@@ -21,6 +21,8 @@ GameState="*res://scripts/autoload/game_state.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 Loc="*res://scripts/autoload/loc.gd"
 Settings="*res://scripts/autoload/settings.gd"
+TimeSystem="*res://scripts/autoload/time_system.gd"
+SaveSystem="*res://scripts/autoload/save_system.gd"
 
 [display]
 

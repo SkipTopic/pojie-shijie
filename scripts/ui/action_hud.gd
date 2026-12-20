@@ -1,15 +1,17 @@
 class_name ActionHUD
 extends CanvasLayer
-## 实时动作战斗 HUD（镜中世界教学战）：
-##  - 左上：林昼 HP 条 + 剩余镜屑数量
-##  - 顶部居中：教学提示条
-##  - 右下：两个圆形按钮「挥刀」「震刀」（手机触屏；桌面也可用鼠标点，键盘 J/空格=挥刀，K/Shift=震刀）
+## 实时动作战斗 HUD：
+##  - 左侧：队伍血条（玩家 + 最多 2 名队友）+ 剩余镜屑数量
+##  - 顶部居中：锁定目标（怪物名 + 血条）
+##  - 中上：教学提示条
+##  - 右下：两个圆形按钮「挥刀/射击」「震刀」（手机触屏；键盘 J/空格=攻击，K/Shift=震刀）
 ##  - 受击红屏闪、提示 toast
 
 signal attack_pressed
 signal parry_pressed
 
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
+const MAX_ROWS := 3
 
 var _font: Font
 var _root: Control
@@ -30,6 +32,20 @@ var _toast_t := 0.0
 var _hp_ratio := 1.0
 var _enemy_count := 0
 var _name_label: Label
+
+# 队伍血条（玩家 + 队友）
+var _party_panel: Panel
+var _rows: Array = []          # [{name_label, hp_label, fill}]
+var _party_data: Array = []
+
+# 顶部锁定目标
+var _target_panel: Panel
+var _target_name: Label
+var _target_hp_label: Label
+var _target_fill: ColorRect
+var _target_text := ""
+var _target_hp := -1
+var _target_max := -1
 
 
 func _ready() -> void:
@@ -54,45 +70,83 @@ func _ready() -> void:
 	_hit_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_hit_flash)
 
-	# 左上：HP 面板
-	var panel := Panel.new()
+	# 左侧：队伍血条面板
+	_party_panel = Panel.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.035, 0.045, 0.085, 0.78)
 	sb.border_color = Color(0.55, 0.68, 0.92, 0.8)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(8)
-	panel.add_theme_stylebox_override("panel", sb)
-	panel.position = Vector2(24, 58)
-	panel.size = Vector2(360, 86)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(panel)
+	_party_panel.add_theme_stylebox_override("panel", sb)
+	_party_panel.position = Vector2(24, 58)
+	_party_panel.size = Vector2(360, 160)
+	_party_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_party_panel)
 
-	var nm := _mk_label(panel, Vector2(16, 8), 22, Color(1.0, 0.92, 0.7), HORIZONTAL_ALIGNMENT_LEFT)
-	_name_label = nm
-	nm.text = Loc.char_name("lin_zhou")
-	nm.size = Vector2(120, 28)
-	_hp_label = _mk_label(panel, Vector2(140, 8), 20, Color(0.92, 0.96, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
-	_hp_label.size = Vector2(204, 28)
-	_hp_label.text = Loc.tf("combat.hp", {"hp": 100, "max": 100})
+	for i in MAX_ROWS:
+		var y := 8.0 + i * 40.0
+		var nm := _mk_label(_party_panel, Vector2(14, y), 19, Color(1.0, 0.92, 0.7), HORIZONTAL_ALIGNMENT_LEFT)
+		nm.size = Vector2(170, 24)
+		var hp_l := _mk_label(_party_panel, Vector2(170, y), 17, Color(0.92, 0.96, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
+		hp_l.size = Vector2(176, 24)
+		var bg := ColorRect.new()
+		bg.color = Color(0.12, 0.14, 0.2, 0.95)
+		bg.position = Vector2(14, y + 24)
+		bg.size = Vector2(332, 12)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_party_panel.add_child(bg)
+		var fill := ColorRect.new()
+		fill.color = Color(0.36, 0.82, 0.5, 1.0)
+		fill.position = Vector2(1, 1)
+		fill.size = Vector2(330, 10)
+		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bg.add_child(fill)
+		_rows.append({"name_label": nm, "hp_label": hp_l, "fill": fill})
+		nm.visible = false
+		hp_l.visible = false
+		bg.visible = false
+		fill.visible = true
 
-	var hp_bg := ColorRect.new()
-	hp_bg.color = Color(0.12, 0.14, 0.2, 0.95)
-	hp_bg.position = Vector2(16, 42)
-	hp_bg.size = Vector2(328, 20)
-	hp_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(hp_bg)
-	_hp_fill = ColorRect.new()
-	_hp_fill.color = Color(0.36, 0.82, 0.5, 1.0)
-	_hp_fill.position = Vector2(2, 2)
-	_hp_fill.size = Vector2(324, 16)
-	_hp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hp_bg.add_child(_hp_fill)
+	_hp_label = (_rows[0] as Dictionary)["hp_label"] as Label
+	_name_label = (_rows[0] as Dictionary)["name_label"] as Label
+	_hp_fill = (_rows[0] as Dictionary)["fill"] as ColorRect
+	_name_label.text = Loc.char_name("lin_zhou")
 
-	_enemy_label = _mk_label(panel, Vector2(16, 64), 18, Color(0.8, 0.9, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
-	_enemy_label.size = Vector2(328, 22)
+	_enemy_label = _mk_label(_party_panel, Vector2(14, 128), 17, Color(0.8, 0.9, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
+	_enemy_label.size = Vector2(332, 22)
 	_enemy_label.text = Loc.tf("combat.enemy_left", {"n": 0})
 
-	# 顶部提示条
+	# 顶部居中：锁定目标
+	_target_panel = Panel.new()
+	var tsb := StyleBoxFlat.new()
+	tsb.bg_color = Color(0.06, 0.035, 0.045, 0.82)
+	tsb.border_color = Color(1.0, 0.5, 0.42, 0.9)
+	tsb.set_border_width_all(2)
+	tsb.set_corner_radius_all(8)
+	_target_panel.add_theme_stylebox_override("panel", tsb)
+	_target_panel.position = Vector2(420, 14)
+	_target_panel.size = Vector2(440, 62)
+	_target_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target_panel.visible = false
+	_root.add_child(_target_panel)
+	_target_name = _mk_label(_target_panel, Vector2(12, 4), 20, Color(1.0, 0.86, 0.8), HORIZONTAL_ALIGNMENT_LEFT)
+	_target_name.size = Vector2(280, 26)
+	_target_hp_label = _mk_label(_target_panel, Vector2(280, 6), 17, Color(0.95, 0.95, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
+	_target_hp_label.size = Vector2(148, 22)
+	var tbg := ColorRect.new()
+	tbg.color = Color(0.12, 0.1, 0.12, 0.95)
+	tbg.position = Vector2(12, 34)
+	tbg.size = Vector2(416, 16)
+	tbg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target_panel.add_child(tbg)
+	_target_fill = ColorRect.new()
+	_target_fill.color = Color(1.0, 0.34, 0.28, 1.0)
+	_target_fill.position = Vector2(2, 2)
+	_target_fill.size = Vector2(412, 12)
+	_target_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tbg.add_child(_target_fill)
+
+	# 提示条
 	_prompt_panel = Panel.new()
 	var psb := StyleBoxFlat.new()
 	psb.bg_color = Color(0.06, 0.05, 0.02, 0.86)
@@ -100,7 +154,7 @@ func _ready() -> void:
 	psb.set_border_width_all(2)
 	psb.set_corner_radius_all(8)
 	_prompt_panel.add_theme_stylebox_override("panel", psb)
-	_prompt_panel.position = Vector2(240, 88)
+	_prompt_panel.position = Vector2(240, 150)
 	_prompt_panel.size = Vector2(800, 52)
 	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt_panel.visible = false
@@ -110,12 +164,12 @@ func _ready() -> void:
 	_prompt_label.text = ""
 
 	# toast（震刀成功 / 命中提示）
-	_toast_label = _mk_label(_root, Vector2(340, 150), 34, Color(1.0, 0.88, 0.45), HORIZONTAL_ALIGNMENT_CENTER)
+	_toast_label = _mk_label(_root, Vector2(340, 212), 34, Color(1.0, 0.88, 0.45), HORIZONTAL_ALIGNMENT_CENTER)
 	_toast_label.size = Vector2(600, 48)
 	_toast_label.modulate = Color(1, 1, 1, 0)
 	_toast_label.text = ""
 
-	# 右下：挥刀 / 震刀
+	# 右下：攻击 / 震刀
 	_btn_attack = _make_round_btn(Loc.t("combat.attack"), Vector2(1280 - 40 - 164, 720 - 40 - 164), 164, 36, Color(0.86, 0.3, 0.22, 0.92), Color(1.0, 0.72, 0.5, 0.98))
 	_btn_attack.pressed.connect(func() -> void: attack_pressed.emit())
 	_root.add_child(_btn_attack)
@@ -169,11 +223,12 @@ func set_active(on: bool) -> void:
 	visible = on
 	if not on:
 		_prompt_panel.visible = false
+		_target_panel.visible = false
 
 
 func set_hp(hp: int, max_hp: int) -> void:
 	_hp_ratio = clampf(float(hp) / float(max_hp), 0.0, 1.0)
-	_hp_fill.size.x = 324.0 * _hp_ratio
+	_hp_fill.size.x = 330.0 * _hp_ratio
 	if _hp_ratio > 0.5:
 		_hp_fill.color = Color(0.36, 0.82, 0.5, 1.0)
 	elif _hp_ratio > 0.25:
@@ -183,28 +238,74 @@ func set_hp(hp: int, max_hp: int) -> void:
 	_hp_label.text = "HP %d / %d" % [maxi(hp, 0), max_hp]
 
 
+## 队伍血条：rows = [{id, name, hp, max_hp}, ...]（第一行是玩家，最多 3 行）
+func set_party(rows: Array) -> void:
+	_party_data = rows
+	for i in MAX_ROWS:
+		var row: Dictionary = _rows[i]
+		var nl: Label = row["name_label"]
+		var hl: Label = row["hp_label"]
+		var fl: ColorRect = row["fill"]
+		var bg: ColorRect = fl.get_parent() as ColorRect
+		if i >= rows.size():
+			nl.visible = false
+			hl.visible = false
+			if bg != null:
+				bg.visible = false
+			continue
+		var d: Dictionary = rows[i]
+		var hp := int(d.get("hp", 0))
+		var mx := maxi(1, int(d.get("max_hp", 1)))
+		var ratio := clampf(float(hp) / float(mx), 0.0, 1.0)
+		nl.text = str(d.get("name", ""))
+		nl.visible = true
+		hl.text = "%d / %d" % [maxi(hp, 0), mx]
+		hl.visible = true
+		if bg != null:
+			bg.visible = true
+		fl.size.x = 330.0 * ratio
+		if ratio > 0.5:
+			fl.color = Color(0.36, 0.82, 0.5, 1.0)
+		elif ratio > 0.25:
+			fl.color = Color(0.95, 0.75, 0.3, 1.0)
+		else:
+			fl.color = Color(0.92, 0.32, 0.28, 1.0)
+	if rows.size() > 0:
+		_hp_label = (_rows[0] as Dictionary)["hp_label"] as Label
+		_hp_fill = (_rows[0] as Dictionary)["fill"] as ColorRect
+		_hp_ratio = clampf(float(int(rows[0].get("hp", 0))) / float(maxi(1, int(rows[0].get("max_hp", 1)))), 0.0, 1.0)
+
+
 func set_enemy_count(n: int) -> void:
 	_enemy_count = n
 	_enemy_label.text = Loc.tf("combat.enemy_left", {"n": n})
 
 
-## 语言切换：刷新字体与按钮文字（HUD 常驻）
-func _on_locale_changed(_loc: String) -> void:
-	_font = Loc.font()
-	for l in [_name_label, _hp_label, _enemy_label, _prompt_label, _toast_label]:
-		if l != null:
-			l.add_theme_font_override("font", _font)
-	for b in [_btn_attack, _btn_parry]:
-		if b != null:
-			b.add_theme_font_override("font", _font)
-	if _name_label != null:
-		_name_label.text = Loc.char_name("lin_zhou")
-	if _enemy_label != null:
-		_enemy_label.text = Loc.tf("combat.enemy_left", {"n": _enemy_count})
-	if _btn_attack != null:
-		_btn_attack.text = Loc.t("combat.attack")
-	if _btn_parry != null:
-		_btn_parry.text = Loc.t("combat.parry")
+## 顶部锁定目标：名称 + 血条
+func set_target(display_name: String, hp: int, max_hp: int) -> void:
+	if _target_text != display_name:
+		_target_text = display_name
+		_target_name.text = display_name
+	if _target_hp != hp or _target_max != max_hp:
+		_target_hp = hp
+		_target_max = max_hp
+		var mx := maxi(1, max_hp)
+		_target_hp_label.text = "%d / %d" % [maxi(hp, 0), mx]
+		_target_fill.size.x = 412.0 * clampf(float(hp) / float(mx), 0.0, 1.0)
+	_target_panel.visible = true
+
+
+func clear_target() -> void:
+	if _target_panel.visible:
+		_target_panel.visible = false
+	_target_text = ""
+	_target_hp = -1
+	_target_max = -1
+
+
+func set_attack_label(text: String) -> void:
+	if _btn_attack != null and _btn_attack.text != text:
+		_btn_attack.text = text
 
 
 func set_prompt(text: String) -> void:
@@ -232,7 +333,7 @@ func _process(delta: float) -> void:
 	if _toast_t > 0.0:
 		_toast_t -= delta
 		_toast_label.modulate.a = clampf(_toast_t / 0.4, 0.0, 1.0)
-		_toast_label.position.y = 150.0 - (1.1 - _toast_t) * 14.0
+		_toast_label.position.y = 212.0 - (1.1 - _toast_t) * 14.0
 	# 按钮脉动提示
 	var pulse := 0.5 + 0.5 * sin(_t * 5.0)
 	_btn_attack.modulate = Color(1, 1, 1, 0.92 + 0.08 * pulse)
@@ -257,3 +358,31 @@ func _in_btn(p: Vector2, b: Button) -> bool:
 	var c := b.position + b.size * 0.5
 	var r := b.size.x * 0.5 + 14.0
 	return p.distance_to(c) <= r
+
+
+## 语言切换：刷新字体与文字
+func _on_locale_changed(_loc: String) -> void:
+	_font = Loc.font()
+	var all_labels: Array = [_name_label, _hp_label, _enemy_label, _prompt_label, _toast_label, _target_name, _target_hp_label]
+	for r in _rows:
+		all_labels.append((r as Dictionary)["name_label"])
+		all_labels.append((r as Dictionary)["hp_label"])
+	for l in all_labels:
+		if l != null:
+			l.add_theme_font_override("font", _font)
+	for b in [_btn_attack, _btn_parry]:
+		if b != null:
+			b.add_theme_font_override("font", _font)
+	if _enemy_label != null:
+		_enemy_label.text = Loc.tf("combat.enemy_left", {"n": _enemy_count})
+	if _btn_parry != null:
+		_btn_parry.text = Loc.t("combat.parry")
+	if _target_text != "":
+		_target_text = ""
+		set_target(Loc.t("mon.mirror_shard.name"), maxi(_target_hp, 0), maxi(_target_max, 1))
+	if not _party_data.is_empty():
+		var rows: Array = []
+		for d in _party_data:
+			var dd: Dictionary = d
+			rows.append({"id": dd.get("id", ""), "name": Loc.char_name(str(dd.get("id", ""))), "hp": int(dd.get("hp", 0)), "max_hp": int(dd.get("max_hp", 1))})
+		set_party(rows)

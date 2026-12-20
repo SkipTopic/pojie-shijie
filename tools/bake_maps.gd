@@ -18,6 +18,7 @@ func _run() -> void:
 		["clubroom", "res://scripts/stages/clubroom_stage.gd", {}],
 		["mirror_arena", "res://scripts/stages/mirror_arena_stage.gd", {}],
 		["mirror_hall", "res://scripts/stages/mirror_hall_stage.gd", {}],
+		["mirror_floor1", "res://scripts/stages/mirror_floor1_stage.gd", {}],
 		["classroom", "res://scripts/stages/classroom_stage.gd", {"phase": "class"}],
 		["home", "res://scripts/stages/home_stage.gd", {"mode": "morning"}],
 		["lab_corridor", "res://scripts/stages/lab_corridor_stage.gd", {}],

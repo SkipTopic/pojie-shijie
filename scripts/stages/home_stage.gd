@@ -11,6 +11,7 @@ const BED_SIDE_POINT := Vector3(2.55, 0.0, -1.72)    # 起床后站到床尾
 const LIVING_POINT := Vector3(-1.9, 0.0, 0.25)       # 客厅/餐厅中央（傍晚出生点）
 const MIRROR_FRONT_POINT := Vector3(-1.2, 0.0, -3.0) # 浴室镜前
 const EXIT_POS := Vector3(0.95, 0.0, -3.9)           # 入户门前（玄关）
+const DESK_POS := Vector3(3.55, 0.0, -2.3)           # 书桌前（存档点 / 夜晚学习处）
 const LIVING_TRIGGER_RECT := Rect2(-4.8, -2.4, 5.1, 6.8)  # 客厅/餐厅区域
 
 var exit_pos := EXIT_POS
@@ -50,7 +51,7 @@ func _ready() -> void:
 	cam_offset = Vector3(0.0, 12.6, 6.0)
 	cam_look_offset = Vector3(0.0, 0.7, -0.6)
 
-	_night = mode == "night"
+	_night = mode == "night" or mode == "late_night"
 	if _night:
 		add_env(Color(0.025, 0.035, 0.08), Color(0.44, 0.52, 0.82), 0.42)
 		_win_color = Color(0.10, 0.14, 0.30)
@@ -88,7 +89,7 @@ func _ready() -> void:
 func _setup_runtime() -> void:
 	if not npcs.is_empty():
 		return
-	_night = mode == "night"
+	_night = mode == "night" or mode == "late_night"
 	if _night:
 		if show_dad_night:
 			var d := add_npc("lin_yue", "林岳", "lin_yue", Vector3(-3.72, 0, 2.1), 90.0, 2.0, "对话")
@@ -105,7 +106,7 @@ func _setup_runtime() -> void:
 ## 烘焙场景加载后（烘焙的是清晨版）：绑定浴室镜材质与父母 NPC
 func bind_baked() -> void:
 	super.bind_baked()
-	_night = mode == "night"
+	_night = mode == "night" or mode == "late_night"
 	_mirror_boost = 0.0
 	_dad_node = null
 	_dad_npc = {}

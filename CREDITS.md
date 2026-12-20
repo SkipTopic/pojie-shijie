@@ -34,7 +34,7 @@
 
 | 名称 | 版本 | 许可 | 用途 | 来源 |
 |---|---|---|---|---|
-| Fusion Pixel Font（缝合像素字体）12px proportional zh_hans（woff2） | 2026.11.10 | **SIL OFL 1.1**（字体，`assets/_licenses/fusion-pixel-font_OFL.txt`；仓库代码 MIT） | 中文像素 UI 字体（`assets/fonts/fusion-pixel-12px-zh_hans.woff2`，Godot 实测渲染通过） | https://github.com/TakWolf/fusion-pixel-font |
+| Fusion Pixel Font（缝合像素字体）12px proportional — zh_hans / ja / latin（woff2） | 2026.11.10 | **SIL OFL 1.1**（`assets/_licenses/fusion-pixel-OFL.txt`；仓库代码 MIT） | 多语言像素 UI 字体：简中 `fusion-pixel-12px-zh_hans.woff2`、日文 `fusion-pixel-12px-ja.woff2`、拉丁 `fusion-pixel-12px-latin.woff2`（v0.8 新增 ja / latin，2026-12-20 从官方 release 提取） | https://github.com/TakWolf/fusion-pixel-font |
 
 > 已排除：Zpix（最像素）— 其 README 为付费授权（非开源），下载后已删除、不采用。
 

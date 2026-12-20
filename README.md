@@ -32,7 +32,7 @@
 - **平台**：Android（横屏 720P，16:9 居中 + 左右黑边；Godot 工程可直接导出其他平台）
 - **引擎**：Godot 4.7.2-stable（纯 GDScript，无 C#/插件依赖）
 - **画面**：640×360 内部渲染放大到 1280×720，低模 + 顶点色/纯色材质，PS1 风格
-- **体量**：当前版本 v0.7，APK 约 37 MB
+- **体量**：当前版本 v0.8，APK 约 39 MB
 
 ### 故事背景
 
@@ -56,9 +56,10 @@
 2. **第一天 · 临江二中（上学）**
    家清晨**床上醒来** → 客厅早饭（父母）→ 玄关出门 → 教室：班主任陈立介绍转学生 → 靠窗第三排坐下 → 第一节数学课 → 下课铃 → 陈立离开、同学起身走动，**夏栀 / 顾清岚 / 周航头顶金色五角星** → 走近按「对话」逐个认识（聊过星标消失、目标栏「已认识：…」、重复对话弹确认框）→ 前门离开、放学旁白。
 3. **第一章 · 镜之门（放学后）**
-   黄昏教室**被留下值日打扫、最后一个走** → 走廊偷听争吵（夏栀与顾清岚）→ 门缝看到镜面如水晃动、夏栀把手伸进镜面 → 两人离开、**门没锁** → 推门进社团教室 → 走近穿衣镜、伸手触碰被吸入 → **镜中世界**：镜屑围上来、随手捡起一截断裂的铁管 → **实时动作战斗教学**（移动 → 挥刀 → 震刀 → 清场）→ 两位学姐赶到、震惊 → **镜中大厅**（主城：成排电脑显示器、大屏、主控台、服务器机柜、研究员）→ 走近主控台，**博士（钟怀远）**介绍研究所并邀请当队长 → 成为队长 →「第 一 章 · 完 / 第二章 · 正式生活 待续」。
+   黄昏教室**被留下值日打扫、最后一个走** → 走廊偷听争吵（夏栀与顾清岚）→ 门缝看到镜面如水晃动、夏栀把手伸进镜面 → 两人离开、**门没锁** → 推门进社团教室 → 走近穿衣镜、伸手触碰被吸入 → **镜中世界**：镜屑围上来、随手捡起一截断裂的铁管 → **实时动作战斗教学**（移动 → 挥刀 → 震刀 → 清场）→ 两位学姐赶到、震惊 → **镜中大厅**（主城：成排电脑显示器、大屏、主控台、服务器机柜、研究员）→ 走近主控台，**博士（钟怀远）**介绍研究所并邀请当队长 → 成为队长 → **v0.8 后续**：博士让回家 → 晚自习 → 回家给浴室镜装传送装置 → 睡觉 → 凌晨 2:47 躲避父母潜入（噪音条 + 警觉条 2–5 格，第一晚教学无惩罚）→ **镜界第 1 层**（与顾清岚/夏栀 2 名队友一起战斗，宝箱 / 第 2 层楼梯暂未开放 / 返回大厅）→ 回镜中大厅（商店 / 存档终端）→ 入口镜门「今晚休息」→ 第二天清晨。
 4. **第二章 · 正式生活**
    目前为待续占位（章节选择入口 + 结束画面）。大厅右屏显示「区域出击 · 外围区域 · 待开放（第二章开放）」。
+5. **v0.8 系统**：简中/英/日三语（设置切换，UI+对白）；右上角三图标（背包/状态/设置，设置无存档）；背包（仅镜世界可用）/状态（数值+好感）；武器（铁管/短刀/砍刀/斧/长剑/手枪）+ 自动锁定 + 2 队友；2009 日历时间系统；周日城镇地图（临江市，参考三明市三元区）；存档点存档（大厅终端/家里书桌，3 槽位，标题「继续游戏」）。
 
 > 完整逐场流程、对白与数值见 **[`docs/design/游戏完整流程.md`](docs/design/游戏完整流程.md)**（单一事实来源）。
 
@@ -98,7 +99,7 @@
 
 ### 直接安装 APK（Android）
 
-最新安装包：[`build/android/pojie_shijie_v0.7.apk`](build/android/pojie_shijie_v0.7.apk)（约 37 MB，debug 签名，个人试玩用；仅 arm64-v8a；自动横屏）。
+最新安装包：[`build/android/pojie_shijie_v0.8.apk`](build/android/pojie_shijie_v0.8.apk)（约 39 MB，debug 签名，个人试玩用；仅 arm64-v8a；自动横屏）。
 更详细的安装/验收说明见 [`README-手机版验收.md`](README-手机版验收.md)。
 
 ### 用 Godot 编辑器打开
@@ -128,7 +129,7 @@ python tools/validate.py
 "$GODOT" --headless --path . --script res://tools/bake_maps.gd
 
 # 导出 Android APK（需要 JDK 17 + Android SDK + debug keystore，见 export_presets.cfg）
-"$GODOT" --headless --path . --export-debug "Android" "build/android/pojie_shijie_v0.7.apk"
+"$GODOT" --headless --path . --export-debug "Android" "build/android/pojie_shijie_v0.8.apk"
 ```
 
 `--stage=` 可用值：`title | lab_corridor | lab_room | lab_accident | home | school | clean | corridor | clubroom | arena | hall | end_ch1 | end_ch2`。
@@ -168,7 +169,7 @@ python tools/validate.py
 │   └── reports/               # 截图
 ├── tools/                     # validate.py、bake_maps.gd、gen_models.py、gen_icon.gd
 ├── tests/                     # 角色查看器 / 渲染探针测试场景
-├── build/android/             # 导出的 APK（pojie_shijie_v0.7.apk 已随仓库提供）
+├── build/android/             # 导出的 APK（pojie_shijie_v0.8.apk 已随仓库提供）
 ├── CREDITS.md                 # 素材/工具许可登记
 ├── 交接文档.md                 # 最新交接（v0.7）
 └── README-手机版验收.md        # 手机验收说明
@@ -262,7 +263,7 @@ python tools/validate.py
 ### 6. 移动端输入与打包
 
 - 虚拟摇杆（`TouchJoystick`）用原始 `InputEventScreenTouch/Drag`，支持左手摇杆 + 右手按钮同时操作；Godot 只把第一根手指模拟为鼠标，因此「对话」「挥刀」「震刀」按钮都额外做了原始触摸兜底（`_input` 里按圆形/矩形判定）。
-- Android 导出：`export_presets.cfg`（arm64-v8a only、`export_filter=all_resources`、排除 `tests/ docs/ generated-images/ tools/`、`version 0.7(7)`）；需要 JDK 17、Android SDK（build-tools 35.0.0 / android-35）与 debug keystore；导出后可用 `aapt2 dump badging` / `xmltree`、`apksigner verify`、`zipalign -c -P 16 4` 校验。
+- Android 导出：`export_presets.cfg`（arm64-v8a only、`export_filter=all_resources`、排除 `tests/ docs/ generated-images/ tools/`、`version 0.8(8)`）；需要 JDK 17、Android SDK（build-tools 35.0.0 / android-35）与 debug keystore；导出后可用 `aapt2 dump badging` / `xmltree`、`apksigner verify`、`zipalign -c -P 16 4` 校验。
 
 ---
 
@@ -271,12 +272,12 @@ python tools/validate.py
 1. **未在真机上实测**：本项目在无 GPU、无安卓设备的云桌面 VM 上开发，靠真实窗口截图 + 主线自动回归（`--flow`）+ APK 静态校验把关；真机上的触控手感（尤其左手摇杆 + 右手「挥刀/震刀」同时操作）与性能表现请以实测为准。
 2. **APK 为 debug 签名**：仅供试玩安装，不能上架；系统可能提示「未知来源」；**仅 arm64-v8a**。
 3. **Godot 版本**：工程按 Godot 4.7.x（GDScript）编写，使用 4.7.2-stable 导出；更低版本可能不兼容。
-4. **第二章未制作**：标题「第二章 · 正式生活」只有待续画面；镜中大厅右屏「区域出击 · 外围区域 · 待开放（第二章开放）」为占位。
+4. **第二章未制作**：标题「第二章 · 正式生活」只有待续画面；镜中大厅右屏「区域出击 · 外围区域 · 待开放（第二章开放）」为占位。v0.8 已补上第一章后续（晚自习/回家装装置/凌晨潜入/镜界第 1 层/商店/存档/城镇/多语言等），详见 `交接文档.md` 与 `docs/design/游戏完整流程.md`。
 5. **旧第二天/第三天已归档未接入主线**：`chapter_day2.json` / `chapter_day3.json`（旧回合制裂隙 / 倒影 Boss）、`battle_system.gd` / `battle_ui.gd` / `battle.json`、`rift_outer.tscn` / `rift_deep.tscn` 保留在仓库但不在主线流程内；旧教室选项目前只写 `flags`，不影响数值与结局。
 6. **动作战斗为简化版**：只有「挥刀」「震刀」两种动作与「镜屑」一种敌人；无闪避/技能/连段/锁定；武器以扇形刀光与特效表现，没有挂在手上的武器模型；角色为程序化关节动画（无骨骼蒙皮）。
 7. **修改地图注意**：直接改 `scenes/maps/*.tscn` 可保留手工修改；若改舞台脚本的搭建代码，需重新运行 `tools/bake_maps.gd` 烘焙（会覆盖 `.tscn` 的旧内容）。运行期对象（NPC/星标/战斗控制器）不在场景里，属于正常设计。
 8. **无存档 / 无设置菜单**：退出即从头开始；章节选择 4 个入口都从该章节起点开始。
-9. **资源路径与忽略项**：`.godot/`（缓存）、`.workbuddy-ai/`（开发记忆）、`tools/_downloads/`（下载缓存）与旧版本 APK 未入库；仓库内 `build/android/pojie_shijie_v0.7.apk` 为随仓库提供的最新试玩包。
+9. **资源路径与忽略项**：`.godot/`（缓存）、`.workbuddy-ai/`（开发记忆）、`tools/_downloads/`（下载缓存）与旧版本 APK 未入库；仓库内 `build/android/pojie_shijie_v0.8.apk` 为随仓库提供的最新试玩包。
 10. **非商业个人作品**：素材许可（CC0 / OFL / MIT）见 [`CREDITS.md`](CREDITS.md)；玩法结构参考了「白天日常 + 夜晚异世界 / 弱点追击」类型，但角色、名称、剧情与美术均为原创，与任何商业作品无关。
 
 ---
@@ -315,6 +316,6 @@ python tools/validate.py
 
 ## 开发说明
 
-- 本仓库为个人练习/作品项目，当前进度 **v0.7**：一条合并主线 + 11 个独立地图场景。
+- 本仓库为个人练习/作品项目，当前进度 **v0.8**：一条合并主线 + 12 个独立地图场景 + 多语言（简中/英/日）+ 背包/状态/设置面板 + 武器/队友战斗 + 时间/潜入/第 1 层/商店/存档。
 - 后续计划：补充「第二章 · 正式生活」剧情、镜中大厅区域选择与出击、更多敌人与动作；详见 [`docs/design/游戏完整流程.md`](docs/design/游戏完整流程.md)。
 - 提交历史即开发历程（每步一份 `docs/handoff/` 交接文档 + 校验记录）。

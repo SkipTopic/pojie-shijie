@@ -2077,82 +2077,82 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_o15ip")
 
-[node name="RiftDeep" type="Node3D" unique_id=184931795]
+[node name="RiftDeep" type="Node3D" unique_id=800161096]
 script = ExtResource("1_yaswl")
 baked = true
 spawn_point = Vector3(0, 0, 3.8)
 walk_bounds = Rect2(-5, -0.4, 10, 5)
 bgm = "bgm_rift.ogg"
 
-[node name="@WorldEnvironment@849" type="WorldEnvironment" parent="." unique_id=1233533584]
+[node name="@WorldEnvironment@903" type="WorldEnvironment" parent="." unique_id=1060909187]
 environment = SubResource("Environment_u3mmy")
 
-[node name="@MeshInstance3D@850" type="MeshInstance3D" parent="." unique_id=1179872060]
+[node name="@MeshInstance3D@904" type="MeshInstance3D" parent="." unique_id=101539400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
 material_override = SubResource("StandardMaterial3D_36gdx")
 mesh = SubResource("PlaneMesh_kjv3o")
 
-[node name="@MeshInstance3D@851" type="MeshInstance3D" parent="." unique_id=1788114310]
+[node name="@MeshInstance3D@905" type="MeshInstance3D" parent="." unique_id=855877048]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -0.6)
 material_override = SubResource("StandardMaterial3D_tehc5")
 mesh = SubResource("PlaneMesh_v1vnk")
 
-[node name="@MeshInstance3D@852" type="MeshInstance3D" parent="." unique_id=113314391]
+[node name="@MeshInstance3D@906" type="MeshInstance3D" parent="." unique_id=2056214728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -1.4)
 material_override = SubResource("StandardMaterial3D_5ll1u")
 mesh = SubResource("PlaneMesh_dvy13")
 
-[node name="@MeshInstance3D@853" type="MeshInstance3D" parent="." unique_id=1642613960]
+[node name="@MeshInstance3D@907" type="MeshInstance3D" parent="." unique_id=550031818]
 transform = Transform3D(0.88294756, 0, 0.46947157, 0, 1, 0, -0.46947157, 0, 0.88294756, -1.9, 0.03, 0.2)
 material_override = SubResource("StandardMaterial3D_fx2y8")
 mesh = SubResource("BoxMesh_tsis2")
 
-[node name="@MeshInstance3D@854" type="MeshInstance3D" parent="." unique_id=1985432339]
+[node name="@MeshInstance3D@908" type="MeshInstance3D" parent="." unique_id=1937730163]
 transform = Transform3D(0.8290376, 0, -0.5591929, 0, 1, 0, 0.5591929, 0, 0.8290376, 2.1, 0.03, -1.6)
 material_override = SubResource("StandardMaterial3D_fx2y8")
 mesh = SubResource("BoxMesh_gry7s")
 
-[node name="@MeshInstance3D@855" type="MeshInstance3D" parent="." unique_id=108142487]
+[node name="@MeshInstance3D@909" type="MeshInstance3D" parent="." unique_id=980821718]
 transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, 0.2, 0.03, -2.6)
 material_override = SubResource("StandardMaterial3D_fx2y8")
 mesh = SubResource("BoxMesh_cxleb")
 
-[node name="@MeshInstance3D@856" type="MeshInstance3D" parent="." unique_id=605794922]
+[node name="@MeshInstance3D@910" type="MeshInstance3D" parent="." unique_id=1973708806]
 transform = Transform3D(0.6156615, 0, 0.7880107, 0, 1, 0, -0.7880107, 0, 0.6156615, -3.2, 0.03, 2.4)
 material_override = SubResource("StandardMaterial3D_fx2y8")
 mesh = SubResource("BoxMesh_oo8jx")
 
-[node name="@MeshInstance3D@857" type="MeshInstance3D" parent="." unique_id=1330966599]
+[node name="@MeshInstance3D@911" type="MeshInstance3D" parent="." unique_id=732837122]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.4, 0.035, 1.3)
 material_override = SubResource("StandardMaterial3D_7p4qb")
 mesh = SubResource("BoxMesh_dtc1a")
 
-[node name="@MeshInstance3D@858" type="MeshInstance3D" parent="." unique_id=350189167]
+[node name="@MeshInstance3D@912" type="MeshInstance3D" parent="." unique_id=494958432]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.4, 0.035, 1.3)
 material_override = SubResource("StandardMaterial3D_7p4qb")
 mesh = SubResource("BoxMesh_dtmay")
 
-[node name="@MeshInstance3D@859" type="MeshInstance3D" parent="." unique_id=1553401675]
+[node name="@MeshInstance3D@913" type="MeshInstance3D" parent="." unique_id=51557212]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -3.3)
 material_override = SubResource("StandardMaterial3D_u17ha")
 mesh = SubResource("BoxMesh_mbmy8")
 
-[node name="@MeshInstance3D@860" type="MeshInstance3D" parent="." unique_id=109595724]
+[node name="@MeshInstance3D@914" type="MeshInstance3D" parent="." unique_id=1101328493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.06, -3.25)
 material_override = SubResource("StandardMaterial3D_rsna5")
 mesh = SubResource("BoxMesh_et1ae")
 
-[node name="@MeshInstance3D@861" type="MeshInstance3D" parent="." unique_id=1899815082]
+[node name="@MeshInstance3D@915" type="MeshInstance3D" parent="." unique_id=784478179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 1.5, -3.25)
 material_override = SubResource("StandardMaterial3D_rsna5")
 mesh = SubResource("BoxMesh_jy82j")
 
-[node name="@MeshInstance3D@862" type="MeshInstance3D" parent="." unique_id=76486637]
+[node name="@MeshInstance3D@916" type="MeshInstance3D" parent="." unique_id=1405819023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 1.5, -3.25)
 material_override = SubResource("StandardMaterial3D_rsna5")
 mesh = SubResource("BoxMesh_ii3kf")
 
-[node name="@Label3D@863" type="Label3D" parent="." unique_id=2003266028]
+[node name="@Label3D@917" type="Label3D" parent="." unique_id=458561941]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -3.05)
 pixel_size = 0.01
 billboard = 1
@@ -2163,128 +2163,128 @@ font = ExtResource("2_o6wq1")
 font_size = 44
 outline_size = 14
 
-[node name="FloatShard_0" type="MeshInstance3D" parent="." unique_id=1512994905]
-transform = Transform3D(0.86093444, -0.1666909, 0.48063084, 0.32877085, 0.9032905, -0.27563736, -0.38820305, 0.3953231, 0.83247703, -5.4, 2.800041, -1.4)
+[node name="FloatShard_0" type="MeshInstance3D" parent="." unique_id=2048093868]
+transform = Transform3D(0.86093444, -0.1666909, 0.48063084, 0.32877085, 0.9032905, -0.27563736, -0.38820305, 0.3953231, 0.83247703, -5.4, 2.8000414, -1.4)
 material_override = SubResource("StandardMaterial3D_ix1wq")
 mesh = SubResource("BoxMesh_2orli")
 
-[node name="FloatShard_1" type="MeshInstance3D" parent="." unique_id=1497946332]
-transform = Transform3D(0.87138486, 0.120670244, -0.47552827, -0.29389265, 0.90450853, -0.309017, 0.3928302, 0.40902698, 0.8236391, 5.4, 2.903094, -1)
+[node name="FloatShard_1" type="MeshInstance3D" parent="." unique_id=2055104247]
+transform = Transform3D(0.87138486, 0.120670244, -0.47552827, -0.29389265, 0.90450853, -0.309017, 0.3928302, 0.40902698, 0.8236391, 5.4, 2.9030945, -1)
 material_override = SubResource("StandardMaterial3D_ix1wq")
 mesh = SubResource("BoxMesh_376tl")
 
-[node name="FloatShard_2" type="MeshInstance3D" parent="." unique_id=1679916071]
-transform = Transform3D(0.77795416, -0.46245542, 0.42534965, 0.39465484, 0.8864092, 0.2419219, -0.48891193, -0.02033785, 0.872096, -5.2, 1.5016143, 2.2)
+[node name="FloatShard_2" type="MeshInstance3D" parent="." unique_id=184419971]
+transform = Transform3D(0.77795416, -0.46245542, 0.42534965, 0.39465484, 0.8864092, 0.2419219, -0.48891193, -0.02033785, 0.872096, -5.2, 1.5016139, 2.2)
 material_override = SubResource("StandardMaterial3D_w1g0x")
 mesh = SubResource("BoxMesh_2oiig")
 
-[node name="FloatShard_3" type="MeshInstance3D" parent="." unique_id=1124508429]
-transform = Transform3D(0.8674899, 0.25218832, -0.4287917, -0.36642054, 0.9069227, -0.2079117, 0.336448, 0.33747938, 0.87915325, 5.2, 1.4977696, 2.4)
+[node name="FloatShard_3" type="MeshInstance3D" parent="." unique_id=328365335]
+transform = Transform3D(0.8674899, 0.25218832, -0.4287917, -0.36642054, 0.9069227, -0.2079117, 0.336448, 0.33747938, 0.87915325, 5.2, 1.4977692, 2.4)
 material_override = SubResource("StandardMaterial3D_w1g0x")
 mesh = SubResource("BoxMesh_p81jx")
 
-[node name="FloatShard_4" type="MeshInstance3D" parent="." unique_id=1694675262]
-transform = Transform3D(1, 0, 0, 0, 0.43837115, -0.89879405, 0, 0.89879405, 0.43837115, 0, 3.8971925, -2)
+[node name="FloatShard_4" type="MeshInstance3D" parent="." unique_id=662975116]
+transform = Transform3D(1, 0, 0, 0, 0.43837115, -0.89879405, 0, 0.89879405, 0.43837115, 0, 3.8971927, -2)
 material_override = SubResource("StandardMaterial3D_is06g")
 mesh = SubResource("BoxMesh_xbh0x")
 
-[node name="@MeshInstance3D@869" type="MeshInstance3D" parent="." unique_id=1670417999]
+[node name="@MeshInstance3D@923" type="MeshInstance3D" parent="." unique_id=351847358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 2.8, -2.2)
 material_override = SubResource("StandardMaterial3D_gj5j5")
 mesh = SubResource("BoxMesh_el7n4")
 
-[node name="@MeshInstance3D@870" type="MeshInstance3D" parent="." unique_id=1583815892]
+[node name="@MeshInstance3D@924" type="MeshInstance3D" parent="." unique_id=515331273]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 5.65, -2.2)
 material_override = SubResource("StandardMaterial3D_nmddy")
 mesh = SubResource("BoxMesh_p887c")
 
-[node name="@MeshInstance3D@871" type="MeshInstance3D" parent="." unique_id=934855671]
+[node name="@MeshInstance3D@925" type="MeshInstance3D" parent="." unique_id=864153301]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 2.8, 1.6)
 material_override = SubResource("StandardMaterial3D_gj5j5")
 mesh = SubResource("BoxMesh_dopc2")
 
-[node name="@MeshInstance3D@872" type="MeshInstance3D" parent="." unique_id=1547566443]
+[node name="@MeshInstance3D@926" type="MeshInstance3D" parent="." unique_id=546811922]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 5.65, 1.6)
 material_override = SubResource("StandardMaterial3D_nmddy")
 mesh = SubResource("BoxMesh_3s826")
 
-[node name="@MeshInstance3D@873" type="MeshInstance3D" parent="." unique_id=2104779145]
+[node name="@MeshInstance3D@927" type="MeshInstance3D" parent="." unique_id=988491935]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 2.8, 4.6)
 material_override = SubResource("StandardMaterial3D_gj5j5")
 mesh = SubResource("BoxMesh_1g61h")
 
-[node name="@MeshInstance3D@874" type="MeshInstance3D" parent="." unique_id=1316617218]
+[node name="@MeshInstance3D@928" type="MeshInstance3D" parent="." unique_id=96954491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 5.65, 4.6)
 material_override = SubResource("StandardMaterial3D_nmddy")
 mesh = SubResource("BoxMesh_lac5k")
 
-[node name="@MeshInstance3D@875" type="MeshInstance3D" parent="." unique_id=2062797393]
+[node name="@MeshInstance3D@929" type="MeshInstance3D" parent="." unique_id=1945093817]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 2.8, -2.2)
 material_override = SubResource("StandardMaterial3D_gj5j5")
 mesh = SubResource("BoxMesh_lmu0w")
 
-[node name="@MeshInstance3D@876" type="MeshInstance3D" parent="." unique_id=2002424105]
+[node name="@MeshInstance3D@930" type="MeshInstance3D" parent="." unique_id=307423253]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 5.65, -2.2)
 material_override = SubResource("StandardMaterial3D_nmddy")
 mesh = SubResource("BoxMesh_mvmm0")
 
-[node name="@MeshInstance3D@877" type="MeshInstance3D" parent="." unique_id=286624262]
+[node name="@MeshInstance3D@931" type="MeshInstance3D" parent="." unique_id=1106760577]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 2.8, 1.6)
 material_override = SubResource("StandardMaterial3D_gj5j5")
 mesh = SubResource("BoxMesh_v2jn4")
 
-[node name="@MeshInstance3D@878" type="MeshInstance3D" parent="." unique_id=1745748961]
+[node name="@MeshInstance3D@932" type="MeshInstance3D" parent="." unique_id=644869867]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 5.65, 1.6)
 material_override = SubResource("StandardMaterial3D_nmddy")
 mesh = SubResource("BoxMesh_ls726")
 
-[node name="@MeshInstance3D@879" type="MeshInstance3D" parent="." unique_id=1556268512]
+[node name="@MeshInstance3D@933" type="MeshInstance3D" parent="." unique_id=941142962]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 2.8, 4.6)
 material_override = SubResource("StandardMaterial3D_gj5j5")
 mesh = SubResource("BoxMesh_hd60p")
 
-[node name="@MeshInstance3D@880" type="MeshInstance3D" parent="." unique_id=183334212]
+[node name="@MeshInstance3D@934" type="MeshInstance3D" parent="." unique_id=983335536]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 5.65, 4.6)
 material_override = SubResource("StandardMaterial3D_nmddy")
 mesh = SubResource("BoxMesh_v45lg")
 
-[node name="@OmniLight3D@881" type="OmniLight3D" parent="." unique_id=91845112]
+[node name="@OmniLight3D@935" type="OmniLight3D" parent="." unique_id=2106211914]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 2.2)
 light_color = Color(0.62, 0.7, 1, 1)
 omni_range = 11.0
 
-[node name="@OmniLight3D@882" type="OmniLight3D" parent="." unique_id=1350641033]
+[node name="@OmniLight3D@936" type="OmniLight3D" parent="." unique_id=240553473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -1.6)
 light_color = Color(0.68, 0.62, 1, 1)
 light_energy = 1.05
 omni_range = 11.0
 
-[node name="@OmniLight3D@883" type="OmniLight3D" parent="." unique_id=2147216964]
+[node name="@OmniLight3D@937" type="OmniLight3D" parent="." unique_id=1247854846]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.8, 0.6)
 light_color = Color(0.5, 0.62, 0.95, 1)
 light_energy = 0.7
 omni_range = 9.0
 
-[node name="@OmniLight3D@884" type="OmniLight3D" parent="." unique_id=252194764]
+[node name="@OmniLight3D@938" type="OmniLight3D" parent="." unique_id=1067709315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.8, 0.6)
 light_color = Color(0.5, 0.62, 0.95, 1)
 light_energy = 0.7
 omni_range = 9.0
 
-[node name="Npc_gu_qinglan" type="Node3D" parent="." unique_id=1160326498]
+[node name="Npc_gu_qinglan" type="Node3D" parent="." unique_id=997287644]
 transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -3.3, 0, 2.5)
 script = ExtResource("3_yrkmw")
 
 [node name="gu_qinglan" type="Node3D" parent="Npc_gu_qinglan" unique_id=999748271 instance=ExtResource("4_gimgm")]
 
 [node name="Hips" type="Node3D" parent="Npc_gu_qinglan/gu_qinglan" unique_id=1925137822]
-transform = Transform3D(0.99999994, -0.0003578824, 0, 0.0003578824, 0.99999994, 0, 0, 0, 1, 0, 0.88230777, 0)
+transform = Transform3D(0.99999994, -0.00032625743, 0, 0.00032625743, 0.99999994, 0, 0, 0, 1, 0, 0.88228446, 0)
 
 [node name="ArmL" type="Node3D" parent="Npc_gu_qinglan/gu_qinglan/Hips" unique_id=939683487]
-transform = Transform3D(0.999968, 0.008000464, 0, -0.008000343, 0.99995285, -0.005497958, -4.3986216e-05, 0.005497782, 0.99998486, -0.21071225, 0.50962967, 0)
+transform = Transform3D(0.9999731, 0.0073298314, 0, -0.0073297387, 0.9999605, -0.0050273007, -3.6849266e-05, 0.0050271656, 0.99998736, -0.21071225, 0.50962967, 0)
 
 [node name="ForeL" type="Node3D" parent="Npc_gu_qinglan/gu_qinglan/Hips/ArmL" unique_id=170005950]
-transform = Transform3D(1, 0, 0, 0, 0.999874, 0.015876086, 0, -0.015876086, 0.999874, -0.006860405, -0.27441597, 0)
+transform = Transform3D(1, 0, 0, 0, 0.9998944, 0.014535, 0, -0.014535, 0.9998944, -0.006860405, -0.27441597, 0)
 
 [node name="forearm" type="MeshInstance3D" parent="Npc_gu_qinglan/gu_qinglan/Hips/ArmL/ForeL" unique_id=80761487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.002940163, -0.13720798, 0)
@@ -2299,10 +2299,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1372081, 0)
 mesh = SubResource("ArrayMesh_txpv2")
 
 [node name="ArmR" type="Node3D" parent="Npc_gu_qinglan/gu_qinglan/Hips" unique_id=495077482]
-transform = Transform3D(0.999968, -0.008000464, 0, 0.00800022, 0.99993753, -0.0078017386, 6.241753e-05, 0.007801489, 0.99996954, 0.21071225, 0.50962967, 0)
+transform = Transform3D(0.9999731, -0.0073298314, 0, 0.007329644, 0.9999476, -0.0071408954, 5.234156e-05, 0.0071407035, 0.9999745, 0.21071225, 0.50962967, 0)
 
 [node name="ForeR" type="Node3D" parent="Npc_gu_qinglan/gu_qinglan/Hips/ArmR" unique_id=1109293445]
-transform = Transform3D(1, 0, 0, 0, 0.999874, 0.015876086, 0, -0.015876086, 0.999874, 0.006860405, -0.27441597, 0)
+transform = Transform3D(1, 0, 0, 0, 0.9998944, 0.014535, 0, -0.014535, 0.9998944, 0.006860405, -0.27441597, 0)
 
 [node name="forearm_001" type="MeshInstance3D" parent="Npc_gu_qinglan/gu_qinglan/Hips/ArmR/ForeR" unique_id=1627637655]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.002940163, -0.13720798, 0)
@@ -2413,20 +2413,20 @@ mesh = SubResource("ArrayMesh_phyxu")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24501425, 0)
 mesh = SubResource("ArrayMesh_b1xex")
 
-[node name="Npc_xia_zhi" type="Node3D" parent="." unique_id=1932989471]
+[node name="Npc_xia_zhi" type="Node3D" parent="." unique_id=862876411]
 transform = Transform3D(0.9848077, 0, -0.17364818, 0, 1, 0, 0.17364818, 0, 0.9848077, 3.3, 0, 2.5)
 script = ExtResource("3_yrkmw")
 
 [node name="xia_zhi" type="Node3D" parent="Npc_xia_zhi" unique_id=1787040732 instance=ExtResource("5_niu1l")]
 
 [node name="Hips" type="Node3D" parent="Npc_xia_zhi/xia_zhi" unique_id=1291608050]
-transform = Transform3D(0.99999994, -0.0003578824, 0, 0.0003578824, 0.99999994, 0, 0, 0, 1, 0, 0.8105129, 0)
+transform = Transform3D(0.99999994, -0.00032625743, 0, 0.00032625743, 0.99999994, 0, 0, 0, 1, 0, 0.8104896, 0)
 
 [node name="ArmL" type="Node3D" parent="Npc_xia_zhi/xia_zhi/Hips" unique_id=1802461420]
-transform = Transform3D(0.999968, 0.008000464, 0, -0.008000343, 0.99995285, -0.005497958, -4.3986216e-05, 0.005497782, 0.99998486, -0.19356126, 0.46814817, 0)
+transform = Transform3D(0.9999731, 0.0073298314, 0, -0.0073297387, 0.9999605, -0.0050273007, -3.6849266e-05, 0.0050271656, 0.99998736, -0.19356126, 0.46814817, 0)
 
 [node name="ForeL" type="Node3D" parent="Npc_xia_zhi/xia_zhi/Hips/ArmL" unique_id=707145196]
-transform = Transform3D(1, 0, 0, 0, 0.999874, 0.015876086, 0, -0.015876086, 0.999874, -0.006301999, -0.25207984, 0)
+transform = Transform3D(1, 0, 0, 0, 0.9998944, 0.014535, 0, -0.014535, 0.9998944, -0.006301999, -0.25207984, 0)
 
 [node name="forearm" type="MeshInstance3D" parent="Npc_xia_zhi/xia_zhi/Hips/ArmL/ForeL" unique_id=1157857124]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0027008355, -0.12603992, 0)
@@ -2441,10 +2441,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12603998, 0)
 mesh = SubResource("ArrayMesh_4ykcl")
 
 [node name="ArmR" type="Node3D" parent="Npc_xia_zhi/xia_zhi/Hips" unique_id=528727805]
-transform = Transform3D(0.999968, -0.008000464, 0, 0.00800022, 0.99993753, -0.0078017386, 6.241753e-05, 0.007801489, 0.99996954, 0.19356126, 0.46814817, 0)
+transform = Transform3D(0.9999731, -0.0073298314, 0, 0.007329644, 0.9999476, -0.0071408954, 5.234156e-05, 0.0071407035, 0.9999745, 0.19356126, 0.46814817, 0)
 
 [node name="ForeR" type="Node3D" parent="Npc_xia_zhi/xia_zhi/Hips/ArmR" unique_id=1197770617]
-transform = Transform3D(1, 0, 0, 0, 0.999874, 0.015876086, 0, -0.015876086, 0.999874, 0.006301999, -0.25207984, 0)
+transform = Transform3D(1, 0, 0, 0, 0.9998944, 0.014535, 0, -0.014535, 0.9998944, 0.006301999, -0.25207984, 0)
 
 [node name="forearm_001" type="MeshInstance3D" parent="Npc_xia_zhi/xia_zhi/Hips/ArmR/ForeR" unique_id=1870133438]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0027008355, -0.12603992, 0)

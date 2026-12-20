@@ -7,6 +7,11 @@ extends StageBase
 
 const DOCTOR_POS := Vector3(0.0, 0.0, -3.4)
 const DOCTOR_TALK_DIST := 2.1
+const SAVE_POS := Vector3(3.6, 0.0, 3.0)        # 存档终端（镜中大厅）
+const SAVE_DIST := 1.5
+const SHOP_POS := Vector3(4.2, 0.0, 0.9)        # 商店终端（右侧电脑桌旁）
+const SHOP_DIST := 1.5
+const EXIT_POS := Vector3(0.0, 0.0, 4.9)        # 入口镜门（回家）
 
 var _t := 0.0
 var _screen_mat: StandardMaterial3D = null
@@ -181,6 +186,42 @@ func _setup_runtime() -> void:
 	if not npcs.is_empty() or not decor_npcs.is_empty():
 		return
 	_build_npcs()
+	_build_save_terminal()
+
+
+## 运行期：存档终端（发光立柱 + 标签）
+func _build_save_terminal() -> void:
+	if get_node_or_null("SaveTerminal") != null:
+		return
+	var root := Node3D.new()
+	root.name = "SaveTerminal"
+	root.position = SAVE_POS
+	add_child(root)
+	var base := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.5, 0.95, 0.4)
+	base.mesh = bm
+	base.material_override = make_mat(Color(0.16, 0.2, 0.3))
+	base.position = Vector3(0.0, 0.48, 0.0)
+	root.add_child(base)
+	var screen := MeshInstance3D.new()
+	var sm := BoxMesh.new()
+	sm.size = Vector3(0.4, 0.28, 0.05)
+	screen.mesh = sm
+	screen.material_override = make_mat(Color(0.42, 0.86, 1.0), 1.4)
+	screen.position = Vector3(0.0, 0.95, 0.0)
+	root.add_child(screen)
+	var lb := Label3D.new()
+	lb.text = Loc.t("save.title")
+	lb.font = font()
+	lb.font_size = 40
+	lb.pixel_size = 0.008
+	lb.modulate = Color(0.8, 0.94, 1.0)
+	lb.outline_size = 14
+	lb.outline_modulate = Color(0, 0, 0, 0.9)
+	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lb.position = Vector3(0.0, 1.65, 0.0)
+	root.add_child(lb)
 
 
 ## 烘焙场景加载后：重新绑定主屏材质与 NPC

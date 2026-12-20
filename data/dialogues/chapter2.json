@@ -13,6 +13,83 @@
         { "speaker": "narration", "text": "白天上课，放学后带队进入镜界——双面生活正式开始。" },
         { "speaker": "narration", "text": "（后续剧情待补充）" }
       ]
+    },
+    {
+      "id": "p_hall_go_home",
+      "name": "镜中大厅 · 回家",
+      "bg": "hall",
+      "lines": [
+        { "speaker": "narration", "text": "钟怀远拍了拍林昼的肩膀，指了指大厅角落的镜门。" },
+        { "speaker": "zhong_huaiyuan", "text": "今天先到这里。回去上晚自习吧——明天放学后，再来大厅集合。", "emote": "normal" },
+        { "speaker": "xia_zhi", "text": "队长，明天见！", "emote": "smile" },
+        { "speaker": "gu_qinglan", "text": "……路上小心。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "白天是学生，放学后是队长……先从晚自习开始吧。", "think": true }
+      ]
+    },
+    {
+      "id": "p_evening_study",
+      "name": "教室 · 晚自习",
+      "bg": "classroom",
+      "lines": [
+        { "speaker": "narration", "text": "晚自习的教室很安静，只有翻书声和笔尖划过纸面的沙沙声。" },
+        { "speaker": "lin_zhou", "text": "镜界研究所……队长……总觉得像做梦一样。", "think": true },
+        { "speaker": "narration", "text": "下课铃响了。林昼收拾好书包走出校门，看见父亲的车已经停在路边。" }
+      ]
+    },
+    {
+      "id": "p_home_mirror_install",
+      "name": "家 · 浴室镜",
+      "bg": "home_bedroom",
+      "lines": [
+        { "speaker": "narration", "text": "回到家，林昼借口洗漱走进卫生间。那面浴室镜和平时没什么两样。" },
+        { "speaker": "lin_zhou", "text": "博士说的传送装置……就贴在镜子的左下角吧。", "think": true },
+        { "speaker": "narration", "text": "他把那枚小小的金属装置按在镜面左下角。指示灯亮起，镜面泛起一圈几乎看不见的波纹。" },
+        { "speaker": "lin_zhou", "text": "好了……这样就能从家里进镜界了。", "think": true }
+      ]
+    },
+    {
+      "id": "p_late_night_intro",
+      "name": "家 · 凌晨",
+      "bg": "home_bedroom",
+      "lines": [
+        { "speaker": "narration", "text": "凌晨 2:47。整个家安静得能听见自己的心跳。" },
+        { "speaker": "lin_zhou", "text": "爸妈应该都睡熟了……动作轻一点，别吵醒他们。", "think": true },
+        { "speaker": "narration", "text": "从床到洗手间的镜子——这段路，今晚必须走过去。" }
+      ]
+    },
+    {
+      "id": "p_stealth_caught",
+      "name": "家 · 被发现",
+      "bg": "home_bedroom",
+      "lines": [
+        { "speaker": "su_qing", "text": "林昼！大半夜不睡觉，你在客厅里干什么？", "emote": "angry" },
+        { "speaker": "lin_yue", "text": "回房间去。今晚哪儿也别想去。", "emote": "cold" },
+        { "speaker": "narration", "text": "林昼只好回到床上。今晚，去不了镜界了。" }
+      ]
+    },
+    {
+      "id": "p_floor1_arrive",
+      "name": "镜界 · 第 1 层",
+      "bg": "arena",
+      "lines": [
+        { "speaker": "narration", "text": "穿过镜面，脚下是第 1 层的灰色石台。远处浮着碎裂的镜片，镜屑在暗处游荡。" },
+        { "speaker": "xia_zhi", "text": "队长！这里就是第 1 层，我们一起清过去吧！", "emote": "smile" },
+        { "speaker": "gu_qinglan", "text": "别离队太远。跟着我们，注意背后的镜屑。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……走吧。", "emote": "normal" }
+      ]
+    },
+    {
+      "id": "home_night_menu",
+      "name": "家 · 夜晚",
+      "bg": "home_bedroom",
+      "lines": [
+        { "speaker": "narration", "text": "夜已经深了。书桌上摊着课本和一本没看完的漫画。要做点什么？" },
+        { "choice": [
+            { "text": "在书桌前学习", "reply": "林昼翻开课本，把今天学过的内容又过了一遍。", "effect": { "flag": "night_study" } },
+            { "text": "看一会儿漫画", "reply": "他翻开漫画，紧绷了一天的神经总算松了下来。", "effect": { "flag": "night_manga" } },
+            { "text": "直接去睡觉", "reply": "林昼关了灯，钻进被窝。", "effect": { "flag": "night_sleep" } }
+        ] }
+      ]
     }
   ]
 }

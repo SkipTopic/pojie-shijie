@@ -16,6 +16,7 @@ const STAGE_CORRIDOR := "corridor"
 const STAGE_CLUBROOM := "clubroom"
 const STAGE_ARENA := "arena"
 const STAGE_HALL := "hall"
+const STAGE_FLOOR1 := "floor1"
 const STAGE_END := "end"
 
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
@@ -32,6 +33,7 @@ const MAP_SCENES := {
 	"clubroom": "res://scenes/maps/clubroom.tscn",
 	"mirror_arena": "res://scenes/maps/mirror_arena.tscn",
 	"mirror_hall": "res://scenes/maps/mirror_hall.tscn",
+	"mirror_floor1": "res://scenes/maps/mirror_floor1.tscn",
 }
 
 var current_stage := ""
@@ -84,6 +86,25 @@ var _debug_confirm_shot := false
 var _debug_chapter := -1
 var _debug_panel := ""
 var _debug_tab := ""
+var _debug_weapon := ""
+var _debug_battle_test := false
+var _debug_save_test := false
+var stealth_hud: StealthHUD = null
+var stealth: StealthGame = null
+var town_map: TownMapPanel = null
+var save_panel: SavePanel = null
+var shop_panel: ShopPanel = null
+var _near_save := ""
+var _stealth_active := false
+var _night_layer: CanvasLayer = null
+var _night_tint: ColorRect = null
+var _hall_exit_armed := false
+var _home_install_armed := false
+var _home_sleep_armed := false
+var _home_night_menu_armed := false
+var _floor_return_confirm := false
+var _floor_chest_done := false
+var _floor_stairs_told := false
 
 
 func _ready() -> void:
@@ -119,7 +140,16 @@ func _ready() -> void:
 			_debug_panel = a.substr(8)
 		elif a.begins_with("--tab="):
 			_debug_tab = a.substr(6)
+		elif a.begins_with("--weapon="):
+			_debug_weapon = a.substr(9)
+		elif a == "--battle-test":
+			_debug_battle_test = true
+		elif a == "--save-test":
+			_debug_save_test = true
 
+	if _debug_weapon != "":
+		GameState.add_weapon(_debug_weapon)
+		GameState.equip_weapon(_debug_weapon)
 	_build_ui()
 	cam = CameraRig.new()
 	cam.name = "CameraRig"
@@ -150,6 +180,8 @@ func _ready() -> void:
 			_debug_repeat_test()
 		elif _debug_confirm_shot:
 			_debug_show_confirm()
+		elif _debug_save_test:
+			_debug_save_test_run()
 	else:
 		show_title()
 
@@ -196,6 +228,45 @@ func _build_ui() -> void:
 	status_panel.name = "StatusPanel"
 	add_child(status_panel)
 	status_panel.closed.connect(_on_panel_closed)
+
+	stealth_hud = StealthHUD.new()
+	stealth_hud.name = "StealthHUD"
+	add_child(stealth_hud)
+	stealth = StealthGame.new()
+	stealth.name = "StealthGame"
+	add_child(stealth)
+	stealth.caught.connect(_on_stealth_caught)
+	stealth.tutorial_caught.connect(_on_stealth_tutorial_caught)
+
+	town_map = TownMapPanel.new()
+	town_map.name = "TownMap"
+	add_child(town_map)
+	town_map.closed.connect(_on_town_closed)
+	town_map.return_home_requested.connect(_on_town_return_home)
+
+	save_panel = SavePanel.new()
+	save_panel.name = "SavePanel"
+	add_child(save_panel)
+	save_panel.closed.connect(_on_save_panel_closed)
+	save_panel.save_requested.connect(_on_save_requested)
+	save_panel.load_requested.connect(_on_load_requested)
+
+	shop_panel = ShopPanel.new()
+	shop_panel.name = "ShopPanel"
+	add_child(shop_panel)
+	shop_panel.closed.connect(_on_shop_panel_closed)
+
+	_night_layer = CanvasLayer.new()
+	_night_layer.name = "NightTint"
+	_night_layer.layer = 5
+	add_child(_night_layer)
+	_night_tint = ColorRect.new()
+	_night_tint.color = Color(0.03, 0.05, 0.14, 0.5)
+	_night_tint.position = Vector2.ZERO
+	_night_tint.size = Vector2(1280, 720)
+	_night_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_night_tint.visible = false
+	_night_layer.add_child(_night_tint)
 
 	ui_world = CanvasLayer.new()
 	ui_world.name = "WorldUI"
@@ -302,9 +373,9 @@ func _build_title_screen() -> void:
 		shard.rotation = deg_to_rad(-28.0 + i * 9.0)
 		shard.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(shard)
-	_make_label(root, Loc.t("ui.title.game"), Vector2(0, 120), 92, Color(0.95, 0.97, 1.0))
-	_make_label(root, Loc.t("ui.title.subtitle"), Vector2(0, 244), 24, Color(0.7, 0.82, 1.0))
-	_make_label(root, Loc.t("ui.title.choose"), Vector2(0, 296), 24, Color(1.0, 0.92, 0.62))
+	_make_label(root, Loc.t("ui.title.game"), Vector2(0, 78), 92, Color(0.95, 0.97, 1.0))
+	_make_label(root, Loc.t("ui.title.subtitle"), Vector2(0, 194), 24, Color(0.7, 0.82, 1.0))
+	_make_label(root, Loc.t("ui.title.choose"), Vector2(0, 240), 24, Color(1.0, 0.92, 0.62))
 	# 一条主线上的 4 个入口
 	var chapters := [
 		[Loc.t("ui.title.ch0"), 0],
@@ -313,9 +384,14 @@ func _build_title_screen() -> void:
 		[Loc.t("ui.title.ch3"), 3],
 	]
 	for i in chapters.size():
-		var btn := _make_button(root, str(chapters[i][0]), Vector2(250, 356 + i * 74), Vector2(780, 62), 24)
+		var btn := _make_button(root, str(chapters[i][0]), Vector2(250, 284 + i * 66), Vector2(780, 56), 24)
 		btn.pressed.connect(_on_chapter_selected.bind(int(chapters[i][1])))
-	_make_label(root, Loc.t("ui.title.footer"), Vector2(0, 680), 18, Color(0.55, 0.6, 0.7))
+	# 继续游戏（读取最近的存档；没有存档时禁用）
+	var has_save := SaveSystem.latest_slot() > 0
+	var cont := _make_button(root, Loc.t("ui.title.continue") if has_save else Loc.t("ui.title.no_save_hint"), Vector2(390, 566), Vector2(500, 52), 24)
+	cont.disabled = not has_save
+	cont.pressed.connect(_on_continue_pressed)
+	_make_label(root, Loc.t("ui.title.footer"), Vector2(0, 676), 18, Color(0.55, 0.6, 0.7))
 
 
 func _free_title_screen() -> void:
@@ -396,6 +472,12 @@ func show_title() -> void:
 	if top_menu != null:
 		top_menu.set_panel_open(false)
 		top_menu.set_available(false)
+	if town_map != null and town_map.is_open():
+		town_map.close()
+	if save_panel != null and save_panel.is_open():
+		save_panel.close()
+	if shop_panel != null and shop_panel.is_open():
+		shop_panel.close()
 	_clear_world()
 	_free_end_screen()
 	_build_title_screen()
@@ -408,6 +490,20 @@ func show_title() -> void:
 
 func _on_start_pressed() -> void:
 	_on_chapter_selected(0)
+
+
+func _on_continue_pressed() -> void:
+	if busy or current_stage != STAGE_TITLE:
+		return
+	var slot := SaveSystem.latest_slot()
+	if slot <= 0:
+		return
+	busy = true
+	AudioManager.play_sfx("ui_confirm.ogg", -8.0)
+	_free_title_screen()
+	await hud.fade_to(1.0, 0.3)
+	busy = false
+	_do_load_slot(slot)
 
 
 func _on_restart_pressed() -> void:
@@ -482,7 +578,7 @@ func _on_return_hub_requested() -> void:
 func _menu_allowed() -> bool:
 	if current_stage == "" or current_stage == STAGE_TITLE or current_stage == STAGE_END:
 		return false
-	if dialogue.active or confirm.is_open():
+	if dialogue.active or confirm.is_open() or _stealth_active:
 		return false
 	if action_hud != null and action_hud.visible:
 		return false
@@ -503,6 +599,7 @@ func _on_locale_changed(_loc: String) -> void:
 		interact_btn.add_theme_font_override("font", _font)
 		interact_btn.text = Loc.t("ui.hud.talk")
 	GameState.refresh_locale()
+	_update_time_hud()
 	if current_stage == STAGE_TITLE and title_layer != null:
 		_free_title_screen()
 		_build_title_screen()
@@ -547,6 +644,19 @@ func _clear_world() -> void:
 	if action_hud != null:
 		action_hud.set_active(false)
 	GameState.in_mirror_world = false
+	_stealth_active = false
+	if stealth != null:
+		stealth.stop()
+	if _night_tint != null:
+		_night_tint.visible = false
+	_near_save = ""
+	_hall_exit_armed = false
+	_home_install_armed = false
+	_home_sleep_armed = false
+	_home_night_menu_armed = false
+	_floor_return_confirm = false
+	_floor_chest_done = false
+	_floor_stairs_told = false
 	GameState.set_objective("")
 	hud.set_alarm(false)
 	hud.set_prompt("")
@@ -702,6 +812,8 @@ func _build_home(mode: String, spawn: Vector3, bgm_vol: float) -> HomeStage:
 		st.spawn_point = spawn
 	add_child(st)
 	stage_obj = st
+	if _night_tint != null:
+		_night_tint.visible = mode == "night" or mode == "late_night"
 	_setup_player(st, st.spawn_point, st.player_model)
 	_show_gameplay_ui()
 	joystick.enabled = false
@@ -1048,8 +1160,8 @@ func _on_hall_doctor() -> void:
 	GameState.set_objective("")
 	await _play_dialogue("p_hall_doctor")
 	await _play_dialogue("p_hall_captain")
-	await hud.title_card(Loc.t("title.ch2"), Loc.t("title.ch2_sub"), 1.6)
-	await _show_chapter1_end()
+	await _play_dialogue("p_hall_go_home")
+	_goto_evening_study()
 
 
 func _show_chapter1_end() -> void:
@@ -1071,6 +1183,430 @@ func _show_chapter2_teaser() -> void:
 	joystick.enabled = false
 	_show_end_screen("ch2")
 	hud.fade_to(0.0, 0.3)
+
+
+
+# ---------------------------------------------------------------- 新流程：晚自习 → 回家装镜界装置 → 凌晨潜入 → 镜界第 1 层 → 商店/存档/城镇
+
+func _update_time_hud() -> void:
+	if hud == null:
+		return
+	if TimeSystem.active and (action_hud == null or not action_hud.visible):
+		hud.set_time_text(TimeSystem.time_text())
+	else:
+		hud.set_time_text("")
+
+
+func _goto_evening_study() -> void:
+	_lock_player()
+	AudioManager.play_sfx("door_open.ogg", -6.0)
+	await hud.fade_to(1.0, 0.4)
+	_clear_world()
+	current_stage = STAGE_CLEAN
+	TimeSystem.begin("2009-03-01", "evening_study")
+	var st := _load_map("classroom_clean") as ClassroomCleanStage
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, ClassroomCleanStage.SEAT_POINT, st.player_model)
+	_show_gameplay_ui()
+	joystick.enabled = false
+	player.locked = true
+	AudioManager.play_bgm(st.bgm, true, -13.0)
+	await hud.fade_to(0.0, 0.5)
+	await hud.title_card(Loc.t("title.evening_study"), Loc.t("title.evening_study_sub"), 1.3)
+	GameState.set_objective("")
+	_update_time_hud()
+	await _play_dialogue("p_evening_study")
+	await hud.fade_to(1.0, 0.4)
+	await hud.black_text(Loc.t("black.evening_study_end"), 1.0)
+	_enter_home_night_install()
+
+
+func _enter_home_night_install() -> void:
+	_clear_world()
+	current_stage = STAGE_HOME
+	TimeSystem.begin("2009-03-01", "night")
+	_build_home("night", HomeStage.BED_SIDE_POINT, -13.0)
+	_show_gameplay_ui()
+	joystick.enabled = false
+	player.locked = true
+	await hud.fade_to(0.0, 0.5)
+	await hud.title_card(Loc.t("title.home_night"), Loc.t("title.home_night_sub"), 1.3)
+	GameState.set_objective_key("stealth.install")
+	_home_install_armed = true
+	_update_time_hud()
+	_unlock_player()
+
+
+func _on_home_mirror_install() -> void:
+	if not _home_install_armed or busy or dialogue.active:
+		return
+	_home_install_armed = false
+	_lock_player()
+	var st := stage_obj as HomeStage
+	if st != null:
+		st.boost_mirror(1.4)
+	AudioManager.play_sfx("ui_confirm.ogg", -8.0)
+	await _play_dialogue("p_home_mirror_install")
+	GameState.set_flag("home_mirror_device_installed")
+	GameState.set_objective_key("stealth.sleep_objective")
+	_home_sleep_armed = true
+	_unlock_player()
+
+
+func _on_home_night_sleep() -> void:
+	if not _home_sleep_armed or busy or dialogue.active:
+		return
+	_home_sleep_armed = false
+	_lock_player()
+	await hud.fade_to(1.0, 0.5)
+	await hud.title_card(Loc.t("title.late_night"), Loc.t("title.late_night_sub"), 1.4)
+	_enter_home_late_night()
+
+
+func _enter_home_late_night() -> void:
+	_clear_world()
+	current_stage = STAGE_HOME
+	TimeSystem.set_slot("late_night")
+	_build_home("late_night", HomeStage.BED_SIDE_POINT, -18.0)
+	_show_gameplay_ui()
+	joystick.enabled = false
+	player.locked = true
+	if _night_tint != null:
+		_night_tint.visible = true
+	await hud.fade_to(0.0, 0.6)
+	GameState.set_objective("")
+	_update_time_hud()
+	await _play_dialogue("p_late_night_intro")
+	GameState.set_objective_key("stealth.objective")
+	var is_tut := not bool(GameState.get_flag("stealth_tutorial_done", false))
+	stealth.start(player, stealth_hud, is_tut)
+	_stealth_active = true
+	_unlock_player()
+
+
+func _on_stealth_tutorial_caught() -> void:
+	if cam != null:
+		cam.add_shake(0.12, 8.0)
+
+
+func _on_stealth_caught() -> void:
+	if not _stealth_active:
+		return
+	_stealth_active = false
+	stealth.stop()
+	_lock_player()
+	await hud.black_text(Loc.t("stealth.caught"), 0.8)
+	await _play_dialogue("p_stealth_caught")
+	await hud.fade_to(1.0, 0.5)
+	_end_night_next_day()
+
+
+func _on_stealth_success() -> void:
+	if not _stealth_active:
+		return
+	_stealth_active = false
+	stealth.stop()
+	GameState.set_flag("stealth_tutorial_done")
+	_lock_player()
+	await hud.black_text(Loc.t("stealth.success"), 0.8)
+	AudioManager.play_sfx("mirror_open.ogg", -4.0)
+	AudioManager.play_sfx("mirror_portal.ogg", -6.0)
+	hud.flash(Color(0.8, 0.92, 1.0), 0.4)
+	await _wait(0.3)
+	await hud.fade_to(1.0, 0.35)
+	_enter_mirror_floor1(true)
+
+
+## 结束今晚（回家睡觉 / 被父母抓到）→ 第二天清晨
+func _end_night_next_day() -> void:
+	TimeSystem.next_day()
+	_clear_world()
+	current_stage = STAGE_HOME
+	_build_home("morning", HomeStage.BED_WAKE_POS, -12.0)
+	_set_player_lying(true)
+	_show_gameplay_ui()
+	joystick.enabled = false
+	player.locked = true
+	await hud.fade_to(0.0, 0.5)
+	await hud.title_card(Loc.t("title.next_morning"), TimeSystem.time_text(), 1.4)
+	await _stand_up_from_bed()
+	GameState.set_objective_key("obj.next_day")
+	_unlock_player()
+	_update_time_hud()
+
+
+func _enter_mirror_floor1(first_night := false) -> void:
+	_lock_player()
+	await hud.fade_to(1.0, 0.3)
+	_clear_world()
+	GameState.in_mirror_world = true
+	current_stage = STAGE_FLOOR1
+	if _night_tint != null:
+		_night_tint.visible = false
+	var st := _load_map("mirror_floor1") as MirrorFloor1Stage
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, st.spawn_point, st.player_model)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	await hud.fade_to(0.0, 0.45)
+	await hud.title_card(Loc.t("floor.title"), Loc.t("title.mirror_world_sub"), 1.2)
+	if first_night:
+		await _play_dialogue("p_floor1_arrive")
+	_setup_floor1_combat(st)
+	GameState.set_objective_key("stealth.floor1_objective")
+	_update_time_hud()
+	_unlock_player()
+
+
+func _setup_floor1_combat(st: MirrorFloor1Stage) -> void:
+	if st == null or st.combat == null:
+		return
+	st.combat.setup(player, action_hud, joystick, cam, st.walk_bounds)
+	st.combat.auto = _auto_combat
+	if not st.combat.player_died.is_connected(_on_floor_player_died):
+		st.combat.player_died.connect(_on_floor_player_died)
+	st.combat.start_battle(["gu_qinglan", "xia_zhi"])
+	for p in MirrorFloor1Stage.ENEMY_SPAWNS:
+		st.combat.spawn_enemy_at(p)
+
+
+func _on_floor_player_died() -> void:
+	_lock_player()
+	action_hud.set_active(false)
+	await hud.black_text(Loc.t("black.defeated1"), 0.9)
+	await hud.black_text(Loc.t("black.defeated2"), 0.6)
+	GameState.stats["hp"] = GameState.stat("max_hp")
+	GameState.stats_changed.emit()
+	var st := stage_obj as MirrorFloor1Stage
+	if st != null and player != null:
+		player.position = st.spawn_point
+		_setup_floor1_combat(st)
+		_unlock_player()
+
+
+func _on_floor_return_portal() -> void:
+	_lock_player()
+	var yes: bool = await confirm.ask(Loc.t("floor.return_hub"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+	if not yes:
+		_floor_return_confirm = false
+		_unlock_player()
+		return
+	var st := stage_obj as MirrorFloor1Stage
+	if st != null and st.combat != null:
+		st.combat.stop()
+	action_hud.set_active(false)
+	await hud.fade_to(1.0, 0.3)
+	_enter_hall_quiet(true)
+
+
+## 安静进入镜中大厅（读档 / 从镜界返回）：不播到达对白
+func _enter_hall_quiet(from_floor := false) -> void:
+	_clear_world()
+	GameState.in_mirror_world = true
+	current_stage = STAGE_HALL
+	busy = true
+	var st := _load_map("mirror_hall") as MirrorHallStage
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, st.spawn_point, st.player_model)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	GameState.set_objective("")
+	_hall_exit_armed = from_floor
+	hud.fade_to(0.0, 0.4)
+	busy = false
+	_unlock_player()
+	_update_time_hud()
+
+
+func _on_hall_exit_confirm() -> void:
+	if busy:
+		return
+	_lock_player()
+	var yes: bool = await confirm.ask(Loc.t("stealth.night_rest"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+	if not yes:
+		_unlock_player()
+		return
+	_hall_exit_armed = false
+	await hud.fade_to(1.0, 0.4)
+	_end_night_next_day()
+
+
+# ---------------------------------------------------------------- 夜晚家里活动（书桌学习 / 看漫画 / 睡觉）
+
+func _on_home_night_desk() -> void:
+	if not _home_night_menu_armed or busy or dialogue.active:
+		return
+	_home_night_menu_armed = false
+	_lock_player()
+	for f in ["night_study", "night_manga", "night_sleep"]:
+		GameState.flags.erase(f)
+	await _play_dialogue("home_night_menu")
+	if bool(GameState.get_flag("night_study", false)):
+		GameState.add_stat("iq", 2)
+		GameState.add_stat("energy", -10)
+		GameState.add_stat("health", -2)
+		await hud.black_text(Loc.t("home.night.study_ok"), 1.2)
+	elif bool(GameState.get_flag("night_manga", false)):
+		GameState.add_stat("eq", 2)
+		GameState.add_stat("energy", -5)
+		await hud.black_text(Loc.t("home.night.manga_ok"), 1.2)
+	else:
+		_unlock_player()
+		_home_sleep_armed = true
+		_on_home_night_sleep()
+		return
+	_home_sleep_armed = true
+	GameState.set_objective_key("stealth.sleep_objective")
+	_unlock_player()
+
+
+# ---------------------------------------------------------------- 存档点 / 商店 / 城镇地图
+
+func _near_action_key() -> String:
+	if player == null or stage_obj == null:
+		return ""
+	if current_stage == STAGE_HALL:
+		if player.position.distance_to(MirrorHallStage.SAVE_POS) < MirrorHallStage.SAVE_DIST:
+			return "save_hall"
+		if player.position.distance_to(MirrorHallStage.SHOP_POS) < MirrorHallStage.SHOP_DIST:
+			return "shop"
+	if current_stage == STAGE_HOME:
+		var home := stage_obj as HomeStage
+		if home != null and home.mode != "late_night" and not _stealth_active and player.position.distance_to(HomeStage.DESK_POS) < 0.95:
+			return "save_home"
+	return ""
+
+
+func _open_save_panel() -> void:
+	if busy or dialogue.active:
+		return
+	_lock_player()
+	top_menu.set_panel_open(true)
+	save_panel.open("save")
+
+
+func _open_shop_panel() -> void:
+	if busy or dialogue.active:
+		return
+	_lock_player()
+	top_menu.set_panel_open(true)
+	shop_panel.open()
+
+
+func _on_save_panel_closed() -> void:
+	top_menu.set_panel_open(false)
+	_unlock_player()
+
+
+func _on_shop_panel_closed() -> void:
+	top_menu.set_panel_open(false)
+	_unlock_player()
+
+
+func _save_place_key() -> String:
+	if current_stage == STAGE_HOME:
+		return "save.place.home"
+	if current_stage == STAGE_FLOOR1:
+		return "save.place.floor1"
+	return "save.place.hall"
+
+
+func _on_save_requested(slot: int) -> void:
+	var data := {
+		"game": GameState.to_dict(),
+		"time": TimeSystem.to_dict(),
+		"date_text": TimeSystem.date_str() if TimeSystem.active else "",
+		"place_key": _save_place_key(),
+		"hp": GameState.stat("hp"),
+		"stage": current_stage,
+		"home_mode": (stage_obj as HomeStage).mode if stage_obj is HomeStage else "",
+	}
+	var ok := SaveSystem.write_slot(slot, data)
+	save_panel.open("save", Loc.tf("save.saved_fmt", {"n": slot}) if ok else Loc.t("ui.common.error"))
+
+
+func _on_load_requested(slot: int) -> void:
+	var d := SaveSystem.read_slot(slot)
+	if d.is_empty():
+		save_panel.open("load", Loc.t("save.no_save"))
+		return
+	var yes: bool = await confirm.ask(Loc.t("save.confirm_load"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+	if not yes:
+		return
+	save_panel.close()
+	_do_load_slot(slot)
+
+
+func _do_load_slot(slot: int) -> void:
+	var d := SaveSystem.read_slot(slot)
+	if d.is_empty():
+		return
+	GameState.from_dict(d.get("game", {}))
+	TimeSystem.from_dict(d.get("time", {}))
+	await hud.fade_to(1.0, 0.2)
+	var sid := str(d.get("stage", ""))
+	if sid == STAGE_HOME:
+		_clear_world()
+		var hm := str(d.get("home_mode", "morning"))
+		if hm == "night":
+			_build_home("night", HomeStage.BED_SIDE_POINT, -13.0)
+			_show_gameplay_ui()
+			hud.fade_to(0.0, 0.4)
+			_home_night_menu_armed = true
+			GameState.set_objective_key("home.night.menu_hint")
+			_unlock_player()
+		else:
+			_build_home("morning", HomeStage.BED_SIDE_POINT, -12.0)
+			_show_gameplay_ui()
+			hud.fade_to(0.0, 0.4)
+			_unlock_player()
+		_update_time_hud()
+	elif sid == STAGE_FLOOR1:
+		_enter_mirror_floor1(false)
+	else:
+		_enter_hall_quiet(false)
+
+
+func _on_town_closed() -> void:
+	top_menu.set_panel_open(false)
+	_unlock_player()
+
+
+func _open_town_map() -> void:
+	if busy or dialogue.active:
+		return
+	_lock_player()
+	GameState.set_objective("")
+	top_menu.set_panel_open(true)
+	town_map.open()
+
+
+func _on_town_return_home() -> void:
+	var yes: bool = await confirm.ask(Loc.t("town.confirm_home"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+	if not yes:
+		return
+	town_map.close()
+	top_menu.set_panel_open(false)
+	await hud.fade_to(1.0, 0.35)
+	_enter_home_night_after_town()
+
+
+func _enter_home_night_after_town() -> void:
+	_lock_player()
+	_clear_world()
+	current_stage = STAGE_HOME
+	TimeSystem.set_slot("night")
+	_build_home("night", HomeStage.BED_SIDE_POINT, -13.0)
+	_show_gameplay_ui()
+	await hud.fade_to(0.0, 0.45)
+	await hud.title_card(Loc.t("title.home_night"), TimeSystem.time_text(), 1.3)
+	_home_night_menu_armed = true
+	GameState.set_objective_key("home.night.menu_hint")
+	_unlock_player()
+	_update_time_hud()
 
 
 # ---------------------------------------------------------------- 交互（旧教室同学 / 通道研究员）
@@ -1113,7 +1649,15 @@ func _dialogue_for_npc(id: String) -> String:
 
 
 func _on_interact_pressed() -> void:
-	if busy or dialogue.active or _near_npc.is_empty():
+	if busy or dialogue.active or _active_panel != "":
+		return
+	if _near_save != "" and _near_npc.is_empty():
+		if _near_save == "shop":
+			_open_shop_panel()
+		else:
+			_open_save_panel()
+		return
+	if _near_npc.is_empty():
 		return
 	_talk_to(_near_npc)
 
@@ -1173,8 +1717,9 @@ func _after_talk(id: String) -> void:
 
 
 func _update_near_npc() -> void:
-	if stage_obj == null or player == null or busy or dialogue.active or current_stage == STAGE_END or current_stage == STAGE_TITLE:
+	if stage_obj == null or player == null or busy or dialogue.active or _active_panel != "" or _stealth_active or current_stage == STAGE_END or current_stage == STAGE_TITLE:
 		_near_npc = {}
+		_near_save = ""
 		hud.set_prompt("")
 		interact_btn.visible = false
 		return
@@ -1189,9 +1734,22 @@ func _update_near_npc() -> void:
 			best_d = d
 	_near_npc = best
 	if best.is_empty():
-		hud.set_prompt("")
-		interact_btn.visible = false
+		_near_save = _near_action_key()
+		if _near_save != "":
+			if _near_save == "shop":
+				hud.set_prompt(Loc.t("shop.title"))
+				interact_btn.text = Loc.t("shop.buy")
+			else:
+				hud.set_prompt(Loc.t("save.prompt"))
+				interact_btn.text = Loc.t("save.tab_save")
+			interact_btn.visible = true
+		else:
+			hud.set_prompt("")
+			interact_btn.text = Loc.t("ui.hud.talk")
+			interact_btn.visible = false
 	else:
+		_near_save = ""
+		interact_btn.text = Loc.t("ui.hud.talk")
 		hud.set_prompt(Loc.tf("ui.hud.prompt_talk", {"name": DialogueDB.char_name(str(best.id))}))
 		interact_btn.visible = true
 
@@ -1209,12 +1767,24 @@ func _check_triggers() -> void:
 			var home := stage_obj as HomeStage
 			if home == null:
 				return
-			if _home_exit_armed:
+			if _stealth_active:
+				if player.position.distance_to(HomeStage.MIRROR_FRONT_POINT) < 0.85:
+					_on_stealth_success()
+			elif _home_exit_armed:
 				if player.position.distance_to(HomeStage.EXIT_POS) < 1.0:
 					_on_home_exit()
 			elif _home_living_armed:
 				if home.living_trigger_rect.has_point(Vector2(player.position.x, player.position.z)):
 					_play_home_livingroom()
+			elif _home_install_armed:
+				if player.position.distance_to(HomeStage.MIRROR_FRONT_POINT) < 1.0:
+					_on_home_mirror_install()
+			elif _home_sleep_armed:
+				if player.position.distance_to(HomeStage.BED_SIDE_POINT) < 1.0:
+					_on_home_night_sleep()
+			elif _home_night_menu_armed and home.mode == "night":
+				if player.position.distance_to(HomeStage.DESK_POS) < 1.05:
+					_on_home_night_desk()
 		STAGE_SCHOOL:
 			if _school_exit_armed and _school_talked_count() >= school_npcs.size() and player.position.distance_to(ClassroomStage.DOOR_POINT) < 1.35:
 				_on_school_exit()
@@ -1232,6 +1802,27 @@ func _check_triggers() -> void:
 		STAGE_HALL:
 			if _hall_doctor_armed and player.position.distance_to(MirrorHallStage.DOCTOR_POS) < MirrorHallStage.DOCTOR_TALK_DIST:
 				_on_hall_doctor()
+			elif _hall_exit_armed and player.position.distance_to(MirrorHallStage.EXIT_POS) < 1.2:
+				_on_hall_exit_confirm()
+		STAGE_FLOOR1:
+			var fl := stage_obj as MirrorFloor1Stage
+			if fl == null or fl.combat == null or not fl.combat.active:
+				return
+			if not _floor_chest_done and player.position.distance_to(MirrorFloor1Stage.CHEST_POS) < 1.15:
+				_floor_chest_done = true
+				if fl.open_chest():
+					GameState.add_item("bandage", 2)
+					GameState.add_currency(40)
+					action_hud.toast(Loc.tf("floor.chest_open", {"name": Loc.t("item.bandage.name"), "n": 2}), Color(0.95, 0.9, 0.6))
+			if player.position.distance_to(MirrorFloor1Stage.STAIRS_POS) < 1.25:
+				if not _floor_stairs_told:
+					_floor_stairs_told = true
+					action_hud.toast(Loc.t("floor.stairs_locked"), Color(0.95, 0.78, 0.5))
+			elif player.position.distance_to(MirrorFloor1Stage.STAIRS_POS) > 2.2:
+				_floor_stairs_told = false
+			if player.position.distance_to(MirrorFloor1Stage.RETURN_POS) < 1.1 and not _floor_return_confirm:
+				_floor_return_confirm = true
+				_on_floor_return_portal()
 
 
 func _on_home_exit() -> void:
@@ -1260,6 +1851,9 @@ func _process(_delta: float) -> void:
 	_update_near_npc()
 	_check_triggers()
 	_update_top_menu()
+	_update_time_hud()
+	if hud != null:
+		hud.objective_label.visible = not (action_hud != null and action_hud.visible)
 	# 对话/过场期间隐藏摇杆
 	var want_joy := joystick.enabled and not dialogue.active
 	if joystick.visible != want_joy:
@@ -1269,7 +1863,7 @@ func _process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	# 触屏兜底：按住摇杆时另一根手指点「对话」
 	if event is InputEventScreenTouch and event.pressed:
-		if interact_btn.visible and not busy and not dialogue.active and not _near_npc.is_empty():
+		if interact_btn.visible and not busy and not dialogue.active and (not _near_npc.is_empty() or _near_save != ""):
 			if interact_btn.get_global_rect().has_point(event.position):
 				_on_interact_pressed()
 				get_viewport().set_input_as_handled()
@@ -1286,7 +1880,7 @@ func _input(event: InputEvent) -> void:
 				_on_chapter_selected(3)
 		elif current_stage == STAGE_END and event.keycode in [KEY_ENTER, KEY_SPACE, KEY_R]:
 			_on_restart_pressed()
-		elif event.keycode == KEY_E and not dialogue.active and not busy and not _near_npc.is_empty():
+		elif event.keycode == KEY_E and not dialogue.active and not busy and (not _near_npc.is_empty() or _near_save != ""):
 			_on_interact_pressed()
 
 
@@ -1425,6 +2019,20 @@ func _debug_jump(stage_id: String) -> void:
 			joystick.visible = false
 			hud.fade_to(0.0, 0.0)
 			_show_end_screen("ch2")
+		"floor1":
+			_debug_enter_floor1()
+		"town":
+			_debug_enter_town()
+		"home_night":
+			_debug_enter_home_night()
+		"stealth":
+			_debug_enter_stealth()
+		"shop":
+			_debug_enter_hall()
+			_open_shop_panel()
+		"save":
+			_debug_enter_hall()
+			_open_save_panel()
 
 
 func _debug_enter_lab_room(accident: bool) -> void:
@@ -1552,9 +2160,16 @@ func _debug_enter_arena() -> void:
 	GameState.set_objective("")
 	_setup_combat(st)
 	_unlock_player()
-	st.combat.start_tutorial()
-	if not _auto_combat:
-		st.combat._enter_step(2)
+	if _debug_battle_test:
+		st.combat.start_battle(["gu_qinglan", "xia_zhi"])
+		st.combat.spawn_enemy_at(Vector3(0.0, 0.0, -1.8))
+		st.combat.spawn_enemy_at(Vector3(-2.4, 0.0, -2.4))
+		st.combat.spawn_enemy_at(Vector3(2.4, 0.0, -2.4))
+		print("BATTLE_TEST enemies=", st.combat._alive_count(), " party=", st.combat._teammates.size(), " weapon=", st.combat.weapon_id)
+	else:
+		st.combat.start_tutorial()
+		if not _auto_combat:
+			st.combat._enter_step(2)
 
 
 func _debug_enter_hall() -> void:
@@ -1571,6 +2186,56 @@ func _debug_enter_hall() -> void:
 	_hall_doctor_armed = true
 	GameState.set_objective_key("obj.hall.doctor")
 	_unlock_player()
+
+
+func _debug_enter_floor1() -> void:
+	TimeSystem.begin("2009-03-01", "late_night")
+	_enter_mirror_floor1(false)
+
+
+func _debug_enter_town() -> void:
+	TimeSystem.begin("2009-03-08", "morning")
+	_debug_enter_clean()
+	await get_tree().create_timer(0.3).timeout
+	_open_town_map()
+
+
+func _debug_enter_home_night() -> void:
+	TimeSystem.begin("2009-03-01", "night")
+	_build_home("night", HomeStage.BED_SIDE_POINT, -13.0)
+	_show_gameplay_ui()
+	hud.fade_to(0.0, 0.0)
+	_home_night_menu_armed = true
+	GameState.set_objective_key("home.night.menu_hint")
+	_unlock_player()
+	_update_time_hud()
+
+
+func _debug_enter_stealth() -> void:
+	TimeSystem.begin("2009-03-01", "late_night")
+	_build_home("late_night", HomeStage.BED_SIDE_POINT, -16.0)
+	_show_gameplay_ui()
+	if _night_tint != null:
+		_night_tint.visible = true
+	hud.fade_to(0.0, 0.0)
+	GameState.set_objective_key("stealth.objective")
+	stealth.start(player, stealth_hud, true)
+	_stealth_active = true
+	_unlock_player()
+	_update_time_hud()
+
+
+func _debug_save_test_run() -> void:
+	await get_tree().create_timer(0.5).timeout
+	GameState.add_currency(123)
+	_on_save_requested(1)
+	print("SAVE_TEST written=", SaveSystem.has_slot(1), " summary=", SaveSystem.slot_summary(1))
+	GameState.add_currency(999)
+	GameState.add_item("bandage", 5)
+	GameState.from_dict(SaveSystem.read_slot(1).get("game", {}))
+	print("SAVE_TEST restored currency=", GameState.currency, " bandage=", GameState.item_count("bandage"))
+	SaveSystem.delete_slot(1)
+	get_tree().quit()
 
 
 func _debug_say_scene(scene_id: String) -> void:
@@ -1660,7 +2325,26 @@ func debug_full_flow() -> void:
 	await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and not player.locked, 120.0)
 	print("FLOW stage=hall")
 	_on_hall_doctor()
-	await _wait_until(func() -> bool: return current_stage == STAGE_END and not busy, 90.0)
+	await _wait_until(func() -> bool: return current_stage == STAGE_HOME and _home_install_armed and not busy and not player.locked, 90.0)
+	print("FLOW stage=home_night_install")
+	_on_home_mirror_install()
+	await _wait_until(func() -> bool: return bool(GameState.get_flag("home_mirror_device_installed", false)) and not busy, 60.0)
+	print("FLOW stage=mirror_installed")
+	_on_home_night_sleep()
+	await _wait_until(func() -> bool: return _stealth_active and not busy and not player.locked and current_stage == STAGE_HOME, 60.0)
+	print("FLOW stage=stealth")
+	_on_stealth_success()
+	await _wait_until(func() -> bool: return current_stage == STAGE_FLOOR1 and not busy and not player.locked, 90.0)
+	print("FLOW stage=floor1")
+	var fl := stage_obj as MirrorFloor1Stage
+	await _wait_until(func() -> bool: return fl != null and fl.combat != null and fl.combat._alive_count() == 0, 180.0)
+	print("FLOW stage=floor1_cleared")
+	_enter_hall_quiet(true)
+	await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and not player.locked, 40.0)
+	print("FLOW stage=hall_return")
+	_end_night_next_day()
+	await _wait_until(func() -> bool: return current_stage == STAGE_HOME and not busy and not player.locked, 60.0)
+	print("FLOW stage=next_day")
 	print("FLOW_OK stage=", current_stage, " elapsed=%.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	get_tree().quit()
 

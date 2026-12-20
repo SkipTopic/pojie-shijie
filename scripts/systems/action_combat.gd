@@ -8,6 +8,7 @@ extends Node3D
 
 signal tutorial_finished
 signal player_died
+signal battle_cleared
 
 const MON_DIR := "res://assets/models/monsters/"
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
@@ -56,6 +57,24 @@ var _t := 0.0
 var _auto_t := 0.0
 var _enemy_uid := 0
 
+# 武器 / 战斗模式 / 队友 / 锁定
+var mode := "tutorial"        # tutorial（教学） / battle（镜界探索战斗）
+var weapon_id := "iron_pipe"
+var w_type := "melee"
+var w_atk := 20.0
+var w_range := 1.75
+var w_half_angle := 1.187
+var w_cd := 0.44
+var w_dur := 0.34
+var w_hit_t0 := 0.10
+var w_stagger_bonus := 1.5
+var w_proj_speed := 16.0
+var _teammates: Array = []
+var _lock_target: Dictionary = {}
+var _lock_ring: MeshInstance3D = null
+var _shoot_target: Dictionary = {}
+var _battle_done := false
+
 
 func setup(p_player: PlayerController, p_hud: ActionHUD, p_joystick: TouchJoystick, p_cam: CameraRig, p_bounds: Rect2) -> void:
 	player = p_player
@@ -64,6 +83,24 @@ func setup(p_player: PlayerController, p_hud: ActionHUD, p_joystick: TouchJoysti
 	cam = p_cam
 	bounds = p_bounds
 	_font = load(FONT_PATH)
+	_load_weapon()
+	if _lock_ring == null:
+		_lock_ring = MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.72
+		cm.bottom_radius = 0.72
+		cm.height = 0.03
+		_lock_ring.mesh = cm
+		var lm := StandardMaterial3D.new()
+		lm.albedo_color = Color(1.0, 0.85, 0.35, 0.5)
+		lm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		lm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		lm.emission_enabled = true
+		lm.emission = Color(1.0, 0.8, 0.3)
+		lm.emission_energy_multiplier = 1.3
+		_lock_ring.material_override = lm
+		_lock_ring.visible = false
+		add_child(_lock_ring)
 	if hud != null:
 		if not hud.attack_pressed.is_connected(try_attack):
 			hud.attack_pressed.connect(try_attack)
@@ -71,8 +108,38 @@ func setup(p_player: PlayerController, p_hud: ActionHUD, p_joystick: TouchJoysti
 			hud.parry_pressed.connect(try_parry)
 
 
+## 读取当前装备的武器（GameState.equipped_weapon -> data/weapons.json）
+func _load_weapon() -> void:
+	weapon_id = "iron_pipe"
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		weapon_id = str(gs.equipped_weapon)
+		var d: Dictionary = gs.weapon_def(weapon_id)
+		if not d.is_empty():
+			w_type = str(d.get("type", "melee"))
+			w_atk = float(d.get("atk", 20))
+			w_range = float(d.get("range", 1.75))
+			w_half_angle = float(d.get("half_angle", 1.187))
+			w_cd = float(d.get("cooldown", 0.44))
+			w_dur = float(d.get("dur", 0.34))
+			w_hit_t0 = float(d.get("hit_t0", 0.10))
+			w_stagger_bonus = float(d.get("stagger_bonus", 1.5))
+			w_proj_speed = float(d.get("projectile_speed", 16.0))
+	if hud != null:
+		hud.set_attack_label(_tr("combat.shoot") if w_type == "ranged" else _tr("combat.attack"))
+
+
+func _weapon_damage() -> float:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		return float(gs.attack_damage(weapon_id))
+	return w_atk
+
+
 func start_tutorial() -> void:
+	mode = "tutorial"
 	active = true
+	_load_weapon()
 	_player_hp = PLAYER_MAX_HP
 	_step = 0
 	_parried_once = false
@@ -82,11 +149,58 @@ func start_tutorial() -> void:
 	_parry_t = -1.0
 	_parry_cd = 0.0
 	_clear_enemies()
+	_clear_teammates()
 	if hud != null:
 		hud.set_active(true)
-		hud.set_hp(_player_hp, PLAYER_MAX_HP)
+		_update_party_hud()
 		hud.set_enemy_count(0)
 	_enter_step(0)
+
+
+## 镜界探索战斗：开始（可带队友 id 列表），失败由 player_died 通知外部
+func start_battle(teammate_ids: Array = []) -> void:
+	mode = "battle"
+	active = true
+	_battle_done = false
+	_load_weapon()
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		_player_hp = maxi(1, int(gs.stat("hp")))
+	else:
+		_player_hp = PLAYER_MAX_HP
+	_attack_t = -1.0
+	_attack_cd = 0.0
+	_parry_t = -1.0
+	_parry_cd = 0.0
+	_clear_enemies()
+	_clear_teammates()
+	if hud != null:
+		hud.set_active(true)
+		hud.set_prompt("")
+		hud.set_enemy_count(0)
+	if not teammate_ids.is_empty() and player != null:
+		spawn_party(teammate_ids)
+	_update_party_hud()
+
+
+## 生成队友（最多 2 名）：顾清岚 / 夏栀
+func spawn_party(ids: Array) -> void:
+	for i in ids.size():
+		if _teammates.size() >= 2:
+			break
+		var id := str(ids[i])
+		if id == "":
+			continue
+		var tm := TeammateAI.new()
+		add_child(tm)
+		var off := Vector3(-1.25 + 2.5 * float(i), 0.0, 1.1)
+		tm.setup(id, id, player.position + off)
+		_teammates.append(tm)
+	_update_party_hud()
+
+
+func spawn_enemy_at(pos: Vector3) -> void:
+	_spawn_enemy(pos)
 
 
 func stop() -> void:
@@ -97,7 +211,28 @@ func stop() -> void:
 		player.locked = true
 	if hud != null:
 		hud.set_active(false)
+		hud.clear_target()
 	_clear_enemies()
+
+
+func _clear_teammates() -> void:
+	for tm in _teammates:
+		if tm != null and is_instance_valid(tm):
+			tm.queue_free()
+	_teammates.clear()
+	_lock_target = {}
+
+
+func _update_party_hud() -> void:
+	if hud == null:
+		return
+	var rows: Array = []
+	rows.append({"id": "lin_zhou", "name": _tr("char.lin_zhou.name"), "hp": _player_hp, "max_hp": PLAYER_MAX_HP})
+	for tm_v in _teammates:
+		var tm: TeammateAI = tm_v as TeammateAI
+		if tm != null:
+			rows.append({"id": tm.member_id, "name": _tr("char." + tm.member_id + ".name"), "hp": tm.hp if tm.alive else 0, "max_hp": tm.max_hp})
+	hud.set_party(rows)
 
 
 func _tr(key: String, args: Dictionary = {}) -> String:
@@ -143,6 +278,10 @@ func _finish() -> void:
 		hud.toast(_tr("combat.tutorial.clear_done"), Color(0.7, 0.95, 1.0))
 	if player != null:
 		player.locked = true
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.stats["hp"] = _player_hp
+		gs.stats_changed.emit()
 	tutorial_finished.emit()
 
 
@@ -180,16 +319,39 @@ func _forward(yaw: float) -> Vector3:
 
 
 func _nearest_enemy(max_dist := 99.0) -> Dictionary:
+	if player == null:
+		return {}
+	return _nearest_enemy_to(player.position, max_dist)
+
+
+func _nearest_enemy_to(from: Vector3, max_dist := 99.0) -> Dictionary:
 	var best := {}
 	var bd := max_dist
 	for e in _enemies:
 		if not e.alive:
 			continue
 		var node: Node3D = e.node
-		var d: float = player.position.distance_to(node.position)
+		if node == null or not is_instance_valid(node):
+			continue
+		var d: float = from.distance_to(node.position)
 		if d < bd:
 			bd = d
 			best = e
+	return best
+
+
+## 敌人索敌：离 from 最近的队伍成员（玩家或存活队友）
+func _nearest_party_target(from: Vector3) -> Dictionary:
+	var best := {"pos": player.position if player != null else from, "kind": "player", "tm": null}
+	var bd := from.distance_to(player.position) if player != null else 999.0
+	for tm_v in _teammates:
+		var tm: TeammateAI = tm_v as TeammateAI
+		if tm == null or not tm.alive:
+			continue
+		var d: float = from.distance_to(tm.position)
+		if d < bd:
+			bd = d
+			best = {"pos": tm.position, "kind": "teammate", "tm": tm}
 	return best
 
 
@@ -207,16 +369,53 @@ func _face_nearest_enemy(max_dist := 2.6) -> void:
 func try_attack() -> void:
 	if not active or player == null or _attack_t >= 0.0 or _attack_cd > 0.0 or _parry_t > 0.0:
 		return
-	_face_nearest_enemy(2.4)
+	if w_type == "ranged":
+		_try_shoot()
+		return
+	_face_nearest_enemy(maxf(w_range + 0.6, 2.4))
 	var yaw := _face_yaw()
 	player.locked = true
 	if player.rig != null:
-		player.rig.play_attack(0, ATTACK_DUR)
+		player.rig.play_attack(0, w_dur)
 	_attack_t = 0.0
 	_attack_hit_done = false
-	_attack_cd = ATTACK_CD
+	_attack_cd = w_cd
+	_shoot_target = {}
 	_sfx("knife_slice_1.ogg", -7.0, randf_range(0.95, 1.12))
 	_spawn_slash_arc(player.position, yaw)
+
+
+## 远程武器（手枪）：锁定射程内最近敌人并射击（命中时结算一次伤害）
+func _try_shoot() -> void:
+	_face_nearest_enemy(maxf(w_range, 6.0))
+	var yaw := _face_yaw()
+	player.locked = true
+	if player.rig != null:
+		player.rig.play_attack(0, w_dur)
+	_attack_t = 0.0
+	_attack_hit_done = false
+	_attack_cd = w_cd
+	_shoot_target = _nearest_enemy(maxf(w_range, 6.0))
+	_sfx("knife_draw.ogg", -9.0, 1.5)
+	_spawn_muzzle_flash(player.position, yaw)
+
+
+func _do_shoot_hit() -> void:
+	var e := _shoot_target
+	if e.is_empty() or not bool(e.get("alive", false)):
+		return
+	var node: Node3D = e.node
+	if node == null or not is_instance_valid(node):
+		return
+	var to := node.position - player.position
+	to.y = 0.0
+	if to.length() > w_range + 0.5:
+		return
+	_spawn_tracer(player.position + Vector3(0.0, 0.95, 0.0), node.position + Vector3(0.0, 0.5, 0.0))
+	var dmg := _weapon_damage()
+	if e.state == "stagger":
+		dmg *= w_stagger_bonus
+	_damage_enemy(e, dmg, to.normalized())
 
 
 func try_parry() -> void:
@@ -242,14 +441,14 @@ func _do_player_hit() -> void:
 		var to := node.position - player.position
 		to.y = 0.0
 		var d := to.length()
-		if d > ATTACK_RANGE + 0.25 or d < 0.01:
+		if d > w_range + 0.25 or d < 0.01:
 			continue
 		var ang := acos(clampf(fwd.dot(to / d), -1.0, 1.0))
-		if ang > ATTACK_HALF_ANGLE:
+		if ang > w_half_angle:
 			continue
-		var dmg := ATTACK_DAMAGE
+		var dmg := _weapon_damage()
 		if e.state == "stagger":
-			dmg *= ATTACK_STAGGER_BONUS
+			dmg *= w_stagger_bonus
 		_damage_enemy(e, dmg, to / d)
 		hits += 1
 	if hits > 0 and cam != null:
@@ -287,14 +486,27 @@ func _kill_enemy(e: Dictionary) -> void:
 			node.queue_free())
 	if hud != null:
 		hud.set_enemy_count(_alive_count())
+	if mode == "battle":
+		var gs := get_node_or_null("/root/GameState")
+		if gs != null:
+			gs.add_currency(5 + (randi() % 6))
+			if randf() < 0.35:
+				gs.add_item("shard_fragment", 1)
+		if _alive_count() == 0 and not _battle_done:
+			_battle_done = true
+			battle_cleared.emit()
 	_check_step_progress()
 
 
 func _damage_player(dmg: int, dir: Vector3) -> void:
-	_player_hp = maxi(0, _player_hp - dmg)
+	var gs := get_node_or_null("/root/GameState")
+	var taken := dmg
+	if gs != null:
+		taken = int(gs.damage_player(dmg))
+	_player_hp = maxi(0, _player_hp - taken)
 	if hud != null:
-		hud.set_hp(_player_hp, PLAYER_MAX_HP)
 		hud.flash_hurt()
+	_update_party_hud()
 	if cam != null:
 		cam.add_shake(0.16, 9.0)
 	_sfx("hit_heavy.ogg", -8.0, 1.1)
@@ -317,13 +529,17 @@ func restart_step() -> void:
 	if player == null:
 		return
 	_player_hp = PLAYER_MAX_HP
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.stats["hp"] = PLAYER_MAX_HP
+		gs.stats_changed.emit()
 	_attack_t = -1.0
 	_attack_cd = 0.0
 	_parry_t = -1.0
 	_parry_cd = 0.0
 	_clear_enemies()
 	if hud != null:
-		hud.set_hp(_player_hp, PLAYER_MAX_HP)
+		_update_party_hud()
 		hud.set_enemy_count(0)
 	active = true
 	if player != null:
@@ -340,7 +556,7 @@ func _alive_count() -> int:
 
 
 func _check_step_progress() -> void:
-	if not active:
+	if not active or mode != "tutorial":
 		return
 	match _step:
 		1:
@@ -495,7 +711,8 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 	match str(e.state):
 		"chase":
 			e.cd = maxf(0.0, float(e.cd) - delta)
-			var to := player.position - node.position
+			var tp := _nearest_party_target(node.position)
+			var to: Vector3 = tp.pos - node.position
 			to.y = 0.0
 			var d := to.length()
 			if d < ENEMY_RANGE and float(e.cd) <= 0.0:
@@ -559,16 +776,25 @@ func _clamp_enemy(node: Node3D) -> void:
 
 func _enemy_strike_check(e: Dictionary) -> void:
 	var node: Node3D = e.node
-	var to := player.position - node.position
+	var tp := _nearest_party_target(node.position)
+	var to: Vector3 = tp.pos - node.position
 	to.y = 0.0
 	var d := to.length()
 	if d > ENEMY_RANGE + 0.45:
 		return
-	# 玩家处于震刀窗口 → 弹反成功
-	if _parry_t > 0.0:
-		_parry_success(e)
-		return
-	_damage_player(ENEMY_ATK, e.dir)
+	if str(tp.kind) == "player":
+		# 玩家处于震刀窗口 → 弹反成功
+		if _parry_t > 0.0:
+			_parry_success(e)
+			return
+		_damage_player(ENEMY_ATK, e.dir)
+	else:
+		var tm: TeammateAI = tp.tm as TeammateAI
+		if tm != null and tm.alive:
+			tm.take_damage(ENEMY_ATK)
+			_spawn_ring_flash(tm.position, Color(1.0, 0.42, 0.36, 0.65), 0.6, 0.2)
+			_sfx("hit_heavy.ogg", -12.0, 1.15)
+			_update_party_hud()
 
 
 func _parry_success(e: Dictionary) -> void:
@@ -591,7 +817,83 @@ func _parry_success(e: Dictionary) -> void:
 	_check_step_progress()
 
 
-# ---------------------------------------------------------------- 每帧
+# ---------------------------------------------------------------- 锁定 / 队友 / 每帧
+
+func _update_lock() -> void:
+	if player == null:
+		_set_lock_target({})
+		return
+	var rng := maxf(6.0, w_range)
+	var e := _nearest_enemy(rng)
+	_set_lock_target(e)
+
+
+func _set_lock_target(e: Dictionary) -> void:
+	_lock_target = e
+	if _lock_ring != null:
+		if e.is_empty():
+			_lock_ring.visible = false
+		else:
+			var node: Node3D = e.node
+			if node != null and is_instance_valid(node):
+				_lock_ring.visible = true
+				_lock_ring.position = Vector3(node.position.x, 0.045, node.position.z)
+	if hud != null:
+		if e.is_empty():
+			hud.clear_target()
+		else:
+			hud.set_target(_tr("mon.mirror_shard.name"), int(ceil(float(e.hp))), int(e.max_hp))
+
+
+func _update_teammates(delta: float) -> void:
+	if player == null:
+		return
+	for i in _teammates.size():
+		var tm: TeammateAI = _teammates[i] as TeammateAI
+		if tm == null or not tm.alive:
+			continue
+		tm.attack_cd = maxf(0.0, tm.attack_cd - delta)
+		var tgt := _nearest_enemy_to(tm.position, 9.0)
+		if not tgt.is_empty():
+			var tn: Node3D = tgt.node
+			if tn == null or not is_instance_valid(tn):
+				continue
+			var to := tn.position - tm.position
+			to.y = 0.0
+			var d := to.length()
+			if d > tm.attack_range:
+				tm.position += to / maxf(d, 0.001) * tm.move_speed * delta
+				tm.position.x = clampf(tm.position.x, bounds.position.x + 0.5, bounds.position.x + bounds.size.x - 0.5)
+				tm.position.z = clampf(tm.position.z, bounds.position.y + 0.5, bounds.position.y + bounds.size.y - 0.5)
+				tm.face_yaw(atan2(to.x, to.z), delta)
+				tm.set_moving(true)
+			else:
+				tm.set_moving(false)
+				tm.face_yaw(atan2(to.x, to.z), delta, 12.0)
+				if tm.attack_cd <= 0.0:
+					tm.attack_cd = tm.attack_interval
+					if tm.rig != null:
+						tm.rig.play_attack(0, 0.30)
+					var gs := get_node_or_null("/root/GameState")
+					var rank := 1
+					if gs != null:
+						rank = int(gs.aff_rank(tm.member_id))
+					var dmg := 10.0 + float(rank) * 2.0
+					if str(tgt.state) == "stagger":
+						dmg *= 1.3
+					_damage_enemy(tgt, dmg, to / maxf(d, 0.001))
+		else:
+			var goal := player.position + Vector3(-1.25 + 2.5 * float(i), 0.0, 1.05)
+			var to2 := goal - tm.position
+			to2.y = 0.0
+			var d2 := to2.length()
+			if d2 > 0.4:
+				tm.position += to2 / d2 * minf(tm.move_speed * delta, d2)
+				tm.face_yaw(atan2(to2.x, to2.z), delta)
+				tm.set_moving(true)
+			else:
+				tm.set_moving(false)
+
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -607,22 +909,27 @@ func _process(delta: float) -> void:
 			_parry_t = -1.0
 	if _attack_t >= 0.0:
 		_attack_t += delta
-		if not _attack_hit_done and _attack_t >= ATTACK_HIT_T0:
+		if not _attack_hit_done and _attack_t >= w_hit_t0:
 			_attack_hit_done = true
-			_do_player_hit()
-		if _attack_t >= ATTACK_DUR:
+			if w_type == "ranged":
+				_do_shoot_hit()
+			else:
+				_do_player_hit()
+		if _attack_t >= w_dur:
 			_attack_t = -1.0
 			if player != null:
 				player.locked = false
 	if auto:
 		_auto_step(delta)
 	# 移动距离统计（教学步骤 0）
-	if _step == 0 and player != null:
+	if mode == "tutorial" and _step == 0 and player != null:
 		var last_pos: Vector3 = player.get_meta("_last_pos", player.position)
 		_move_dist += last_pos.distance_to(player.position)
 		player.set_meta("_last_pos", player.position)
 		if _move_dist > 2.0:
 			_enter_step(1)
+	_update_lock()
+	_update_teammates(delta)
 	for e in _enemies:
 		_update_enemy(e, delta)
 
@@ -631,7 +938,7 @@ func _auto_step(_delta: float) -> void:
 	_auto_t += _delta
 	if joystick == null or player == null:
 		return
-	if _step == 0:
+	if mode == "tutorial" and _step == 0:
 		joystick.value = Vector2(sin(_auto_t * 2.8), cos(_auto_t * 1.9) * 0.6)
 		return
 	var e := _nearest_enemy()
@@ -642,11 +949,12 @@ func _auto_step(_delta: float) -> void:
 	var to := node.position - player.position
 	to.y = 0.0
 	var d := to.length()
-	if d > 1.45:
+	var keep_dist := 4.0 if w_type == "ranged" else 1.45
+	if d > keep_dist:
 		joystick.value = Vector2(to.x, to.z).normalized()
 		return
 	joystick.value = Vector2.ZERO
-	if _step == 2 and not _parried_once:
+	if mode == "tutorial" and _step == 2 and not _parried_once:
 		if str(e.state) == "telegraph" and float(e.t) < 0.26 and d <= ENEMY_RANGE + 0.4:
 			try_parry()
 	else:
@@ -661,10 +969,10 @@ func _spawn_slash_arc(pos: Vector3, yaw: float) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var segs := 10
 	var r0 := 0.45
-	var r1 := ATTACK_RANGE
+	var r1 := w_range
 	for i in segs:
-		var a0 := -ATTACK_HALF_ANGLE + 2.0 * ATTACK_HALF_ANGLE * float(i) / float(segs)
-		var a1 := -ATTACK_HALF_ANGLE + 2.0 * ATTACK_HALF_ANGLE * float(i + 1) / float(segs)
+		var a0 := -w_half_angle + 2.0 * w_half_angle * float(i) / float(segs)
+		var a1 := -w_half_angle + 2.0 * w_half_angle * float(i + 1) / float(segs)
 		var d0 := Vector3(sin(a0), 0.0, cos(a0))
 		var d1 := Vector3(sin(a1), 0.0, cos(a1))
 		var p00 := d0 * r0
@@ -694,6 +1002,45 @@ func _spawn_slash_arc(pos: Vector3, yaw: float) -> void:
 	tw.tween_property(mi, "scale", Vector3(1.05, 1.0, 1.05), 0.2)
 	tw.tween_property(mat, "albedo_color:a", 0.0, 0.22)
 	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(mi):
+			mi.queue_free())
+
+
+func _spawn_muzzle_flash(pos: Vector3, yaw: float) -> void:
+	var fwd := _forward(yaw)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.14, 0.14, 0.5)
+	mi.mesh = bm
+	var mat := _flat_mat(Color(1.0, 0.86, 0.45, 0.9))
+	mi.material_override = mat
+	mi.position = Vector3(pos.x + fwd.x * 0.55, 0.95, pos.z + fwd.z * 0.55)
+	mi.rotation.y = yaw
+	add_child(mi)
+	var tw := create_tween()
+	tw.tween_property(mi, "scale", Vector3(0.1, 0.1, 0.1), 0.1)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(mi):
+			mi.queue_free())
+
+
+func _spawn_tracer(from: Vector3, to: Vector3) -> void:
+	var d := to - from
+	var length := d.length()
+	if length < 0.05:
+		return
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.06, 0.06, length)
+	mi.mesh = bm
+	var mat := _flat_mat(Color(1.0, 0.9, 0.55, 0.85))
+	mi.material_override = mat
+	mi.position = (from + to) * 0.5
+	mi.look_at_from_position((from + to) * 0.5, to, Vector3.UP)
+	add_child(mi)
+	var tw := create_tween()
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.14)
+	tw.tween_callback(func() -> void:
 		if is_instance_valid(mi):
 			mi.queue_free())
 

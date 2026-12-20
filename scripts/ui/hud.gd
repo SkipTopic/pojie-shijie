@@ -6,6 +6,7 @@ const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
 
 var _font: Font
 var objective_label: Label
+var time_label: Label
 var prompt_label: Label
 var alarm_label: Label
 var alarm_bg: Panel
@@ -49,6 +50,11 @@ func _ready() -> void:
 	objective_label = _make_label(root, Vector2(28, 18), 24, Color(1.0, 0.95, 0.72))
 	objective_label.size = Vector2(760, 40)
 	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+
+	time_label = _make_label(root, Vector2(28, 56), 20, Color(0.84, 0.9, 1.0))
+	time_label.size = Vector2(760, 28)
+	time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	time_label.text = ""
 
 	# 警报横幅：深红半透明底衬 + 闪烁红字（避免直接压在场景亮部上读不清）
 	alarm_bg = Panel.new()
@@ -132,15 +138,23 @@ func set_alarm(on: bool, text: String = "") -> void:
 	alarm_label.modulate.a = 1.0
 
 
+func set_time_text(text: String) -> void:
+	if time_label != null:
+		time_label.text = text
+		time_label.visible = text != ""
+
+
 func _on_locale_changed(_loc: String) -> void:
 	_font = Loc.font()
-	for l in [objective_label, prompt_label, alarm_label, title_label, subtitle_label, black_text_label]:
+	for l in [objective_label, time_label, prompt_label, alarm_label, title_label, subtitle_label, black_text_label]:
 		if l != null:
 			l.add_theme_font_override("font", _font)
 	if _alarm_on:
 		alarm_label.text = Loc.t("ui.hud.alarm")
 	if objective_label.text != "":
 		show_objective(GameState.objective_text())
+	if TimeSystem.active:
+		set_time_text(TimeSystem.time_text())
 
 
 func fade_to(alpha: float, duration: float) -> void:

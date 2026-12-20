@@ -281,6 +281,47 @@ EN = {
 "Classes by day, leading the team into the Mirror World after school—the double life officially begins.",
 "(More story coming soon)",
 ],
+"p_hall_go_home": [
+"Zhong Huaiyuan pats Lin Zhou on the shoulder and points to the mirror gate in the corner of the hall.",
+"Let's stop here for today. Go back for evening study—come to the hall again after school tomorrow.",
+"See you tomorrow, Captain!",
+"…Take care on your way home.",
+"A student by day, a captain after school… Let's start with evening study.",
+],
+"p_evening_study": [
+"Evening study is quiet, filled only with the rustle of pages and the scratch of pens.",
+"The Mirror Institute… captain… It all feels like a dream.",
+"The bell rings. Lin Zhou packs his bag and walks out the school gate, where his father's car is already parked by the road.",
+],
+"p_home_mirror_install": [
+"Back home, Lin Zhou makes an excuse about washing up and steps into the bathroom. The bathroom mirror looks no different from usual.",
+"The transfer device the Doctor mentioned… I'll stick it on the lower-left corner of the mirror.",
+"He presses the small metal device onto the lower-left corner of the glass. The indicator lights up, and a barely visible ripple spreads across the mirror.",
+"There… now I can enter the Mirror World from home.",
+],
+"p_late_night_intro": [
+"2:47 AM. The whole house is so quiet he can hear his own heartbeat.",
+"Mom and Dad should be fast asleep… Move quietly. Don't wake them.",
+"From the bed to the bathroom mirror—tonight, he has to walk that path.",
+],
+"p_stealth_caught": [
+"Lin Zhou! What are you doing in the living room in the middle of the night?",
+"Go back to your room. You're not going anywhere tonight.",
+"Lin Zhou has no choice but to return to bed. Tonight, the Mirror World is out of reach.",
+],
+"p_floor1_arrive": [
+"Through the mirror, he steps onto the gray stone platform of Floor 1. Shattered glass floats in the distance, and Mirror Shards drift in the dark.",
+"Captain! This is Floor 1. Let's clear it together!",
+"Don't wander too far from the party. Stay close and watch your back for Mirror Shards.",
+"…Let's go.",
+],
+"home_night_menu": [
+"Night has grown deep. Textbooks and an unfinished manga lie open on the desk. What should he do?",
+{"c0": "Study at the desk", "r0": "Lin Zhou opens his textbook and goes over today's lessons once more.",
+ "c1": "Read some manga", "r1": "He opens the manga, and the tension of the day finally eases.",
+ "c2": "Go straight to bed", "r2": "Lin Zhou turns off the light and crawls under the covers."},
+],
+
 }
 
 JA = {
@@ -555,6 +596,47 @@ JA = {
 "昼は授業、放課後は隊を率いて鏡界へ——二重生活が本格的に始まる。",
 "（続きは後日追加）",
 ],
+"p_hall_go_home": [
+"鍾懐遠は林昼の肩を軽く叩き、ホールの隅にある鏡の扉を指さした。",
+"今日はここまでだ。帰って夜自習に行きなさい——明日の放課後、またホールに集まろう。",
+"隊長、また明日ね！",
+"……気をつけて帰って。",
+"昼は学生、放課後は隊長……まずは夜自習からだ。",
+],
+"p_evening_study": [
+"夜自習の教室は静かで、ページをめくる音とペンの走る音だけが響いている。",
+"鏡界研究所……隊長……なんだか夢みたいだ。",
+"終業のベルが鳴った。林昼はカバンをまとめて校門を出ると、父の車がもう道端に停まっていた。",
+],
+"p_home_mirror_install": [
+"家に帰ると、林昼は洗面という口実で洗面所に入った。あの洗面所の鏡は普段と何も変わらない。",
+"博士が言っていた転送装置……鏡の左下に貼ろう。",
+"彼は小さな金属装置を鏡面の左下に押し当てた。表示灯が光り、鏡面にほとんど見えない波紋が広がる。",
+"よし……これで家から鏡界に入れる。",
+],
+"p_late_night_intro": [
+"午前2時47分。家の中は静まり返り、自分の心臓の音まで聞こえる。",
+"両親はもう眠っているはず……音を立てないように、起こさないように。",
+"ベッドから洗面所の鏡まで——今夜はこの道を歩かなければならない。",
+],
+"p_stealth_caught": [
+"林昼！真夜中に起きて、リビングで何をしているの？",
+"部屋に戻れ。今夜はどこにも行かせない。",
+"林昼は仕方なくベッドに戻った。今夜は鏡界に行けない。",
+],
+"p_floor1_arrive": [
+"鏡をくぐると、足元には第1層の灰色の石台が広がっていた。遠くに砕けた鏡片が浮かび、暗がりを鏡屑が彷徨っている。",
+"隊長！ここが第1層だよ、一緒に片付けよう！",
+"隊から離れすぎないで。ついてきて、後ろの鏡屑に気をつけて。",
+"……行こう。",
+],
+"home_night_menu": [
+"夜も更けた。机の上には教科書と読みかけの漫画が広げてある。何をしよう？",
+{"c0": "机で勉強する", "r0": "林昼は教科書を開き、今日習った内容をもう一度見直した。",
+ "c1": "漫画を少し読む", "r1": "漫画を開くと、一日中張りつめていた気持ちがようやくほぐれた。",
+ "c2": "そのまま寝る", "r2": "林昼は明かりを消して、布団にもぐり込んだ。"},
+],
+
 }
 
 

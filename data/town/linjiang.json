@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "city_key": "town.city",
+  "locations": [
+    {
+      "id": "home",
+      "name_key": "town.home.name",
+      "desc_key": "town.home.desc",
+      "x": 100,
+      "y": 340,
+      "kind": "home"
+    },
+    {
+      "id": "school",
+      "name_key": "town.school.name",
+      "desc_key": "town.school.desc",
+      "x": 270,
+      "y": 130,
+      "kind": "info"
+    },
+    {
+      "id": "lidong",
+      "name_key": "town.lidong.name",
+      "desc_key": "town.lidong.desc",
+      "x": 430,
+      "y": 240,
+      "kind": "action",
+      "action": "buy_coffee"
+    },
+    {
+      "id": "riverside",
+      "name_key": "town.riverside.name",
+      "desc_key": "town.riverside.desc",
+      "x": 530,
+      "y": 350,
+      "kind": "action",
+      "action": "walk"
+    },
+    {
+      "id": "station",
+      "name_key": "town.station.name",
+      "desc_key": "town.station.desc",
+      "x": 590,
+      "y": 120,
+      "kind": "info"
+    }
+  ]
+}
