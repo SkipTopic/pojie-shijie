@@ -50,3 +50,10 @@
 ## 命名与设定
 
 - 角色/怪物/组织命名全部原创，见 `docs/design/角色与怪物设定.md`；不使用《女神异闻录3》角色名与素材。
+
+## 纪念图片（仅 README 展示，不随游戏分发）
+
+| 文件 | 来源 | 说明 |
+|---|---|---|
+| `docs/reports/mobuzuoxheng/avatar.jpg` | B 站 UP 主「Silence默不作声」公开主页头像（space.bilibili.com/2102787368） | 仅作 README「制作初衷与纪念」展示，版权归原作者所有 |
+| `docs/reports/mobuzuoxheng/video_leave_school.jpg` | 其 B 站视频《我，16岁高中生辍学，创建工作室开发游戏！这次，我要玩一次大的》封面（BV1HA411r7sV） | 同上，仅作纪念展示，版权归原作者所有 |
