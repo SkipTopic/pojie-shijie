@@ -8,6 +8,9 @@ var _bgm: AudioStreamPlayer
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _bgm_name := ""
 var _cache: Dictionary = {}
+var _bgm_gain_db := 0.0
+var _sfx_gain_db := 0.0
+var _bgm_base_db := -10.0
 
 
 func _ready() -> void:
@@ -21,6 +24,20 @@ func _ready() -> void:
 		p.volume_db = -6.0
 		add_child(p)
 		_sfx_pool.append(p)
+
+
+## 设置面板用：音量 0..100 → dB 增益
+func set_volumes(bgm_volume: int, sfx_volume: int) -> void:
+	_bgm_gain_db = _vol_to_db(bgm_volume)
+	_sfx_gain_db = _vol_to_db(sfx_volume)
+	if _bgm != null:
+		_bgm.volume_db = _bgm_base_db + _bgm_gain_db
+
+
+func _vol_to_db(v: int) -> float:
+	if v <= 0:
+		return -80.0
+	return linear_to_db(float(clampi(v, 0, 100)) / 100.0)
 
 
 func _load_stream(path: String) -> AudioStream:
@@ -46,7 +63,8 @@ func play_bgm(file_name: String, loop: bool = true, volume_db: float = -10.0) ->
 	elif s is AudioStreamMP3:
 		s.loop = loop
 	_bgm.stream = s
-	_bgm.volume_db = volume_db
+	_bgm_base_db = volume_db
+	_bgm.volume_db = volume_db + _bgm_gain_db
 	_bgm_name = file_name
 	_bgm.play()
 
@@ -65,7 +83,7 @@ func play_sfx(file_name: String, volume_db: float = -6.0, pitch: float = 1.0) ->
 	for p in _sfx_pool:
 		if not p.playing:
 			p.stream = s
-			p.volume_db = volume_db
+			p.volume_db = volume_db + _sfx_gain_db
 			p.pitch_scale = pitch
 			p.play()
 			return

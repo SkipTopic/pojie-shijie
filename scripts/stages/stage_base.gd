@@ -103,7 +103,9 @@ func add_solid_box(pos: Vector3, size: Vector3, color: Color, emission := 0.0, o
 	return mi
 
 
-func add_npc(id: String, display_name: String, model_id: String, pos: Vector3, yaw_deg := 0.0, radius := 2.1, prompt := "对话") -> Dictionary:
+func add_npc(id: String, display_name: String, model_id: String, pos: Vector3, yaw_deg := 0.0, radius := 2.1, prompt := "") -> Dictionary:
+	if prompt == "":
+		prompt = Loc.t("ui.hud.talk")
 	var ps: PackedScene = load(CHAR_DIR + model_id + ".glb")
 	var rig := CharacterRig.new()
 	rig.name = "Npc_" + id

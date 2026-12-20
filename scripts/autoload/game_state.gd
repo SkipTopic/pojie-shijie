@@ -1,17 +1,137 @@
 extends Node
-## 全局游戏状态（轻量）：目标提示、标记、对话计数
+## 全局游戏状态：目标提示、标记、对话计数、数值（stats）、好感（affection）、背包/武器/镜币
+## 数据表：data/items.json、data/weapons.json、data/affection.json、data/shops.json
 
 signal objective_changed(text: String)
+signal stats_changed
+signal inventory_changed
+signal affection_changed
+signal currency_changed
+
+const ITEMS_PATH := "res://data/items.json"
+const WEAPONS_PATH := "res://data/weapons.json"
+const AFFECTION_PATH := "res://data/affection.json"
+const SHOPS_PATH := "res://data/shops.json"
 
 var flags: Dictionary = {}
 var objective: String = ""
+var _obj_key := ""
+var _obj_args: Dictionary = {}
 var talk_count: Dictionary = {}
 
+# ---- 数值 / 好感 / 背包 / 武器 / 货币 ----
+var stats: Dictionary = {}
+var affection: Dictionary = {}
+var items: Dictionary = {}          # item_id -> count
+var weapons: Array = []             # 已拥有武器 id
+var equipped_weapon := "iron_pipe"
+var currency := 0                   # 镜币
+var in_mirror_world := false        # 当前是否在镜世界（背包道具使用限制）
+
+# ---- 数据表缓存 ----
+static var _items: Dictionary = {}
+static var _weapons: Dictionary = {}
+static var _affection_cfg: Dictionary = {}
+static var _shops: Dictionary = {}
+static var _tables_loaded := false
+
+
+func _ready() -> void:
+	_init_defaults()
+
+
+func _load_tables() -> void:
+	if _tables_loaded:
+		return
+	_tables_loaded = true
+	var d: Variant = _read_json(ITEMS_PATH)
+	if d is Dictionary:
+		for it in d.get("items", []):
+			if it is Dictionary:
+				_items[str(it.get("id", ""))] = it
+	d = _read_json(WEAPONS_PATH)
+	if d is Dictionary:
+		for w in d.get("weapons", []):
+			if w is Dictionary:
+				_weapons[str(w.get("id", ""))] = w
+	d = _read_json(AFFECTION_PATH)
+	if d is Dictionary:
+		_affection_cfg = d
+	d = _read_json(SHOPS_PATH)
+	if d is Dictionary:
+		for s in d.get("shops", []):
+			if s is Dictionary:
+				_shops[str(s.get("id", ""))] = s
+
+
+func _read_json(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+
+func _init_defaults() -> void:
+	_load_tables()
+	stats = {
+		"hp": 100, "max_hp": 100,
+		"atk": 20, "def": 10,
+		"iq": 30, "eq": 30,
+		"health": 80, "energy": 100,
+	}
+	affection = {}
+	for t in _affection_cfg.get("targets", []):
+		if t is Dictionary:
+			affection[str(t.get("id", ""))] = int(t.get("initial", 0))
+	items = {"bandage": 2, "return_orb": 1, "shard_fragment": 3, "coffee": 1}
+	weapons = []
+	for wid in _weapons.keys():
+		if bool(_weapons[wid].get("initial", false)):
+			weapons.append(wid)
+	if weapons.is_empty():
+		weapons = ["iron_pipe"]
+	equipped_weapon = str(weapons[0])
+	currency = 0
+	in_mirror_world = false
+
+
+func reset() -> void:
+	flags.clear()
+	talk_count.clear()
+	objective = ""
+	_obj_key = ""
+	_obj_args = {}
+	_init_defaults()
+
+
+# ---------------------------------------------------------------- 目标提示
 
 func set_objective(text: String) -> void:
 	objective = text
+	_obj_key = ""
+	_obj_args = {}
 	objective_changed.emit(text)
 
+
+## 用 i18n key 设置目标（切换语言时自动重译）
+func set_objective_key(key: String, args: Dictionary = {}) -> void:
+	_obj_key = key
+	_obj_args = args.duplicate()
+	objective = Loc.t(key, args)
+	objective_changed.emit(objective)
+
+
+func objective_text() -> String:
+	if _obj_key != "":
+		return Loc.t(_obj_key, _obj_args)
+	return objective
+
+
+func refresh_locale() -> void:
+	objective = objective_text()
+	objective_changed.emit(objective)
+
+
+# ---------------------------------------------------------------- 标记 / 对话
 
 func set_flag(key: String, value: Variant = true) -> void:
 	flags[key] = value
@@ -30,7 +150,265 @@ func talked(npc_id: String) -> bool:
 	return int(talk_count.get(npc_id, 0)) > 0
 
 
-func reset() -> void:
-	flags.clear()
-	talk_count.clear()
-	objective = ""
+# ---------------------------------------------------------------- 数据表查询
+
+func item_def(id: String) -> Dictionary:
+	_load_tables()
+	return _items.get(id, {})
+
+
+func item_ids() -> Array:
+	_load_tables()
+	return _items.keys()
+
+
+func weapon_def(id: String) -> Dictionary:
+	_load_tables()
+	return _weapons.get(id, {})
+
+
+func weapon_ids() -> Array:
+	_load_tables()
+	return _weapons.keys()
+
+
+func shop_def(id: String) -> Dictionary:
+	_load_tables()
+	return _shops.get(id, {})
+
+
+func affection_targets() -> Array:
+	_load_tables()
+	return _affection_cfg.get("targets", [])
+
+
+# ---------------------------------------------------------------- 数值
+
+func stat(key: String) -> int:
+	return int(stats.get(key, 0))
+
+
+func add_stat(key: String, delta: int) -> void:
+	stats[key] = int(stats.get(key, 0)) + delta
+	if key == "hp":
+		stats[key] = clampi(int(stats[key]), 0, stat("max_hp"))
+	if key == "energy":
+		stats[key] = clampi(int(stats[key]), 0, 100)
+	stats_changed.emit()
+
+
+func heal(amount: int) -> void:
+	add_stat("hp", amount)
+
+
+func damage_player(amount: int) -> int:
+	# 防御力：def 10 为基准（不减免），超过 10 的部分按比例减伤
+	var d := maxi(0, stat("def") - 10)
+	var final_dmg := maxi(1, int(round(float(amount) * 100.0 / (100.0 + float(d)))))
+	stats["hp"] = maxi(0, stat("hp") - final_dmg)
+	stats_changed.emit()
+	return final_dmg
+
+
+# ---------------------------------------------------------------- 好感
+
+func aff_value(id: String) -> int:
+	return int(affection.get(id, 0))
+
+
+func aff_rank(id: String) -> int:
+	return clampi(1 + int(aff_value(id) / 20), 1, 5)
+
+
+func add_affection(id: String, delta: int) -> void:
+	if not affection.has(id):
+		return
+	affection[id] = clampi(int(affection[id]) + delta, 0, 100)
+	affection_changed.emit()
+
+
+## 某好感对象当前等级的战斗加成（百分比） {atk, def}
+func aff_bonus(id: String) -> Dictionary:
+	_load_tables()
+	var arr: Array = _affection_cfg.get("rank_bonus", [])
+	var r := aff_rank(id) - 1
+	if r >= 0 and r < arr.size() and arr[r] is Dictionary:
+		return {"atk": int(arr[r].get("atk", 0)), "def": int(arr[r].get("def", 0))}
+	return {"atk": 0, "def": 0}
+
+
+## 队伍（队友）好感合计加成（百分比）
+func party_bonus() -> Dictionary:
+	var out := {"atk": 0, "def": 0}
+	for t in affection_targets():
+		if t is Dictionary and bool(t.get("teammate", false)):
+			var b := aff_bonus(str(t.get("id", "")))
+			out["atk"] = int(out["atk"]) + int(b.get("atk", 0))
+			out["def"] = int(out["def"]) + int(b.get("def", 0))
+	return out
+
+
+## 玩家当前总攻击力（基础 + 武器 + 好感加成）
+func total_atk() -> int:
+	var w := weapon_def(equipped_weapon)
+	var base_atk := stat("atk") + int(w.get("atk", 0)) - 20
+	var b := party_bonus()
+	return maxi(1, int(round(float(maxi(1, base_atk)) * (1.0 + float(b.get("atk", 0)) / 100.0))))
+
+
+## 实际防御力（基础 + 好感加成）
+func total_def() -> int:
+	var b := party_bonus()
+	return maxi(0, int(round(float(stat("def")) * (1.0 + float(b.get("def", 0)) / 100.0))))
+
+
+## 战斗伤害：武器攻击 + (攻击力属性 - 20) 后按好感加成放大
+func attack_damage(weapon_id: String) -> float:
+	var w := weapon_def(weapon_id)
+	var base := float(int(w.get("atk", 20))) + float(stat("atk") - 20)
+	var b := party_bonus()
+	return maxf(1.0, base * (1.0 + float(b.get("atk", 0)) / 100.0))
+
+
+# ---------------------------------------------------------------- 背包 / 武器 / 货币
+
+func add_item(id: String, n: int = 1) -> void:
+	if not _items.has(id):
+		_load_tables()
+	items[id] = int(items.get(id, 0)) + n
+	if int(items[id]) <= 0:
+		items.erase(id)
+	inventory_changed.emit()
+
+
+func item_count(id: String) -> int:
+	return int(items.get(id, 0))
+
+
+func has_item(id: String) -> bool:
+	return int(items.get(id, 0)) > 0
+
+
+## 当前是否允许使用该道具（usable_in: mirror_only / always / never）
+func can_use_item(id: String) -> bool:
+	var d := item_def(id)
+	if d.is_empty():
+		return false
+	if int(items.get(id, 0)) <= 0:
+		return false
+	match str(d.get("usable_in", "never")):
+		"always":
+			return true
+		"mirror_only":
+			return in_mirror_world
+		_:
+			return false
+
+
+## 使用道具：返回 {ok: bool, reason: key, effect: {...}}（不处理传送等场景效果，由调用方处理）
+func use_item(id: String) -> Dictionary:
+	var d := item_def(id)
+	if d.is_empty() or int(items.get(id, 0)) <= 0:
+		return {"ok": false, "reason": "ui.backpack.no_item"}
+	if not can_use_item(id):
+		return {"ok": false, "reason": "ui.backpack.mirror_only"}
+	var eff: Dictionary = d.get("effect", {})
+	if eff.has("heal"):
+		if stat("hp") >= stat("max_hp"):
+			return {"ok": false, "reason": "ui.backpack.hp_full"}
+		add_stat("hp", int(eff["heal"]))
+	if eff.has("energy"):
+		if stat("energy") >= 100:
+			return {"ok": false, "reason": "ui.backpack.energy_full"}
+		add_stat("energy", int(eff["energy"]))
+	add_item(id, -1)
+	return {"ok": true, "reason": "", "effect": eff}
+
+
+func own_weapon(id: String) -> bool:
+	return weapons.has(id)
+
+
+func add_weapon(id: String) -> bool:
+	if weapons.has(id) or weapon_def(id).is_empty():
+		return false
+	weapons.append(id)
+	inventory_changed.emit()
+	return true
+
+
+func equip_weapon(id: String) -> bool:
+	if not weapons.has(id):
+		return false
+	equipped_weapon = id
+	inventory_changed.emit()
+	return true
+
+
+func add_currency(n: int) -> void:
+	currency = maxi(0, currency + n)
+	currency_changed.emit()
+
+
+func buy_weapon(id: String) -> Dictionary:
+	var d := weapon_def(id)
+	if d.is_empty():
+		return {"ok": false, "reason": "ui.common.error"}
+	if weapons.has(id):
+		return {"ok": false, "reason": "ui.shop.owned"}
+	var price := int(d.get("price", 0))
+	if currency < price:
+		return {"ok": false, "reason": "ui.shop.no_money"}
+	add_currency(-price)
+	add_weapon(id)
+	return {"ok": true, "reason": ""}
+
+
+func buy_item(id: String, n: int = 1) -> Dictionary:
+	var d := item_def(id)
+	if d.is_empty():
+		return {"ok": false, "reason": "ui.common.error"}
+	var price := int(d.get("price", 0)) * n
+	if currency < price:
+		return {"ok": false, "reason": "ui.shop.no_money"}
+	add_currency(-price)
+	add_item(id, n)
+	return {"ok": true, "reason": ""}
+
+
+# ---------------------------------------------------------------- 存档序列化
+
+func to_dict() -> Dictionary:
+	return {
+		"flags": flags.duplicate(true),
+		"talk_count": talk_count.duplicate(true),
+		"objective": objective,
+		"obj_key": _obj_key,
+		"obj_args": _obj_args.duplicate(true),
+		"stats": stats.duplicate(true),
+		"affection": affection.duplicate(true),
+		"items": items.duplicate(true),
+		"weapons": weapons.duplicate(),
+		"equipped_weapon": equipped_weapon,
+		"currency": currency,
+	}
+
+
+func from_dict(d: Dictionary) -> void:
+	_init_defaults()
+	flags = (d.get("flags", {}) as Dictionary).duplicate(true)
+	talk_count = (d.get("talk_count", {}) as Dictionary).duplicate(true)
+	_obj_key = str(d.get("obj_key", ""))
+	_obj_args = (d.get("obj_args", {}) as Dictionary).duplicate(true)
+	objective = str(d.get("objective", ""))
+	stats = (d.get("stats", stats) as Dictionary).duplicate(true)
+	affection = (d.get("affection", affection) as Dictionary).duplicate(true)
+	items = (d.get("items", items) as Dictionary).duplicate(true)
+	weapons = (d.get("weapons", weapons) as Array).duplicate()
+	equipped_weapon = str(d.get("equipped_weapon", "iron_pipe"))
+	currency = int(d.get("currency", 0))
+	objective_changed.emit(objective_text())
+	stats_changed.emit()
+	inventory_changed.emit()
+	affection_changed.emit()
+	currency_changed.emit()

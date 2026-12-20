@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "bandage",
+      "category": "consumable",
+      "usable_in": "mirror_only",
+      "effect": { "heal": 40 },
+      "price": 30,
+      "icon": "bandage"
+    },
+    {
+      "id": "return_orb",
+      "category": "consumable",
+      "usable_in": "mirror_only",
+      "effect": { "return_hub": true },
+      "price": 80,
+      "icon": "orb"
+    },
+    {
+      "id": "shard_fragment",
+      "category": "material",
+      "usable_in": "never",
+      "effect": { "sell": 12 },
+      "price": 12,
+      "icon": "shard"
+    },
+    {
+      "id": "coffee",
+      "category": "consumable",
+      "usable_in": "always",
+      "effect": { "energy": 20 },
+      "price": 25,
+      "icon": "coffee"
+    }
+  ]
+}

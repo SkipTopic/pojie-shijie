@@ -28,12 +28,16 @@ var _active := false
 var _t := 0.0
 var _toast_t := 0.0
 var _hp_ratio := 1.0
+var _enemy_count := 0
+var _name_label: Label
 
 
 func _ready() -> void:
 	layer = 26
-	_font = load(FONT_PATH)
+	_font = Loc.font()
 	visible = false
+	if not Loc.locale_changed.is_connected(_on_locale_changed):
+		Loc.locale_changed.connect(_on_locale_changed)
 	_root = Control.new()
 	_root.name = "ActionHudRoot"
 	_root.position = Vector2.ZERO
@@ -64,11 +68,12 @@ func _ready() -> void:
 	_root.add_child(panel)
 
 	var nm := _mk_label(panel, Vector2(16, 8), 22, Color(1.0, 0.92, 0.7), HORIZONTAL_ALIGNMENT_LEFT)
-	nm.text = "林昼"
+	_name_label = nm
+	nm.text = Loc.char_name("lin_zhou")
 	nm.size = Vector2(120, 28)
 	_hp_label = _mk_label(panel, Vector2(140, 8), 20, Color(0.92, 0.96, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
 	_hp_label.size = Vector2(204, 28)
-	_hp_label.text = "HP 100 / 100"
+	_hp_label.text = Loc.tf("combat.hp", {"hp": 100, "max": 100})
 
 	var hp_bg := ColorRect.new()
 	hp_bg.color = Color(0.12, 0.14, 0.2, 0.95)
@@ -85,7 +90,7 @@ func _ready() -> void:
 
 	_enemy_label = _mk_label(panel, Vector2(16, 64), 18, Color(0.8, 0.9, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
 	_enemy_label.size = Vector2(328, 22)
-	_enemy_label.text = "剩余镜屑：0"
+	_enemy_label.text = Loc.tf("combat.enemy_left", {"n": 0})
 
 	# 顶部提示条
 	_prompt_panel = Panel.new()
@@ -111,10 +116,10 @@ func _ready() -> void:
 	_toast_label.text = ""
 
 	# 右下：挥刀 / 震刀
-	_btn_attack = _make_round_btn("挥刀", Vector2(1280 - 40 - 164, 720 - 40 - 164), 164, 36, Color(0.86, 0.3, 0.22, 0.92), Color(1.0, 0.72, 0.5, 0.98))
+	_btn_attack = _make_round_btn(Loc.t("combat.attack"), Vector2(1280 - 40 - 164, 720 - 40 - 164), 164, 36, Color(0.86, 0.3, 0.22, 0.92), Color(1.0, 0.72, 0.5, 0.98))
 	_btn_attack.pressed.connect(func() -> void: attack_pressed.emit())
 	_root.add_child(_btn_attack)
-	_btn_parry = _make_round_btn("震刀", Vector2(1280 - 40 - 164 - 28 - 120, 720 - 40 - 120 - 14), 120, 28, Color(0.16, 0.42, 0.62, 0.92), Color(0.55, 0.86, 1.0, 0.98))
+	_btn_parry = _make_round_btn(Loc.t("combat.parry"), Vector2(1280 - 40 - 164 - 28 - 120, 720 - 40 - 120 - 14), 120, 28, Color(0.16, 0.42, 0.62, 0.92), Color(0.55, 0.86, 1.0, 0.98))
 	_btn_parry.pressed.connect(func() -> void: parry_pressed.emit())
 	_root.add_child(_btn_parry)
 
@@ -179,7 +184,27 @@ func set_hp(hp: int, max_hp: int) -> void:
 
 
 func set_enemy_count(n: int) -> void:
-	_enemy_label.text = "剩余镜屑：%d" % n
+	_enemy_count = n
+	_enemy_label.text = Loc.tf("combat.enemy_left", {"n": n})
+
+
+## 语言切换：刷新字体与按钮文字（HUD 常驻）
+func _on_locale_changed(_loc: String) -> void:
+	_font = Loc.font()
+	for l in [_name_label, _hp_label, _enemy_label, _prompt_label, _toast_label]:
+		if l != null:
+			l.add_theme_font_override("font", _font)
+	for b in [_btn_attack, _btn_parry]:
+		if b != null:
+			b.add_theme_font_override("font", _font)
+	if _name_label != null:
+		_name_label.text = Loc.char_name("lin_zhou")
+	if _enemy_label != null:
+		_enemy_label.text = Loc.tf("combat.enemy_left", {"n": _enemy_count})
+	if _btn_attack != null:
+		_btn_attack.text = Loc.t("combat.attack")
+	if _btn_parry != null:
+		_btn_parry.text = Loc.t("combat.parry")
 
 
 func set_prompt(text: String) -> void:

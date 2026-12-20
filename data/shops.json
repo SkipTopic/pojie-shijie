@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "shops": [
+    {
+      "id": "hall_shop",
+      "name_key": "shop.hall.name",
+      "entries": [
+        { "type": "weapon", "id": "knife" },
+        { "type": "weapon", "id": "machete" },
+        { "type": "weapon", "id": "axe" },
+        { "type": "weapon", "id": "sword" },
+        { "type": "weapon", "id": "pistol" },
+        { "type": "item", "id": "bandage" },
+        { "type": "item", "id": "return_orb" },
+        { "type": "item", "id": "coffee" }
+      ]
+    }
+  ]
+}

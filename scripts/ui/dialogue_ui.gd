@@ -27,12 +27,16 @@ var _name_label: Label
 var _text_label: Label
 var _hint_label: Label
 var _choices_box: VBoxContainer
+var _cur_line: Dictionary = {}
+var _cur_choices: Array = []
 
 
 func _ready() -> void:
 	layer = 30
-	_font = load(FONT_PATH)
+	_font = Loc.font()
 	visible = false
+	if not Loc.locale_changed.is_connected(_on_locale_changed):
+		Loc.locale_changed.connect(_on_locale_changed)
 
 	_root = Control.new()
 	_root.name = "DialogueRoot"
@@ -78,7 +82,7 @@ func _ready() -> void:
 	_hint_label.position = Vector2(1000, 158)
 	_hint_label.size = Vector2(160, 30)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_hint_label.text = "▼ 点击继续"
+	_hint_label.text = Loc.t("ui.dialogue.hint")
 	_hint_label.add_theme_font_override("font", _font)
 	_hint_label.add_theme_font_size_override("font_size", 18)
 	_hint_label.add_theme_color_override("font_color", Color(0.7, 0.78, 0.9))
@@ -154,8 +158,10 @@ func _next_line() -> void:
 
 
 func _show_line(ln: Dictionary) -> void:
+	_cur_line = ln
+	_cur_choices = []
 	var speaker := str(ln.get("speaker", "narration"))
-	var text := str(ln.get("text", ""))
+	var text := DialogueDB.text_for(_scene_id, _index, ln)
 	var is_think := bool(ln.get("think", false))
 	var is_narration := speaker == "narration" or speaker == ""
 	if is_narration:
@@ -164,7 +170,7 @@ func _show_line(ln: Dictionary) -> void:
 		_text_label.add_theme_color_override("font_color", Color(0.84, 0.88, 0.96))
 	else:
 		_name_label.visible = true
-		_name_label.text = DialogueDB.char_name(speaker) + ("（心声）" if is_think else "")
+		_name_label.text = DialogueDB.char_name(speaker) + (Loc.t("ui.dialogue.think") if is_think else "")
 		_name_label.add_theme_color_override("font_color", DialogueDB.char_color(speaker))
 		if is_think:
 			_text_label.add_theme_color_override("font_color", Color(0.72, 0.84, 1.0))
@@ -180,25 +186,28 @@ func _show_line(ln: Dictionary) -> void:
 
 
 func _show_choices(choices: Array) -> void:
+	_cur_line = {}
+	_cur_choices = choices
 	line_started.emit("__choice__")
 	_choices_visible = true
 	_clear_choices()
-	for ch in choices:
+	for j in choices.size():
+		var ch: Variant = choices[j]
 		if not (ch is Dictionary):
 			continue
-		var b := _make_choice_button(str(ch.get("text", "…")))
-		b.pressed.connect(_on_choice_pressed.bind(ch))
+		var b := _make_choice_button(DialogueDB.choice_text(_scene_id, _index, j, ch))
+		b.pressed.connect(_on_choice_pressed.bind(ch, j))
 		_choices_box.add_child(b)
 	_choices_box.visible = true
 	_hint_label.visible = false
 	# 面板上显示提示语
 	_name_label.visible = false
-	_text_label.text = "……"
+	_text_label.text = Loc.t("ui.dialogue.ellipsis")
 	_text_label.visible_characters = -1
 	_text_label.add_theme_color_override("font_color", Color(0.84, 0.88, 0.96))
 
 
-func _on_choice_pressed(ch: Dictionary) -> void:
+func _on_choice_pressed(ch: Dictionary, j: int = 0) -> void:
 	if not _choices_visible:
 		return
 	AudioManager.play_sfx("ui_select.ogg", -8.0)
@@ -208,10 +217,19 @@ func _on_choice_pressed(ch: Dictionary) -> void:
 	var eff: Variant = ch.get("effect", {})
 	if eff is Dictionary:
 		for k in eff.keys():
-			GameState.set_flag(str(k), eff[k])
+			var ks := str(k)
+			var v: Variant = eff[k]
+			if ks == "affection" and v is Dictionary:
+				for aid in (v as Dictionary).keys():
+					GameState.add_affection(str(aid), int((v as Dictionary)[aid]))
+			elif ks == "stat" and v is Dictionary:
+				for sk in (v as Dictionary).keys():
+					GameState.add_stat(str(sk), int((v as Dictionary)[sk]))
+			else:
+				GameState.set_flag(ks, v)
 	var reply := str(ch.get("reply", ""))
 	if reply != "":
-		_lines.insert(_index + 1, {"speaker": "narration", "text": reply})
+		_lines.insert(_index + 1, {"speaker": "narration", "text": reply, "key": DialogueDB.reply_key(_scene_id, _index, j)})
 	_next_line()
 
 
@@ -254,6 +272,30 @@ func _input(event: InputEvent) -> void:
 
 func is_choices_visible() -> bool:
 	return _choices_visible
+
+
+## 语言切换：更新字体与当前显示内容（对白/选项即时切换）
+func _on_locale_changed(_loc: String) -> void:
+	_font = Loc.font()
+	for n in [_name_label, _text_label, _hint_label]:
+		if n != null:
+			n.add_theme_font_override("font", _font)
+	_hint_label.text = Loc.t("ui.dialogue.hint")
+	if not active:
+		return
+	if _choices_visible:
+		_show_choices(_cur_choices)
+	elif not _cur_line.is_empty():
+		var keep_t := _shown
+		var was_typing := _typing
+		_show_line(_cur_line)
+		if not was_typing:
+			_typing = false
+			_text_label.visible_characters = -1
+			_hint_label.visible = true
+		else:
+			_shown = keep_t
+			_text_label.visible_characters = int(_shown)
 
 
 func choose_first() -> void:

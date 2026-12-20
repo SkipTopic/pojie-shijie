@@ -20,7 +20,9 @@ var _t := 0.0
 
 func _ready() -> void:
 	layer = 25
-	_font = load(FONT_PATH)
+	_font = Loc.font()
+	if not Loc.locale_changed.is_connected(_on_locale_changed):
+		Loc.locale_changed.connect(_on_locale_changed)
 	var root := Control.new()
 	root.name = "HudRoot"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -111,7 +113,7 @@ func _process(delta: float) -> void:
 
 
 func show_objective(text: String) -> void:
-	objective_label.text = "" if text == "" else "目标：" + text
+	objective_label.text = "" if text == "" else Loc.tf("ui.hud.objective", {"text": text})
 
 
 func set_prompt(text: String) -> void:
@@ -119,12 +121,26 @@ func set_prompt(text: String) -> void:
 	prompt_label.visible = text != ""
 
 
-func set_alarm(on: bool, text: String = "警告：能量回流失控") -> void:
+func set_alarm(on: bool, text: String = "") -> void:
 	_alarm_on = on
 	alarm_bg.visible = on
 	alarm_label.visible = on
-	alarm_label.text = text if on else ""
+	if on:
+		alarm_label.text = text if text != "" else Loc.t("ui.hud.alarm")
+	else:
+		alarm_label.text = ""
 	alarm_label.modulate.a = 1.0
+
+
+func _on_locale_changed(_loc: String) -> void:
+	_font = Loc.font()
+	for l in [objective_label, prompt_label, alarm_label, title_label, subtitle_label, black_text_label]:
+		if l != null:
+			l.add_theme_font_override("font", _font)
+	if _alarm_on:
+		alarm_label.text = Loc.t("ui.hud.alarm")
+	if objective_label.text != "":
+		show_objective(GameState.objective_text())
 
 
 func fade_to(alpha: float, duration: float) -> void:

@@ -48,6 +48,12 @@ var title_layer: CanvasLayer = null
 var end_layer: CanvasLayer = null
 var confirm: ConfirmDialog = null
 var action_hud: ActionHUD = null
+var top_menu: TopMenu = null
+var settings_panel: SettingsPanel = null
+var backpack_panel: BackpackPanel = null
+var status_panel: StatusPanel = null
+var _active_panel := ""
+var _end_mode := "ch1"
 
 var day := 1
 var school_npcs: Array = SCHOOL_DAY1
@@ -76,10 +82,14 @@ var _auto_combat := false
 var _debug_repeat := false
 var _debug_confirm_shot := false
 var _debug_chapter := -1
+var _debug_panel := ""
+var _debug_tab := ""
 
 
 func _ready() -> void:
-	_font = load(FONT_PATH)
+	_font = Loc.font()
+	if not Loc.locale_changed.is_connected(_on_locale_changed):
+		Loc.locale_changed.connect(_on_locale_changed)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot="):
 			_shot_path = a.substr(7)
@@ -103,6 +113,12 @@ func _ready() -> void:
 			_debug_confirm_shot = true
 		elif a.begins_with("--chapter="):
 			_debug_chapter = int(a.substr(10))
+		elif a.begins_with("--locale="):
+			Settings.set_locale(a.substr(9))
+		elif a.begins_with("--panel="):
+			_debug_panel = a.substr(8)
+		elif a.begins_with("--tab="):
+			_debug_tab = a.substr(6)
 
 	_build_ui()
 	cam = CameraRig.new()
@@ -120,6 +136,14 @@ func _ready() -> void:
 		return
 	if _debug_stage != "":
 		_debug_jump(_debug_stage)
+		if _debug_panel != "":
+			await get_tree().create_timer(0.6).timeout
+			if _debug_panel == "status" and _debug_tab != "":
+				status_panel._tab = _debug_tab
+			if _debug_panel == "backpack" and _debug_tab != "":
+				backpack_panel._tab = _debug_tab
+				backpack_panel._selected = ""
+			_on_menu_panel_requested(_debug_panel)
 		if _debug_say != "":
 			_debug_say_scene(_debug_say)
 		if _debug_repeat:
@@ -151,6 +175,28 @@ func _build_ui() -> void:
 	action_hud.name = "ActionHUD"
 	add_child(action_hud)
 
+	top_menu = TopMenu.new()
+	top_menu.name = "TopMenu"
+	add_child(top_menu)
+	top_menu.panel_requested.connect(_on_menu_panel_requested)
+
+	settings_panel = SettingsPanel.new()
+	settings_panel.name = "SettingsPanel"
+	add_child(settings_panel)
+	settings_panel.closed.connect(_on_panel_closed)
+	settings_panel.return_to_title_requested.connect(_on_return_to_title_requested)
+
+	backpack_panel = BackpackPanel.new()
+	backpack_panel.name = "BackpackPanel"
+	add_child(backpack_panel)
+	backpack_panel.closed.connect(_on_panel_closed)
+	backpack_panel.return_hub_requested.connect(_on_return_hub_requested)
+
+	status_panel = StatusPanel.new()
+	status_panel.name = "StatusPanel"
+	add_child(status_panel)
+	status_panel.closed.connect(_on_panel_closed)
+
 	ui_world = CanvasLayer.new()
 	ui_world.name = "WorldUI"
 	ui_world.layer = 10
@@ -165,7 +211,7 @@ func _build_ui() -> void:
 
 	interact_btn = Button.new()
 	interact_btn.name = "InteractButton"
-	interact_btn.text = "对话"
+	interact_btn.text = Loc.t("ui.hud.talk")
 	interact_btn.position = Vector2(1280.0 - 44.0 - 152.0, 720.0 - 44.0 - 152.0)
 	interact_btn.size = Vector2(152.0, 152.0)
 	interact_btn.custom_minimum_size = Vector2(152.0, 152.0)
@@ -256,20 +302,20 @@ func _build_title_screen() -> void:
 		shard.rotation = deg_to_rad(-28.0 + i * 9.0)
 		shard.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(shard)
-	_make_label(root, "破裂的世界", Vector2(0, 120), 92, Color(0.95, 0.97, 1.0))
-	_make_label(root, "序章 · 镜界研究所　→　第一天 · 临江二中　→　第一章 · 镜之门", Vector2(0, 244), 24, Color(0.7, 0.82, 1.0))
-	_make_label(root, "—— 选择章节开始 ——", Vector2(0, 296), 24, Color(1.0, 0.92, 0.62))
+	_make_label(root, Loc.t("ui.title.game"), Vector2(0, 120), 92, Color(0.95, 0.97, 1.0))
+	_make_label(root, Loc.t("ui.title.subtitle"), Vector2(0, 244), 24, Color(0.7, 0.82, 1.0))
+	_make_label(root, Loc.t("ui.title.choose"), Vector2(0, 296), 24, Color(1.0, 0.92, 0.62))
 	# 一条主线上的 4 个入口
 	var chapters := [
-		["序章 · 镜界研究所　｜　七年前实验室 · 从最开始", 0],
-		["第一天 · 临江二中　｜　家 → 教室（上学）", 1],
-		["第一章 · 镜之门　｜　放学后的镜中世界", 2],
-		["第二章 · 正式生活　｜　待续", 3],
+		[Loc.t("ui.title.ch0"), 0],
+		[Loc.t("ui.title.ch1"), 1],
+		[Loc.t("ui.title.ch2"), 2],
+		[Loc.t("ui.title.ch3"), 3],
 	]
 	for i in chapters.size():
 		var btn := _make_button(root, str(chapters[i][0]), Vector2(250, 356 + i * 74), Vector2(780, 62), 24)
 		btn.pressed.connect(_on_chapter_selected.bind(int(chapters[i][1])))
-	_make_label(root, "移动版 v0.7 ｜ 2026-12-19 ｜ 720P 横屏", Vector2(0, 680), 18, Color(0.55, 0.6, 0.7))
+	_make_label(root, Loc.t("ui.title.footer"), Vector2(0, 680), 18, Color(0.55, 0.6, 0.7))
 
 
 func _free_title_screen() -> void:
@@ -303,8 +349,10 @@ func _on_chapter_selected(idx: int) -> void:
 
 
 func _show_end_screen(mode := "ch1") -> void:
+	_end_mode = mode
 	if end_layer != null:
-		return
+		end_layer.queue_free()
+		end_layer = null
 	end_layer = CanvasLayer.new()
 	end_layer.layer = 40
 	add_child(end_layer)
@@ -320,17 +368,17 @@ func _show_end_screen(mode := "ch1") -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bg)
 	if mode == "ch2":
-		_make_label(root, "第二章 · 正式生活", Vector2(0, 150), 80, Color(1, 1, 1))
-		_make_label(root, "待 续", Vector2(0, 286), 40, Color(1.0, 0.9, 0.6))
-		_make_label(root, "林昼成为了镜界研究所的队长。", Vector2(0, 372), 28, Color(0.84, 0.9, 1.0))
-		_make_label(root, "后续剧情等待作者补充。", Vector2(0, 418), 24, Color(0.7, 0.76, 0.88))
+		_make_label(root, Loc.t("ui.end.ch2_title"), Vector2(0, 150), 80, Color(1, 1, 1))
+		_make_label(root, Loc.t("ui.end.ch2_tbd"), Vector2(0, 286), 40, Color(1.0, 0.9, 0.6))
+		_make_label(root, Loc.t("ui.end.ch2_line1"), Vector2(0, 372), 28, Color(0.84, 0.9, 1.0))
+		_make_label(root, Loc.t("ui.end.ch2_line2"), Vector2(0, 418), 24, Color(0.7, 0.76, 0.88))
 	else:
-		_make_label(root, "第 一 章 · 完", Vector2(0, 120), 84, Color(1, 1, 1))
-		_make_label(root, "林昼成为了镜界研究所的队长。", Vector2(0, 250), 32, Color(0.86, 0.92, 1.0))
-		_make_label(root, "白天是学生，放学后是队长——双面生活，从这一刻开始。", Vector2(0, 306), 26, Color(0.76, 0.84, 0.98))
-		_make_label(root, "第二章 · 正式生活　待续", Vector2(0, 384), 28, Color(1.0, 0.9, 0.62))
-		_make_label(root, "感谢游玩《破裂的世界》移动版 v0.7", Vector2(0, 440), 20, Color(0.6, 0.66, 0.78))
-	var btn := _make_button(root, "返回标题", Vector2(540, 516), Vector2(200, 64), 26)
+		_make_label(root, Loc.t("ui.end.ch1_title"), Vector2(0, 120), 84, Color(1, 1, 1))
+		_make_label(root, Loc.t("ui.end.ch1_line1"), Vector2(0, 250), 32, Color(0.86, 0.92, 1.0))
+		_make_label(root, Loc.t("ui.end.ch1_line2"), Vector2(0, 306), 26, Color(0.76, 0.84, 0.98))
+		_make_label(root, Loc.t("ui.end.ch1_next"), Vector2(0, 384), 28, Color(1.0, 0.9, 0.62))
+		_make_label(root, Loc.t("ui.end.thanks"), Vector2(0, 440), 20, Color(0.6, 0.66, 0.78))
+	var btn := _make_button(root, Loc.t("ui.end.back"), Vector2(540, 516), Vector2(200, 64), 26)
 	btn.pressed.connect(_on_restart_pressed)
 
 
@@ -344,6 +392,10 @@ func show_title() -> void:
 	current_stage = STAGE_TITLE
 	day = 1
 	busy = false
+	_active_panel = ""
+	if top_menu != null:
+		top_menu.set_panel_open(false)
+		top_menu.set_available(false)
 	_clear_world()
 	_free_end_screen()
 	_build_title_screen()
@@ -368,6 +420,94 @@ func _on_restart_pressed() -> void:
 	busy = false
 	GameState.reset()
 	show_title()
+
+
+# ---------------------------------------------------------------- 右上角图标 / 面板 / 多语言
+
+func _on_menu_panel_requested(panel_name: String) -> void:
+	if busy or dialogue.active or _active_panel != "" or confirm.is_open():
+		return
+	_active_panel = panel_name
+	top_menu.set_panel_open(true)
+	if player != null:
+		player.locked = true
+	joystick.enabled = false
+	interact_btn.visible = false
+	match panel_name:
+		"settings":
+			settings_panel.open()
+		"backpack":
+			backpack_panel.open()
+		"status":
+			status_panel.open()
+
+
+func _on_panel_closed() -> void:
+	if _active_panel == "":
+		return
+	_active_panel = ""
+	top_menu.set_panel_open(false)
+	if not busy:
+		if player != null:
+			player.locked = false
+		joystick.enabled = true
+
+
+func _on_return_to_title_requested() -> void:
+	var yes: bool = await confirm.ask(Loc.t("ui.settings.confirm_title"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+	if yes:
+		settings_panel.close()
+		await _back_to_title_from_game()
+
+
+func _back_to_title_from_game() -> void:
+	if busy:
+		return
+	busy = true
+	await hud.fade_to(1.0, 0.3)
+	busy = false
+	GameState.reset()
+	show_title()
+
+
+## 返地灵：镜世界中立即传送回镜中大厅
+func _on_return_hub_requested() -> void:
+	if current_stage == STAGE_HALL or current_stage == STAGE_TITLE or current_stage == STAGE_END:
+		return
+	if GameState.in_mirror_world:
+		await hud.fade_to(1.0, 0.25)
+		_goto_hall()
+
+
+func _menu_allowed() -> bool:
+	if current_stage == "" or current_stage == STAGE_TITLE or current_stage == STAGE_END:
+		return false
+	if dialogue.active or confirm.is_open():
+		return false
+	if action_hud != null and action_hud.visible:
+		return false
+	return not busy
+
+
+func _update_top_menu() -> void:
+	if top_menu == null:
+		return
+	var allowed := _menu_allowed()
+	top_menu.set_mode("settings" if current_stage in [STAGE_LAB_CORRIDOR, STAGE_LAB_ROOM] else "all")
+	top_menu.set_available(allowed)
+
+
+func _on_locale_changed(_loc: String) -> void:
+	_font = Loc.font()
+	if interact_btn != null:
+		interact_btn.add_theme_font_override("font", _font)
+		interact_btn.text = Loc.t("ui.hud.talk")
+	GameState.refresh_locale()
+	if current_stage == STAGE_TITLE and title_layer != null:
+		_free_title_screen()
+		_build_title_screen()
+	if current_stage == STAGE_END and end_layer != null:
+		_show_end_screen(_end_mode)
 
 
 # ---------------------------------------------------------------- 世界管理
@@ -406,6 +546,7 @@ func _clear_world() -> void:
 	_hall_doctor_armed = false
 	if action_hud != null:
 		action_hud.set_active(false)
+	GameState.in_mirror_world = false
 	GameState.set_objective("")
 	hud.set_alarm(false)
 	hud.set_prompt("")
@@ -482,7 +623,7 @@ func _enter_lab_corridor(skip_intro: bool) -> void:
 	current_stage = STAGE_LAB_CORRIDOR
 	busy = true
 	_clear_world()
-	GameState.set_objective("沿通道前往三号镜室")
+	GameState.set_objective_key("obj.lab.corridor")
 	var st := _load_map("lab_corridor") as LabCorridorStage
 	stage_obj = st
 	add_child(st)
@@ -495,9 +636,9 @@ func _enter_lab_corridor(skip_intro: bool) -> void:
 		return
 	player.locked = true
 	joystick.enabled = false
-	await hud.title_card("序章 · 镜界研究所", "七年前 · 实验当晚", 1.5)
+	await hud.title_card(Loc.t("title.prologue"), Loc.t("title.prologue_sub"), 1.5)
 	await _play_dialogue("lab_broadcast")
-	GameState.set_objective("前往通道尽头的三号镜室（可先和研究员交谈）")
+	GameState.set_objective_key("obj.lab.corridor_talk")
 	_unlock_player()
 
 
@@ -507,7 +648,7 @@ func _goto_lab_room() -> void:
 	await hud.fade_to(1.0, 0.35)
 	_clear_world()
 	current_stage = STAGE_LAB_ROOM
-	GameState.set_objective("三号镜室 · 实验即将开始")
+	GameState.set_objective_key("obj.lab.room")
 	var st := _load_map("lab_room") as LabRoomStage
 	stage_obj = st
 	add_child(st)
@@ -517,7 +658,7 @@ func _goto_lab_room() -> void:
 	player.locked = true
 	AudioManager.play_bgm(st.bgm, true, -14.0)
 	await hud.fade_to(0.0, 0.4)
-	await hud.title_card("三号镜室", "镜界同步实验", 1.3)
+	await hud.title_card(Loc.t("title.lab_room"), Loc.t("title.lab_room_sub"), 1.3)
 	await _play_dialogue("lab_experiment")
 	await _run_accident_sequence()
 
@@ -526,7 +667,7 @@ func _run_accident_sequence() -> void:
 	var st := stage_obj as LabRoomStage
 	if st != null:
 		st.set_alarm(true)
-	hud.set_alarm(true, "警告：能量回流失控")
+	hud.set_alarm(true, Loc.t("ui.hud.alarm"))
 	cam.add_shake(0.10, 12.0)
 	AudioManager.play_sfx("ui_error.ogg", -5.0)
 	AudioManager.play_sfx("mirror_portal.ogg", -6.0)
@@ -543,10 +684,10 @@ func _run_accident_sequence() -> void:
 	hud.set_alarm(false)
 	cam.add_shake(0.0, 0.0)
 	await _wait(0.9)
-	await hud.black_text("——实验失控。", 1.5)
-	await hud.black_text("镜界研究所被强制关停。", 1.5)
-	await hud.black_text("那场事故，被列为最高机密。", 1.7)
-	await hud.title_card("七 年 后", "", 1.8)
+	await hud.black_text(Loc.t("black.accident1"), 1.5)
+	await hud.black_text(Loc.t("black.accident2"), 1.5)
+	await hud.black_text(Loc.t("black.accident3"), 1.7)
+	await hud.title_card(Loc.t("title.seven_years"), "", 1.8)
 	_enter_home_day1()
 
 
@@ -573,13 +714,13 @@ func _enter_home_day1() -> void:
 	busy = true
 	_build_home("morning", HomeStage.BED_WAKE_POS, -12.0)
 	_set_player_lying(true)
-	GameState.set_objective("起床，去客厅吃早饭")
+	GameState.set_objective_key("obj.home.wake")
 	await hud.fade_to(0.0, 0.6)
-	await hud.title_card("林昼的家", "开学第一天 · 清晨", 1.4)
+	await hud.title_card(Loc.t("title.home"), Loc.t("title.home_sub"), 1.4)
 	await _play_dialogue("home_morning")
 	await _stand_up_from_bed()
 	GameState.set_flag("home_morning_done")
-	GameState.set_objective("去客厅吃早饭，然后出门")
+	GameState.set_objective_key("obj.home.living")
 	_home_living_armed = true
 	_unlock_player()
 
@@ -626,7 +767,7 @@ func _play_home_livingroom() -> void:
 	await _play_dialogue("home_livingroom")
 	GameState.set_flag("home_livingroom_done")
 	_home_living_armed = false
-	GameState.set_objective("从玄关出门，去学校")
+	GameState.set_objective_key("obj.home.exit")
 	_home_exit_armed = true
 	_unlock_player()
 
@@ -660,23 +801,23 @@ func _goto_school(d: int) -> void:
 		player.model.rotation_degrees = Vector3(0.0, 0.0, 0.0)
 	cam.snap()
 	await hud.fade_to(0.0, 0.5)
-	await hud.title_card("第一天 · 临江二中", "高二（2）班 · 早读前", 1.4)
+	await hud.title_card(Loc.t("title.day1"), Loc.t("title.day1_sub"), 1.4)
 	# 陈立向全班介绍转学生，让林昼去靠窗第三排坐下（上课期间不能乱走）
 	await _play_dialogue("class_intro")
 	await _goto_class_seat()
 	# 第一节 · 数学（玩家锁定，只有对白与过场）
-	await hud.title_card("第一节 · 数学", "上课铃响了", 1.2)
+	await hud.title_card(Loc.t("title.math"), Loc.t("title.math_sub"), 1.2)
 	await _play_dialogue("class_lesson")
 	await hud.fade_to(1.0, 0.35)
 	await hud.black_text("……", 0.8)
-	await hud.black_text("下课铃响了。", 1.0)
+	await hud.black_text(Loc.t("black.bell"), 1.0)
 	# 下课：陈立离开教室，同学们起身走动，三位可对话同学 + 头顶星标出现
 	st.start_break()
 	_bind_wanderers()
 	await hud.fade_to(0.0, 0.45)
 	await _play_dialogue("class_break")
 	GameState.set_flag("class_break_done")
-	GameState.set_objective("去认识一下班里的同学（0/%d）" % school_npcs.size())
+	_update_school_objective()
 	_school_exit_armed = true
 	_unlock_player()
 
@@ -745,8 +886,8 @@ func _enter_classroom_clean() -> void:
 	player.locked = true
 	AudioManager.play_bgm(st.bgm, true, -12.0)
 	await hud.fade_to(0.0, 0.5)
-	await hud.title_card("第一天 · 放学后", "被留下打扫卫生", 1.4)
-	GameState.set_objective("打扫完教室，最后一个离开（走到前门）")
+	await hud.title_card(Loc.t("title.clean"), Loc.t("title.clean_sub"), 1.4)
+	GameState.set_objective_key("obj.clean")
 	await _play_dialogue("p_classroom")
 	_unlock_player()
 
@@ -767,7 +908,7 @@ func _goto_corridor() -> void:
 	player.locked = true
 	AudioManager.play_bgm(st.bgm, true, -12.0)
 	await hud.fade_to(0.0, 0.5)
-	GameState.set_objective("沿着走廊走（回家）")
+	GameState.set_objective_key("obj.corridor")
 	_unlock_player()
 
 
@@ -781,7 +922,7 @@ func _on_corridor_listen() -> void:
 	if st != null:
 		st.open_club_door()
 	AudioManager.play_sfx("door_open.ogg", -8.0)
-	GameState.set_objective("推开社团活动室的门")
+	GameState.set_objective_key("obj.corridor_door")
 	_unlock_player()
 
 
@@ -801,7 +942,7 @@ func _goto_clubroom() -> void:
 	player.locked = true
 	AudioManager.play_bgm(st.bgm, true, -12.0)
 	await hud.fade_to(0.0, 0.45)
-	GameState.set_objective("走近那面镜子")
+	GameState.set_objective_key("obj.clubroom")
 	_unlock_player()
 
 
@@ -819,6 +960,7 @@ func _on_mirror_touch() -> void:
 ## 4. 镜中世界 · 实时动作战斗教学（scenes/maps/mirror_arena.tscn）
 func _goto_arena() -> void:
 	_clear_world()
+	GameState.in_mirror_world = true
 	current_stage = STAGE_ARENA
 	busy = true
 	var st := _load_map("mirror_arena") as MirrorArenaStage
@@ -830,7 +972,7 @@ func _goto_arena() -> void:
 	player.locked = true
 	AudioManager.play_bgm(st.bgm, true, -12.0)
 	await hud.fade_to(0.0, 0.5)
-	await hud.title_card("镜中世界", "第一章 · 镜之门", 1.2)
+	await hud.title_card(Loc.t("title.mirror_world"), Loc.t("title.mirror_world_sub"), 1.2)
 	GameState.set_objective("")
 	await _play_dialogue("p_mirror_arrive")
 	st.hide_weapon()
@@ -852,8 +994,8 @@ func _setup_combat(st: MirrorArenaStage) -> void:
 
 func _on_arena_player_died() -> void:
 	_lock_player()
-	await hud.black_text("……被镜屑扑倒了。", 0.9)
-	await hud.black_text("再来一次。", 0.6)
+	await hud.black_text(Loc.t("black.defeated1"), 0.9)
+	await hud.black_text(Loc.t("black.defeated2"), 0.6)
 	_unlock_player()
 	var st := stage_obj as MirrorArenaStage
 	if st != null and st.combat != null:
@@ -880,6 +1022,7 @@ func _goto_hall() -> void:
 	_lock_player()
 	await hud.fade_to(1.0, 0.45)
 	_clear_world()
+	GameState.in_mirror_world = true
 	current_stage = STAGE_HALL
 	var st := _load_map("mirror_hall") as MirrorHallStage
 	stage_obj = st
@@ -890,10 +1033,10 @@ func _goto_hall() -> void:
 	player.locked = true
 	AudioManager.play_bgm(st.bgm, true, -12.0)
 	await hud.fade_to(0.0, 0.55)
-	await hud.title_card("镜中大厅", "镜界研究所", 1.4)
+	await hud.title_card(Loc.t("title.hall"), Loc.t("title.hall_sub"), 1.4)
 	await _play_dialogue("p_hall_arrive")
 	_hall_doctor_armed = true
-	GameState.set_objective("去见博士（走到主控台前）")
+	GameState.set_objective_key("obj.hall.doctor")
 	_unlock_player()
 
 
@@ -905,7 +1048,7 @@ func _on_hall_doctor() -> void:
 	GameState.set_objective("")
 	await _play_dialogue("p_hall_doctor")
 	await _play_dialogue("p_hall_captain")
-	await hud.title_card("第二章 · 正式生活", "双面生活，从这一刻开始", 1.6)
+	await hud.title_card(Loc.t("title.ch2"), Loc.t("title.ch2_sub"), 1.6)
 	await _show_chapter1_end()
 
 
@@ -980,7 +1123,7 @@ func _talk_to(npc: Dictionary) -> void:
 	var id := str(npc.id)
 	# 重复对话：先确认（已记录在案的人，再点「对话」会提示是否还要继续聊）
 	if GameState.talked(id) and confirm != null:
-		var yes: bool = await confirm.ask("已经和%s聊过了，\n确定还要继续对话吗？" % str(npc.name))
+		var yes: bool = await confirm.ask(Loc.tf("ui.confirm.repeat", {"name": DialogueDB.char_name(id)}))
 		if not yes:
 			_unlock_player()
 			return
@@ -1001,7 +1144,18 @@ func _school_known_names() -> String:
 	for nid in school_npcs:
 		if GameState.talked(str(nid)):
 			names.append(DialogueDB.char_name(str(nid)))
-	return "、".join(names)
+	return Loc.t("ui.common.list_sep").join(names)
+
+
+func _update_school_objective() -> void:
+	var n := _school_talked_count()
+	var total := school_npcs.size()
+	if n >= total:
+		GameState.set_objective_key("obj.school.done")
+		return
+	var known := _school_known_names()
+	var key := ("obj.school.talk" if day == 1 else "obj.school.greet") + ("_known" if known != "" else "")
+	GameState.set_objective_key(key, {"n": n, "total": total, "known": known})
 
 
 func _after_talk(id: String) -> void:
@@ -1009,22 +1163,13 @@ func _after_talk(id: String) -> void:
 		if not bool(GameState.get_flag("home_livingroom_done", false)):
 			GameState.set_flag("home_livingroom_done")
 			_home_living_armed = false
-			GameState.set_objective("从玄关出门，去学校")
+			GameState.set_objective_key("obj.home.exit")
 			_home_exit_armed = true
 	elif current_stage == STAGE_SCHOOL:
 		var cls := stage_obj as ClassroomStage
 		if cls != null:
 			cls.clear_npc_marker(id)   # 聊过的人：头顶星标消失
-		var n := _school_talked_count()
-		if n >= school_npcs.size():
-			GameState.set_objective("都认识过了。从教室前门离开，放学回家")
-		else:
-			var prefix := "去认识一下班里的同学" if day == 1 else "和同学们打个招呼"
-			var obj := "%s（%d/%d）" % [prefix, n, school_npcs.size()]
-			var known := _school_known_names()
-			if known != "":
-				obj += "　已认识：" + known
-			GameState.set_objective(obj)
+		_update_school_objective()
 
 
 func _update_near_npc() -> void:
@@ -1047,7 +1192,7 @@ func _update_near_npc() -> void:
 		hud.set_prompt("")
 		interact_btn.visible = false
 	else:
-		hud.set_prompt("点击右下角「对话」 · %s" % str(best.name))
+		hud.set_prompt(Loc.tf("ui.hud.prompt_talk", {"name": DialogueDB.char_name(str(best.id))}))
 		interact_btn.visible = true
 
 
@@ -1114,6 +1259,7 @@ func _process(_delta: float) -> void:
 			_auto_advance -= 1
 	_update_near_npc()
 	_check_triggers()
+	_update_top_menu()
 	# 对话/过场期间隐藏摇杆
 	var want_joy := joystick.enabled and not dialogue.active
 	if joystick.visible != want_joy:
@@ -1284,7 +1430,7 @@ func _debug_jump(stage_id: String) -> void:
 func _debug_enter_lab_room(accident: bool) -> void:
 	current_stage = STAGE_LAB_ROOM
 	_clear_world()
-	GameState.set_objective("三号镜室 · 实验即将开始")
+	GameState.set_objective_key("obj.lab.room")
 	var st := _load_map("lab_room") as LabRoomStage
 	stage_obj = st
 	add_child(st)
@@ -1298,7 +1444,7 @@ func _debug_enter_lab_room(accident: bool) -> void:
 	if accident:
 		st.set_alarm(true)
 		st.boost_mirror(2.2)
-		hud.set_alarm(true, "警告：能量回流失控")
+		hud.set_alarm(true, Loc.t("ui.hud.alarm"))
 		cam.add_shake(0.22, 12.0)
 
 
@@ -1314,7 +1460,12 @@ func _debug_enter_home(mode: String) -> void:
 	if mode == "morning":
 		_set_player_lying(true)
 	hud.fade_to(0.0, 0.0)
-	GameState.set_objective("起床，去客厅吃早饭" if mode == "morning" else ("晚饭时间" if mode == "evening" else "深夜 · 听门外的脚步声"))
+	if mode == "morning":
+		GameState.set_objective_key("obj.home.wake")
+	elif mode == "evening":
+		GameState.set_objective_key("obj.home.evening")
+	else:
+		GameState.set_objective_key("obj.home.night")
 	_unlock_player()
 
 
@@ -1334,9 +1485,9 @@ func _debug_enter_school(npcs: Array) -> void:
 	add_child(st)
 	if day == 1:
 		st.start_break()
-		GameState.set_objective("去认识一下班里的同学（0/%d）" % npcs.size())
+		GameState.set_objective_key("obj.school.talk", {"n": 0, "total": npcs.size()})
 	else:
-		GameState.set_objective("和同学们打个招呼（0/%d）" % npcs.size())
+		GameState.set_objective_key("obj.school.greet", {"n": 0, "total": npcs.size()})
 	_setup_player(st, st.spawn_point, st.player_model)
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -10.0)
@@ -1355,7 +1506,7 @@ func _debug_enter_clean() -> void:
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -13.0)
 	hud.fade_to(0.0, 0.0)
-	GameState.set_objective("打扫完教室，最后一个离开（走到前门）")
+	GameState.set_objective_key("obj.clean")
 	_unlock_player()
 
 
@@ -1369,7 +1520,7 @@ func _debug_enter_corridor() -> void:
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -13.0)
 	hud.fade_to(0.0, 0.0)
-	GameState.set_objective("沿着走廊走（回家）")
+	GameState.set_objective_key("obj.corridor")
 	_unlock_player()
 
 
@@ -1383,12 +1534,13 @@ func _debug_enter_clubroom() -> void:
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -13.0)
 	hud.fade_to(0.0, 0.0)
-	GameState.set_objective("走近那面镜子")
+	GameState.set_objective_key("obj.clubroom")
 	_unlock_player()
 
 
 func _debug_enter_arena() -> void:
 	_clear_world()
+	GameState.in_mirror_world = true
 	current_stage = STAGE_ARENA
 	var st := _load_map("mirror_arena") as MirrorArenaStage
 	stage_obj = st
@@ -1407,6 +1559,7 @@ func _debug_enter_arena() -> void:
 
 func _debug_enter_hall() -> void:
 	_clear_world()
+	GameState.in_mirror_world = true
 	current_stage = STAGE_HALL
 	var st := _load_map("mirror_hall") as MirrorHallStage
 	stage_obj = st
@@ -1416,7 +1569,7 @@ func _debug_enter_hall() -> void:
 	AudioManager.play_bgm(st.bgm, true, -13.0)
 	hud.fade_to(0.0, 0.0)
 	_hall_doctor_armed = true
-	GameState.set_objective("去见博士（走到主控台前）")
+	GameState.set_objective_key("obj.hall.doctor")
 	_unlock_player()
 
 
@@ -1464,7 +1617,7 @@ func _debug_repeat_test() -> void:
 
 func _debug_show_confirm() -> void:
 	await _wait(0.4)
-	confirm.ask("已经和夏栀聊过了，\n确定还要继续对话吗？")
+	confirm.ask(Loc.tf("ui.confirm.repeat", {"name": Loc.char_name("xia_zhi")}))
 
 
 ## 自动通关全流程（回归测试）：--flow

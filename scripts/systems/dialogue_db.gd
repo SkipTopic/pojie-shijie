@@ -1,6 +1,7 @@
 class_name DialogueDB
 extends RefCounted
 ## 读取角色表与对白数据（data/characters.json、data/dialogues/chapter1~2.json）
+## 多语言：文本按 key（dlg.<scene>.<index>）从 Loc 取当前语言；zh_CN 直接用对白 JSON 里的 text 原文
 
 const CHAR_PATH := "res://data/characters.json"
 const MON_PATH := "res://data/monsters.json"
@@ -15,6 +16,13 @@ const DLG_PATHS := [
 static var _chars: Dictionary = {}
 static var _scenes: Dictionary = {}
 static var _loaded := false
+
+
+static func _loc() -> Node:
+	var ml := Engine.get_main_loop()
+	if ml is SceneTree:
+		return (ml as SceneTree).root.get_node_or_null("Loc")
+	return null
 
 
 static func _ensure_loaded() -> void:
@@ -49,6 +57,13 @@ static func _ensure_loaded() -> void:
 
 static func char_name(id: String) -> String:
 	_ensure_loaded()
+	var l := _loc()
+	if l != null:
+		var key := "char." + id + ".name"
+		if not bool(l.has_key(key)):
+			key = "mon." + id + ".name"
+		if bool(l.has_key(key)):
+			return str(l.t(key))
 	if _chars.has(id):
 		return str(_chars[id].get("name", id))
 	return id
@@ -70,3 +85,30 @@ static func scene(id: String) -> Dictionary:
 static func scene_ids() -> Array:
 	_ensure_loaded()
 	return _scenes.keys()
+
+
+## 对白文本：优先用行内显式 key（选项回复插入的行），否则 dlg.<scene>.<index>
+static func text_for(scene_id: String, index: int, line: Dictionary) -> String:
+	var zh := str(line.get("text", ""))
+	var key := str(line.get("key", ""))
+	if key == "":
+		key = "dlg.%s.%03d" % [scene_id, index]
+	return text_by_key(key, zh)
+
+
+static func text_by_key(key: String, zh: String) -> String:
+	var l := _loc()
+	if l == null:
+		return zh
+	if str(l.locale) == "zh_CN":
+		return zh
+	return str(l.t_or(key, zh))
+
+
+static func choice_text(scene_id: String, index: int, j: int, ch: Dictionary) -> String:
+	var zh := str(ch.get("text", "…"))
+	return text_by_key("dlg.%s.%03d.c%d" % [scene_id, index, j], zh)
+
+
+static func reply_key(scene_id: String, index: int, j: int) -> String:
+	return "dlg.%s.%03d.r%d" % [scene_id, index, j]

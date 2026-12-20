@@ -100,22 +100,29 @@ func stop() -> void:
 	_clear_enemies()
 
 
+func _tr(key: String, args: Dictionary = {}) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	if loc != null:
+		return str(loc.t(key, args))
+	return key
+
+
 func _enter_step(n: int) -> void:
 	_step = n
 	match n:
 		0:
-			_prompt("拖动左下角摇杆（或 WASD）移动一下")
+			_prompt(_tr("combat.tutorial.move"))
 		1:
 			_spawn_enemy(_front_point(2.5, 0.0))
-			_prompt("点击右下角【挥刀】攻击镜屑（攻击范围：身前扇形）")
+			_prompt(_tr("combat.tutorial.attack"))
 		2:
 			_spawn_enemy(_front_point(2.6, -1.3))
 			_spawn_enemy(_front_point(2.6, 1.3))
-			_prompt("镜屑发红光、头顶冒出「!」时，按【震刀】把它震开，再趁机反击")
+			_prompt(_tr("combat.tutorial.parry"))
 		3:
 			_spawn_enemy(_front_point(3.0, -1.8))
 			_spawn_enemy(_front_point(3.0, 1.8))
-			_prompt("干得漂亮！清掉剩下的镜屑！")
+			_prompt(_tr("combat.tutorial.clear"))
 		4:
 			_finish()
 
@@ -133,7 +140,7 @@ func _finish() -> void:
 		joystick.value = Vector2.ZERO
 	if hud != null:
 		hud.set_prompt("")
-		hud.toast("镜屑全部击退！", Color(0.7, 0.95, 1.0))
+		hud.toast(_tr("combat.tutorial.clear_done"), Color(0.7, 0.95, 1.0))
 	if player != null:
 		player.locked = true
 	tutorial_finished.emit()
@@ -345,7 +352,7 @@ func _check_step_progress() -> void:
 			elif _alive_count() == 0:
 				# 还没练过震刀：再放一只
 				_spawn_enemy(_front_point(2.4, 0.0))
-				_prompt("再用【震刀】弹开它的攻击！（敌人冒「!」时按下）")
+				_prompt(_tr("combat.tutorial.parry_hint"))
 		3:
 			if _alive_count() == 0:
 				_enter_step(4)
@@ -577,7 +584,7 @@ func _parry_success(e: Dictionary) -> void:
 		cam.add_shake(0.2, 11.0)
 	_sfx("hit_metal.ogg", -4.0, 1.05)
 	if hud != null:
-		hud.toast("震刀成功！", Color(1.0, 0.9, 0.45))
+		hud.toast(_tr("combat.toast.parry"), Color(1.0, 0.9, 0.45))
 	_parried_once = true
 	_damage_enemy(e, PARRY_COUNTER, e.dir)
 	# 若这一下把敌人打死了，_damage_enemy → _check_step_progress 会推进；否则手动检查一次

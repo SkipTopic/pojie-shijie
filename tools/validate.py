@@ -19,8 +19,8 @@ GODOT = os.environ.get("GODOT_BIN", r"D:/Godot/4.7.2-stable/Godot_v4.7.2-stable_
 SKIP_DIRS = {".godot", "tools", "addons", "build", "docs", "generated-images", ".workbuddy-ai", ".git"}
 
 ERR_PATTERNS = re.compile(r"SCRIPT ERROR|Parse Error|Failed to load script|Compile Error|Failed to load resource")
-# --check-only --script 独立模式下不注册 autoload，会误报这两个标识符；真实运行由冒烟/流程测试覆盖
-CHECK_ONLY_IGNORE = re.compile(r"Identifier not found: (AudioManager|GameState)\b")
+# --check-only --script 独立模式下不注册 autoload，会误报这几个标识符；真实运行由冒烟/流程测试覆盖
+CHECK_ONLY_IGNORE = re.compile(r"Identifier not found: (AudioManager|GameState|Loc|Settings)\b")
 SMOKE_ERR_PATTERNS = re.compile(r"SCRIPT ERROR|Parse Error|Failed to load script|Failed to load resource|ERROR:")
 
 
@@ -56,7 +56,8 @@ def step_scripts(errors: list[str]) -> None:
     for p in files:
         rel = p.relative_to(ROOT).as_posix()
         rc, out = run([GODOT, "--headless", "--path", str(ROOT), "--check-only", "--script", "res://" + rel], timeout=60)
-        raw = [ln.strip() for ln in out.splitlines() if ERR_PATTERNS.search(ln)]
+        # "Failed to compile depended scripts" 是 --check-only 独立模式的级联误报（根因脚本会在自己的检查里报出）
+        raw = [ln.strip() for ln in out.splitlines() if ERR_PATTERNS.search(ln) and "Failed to compile depended scripts" not in ln]
         autoload_artifact = [h for h in raw if CHECK_ONLY_IGNORE.search(h)]
         hits = [h for h in raw if not CHECK_ONLY_IGNORE.search(h)]
         if autoload_artifact:
@@ -146,6 +147,60 @@ def step_data(errors: list[str]) -> None:
     print(f"      -> 检查 {len(files)} 个 JSON，角色 {len(chars)} 个")
 
 
+def step_i18n(errors: list[str]) -> None:
+    """多语言校验：UI 三语 key 完整 + 对白每一行/选项在 en/ja 中都有译文。"""
+    print("[i18n] 多语言 key 完整性检查 ...")
+    i18n_dir = ROOT / "data" / "i18n"
+    tables: dict[str, dict] = {}
+    for loc in ("zh_CN", "en", "ja"):
+        names = [f"{loc}.json"] if loc == "zh_CN" else [f"{loc}.json", f"dialogue_{loc}.json"]
+        for name in names:
+            p = i18n_dir / name
+            if not p.exists():
+                errors.append(f"i18n: 缺少 {name}")
+                continue
+            obj = load_json(p, errors)
+            if isinstance(obj, dict):
+                tables[name] = obj
+    zh = tables.get("zh_CN.json", {})
+    for loc in ("en", "ja"):
+        tr = tables.get(f"{loc}.json", {})
+        for k in zh.keys():
+            if k not in tr:
+                errors.append(f"i18n: {loc}.json 缺少 key {k}")
+            elif str(tr[k]).strip() == "":
+                errors.append(f"i18n: {loc}.json 的 {k} 为空")
+        for k in tr.keys():
+            if k not in zh:
+                errors.append(f"i18n: {loc}.json 多出 key {k}")
+    # 对白 key：dlg.<scene>.<index>[.c0/.r0]
+    need: list[str] = []
+    for p in sorted((ROOT / "data" / "dialogues").glob("chapter[012].json")):
+        obj = load_json(p, errors)
+        if not isinstance(obj, dict):
+            continue
+        for sc in obj.get("scenes", []):
+            sid = sc.get("id", "")
+            for i, ln in enumerate(sc.get("lines", [])):
+                if not isinstance(ln, dict):
+                    continue
+                base = f"dlg.{sid}.{i:03d}"
+                if "choice" in ln:
+                    for j, ch in enumerate(ln.get("choice", [])):
+                        need.append(f"{base}.c{j}")
+                        need.append(f"{base}.r{j}")
+                else:
+                    need.append(base)
+    for loc in ("en", "ja"):
+        tr = tables.get(f"dialogue_{loc}.json", {})
+        missing = [k for k in need if k not in tr or str(tr[k]).strip() == ""]
+        for k in missing[:10]:
+            errors.append(f"i18n: dialogue_{loc}.json 缺少对白 key {k}")
+        if len(missing) > 10:
+            errors.append(f"i18n: dialogue_{loc}.json 共缺少 {len(missing)} 个对白 key")
+    print(f"      -> UI key {len(zh)} 个 ×3 语言；对白 key {len(need)} 条 ×2 译文")
+
+
 def dir_size(path: Path) -> int:
     if not path.exists():
         return 0
@@ -177,6 +232,7 @@ def main() -> int:
     if "--skip-smoke" not in args:
         step_smoke(errors)
     step_data(errors)
+    step_i18n(errors)
     step_size(errors)
     print("-" * 60)
     if errors:

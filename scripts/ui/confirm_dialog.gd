@@ -16,8 +16,8 @@ var _result := false
 
 
 func _ready() -> void:
-	layer = 36
-	_font = load(FONT_PATH)
+	layer = 42
+	_font = Loc.font()
 	visible = false
 	var root := Control.new()
 	root.name = "ConfirmRoot"
@@ -58,10 +58,10 @@ func _ready() -> void:
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(_label)
 
-	_btn_yes = _make_btn("再聊一次", Vector2(56, 186), Vector2(224, 60))
+	_btn_yes = _make_btn(Loc.t("ui.confirm.yes_repeat"), Vector2(56, 186), Vector2(224, 60))
 	_btn_yes.pressed.connect(_on_answer.bind(true))
 	panel.add_child(_btn_yes)
-	_btn_no = _make_btn("算了", Vector2(320, 186), Vector2(224, 60))
+	_btn_no = _make_btn(Loc.t("ui.confirm.no"), Vector2(320, 186), Vector2(224, 60))
 	_btn_no.pressed.connect(_on_answer.bind(false))
 	panel.add_child(_btn_no)
 
@@ -91,10 +91,10 @@ func _make_btn(text: String, pos: Vector2, sz: Vector2) -> Button:
 
 
 ## 弹出确认框并等待玩家选择：true=确定，false=取消
-func ask(text: String, yes_text := "再聊一次", no_text := "算了") -> bool:
+func ask(text: String, yes_text := "", no_text := "") -> bool:
 	_label.text = text
-	_btn_yes.text = yes_text
-	_btn_no.text = no_text
+	_btn_yes.text = yes_text if yes_text != "" else Loc.t("ui.confirm.yes_repeat")
+	_btn_no.text = no_text if no_text != "" else Loc.t("ui.confirm.no")
 	_result = false
 	_open = true
 	visible = true
