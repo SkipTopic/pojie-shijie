@@ -97,6 +97,12 @@
 
 ## 运行方式
 
+### 下载发布版（GitHub Releases）
+
+最新发布：[**v0.8 Release**](https://github.com/SkipTopic/pojie-shijie/releases/tag/v0.8)
+- Android：`pojie_shijie_v0.8.apk`（arm64-v8a，debug 签名）
+- Windows 64 位：`pojie_shijie_v0.8_windows_x64.zip`（解压运行 `pojie_shijie_v0.8.exe`）
+
 ### 直接安装 APK（Android）
 
 最新安装包：[`build/android/pojie_shijie_v0.8.apk`](build/android/pojie_shijie_v0.8.apk)（约 38 MB，debug 签名，个人试玩用；仅 arm64-v8a；自动横屏）；Windows 64 位版：[`build/windows/pojie_shijie_v0.8_windows_x64.zip`](build/windows/pojie_shijie_v0.8_windows_x64.zip)（解压后运行 `pojie_shijie_v0.8.exe`）。

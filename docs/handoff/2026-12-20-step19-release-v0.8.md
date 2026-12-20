@@ -41,6 +41,14 @@
 - 凌晨潜入父母为纯数值机制（噪音/警觉条），无实体巡逻/视野。
 - 读档回第 1 层会重置该层敌人；第二章「正式生活」后续剧情待作者补充。
 
+## 3.1 GitHub 发布（2026-12-20 14:15）
+
+- 推送：`origin master:main` → `4fafa77`（含 v0.8 APK 与 Windows 包）。
+- Release：**v0.8** https://github.com/SkipTopic/pojie-shijie/releases/tag/v0.8 （id 489758428）
+  - `pojie_shijie_v0.8.apk`（39,721,868 字节）
+  - `pojie_shijie_v0.8_windows_x64.zip`（47,653,418 字节）
+- 备注：按作者要求**移除日语**，仅保留简体中文 + English（`Loc.SUPPORTED = ["zh_CN", "en"]`；新增语言只需扩展 `Loc.SUPPORTED`/`LOCALE_NAMES` 并补 `data/i18n/<code>.json` / `dialogue_<code>.json` 与可选字体）。
+
 ## 4. 下一步
 
 等作者真机试玩 v0.8 反馈（语言切换/字体、面板手感、武器/队友战斗、潜入难度、第 1 层节奏），再按作者说明继续第二章与 200 层后续内容。

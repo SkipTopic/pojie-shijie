@@ -139,6 +139,8 @@ GODOT="/d/Godot/4.7.2-stable/Godot_v4.7.2-stable_win64_console.exe"
 
 # v0.8 更新（2026-12-20 · 系统扩展）
 
+> GitHub Release：https://github.com/SkipTopic/pojie-shijie/releases/tag/v0.8 （APK + Windows 64 位 zip）
+
 > 本包为 **v0.8**（`build/android/pojie_shijie_v0.8.apk`，versionCode 8，39,721,868 字节（约 37.9 MB），SHA-256 `22b8f30201a4e1e201a72108f58266051139dcaf1dd13c74b0b648b1e8f44c6f`）。安装方式与操作说明同 v0.7，新增内容如下。
 
 ## 新增内容
