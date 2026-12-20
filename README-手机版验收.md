@@ -139,11 +139,11 @@ GODOT="/d/Godot/4.7.2-stable/Godot_v4.7.2-stable_win64_console.exe"
 
 # v0.8 更新（2026-12-20 · 系统扩展）
 
-> 本包为 **v0.8**（`build/android/pojie_shijie_v0.8.apk`，versionCode 8，40,443,149 字节，SHA-256 `4bbcfff7a902534cce60376755db94bb943721ed8de8ee1c77923cbb2f83cf75`）。安装方式与操作说明同 v0.7，新增内容如下。
+> 本包为 **v0.8**（`build/android/pojie_shijie_v0.8.apk`，versionCode 8，39,721,868 字节（约 37.9 MB），SHA-256 `22b8f30201a4e1e201a72108f58266051139dcaf1dd13c74b0b648b1e8f44c6f`）。安装方式与操作说明同 v0.7，新增内容如下。
 
 ## 新增内容
 
-1. **多语言（简中默认 / English / 日本語）**：设置里切换语言，标题、对白、目标、HUD、面板、战斗提示即时切换；新增日文/拉丁像素字体；对白三语初译（可在 `data/i18n/*.json` 替换）。
+1. **多语言（简体中文默认 / English）**：设置里切换语言，标题、对白、目标、HUD、面板、战斗提示即时切换；新增拉丁像素字体；对白英文初译（可在 `data/i18n/*.json` 替换）。
 2. **右上角三个图标**：背包 / 状态 / 设置（序章只显示设置；对话/过场/战斗/面板打开时隐藏）。
    - 设置：BGM 音量、音效音量、语言、返回主菜单（确认框）；**没有存档按钮**。
    - 背包：道具 / 武器页签，左侧列表可拖动滚动，右侧详情，可使用/装备；**道具只在镜世界可用**（日常显示「只能在镜世界中使用」）。
@@ -165,15 +165,15 @@ GODOT="/d/Godot/4.7.2-stable/Godot_v4.7.2-stable_win64_console.exe"
 
 | 项 | 结果 |
 |---|---|
-| `python tools/validate.py` | **PASS**（47 脚本 / 19 JSON / 角色 22 / UI key 313×3 / 对白 key 254×2） |
+| `python tools/validate.py` | **PASS**（47 脚本 / 19 JSON / 角色 22 / UI key 313×2 / 对白 key 254×1） |
 | `--flow` 全流程自动回归 | **FLOW_OK stage=home elapsed=180.2s**（含晚自习→装镜子→潜入→第 1 层清场→回大厅→第二天清晨） |
 | 存档自测 `--stage=hall --save-test` | 写入/读回一致 |
-| 三语截图 | 标题/设置/背包/状态/对白/战斗/夜晚/潜入/城镇/第 1 层/商店/存档（`docs/reports/v8_*.png`） |
-| APK v0.8 | badging（0.8(8)、arm64-v8a）、xmltree（screenOrientation=11）、apksigner（v2+v3）、zipalign 通过 |
+| 双语截图 | 标题/设置/背包/状态/对白/战斗/夜晚/潜入/城镇/第 1 层/商店/存档（`docs/reports/v8_*.png`） |
+| APK v0.8 | badging（0.8(8)、arm64-v8a）、xmltree（screenOrientation=11）、apksigner（v2+v3）、zipalign 通过；Windows 版 `build/windows/pojie_shijie_v0.8_windows_x64.zip` 冒烟运行通过 |
 
 ## 已知限制
 
-- 3D 场景里的静态门牌/黑板/大屏文字仍为中文（UI/对白/目标/提示已三语）。
+- 3D 场景里的静态门牌/黑板/大屏文字仍为中文（UI/对白/目标/提示已双语）。
 - 周日城镇目前是 2D 地图面板（非 3D 可走街区），地点动作仅买咖啡/沿河散步。
 - 镜界 200 层只做了第 1 层；第 2 层楼梯提示尚未开放；敌人只有镜屑一种。
 - 潜入时父母是纯数值机制（噪音/警觉条），没有实体巡逻。

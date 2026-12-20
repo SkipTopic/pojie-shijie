@@ -148,11 +148,12 @@ def step_data(errors: list[str]) -> None:
 
 
 def step_i18n(errors: list[str]) -> None:
-    """多语言校验：UI 三语 key 完整 + 对白每一行/选项在 en/ja 中都有译文。"""
+    """多语言校验：UI key 完整 + 对白每一行/选项在各译文语言中都有译文（当前译文语言：en）。"""
     print("[i18n] 多语言 key 完整性检查 ...")
     i18n_dir = ROOT / "data" / "i18n"
     tables: dict[str, dict] = {}
-    for loc in ("zh_CN", "en", "ja"):
+    translated = ("en",)
+    for loc in ("zh_CN",) + translated:
         names = [f"{loc}.json"] if loc == "zh_CN" else [f"{loc}.json", f"dialogue_{loc}.json"]
         for name in names:
             p = i18n_dir / name
@@ -163,7 +164,7 @@ def step_i18n(errors: list[str]) -> None:
             if isinstance(obj, dict):
                 tables[name] = obj
     zh = tables.get("zh_CN.json", {})
-    for loc in ("en", "ja"):
+    for loc in translated:
         tr = tables.get(f"{loc}.json", {})
         for k in zh.keys():
             if k not in tr:
@@ -191,14 +192,14 @@ def step_i18n(errors: list[str]) -> None:
                         need.append(f"{base}.r{j}")
                 else:
                     need.append(base)
-    for loc in ("en", "ja"):
+    for loc in translated:
         tr = tables.get(f"dialogue_{loc}.json", {})
         missing = [k for k in need if k not in tr or str(tr[k]).strip() == ""]
         for k in missing[:10]:
             errors.append(f"i18n: dialogue_{loc}.json 缺少对白 key {k}")
         if len(missing) > 10:
             errors.append(f"i18n: dialogue_{loc}.json 共缺少 {len(missing)} 个对白 key")
-    print(f"      -> UI key {len(zh)} 个 ×3 语言；对白 key {len(need)} 条 ×2 译文")
+    print(f"      -> UI key {len(zh)} 个 ×{1 + len(translated)} 语言；对白 key {len(need)} 条 ×{len(translated)} 译文")
 
 
 def dir_size(path: Path) -> int:

@@ -1,5 +1,5 @@
 extends Node
-## 多语言（i18n）：简体中文 zh_CN（默认）/ English en / 日本語 ja
+## 多语言（i18n）：简体中文 zh_CN（默认）/ English en（结构通用：新增语言只需在 SUPPORTED/LOCALE_NAMES 加代码并补 data/i18n/<code>.json）
 ##  - 所有玩家可见文字都走 key（占位符）：Loc.t("ui.settings.title") / Loc.tf("obj.x", {"n": 1})
 ##  - 翻译文件：data/i18n/<locale>.json（扁平 key -> 文本）+ data/i18n/dialogue_<locale>.json（对白）
 ##  - 缺失时回退 zh_CN；仍缺失返回 ⟦key⟧（validate.py 会检查三语 key 完整性）
@@ -7,11 +7,10 @@ extends Node
 
 signal locale_changed(locale: String)
 
-const SUPPORTED := ["zh_CN", "en", "ja"]
-const LOCALE_NAMES := {"zh_CN": "简体中文", "en": "English", "ja": "日本語"}
+const SUPPORTED := ["zh_CN", "en"]
+const LOCALE_NAMES := {"zh_CN": "简体中文", "en": "English"}
 const I18N_DIR := "res://data/i18n/"
 const FONT_ZH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
-const FONT_JA := "res://assets/fonts/fusion-pixel-12px-ja.woff2"
 const FONT_EN := "res://assets/fonts/fusion-pixel-12px-latin.woff2"
 
 var locale := "zh_CN"
@@ -96,15 +95,13 @@ func locale_name(loc: String = "") -> String:
 	return str(LOCALE_NAMES.get(l, l))
 
 
-## 按语言返回字体（带缓存）：zh_CN -> zh_hans；ja -> ja 变体（缺失时回退 zh_hans）；en -> 拉丁（缺失回退 zh_hans）
+## 按语言返回字体（带缓存）：zh_CN -> zh_hans；en -> 拉丁像素字体（缺失回退 zh_hans）；新增语言可在 LOCALE_FONTS 里加映射
 func font(loc: String = "") -> Font:
 	var l := loc if loc != "" else locale
 	if _fonts.has(l):
 		return _fonts[l]
 	var path: String = FONT_ZH
-	if l == "ja" and ResourceLoader.exists(FONT_JA):
-		path = FONT_JA
-	elif l == "en" and ResourceLoader.exists(FONT_EN):
+	if l == "en" and ResourceLoader.exists(FONT_EN):
 		path = FONT_EN
 	var f: Font = null
 	if ResourceLoader.exists(path):

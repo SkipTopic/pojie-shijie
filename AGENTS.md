@@ -110,11 +110,11 @@
 
 
 ## 移动版 v0.8 约定（2026-12-20 · 系统扩展）
-- 作者 12-20 口述需求（规划稿 `docs/design/2026-12-20-系统规划.md`）：多语言（简中/英/日，UI+对白全部三语）；右上角三图标（设置/背包/状态）；设置无存档（只在存档点存）；背包仅镜世界可用；状态含数值与好感；武器（铁管/短刀/砍刀/斧/长剑/手枪）+ 自动锁定 + 2 队友；第一章后新流程（博士让回家→晚自习→回家装镜界装置→睡觉→凌晨潜入：噪音条+警觉条随机 2–5 格、第一晚无惩罚、之后强制睡觉）；镜中大厅商店/镜币/返地灵；镜界 200 层先做第 1 层；2009 全年日历（3/1 特殊开学日；周一至周六上课、周日自由活动）；城镇地图（参考三明市三元区）。
-- 作者确认项：UI+对白全部三语；3/1 特殊开学日；警觉条随机 2–5 格；按规划连续开发；其余按规划稿默认值。
+- 作者 12-20 口述需求（规划稿 `docs/design/2026-12-20-系统规划.md`）：多语言（简中/English，UI+对白全部双语）；右上角三图标（设置/背包/状态）；设置无存档（只在存档点存）；背包仅镜世界可用；状态含数值与好感；武器（铁管/短刀/砍刀/斧/长剑/手枪）+ 自动锁定 + 2 队友；第一章后新流程（博士让回家→晚自习→回家装镜界装置→睡觉→凌晨潜入：噪音条+警觉条随机 2–5 格、第一晚无惩罚、之后强制睡觉）；镜中大厅商店/镜币/返地灵；镜界 200 层先做第 1 层；2009 全年日历（3/1 特殊开学日；周一至周六上课、周日自由活动）；城镇地图（参考三明市三元区）。
+- 作者确认项：UI+对白全部双语；3/1 特殊开学日；警觉条随机 2–5 格；按规划连续开发；其余按规划稿默认值。
 - 新 autoload：`Loc`（i18n）、`Settings`、`TimeSystem`、`SaveSystem`（顺序：GameState, AudioManager, Loc, Settings, TimeSystem, SaveSystem）。
-- 翻译：`data/i18n/{zh_CN,en,ja}.json`（UI key）+ `dialogue_{en,ja}.json`（对白 key `dlg.<scene>.<index>[.c0/.r0]`，`tools/build_i18n_dialogue.py` 生成）；新增文案必须三语同步，`validate.py` 的 `[i18n]` 会检查。
-- 字体：`Loc.font()` 按语言返回 `fusion-pixel-12px-{zh_hans,ja,latin}.woff2`；UI 一律用 `Loc.font()`，不要硬编码 FONT_PATH。
+- 翻译：`data/i18n/{zh_CN,en}.json`（UI key）+ `dialogue_en.json`（对白 key `dlg.<scene>.<index>[.c0/.r0]`，`tools/build_i18n_dialogue.py` 生成）；新增文案必须中英同步，`validate.py` 的 `[i18n]` 会检查。
+- 字体：`Loc.font()` 按语言返回 `fusion-pixel-12px-{zh_hans,latin}.woff2`；UI 一律用 `Loc.font()`，不要硬编码 FONT_PATH。
 - 面板：`TopMenu` + `SettingsPanel/BackpackPanel/StatusPanel/SavePanel/ShopPanel/TownMapPanel`（layer 38；`ConfirmDialog` layer 42 在面板之上）；面板打开时 `_lock_player()` 并隐藏图标。
 - 战斗：`ActionCombat.start_battle(ids)` / `start_tutorial()`；武器读 `data/weapons.json`；队友 `TeammateAI`；HUD 左侧队伍血条、顶部目标血条；战斗中隐藏左上目标栏与时间栏。
 - 存档：只在存档点（镜中大厅 `SAVE_POS` 终端、家里 `DESK_POS` 书桌）；`SaveSystem` 3 槽位；标题「继续游戏」。

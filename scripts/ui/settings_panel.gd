@@ -1,6 +1,6 @@
 class_name SettingsPanel
 extends CanvasLayer
-## 设置面板：BGM / 音效音量、语言（简中 / English / 日本語）、返回主菜单、关闭
+## 设置面板：BGM / 音效音量、语言（简体中文 / English）、返回主菜单、关闭
 ## 注意：没有存档按钮（存档只在存档点进行）
 
 signal closed
@@ -93,9 +93,9 @@ func _rebuild() -> void:
 
 	# 语言
 	UiKit.make_label(panel, Loc.t("ui.settings.language"), Vector2(48, 244), 26, UiKit.C_TEXT, 220)
-	var locs := ["zh_CN", "en", "ja"]
+	var locs: Array = Loc.SUPPORTED
 	for i in locs.size():
-		var loc: String = locs[i]
+		var loc: String = str(locs[i])
 		var active := Settings.locale == loc
 		var b := UiKit.make_button(panel, Loc.locale_name(loc), Vector2(48 + i * 232, 288), Vector2(216, 56), 24, active)
 		b.pressed.connect(func() -> void:
