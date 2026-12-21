@@ -46,7 +46,7 @@ var dialogue: DialogueUI = null
 var joystick: TouchJoystick = null
 var interact_btn: Button = null
 var ui_world: CanvasLayer = null
-var title_layer: CanvasLayer = null
+var title_menu: TitleMenu = null
 var end_layer: CanvasLayer = null
 var confirm: ConfirmDialog = null
 var action_hud: ActionHUD = null
@@ -89,6 +89,8 @@ var _debug_tab := ""
 var _debug_weapon := ""
 var _debug_battle_test := false
 var _debug_save_test := false
+var _debug_title_debug := false
+var _debug_title_panel := ""
 var stealth_hud: StealthHUD = null
 var stealth: StealthGame = null
 var town_map: TownMapPanel = null
@@ -146,6 +148,10 @@ func _ready() -> void:
 			_debug_battle_test = true
 		elif a == "--save-test":
 			_debug_save_test = true
+		elif a == "--title-debug":
+			_debug_title_debug = true
+		elif a.begins_with("--title-panel="):
+			_debug_title_panel = a.substr(14)
 
 	if _debug_weapon != "":
 		GameState.add_weapon(_debug_weapon)
@@ -348,56 +354,49 @@ func _make_button(parent: Control, text: String, pos: Vector2, sz: Vector2, fsiz
 
 # ---------------------------------------------------------------- 标题 / 章节选择 / 结束画面
 
+## 主菜单（TitleMenu）：3D 漂浮镜子背景 + 开始新游戏/读取/离开 + 左上 debug（章节入口）+ 右上设置
 func _build_title_screen() -> void:
-	if title_layer != null:
+	if title_menu != null:
 		return
-	title_layer = CanvasLayer.new()
-	title_layer.layer = 40
-	add_child(title_layer)
-	var root := Control.new()
-	root.position = Vector2.ZERO
-	root.size = Vector2(1280, 720)
-	root.mouse_filter = Control.MOUSE_FILTER_STOP
-	title_layer.add_child(root)
-	var bg := ColorRect.new()
-	bg.color = Color(0.035, 0.045, 0.085)
-	bg.position = Vector2.ZERO
-	bg.size = Vector2(1280, 720)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(bg)
-	for i in 9:
-		var shard := ColorRect.new()
-		shard.color = Color(0.45, 0.72, 0.9, 0.06 + 0.025 * (i % 3))
-		shard.size = Vector2(180.0 + (i % 4) * 70.0, 10.0 + (i % 2) * 8.0)
-		shard.position = Vector2(90.0 + (i * 167) % 1020, 70.0 + (i * 113) % 580)
-		shard.rotation = deg_to_rad(-28.0 + i * 9.0)
-		shard.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		root.add_child(shard)
-	_make_label(root, Loc.t("ui.title.game"), Vector2(0, 78), 92, Color(0.95, 0.97, 1.0))
-	_make_label(root, Loc.t("ui.title.subtitle"), Vector2(0, 194), 24, Color(0.7, 0.82, 1.0))
-	_make_label(root, Loc.t("ui.title.choose"), Vector2(0, 240), 24, Color(1.0, 0.92, 0.62))
-	# 一条主线上的 4 个入口
-	var chapters := [
-		[Loc.t("ui.title.ch0"), 0],
-		[Loc.t("ui.title.ch1"), 1],
-		[Loc.t("ui.title.ch2"), 2],
-		[Loc.t("ui.title.ch3"), 3],
-	]
-	for i in chapters.size():
-		var btn := _make_button(root, str(chapters[i][0]), Vector2(250, 284 + i * 66), Vector2(780, 56), 24)
-		btn.pressed.connect(_on_chapter_selected.bind(int(chapters[i][1])))
-	# 继续游戏（读取最近的存档；没有存档时禁用）
-	var has_save := SaveSystem.latest_slot() > 0
-	var cont := _make_button(root, Loc.t("ui.title.continue") if has_save else Loc.t("ui.title.no_save_hint"), Vector2(390, 566), Vector2(500, 52), 24)
-	cont.disabled = not has_save
-	cont.pressed.connect(_on_continue_pressed)
-	_make_label(root, Loc.t("ui.title.footer"), Vector2(0, 676), 18, Color(0.55, 0.6, 0.7))
+	title_menu = TitleMenu.new()
+	title_menu.name = "TitleMenu"
+	add_child(title_menu)
+	title_menu.new_game_requested.connect(_on_start_pressed)
+	title_menu.load_requested.connect(_on_title_load_pressed)
+	title_menu.chapter_requested.connect(_on_chapter_selected)
+	title_menu.settings_requested.connect(_on_title_settings_pressed)
+	title_menu.quit_requested.connect(_on_quit_pressed)
 
 
 func _free_title_screen() -> void:
-	if title_layer != null:
-		title_layer.queue_free()
-		title_layer = null
+	if title_menu != null:
+		title_menu.queue_free()
+		title_menu = null
+
+
+## 主菜单：读取（打开存档面板的读档页）
+func _on_title_load_pressed() -> void:
+	if busy or current_stage != STAGE_TITLE or _active_panel != "":
+		return
+	_active_panel = "load"
+	top_menu.set_panel_open(true)
+	save_panel.open("load")
+
+
+## 主菜单：设置（无存档；返回主菜单按钮隐藏）
+func _on_title_settings_pressed() -> void:
+	if busy or current_stage != STAGE_TITLE or _active_panel != "":
+		return
+	_active_panel = "settings"
+	top_menu.set_panel_open(true)
+	settings_panel.open(true)
+
+
+## 主菜单：离开（退出游戏）
+func _on_quit_pressed() -> void:
+	if busy or current_stage != STAGE_TITLE:
+		return
+	get_tree().quit()
 
 
 ## 章节选择（一条主线上的 4 个入口）：
@@ -481,6 +480,13 @@ func show_title() -> void:
 	_clear_world()
 	_free_end_screen()
 	_build_title_screen()
+	if _debug_title_debug and title_menu != null:
+		title_menu._debug_open = true
+		title_menu._build_ui()
+	if _debug_title_panel == "settings":
+		_on_title_settings_pressed()
+	elif _debug_title_panel == "load":
+		_on_title_load_pressed()
 	joystick.visible = false
 	joystick.enabled = false
 	interact_btn.visible = false
@@ -543,6 +549,8 @@ func _on_panel_closed() -> void:
 		return
 	_active_panel = ""
 	top_menu.set_panel_open(false)
+	if current_stage == STAGE_TITLE:
+		return
 	if not busy:
 		if player != null:
 			player.locked = false
@@ -550,6 +558,9 @@ func _on_panel_closed() -> void:
 
 
 func _on_return_to_title_requested() -> void:
+	if current_stage == STAGE_TITLE:
+		settings_panel.close()
+		return
 	var yes: bool = await confirm.ask(Loc.t("ui.settings.confirm_title"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
 	if yes:
 		settings_panel.close()
@@ -600,9 +611,6 @@ func _on_locale_changed(_loc: String) -> void:
 		interact_btn.text = Loc.t("ui.hud.talk")
 	GameState.refresh_locale()
 	_update_time_hud()
-	if current_stage == STAGE_TITLE and title_layer != null:
-		_free_title_screen()
-		_build_title_screen()
 	if current_stage == STAGE_END and end_layer != null:
 		_show_end_screen(_end_mode)
 
@@ -1498,7 +1506,10 @@ func _open_shop_panel() -> void:
 
 func _on_save_panel_closed() -> void:
 	top_menu.set_panel_open(false)
-	_unlock_player()
+	if _active_panel == "load":
+		_active_panel = ""
+	if current_stage != STAGE_TITLE:
+		_unlock_player()
 
 
 func _on_shop_panel_closed() -> void:
@@ -1870,7 +1881,11 @@ func _input(event: InputEvent) -> void:
 				return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if current_stage == STAGE_TITLE:
-			if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E, KEY_1, KEY_KP_1]:
+			if _active_panel != "":
+				return
+			if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
+				_on_start_pressed()
+			elif event.keycode in [KEY_1, KEY_KP_1]:
 				_on_chapter_selected(0)
 			elif event.keycode in [KEY_2, KEY_KP_2]:
 				_on_chapter_selected(1)

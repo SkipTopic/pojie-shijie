@@ -28,7 +28,7 @@
   "ui.title.ch1": "Day One · Linjiang No.2 High  |  Home → Classroom",
   "ui.title.ch2": "Ch.1 · The Mirror Gate  |  The Mirror World After School",
   "ui.title.ch3": "Ch.2 · Daily Life  |  To Be Continued",
-  "ui.title.footer": "Mobile v0.8 | 2026-12-20 | 720P Landscape",
+  "ui.title.footer": "Mobile v0.9 | 2026-12-21 | 720P Landscape",
   "ui.end.ch1_title": "CHAPTER 1 · END",
   "ui.end.ch1_line1": "Lin Zhou has become the captain of the Mirror Institute.",
   "ui.end.ch1_line2": "A student by day, a captain after school — a double life begins now.",
@@ -311,5 +311,10 @@
   "title.late_night": "2:47 AM",
   "title.late_night_sub": "Day One · Late Night",
   "title.next_morning": "Day Two · Morning",
-  "title.next_morning_sub": "A New Beginning"
+  "title.next_morning_sub": "A New Beginning",
+  "ui.title.new_game": "New Game",
+  "ui.title.load": "Load",
+  "ui.title.quit": "Quit",
+  "ui.title.debug": "debug",
+  "ui.title.debug_hint": "Debug: jump straight to a chapter"
 }

@@ -8,6 +8,7 @@ signal return_to_title_requested
 
 var _root: Control = null
 var _open := false
+var _from_title := false
 
 
 func _ready() -> void:
@@ -21,7 +22,8 @@ func is_open() -> bool:
 	return _open
 
 
-func open() -> void:
+func open(from_title := false) -> void:
+	_from_title = from_title
 	_open = true
 	visible = true
 	_rebuild()
@@ -111,15 +113,21 @@ func _rebuild() -> void:
 	UiKit.make_label(panel, state_text, Vector2(48, 372), 22, UiKit.C_DIM, 684)
 	UiKit.make_label(panel, Loc.t("ui.settings.autosave"), Vector2(48, 404), 18, Color(0.52, 0.58, 0.7), 684)
 
-	# 返回主菜单 / 关闭
-	var back_btn := UiKit.make_button(panel, Loc.t("ui.settings.back_to_title"), Vector2(150, 474), Vector2(280, 60), 24)
-	back_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx("ui_click.ogg", -9.0)
-		return_to_title_requested.emit())
-	var close_btn := UiKit.make_button(panel, Loc.t("ui.common.close"), Vector2(470, 474), Vector2(160, 60), 24)
-	close_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx("ui_click.ogg", -9.0)
-		close())
+	# 返回主菜单 / 关闭（主菜单打开时没有「返回主菜单」）
+	if _from_title:
+		var close_only := UiKit.make_button(panel, Loc.t("ui.common.close"), Vector2(300, 474), Vector2(180, 60), 24)
+		close_only.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui_click.ogg", -9.0)
+			close())
+	else:
+		var back_btn := UiKit.make_button(panel, Loc.t("ui.settings.back_to_title"), Vector2(150, 474), Vector2(280, 60), 24)
+		back_btn.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui_click.ogg", -9.0)
+			return_to_title_requested.emit())
+		var close_btn := UiKit.make_button(panel, Loc.t("ui.common.close"), Vector2(470, 474), Vector2(160, 60), 24)
+		close_btn.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui_click.ogg", -9.0)
+			close())
 
 
 func _input(event: InputEvent) -> void:
