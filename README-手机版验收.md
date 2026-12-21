@@ -2,7 +2,9 @@
 
 > 交付日期：2026-12-21 晚　｜　目标机型：红米 K90 至尊版（全面屏 · 横屏 · 720P · 16:9 居中 + 左右黑边）
 >
-> **v1.1（当前版本）**：`build/android/pojie_shijie_v1.1.apk`（**42,156,458 字节 / 约 40.2 MB**；包名 `com.pojieshijie.mobile`，版本 `1.1`（versionCode 11）；arm64-v8a；SHA-256 `7e99d19eaafcd44fde85e863c37f18ad33ed164a49a12bee031bee6d9493c334`；v2+v3 debug 签名；zipalign 通过）。
+> **v1.1（当前版本 · 测试版）**：`build/android/pojie_shijie_v1.1.apk`（**42,156,458 字节 / 约 40.2 MB**；包名 `com.pojieshijie.mobile`，版本 `1.1`（versionCode 11）；arm64-v8a；SHA-256 `7e99d19eaafcd44fde85e863c37f18ad33ed164a49a12bee031bee6d9493c334`；v2+v3 debug 签名；zipalign 通过）。
+> **Windows 64 位测试版**：`build/windows/pojie_shijie_v1.1_windows_x64.zip`（**48,469,859 字节**；解压后单文件 `pojie_shijie_v1.1.exe` 124,385,944 字节，内嵌 pck，SHA-256 `b24bd3466bcaf3880149990e34593ab3ef8c8398f552b17a661e6626861a31d0`；zip SHA-256 `883727246b930846cbba6c4bfc660551d499a54c3620540b3807620d92527375`；`--headless --quit-after 60` 冒烟退出码 0）。
+> **GitHub 测试版 Release**：https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.1-beta （tag `v1.1-beta`，Pre-release，附件：`pojie_shijie_v1.1.apk` + `pojie_shijie_v1.1_windows_x64.zip`；来自预览分支 `v1.0-preview` 提交 `e39358d`，`main` 仍为 v0.8 备用）。
 >
 > **v1.1 相对 v1.0 的变化（按作者 12-21 晚真机反馈）**：
 > ① **第一章剧情修复**：第一天放学 / 值日后不再进入学校自由探索；值日完从教室前/后门出去 → **强制传送到社团部门走廊** → 旁白「听见活动室里的说话声」→ 好奇走到**魔术部门口** → 偷听争吵（门没锁）→ 门板推开、门缝透出暖光 → 推门进社团教室 → 走近镜子被吸进镜中世界（后续教学/学姐/大厅/队长不变）。
