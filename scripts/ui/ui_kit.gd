@@ -79,6 +79,24 @@ static func make_label(parent: Control, text: String, pos: Vector2, fsize: int, 
 	return l
 
 
+## 自动换行的多行标签（先开 autowrap 再设文本与宽度，避免单行最小宽度把 size 撑大导致不换行/溢出）
+static func make_wrap_label(parent: Control, text: String, pos: Vector2, fsize: int, color: Color = C_TEXT, width := 300.0, height := 80.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := Label.new()
+	l.add_theme_font_override("font", Loc.font())
+	l.add_theme_font_size_override("font_size", fsize)
+	l.add_theme_color_override("font_color", color)
+	l.horizontal_alignment = align
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.position = pos
+	l.custom_minimum_size = Vector2(width, height)
+	parent.add_child(l)
+	l.text = text
+	l.size = Vector2(width, height)
+	return l
+
+
 static func make_panel(parent: Control, pos: Vector2, sz: Vector2, bg: Color = C_BG, border: Color = C_BORDER) -> Panel:
 	var p := Panel.new()
 	p.position = pos
@@ -147,3 +165,115 @@ const ICON_PERSON := [
 	"..##....##..",
 	"..##....##..",
 ]
+
+# ---- 道具 / 武器像素图标（14×14，'#' 着色）----
+const ICON_ITEM_BANDAGE := [
+	"......##......",
+	"......##......",
+	"......##......",
+	"......##......",
+	"..##########..",
+	"..##########..",
+	"..##########..",
+	"..##########..",
+	"..##########..",
+	"......##......",
+	"......##......",
+	"......##......",
+	"......##......",
+	"..............",
+]
+const ICON_ITEM_ORB := [
+	"....######....",
+	"..##......##..",
+	"..#........#..",
+	".#..........#.",
+	".#..........#.",
+	"#............#",
+	"#............#",
+	"#............#",
+	"#............#",
+	".#..........#.",
+	".#..........#.",
+	"..#........#..",
+	"..##......##..",
+	"....######....",
+]
+const ICON_ITEM_SHARD := [
+	"......##......",
+	".....####.....",
+	"....##..##....",
+	"....##..##....",
+	"...##....##...",
+	"...##....##...",
+	"..##......##..",
+	"..##......##..",
+	".##........##.",
+	".##........##.",
+	"###........###",
+	".############.",
+	"..##########..",
+	"....######....",
+]
+const ICON_ITEM_COFFEE := [
+	"..............",
+	"..##......##..",
+	"...##....##...",
+	"....#....#....",
+	"..............",
+	".############.",
+	".#..........#.",
+	".#..........#.",
+	".#..........#.",
+	"..#........#..",
+	"..#........#..",
+	"...########...",
+	"..##########..",
+	"..............",
+]
+const ICON_WEAPON_BLADE := [
+	"............##",
+	"...........###",
+	"..........###.",
+	".........###..",
+	"........###...",
+	".......###....",
+	"......###.....",
+	".....###......",
+	"....###.......",
+	"...###........",
+	"..###.........",
+	".####.........",
+	".###..........",
+	"..............",
+]
+const ICON_WEAPON_PISTOL := [
+	"..............",
+	"..............",
+	".##########...",
+	".###########..",
+	".#########....",
+	".###..........",
+	".###..........",
+	".###..........",
+	"..##..........",
+	"..##..........",
+	"..##..........",
+	"..............",
+	"..............",
+	"..............",
+]
+const ICON_ITEM_MAP := {
+	"bandage": ICON_ITEM_BANDAGE,
+	"orb": ICON_ITEM_ORB,
+	"shard": ICON_ITEM_SHARD,
+	"coffee": ICON_ITEM_COFFEE,
+	"blade": ICON_WEAPON_BLADE,
+	"pistol": ICON_WEAPON_PISTOL,
+}
+
+
+## 道具 / 武器图标贴图（按 items.json 的 icon 字段或武器 type）
+static func item_icon_texture(icon_id: String, color: Color = Color(0.82, 0.9, 1.0)) -> ImageTexture:
+	var pat: Array = ICON_ITEM_MAP.get(icon_id, ICON_ITEM_SHARD)
+	return make_pixel_icon(pat, color)

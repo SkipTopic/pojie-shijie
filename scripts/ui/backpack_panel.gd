@@ -1,14 +1,18 @@
 class_name BackpackPanel
 extends CanvasLayer
-## 背包面板（简约列表风，参考 P1/P2）：左侧可拖动滚动清单 + 右侧详情 + 使用/装备
+## 背包面板（按手绘「背包」示意图重排）：
+## 左侧可拖动滚动清单（物品名字 × 数量）+ 右侧图标框 / 物品介绍 / 使用按钮 + 右上「返回」
 ## 规则：usable_in = mirror_only 的道具只能在镜世界使用（日常禁用并提示）
+## 武器列表已移到独立的「武器」面板（状态面板 → 武器）
 
 signal closed
 signal return_hub_requested
 
+const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
+const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
+
 var _root: Control = null
 var _open := false
-var _tab := "items"       # items / weapons
 var _selected := ""
 var _msg := ""
 var _msg_ok := true
@@ -70,13 +74,9 @@ func _item_list() -> Array:
 
 
 func _pick_default() -> void:
-	if _tab == "items":
-		var ids := _item_list()
-		if not ids.has(_selected):
-			_selected = str(ids[0]) if not ids.is_empty() else ""
-	else:
-		if not GameState.weapons.has(_selected):
-			_selected = str(GameState.weapons[0]) if not GameState.weapons.is_empty() else ""
+	var ids := _item_list()
+	if not ids.has(_selected):
+		_selected = str(ids[0]) if not ids.is_empty() else ""
 
 
 func _rebuild() -> void:
@@ -90,133 +90,112 @@ func _rebuild() -> void:
 	add_child(_root)
 
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.58)
+	dim.color = Color(0.01, 0.015, 0.035, 0.82)
 	dim.position = Vector2.ZERO
 	dim.size = Vector2(1280, 720)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dim)
 
-	var panel := UiKit.make_panel(_root, Vector2(130, 60), Vector2(1020, 600))
-
-	UiKit.make_label(panel, Loc.t("ui.backpack.title"), Vector2(40, 20), 38, Color(1, 1, 1), 300)
-	UiKit.make_label(panel, Loc.tf("ui.backpack.currency", {"n": GameState.currency}), Vector2(700, 30), 24, UiKit.C_GOLD, 280, HORIZONTAL_ALIGNMENT_RIGHT)
-
-	# 页签
-	var tab_items := UiKit.make_button(panel, Loc.t("ui.backpack.tab_items"), Vector2(40, 84), Vector2(150, 46), 22, _tab == "items")
-	tab_items.pressed.connect(func() -> void:
-		_tab = "items"
-		_msg = ""
-		_pick_default()
-		_rebuild())
-	var tab_weapons := UiKit.make_button(panel, Loc.t("ui.backpack.tab_weapons"), Vector2(202, 84), Vector2(150, 46), 22, _tab == "weapons")
-	tab_weapons.pressed.connect(func() -> void:
-		_tab = "weapons"
-		_msg = ""
-		_pick_default()
-		_rebuild())
-
-	# 左侧清单（ScrollContainer：可拖动滚动 / 滚轮）
+	# 左侧清单（可拖动滚动 / 滚轮）
+	var list_panel := UiKit.make_panel(_root, Vector2(36, 40), Vector2(660, 632), C_BOX, C_BOX_BORDER)
 	var scroll := ScrollContainer.new()
 	scroll.name = "ListScroll"
-	scroll.position = Vector2(40, 148)
-	scroll.size = Vector2(430, 360)
+	scroll.position = Vector2(14, 14)
+	scroll.size = Vector2(632, 604)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.scroll_deadzone = 10
-	var sb := UiKit.panel_style(Color(0.06, 0.08, 0.14, 0.9), Color(0.35, 0.45, 0.66, 0.8), 8, 2)
-	scroll.add_theme_stylebox_override("panel", sb)
-	panel.add_child(scroll)
+	scroll.add_theme_stylebox_override("panel", UiKit.panel_style(Color(0.04, 0.055, 0.10, 0.6), Color(0.28, 0.36, 0.54, 0.7), 10, 2))
+	list_panel.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.name = "List"
-	list.custom_minimum_size = Vector2(396, 0)
-	list.add_theme_constant_override("separation", 6)
+	list.custom_minimum_size = Vector2(596, 0)
+	list.add_theme_constant_override("separation", 10)
 	scroll.add_child(list)
 
-	var ids: Array = _item_list() if _tab == "items" else GameState.weapons
+	var ids := _item_list()
 	if ids.is_empty():
-		UiKit.make_label(list, Loc.t("ui.backpack.empty" if _tab == "items" else "ui.backpack.empty_weapons"), Vector2(16, 16), 22, UiKit.C_DIM, 360, HORIZONTAL_ALIGNMENT_CENTER)
+		UiKit.make_label(list, Loc.t("ui.backpack.empty"), Vector2(16, 16), 24, UiKit.C_DIM, 560, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		if _selected == "":
 			_selected = str(ids[0])
 		for id_v in ids:
 			var id := str(id_v)
-			var label := ""
-			if _tab == "items":
-				label = "%s  ×%d" % [Loc.t("item." + id + ".name"), GameState.item_count(id)]
-			else:
-				label = Loc.t("weapon." + id + ".name")
-				if GameState.equipped_weapon == id:
-					label += "  · " + Loc.t("ui.common.equipped")
-			var b := UiKit.make_button(list, label, Vector2.ZERO, Vector2(392, 52), 22, id == _selected)
+			var label := "%s　× %d" % [Loc.t("item." + id + ".name"), GameState.item_count(id)]
+			var b := UiKit.make_button(list, label, Vector2.ZERO, Vector2(596, 60), 24, id == _selected)
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.pressed.connect(func() -> void:
 				_selected = id
 				_msg = ""
 				AudioManager.play_sfx("ui_click.ogg", -12.0)
 				_rebuild())
+	# 细滚动条样式（贴近草图的竖条）
+	var vs := scroll.get_v_scroll_bar()
+	vs.custom_minimum_size = Vector2(14, 0)
+	var sb_bg := StyleBoxFlat.new()
+	sb_bg.bg_color = Color(0.1, 0.13, 0.2, 0.9)
+	sb_bg.set_corner_radius_all(7)
+	var sb_grab := StyleBoxFlat.new()
+	sb_grab.bg_color = Color(0.55, 0.68, 0.92, 0.9)
+	sb_grab.set_corner_radius_all(7)
+	vs.add_theme_stylebox_override("scroll", sb_bg)
+	vs.add_theme_stylebox_override("grabber", sb_grab)
+	vs.add_theme_stylebox_override("grabber_highlight", sb_grab)
+	vs.add_theme_stylebox_override("grabber_pressed", sb_grab)
 
-	# 右侧详情
-	var detail := UiKit.make_panel(panel, Vector2(494, 148), Vector2(486, 360), Color(0.055, 0.075, 0.13, 0.92), Color(0.35, 0.45, 0.66, 0.8))
+	# 右上：图标框
+	var icon_box := UiKit.make_panel(_root, Vector2(748, 44), Vector2(300, 280), C_BOX, C_BOX_BORDER)
+	# 右下：物品介绍
+	var desc_box := UiKit.make_panel(_root, Vector2(700, 340), Vector2(496, 332), C_BOX, C_BOX_BORDER)
+
 	if _selected == "":
-		UiKit.make_label(detail, Loc.t("ui.backpack.empty" if _tab == "items" else "ui.backpack.empty_weapons"), Vector2(0, 150), 24, UiKit.C_DIM, 486, HORIZONTAL_ALIGNMENT_CENTER)
-	elif _tab == "items":
-		_build_item_detail(detail, _selected)
+		UiKit.make_label(desc_box, Loc.t("ui.backpack.empty"), Vector2(0, 130), 26, UiKit.C_DIM, 496, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
-		_build_weapon_detail(detail, _selected)
+		_build_item_detail(icon_box, desc_box, _selected)
 
-	# 底部提示 / 关闭
-	if _msg != "":
-		UiKit.make_label(panel, _msg, Vector2(40, 528), 22, Color(0.55, 0.95, 0.65) if _msg_ok else Color(1.0, 0.55, 0.45), 720)
-	var close_btn := UiKit.make_button(panel, Loc.t("ui.common.close"), Vector2(838, 524), Vector2(150, 52), 24)
+	# 右上「返回」
+	var close_btn := UiKit.make_button(_root, Loc.t("ui.common.back"), Vector2(1090, 36), Vector2(140, 58), 26)
 	close_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
 		close())
 
 
-func _build_item_detail(parent: Control, id: String) -> void:
+func _build_item_detail(icon_box: Control, parent: Control, id: String) -> void:
 	var d := GameState.item_def(id)
-	UiKit.make_label(parent, Loc.t("item." + id + ".name"), Vector2(26, 22), 32, Color(1, 1, 1), 430)
+	# 图标（像素图标放大）+ 持有数量
+	var icon_id := str(d.get("icon", "shard"))
+	var tex := UiKit.item_icon_texture(icon_id, Color(0.82, 0.9, 1.0))
+	var tr := TextureRect.new()
+	tr.name = "ItemIcon"
+	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.position = Vector2(70, 36)
+	tr.size = Vector2(160, 160)
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon_box.add_child(tr)
+	UiKit.make_label(icon_box, Loc.tf("ui.backpack.currency", {"n": GameState.currency}), Vector2(0, 226), 20, UiKit.C_GOLD, 300, HORIZONTAL_ALIGNMENT_CENTER)
+
+	UiKit.make_label(parent, Loc.t("item." + id + ".name"), Vector2(26, 16), 30, Color(1, 1, 1), 444)
 	var cat := str(d.get("category", "consumable"))
-	UiKit.make_label(parent, Loc.t("ui.backpack.cat." + cat), Vector2(26, 66), 20, UiKit.C_DIM, 430)
-	var desc := UiKit.make_label(parent, Loc.t("item." + id + ".desc"), Vector2(26, 104), 22, UiKit.C_TEXT, 430, HORIZONTAL_ALIGNMENT_LEFT, 100)
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UiKit.make_label(parent, Loc.t("ui.backpack.cat." + cat), Vector2(26, 56), 20, UiKit.C_DIM, 444)
+	UiKit.make_wrap_label(parent, Loc.t("item." + id + ".desc"), Vector2(26, 88), 22, UiKit.C_TEXT, 444, 96)
 	var effect_key := "item." + id + ".effect"
 	if Loc.has_key(effect_key):
-		UiKit.make_label(parent, Loc.t(effect_key), Vector2(26, 216), 20, UiKit.C_GOLD, 430)
-	UiKit.make_label(parent, Loc.tf("ui.backpack.count", {"n": GameState.item_count(id)}), Vector2(26, 250), 20, UiKit.C_DIM, 430)
+		UiKit.make_label(parent, Loc.t(effect_key), Vector2(26, 190), 20, UiKit.C_GOLD, 444)
+	UiKit.make_label(parent, Loc.tf("ui.backpack.count", {"n": GameState.item_count(id)}), Vector2(26, 216), 20, UiKit.C_DIM, 444)
+	if _msg != "":
+		UiKit.make_label(parent, _msg, Vector2(26, 244), 19, Color(0.55, 0.95, 0.65) if _msg_ok else Color(1.0, 0.55, 0.45), 444)
 
 	var usable_in := str(d.get("usable_in", "never"))
 	if usable_in == "never":
-		UiKit.make_label(parent, Loc.t("ui.common.never_usable"), Vector2(26, 306), 22, UiKit.C_DIM, 200)
+		UiKit.make_label(parent, Loc.t("ui.common.never_usable"), Vector2(176, 278), 22, UiKit.C_DIM, 144, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
-		var btn := UiKit.make_button(parent, Loc.t("ui.common.use"), Vector2(326, 296), Vector2(134, 48), 24)
+		var btn := UiKit.make_button(parent, Loc.t("ui.common.use"), Vector2(176, 272), Vector2(144, 48), 24)
 		btn.pressed.connect(func() -> void: _on_use_item(id))
 		if not GameState.can_use_item(id):
-			UiKit.make_label(parent, Loc.t("ui.backpack.mirror_only"), Vector2(26, 308), 18, Color(1.0, 0.72, 0.5), 290)
-
-
-func _build_weapon_detail(parent: Control, id: String) -> void:
-	var d := GameState.weapon_def(id)
-	UiKit.make_label(parent, Loc.t("weapon." + id + ".name"), Vector2(26, 22), 32, Color(1, 1, 1), 430)
-	UiKit.make_label(parent, Loc.t("ui.backpack.type." + str(d.get("type", "melee"))), Vector2(26, 66), 20, UiKit.C_DIM, 430)
-	var desc := UiKit.make_label(parent, Loc.t("weapon." + id + ".desc"), Vector2(26, 104), 22, UiKit.C_TEXT, 430, HORIZONTAL_ALIGNMENT_LEFT, 100)
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var stats := Loc.tf("ui.backpack.weapon_stats", {
-		"atk": int(d.get("atk", 0)),
-		"range": "%.2f" % float(d.get("range", 0.0)),
-		"cd": "%.2f" % float(d.get("cooldown", 0.0)),
-	})
-	UiKit.make_label(parent, stats, Vector2(26, 216), 20, UiKit.C_GOLD, 430)
-	if GameState.equipped_weapon == id:
-		UiKit.make_label(parent, Loc.t("ui.common.equipped"), Vector2(26, 306), 24, UiKit.C_GOLD, 200)
-	else:
-		var btn := UiKit.make_button(parent, Loc.t("ui.common.equip"), Vector2(310, 296), Vector2(150, 48), 24)
-		btn.pressed.connect(func() -> void:
-			GameState.equip_weapon(id)
-			_msg = Loc.t("ui.backpack.equipped_msg", {"name": Loc.t("weapon." + id + ".name")})
-			_msg_ok = true
-			AudioManager.play_sfx("ui_confirm.ogg", -9.0)
-			_rebuild())
+			UiKit.make_wrap_label(parent, Loc.t("ui.backpack.mirror_only"), Vector2(26, 272), 17, Color(1.0, 0.72, 0.5), 146, 46)
 
 
 func _on_use_item(id: String) -> void:

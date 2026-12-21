@@ -4,6 +4,7 @@ extends Node
 
 signal objective_changed(text: String)
 signal stats_changed
+signal grades_changed
 signal inventory_changed
 signal affection_changed
 signal currency_changed
@@ -12,6 +13,24 @@ const ITEMS_PATH := "res://data/items.json"
 const WEAPONS_PATH := "res://data/weapons.json"
 const AFFECTION_PATH := "res://data/affection.json"
 const SHOPS_PATH := "res://data/shops.json"
+const CHARACTERS_PATH := "res://data/characters.json"
+
+## 个人状态栏五项评级（默认值按手绘示意图：成绩 C+ / 勇气 D+ / 手工 C+ / 自我 C+ / 睡眠 B）
+const GRADE_KEYS := ["study", "courage", "hand", "self", "sleep"]
+const GRADE_DEFAULTS := {"study": "C+", "courage": "D+", "hand": "C+", "self": "C+", "sleep": "B"}
+## 社交 / 队友状态展示名单（7 人，顺序与手绘 7 个竖条一致）
+const SOCIAL_IDS := ["lin_zhou", "gu_qinglan", "xia_zhi", "zhou_hang", "chen_li", "lin_yue", "su_qing"]
+## 展示用基础数值（队友/熟人；林昼的数值实时取自 GameState）
+const CHAR_BASE := {
+	"gu_qinglan": {"lv": 3, "hp": "120 / 120", "atk": 28, "def": 14},
+	"xia_zhi": {"lv": 2, "hp": "100 / 100", "atk": 24, "def": 10},
+	"zhou_hang": {"lv": 2, "hp": "90 / 90", "atk": 8, "def": 6},
+	"chen_li": {"lv": 5, "hp": "110 / 110", "atk": 12, "def": 8},
+	"lin_yue": {"lv": 4, "hp": "120 / 120", "atk": 14, "def": 12},
+	"su_qing": {"lv": 4, "hp": "100 / 100", "atk": 10, "def": 10},
+}
+## 无独立模型时的替代模型（周航用学生模型 student_c）
+const CHAR_MODEL_OVERRIDE := {"zhou_hang": "student_c"}
 
 var flags: Dictionary = {}
 var objective: String = ""
@@ -19,8 +38,9 @@ var _obj_key := ""
 var _obj_args: Dictionary = {}
 var talk_count: Dictionary = {}
 
-# ---- 数值 / 好感 / 背包 / 武器 / 货币 ----
+# ---- 数值 / 评级 / 好感 / 背包 / 武器 / 货币 ----
 var stats: Dictionary = {}
+var grades: Dictionary = {}         # 五项评级：study 成绩 / courage 勇气 / hand 手工 / self 自我 / sleep 睡眠
 var affection: Dictionary = {}
 var items: Dictionary = {}          # item_id -> count
 var weapons: Array = []             # 已拥有武器 id
@@ -33,6 +53,7 @@ static var _items: Dictionary = {}
 static var _weapons: Dictionary = {}
 static var _affection_cfg: Dictionary = {}
 static var _shops: Dictionary = {}
+static var _characters: Dictionary = {}
 static var _tables_loaded := false
 
 
@@ -62,6 +83,11 @@ func _load_tables() -> void:
 		for s in d.get("shops", []):
 			if s is Dictionary:
 				_shops[str(s.get("id", ""))] = s
+	d = _read_json(CHARACTERS_PATH)
+	if d is Dictionary:
+		for c in d.get("characters", []):
+			if c is Dictionary:
+				_characters[str(c.get("id", ""))] = c
 
 
 func _read_json(path: String) -> Variant:
@@ -78,6 +104,7 @@ func _init_defaults() -> void:
 		"iq": 30, "eq": 30,
 		"health": 80, "energy": 100,
 	}
+	grades = GRADE_DEFAULTS.duplicate(true)
 	affection = {}
 	for t in _affection_cfg.get("targets", []):
 		if t is Dictionary:
@@ -199,6 +226,91 @@ func add_stat(key: String, delta: int) -> void:
 
 func heal(amount: int) -> void:
 	add_stat("hp", amount)
+
+
+# ---------------------------------------------------------------- 五项评级（个人状态栏）
+
+func grade(key: String) -> String:
+	return str(grades.get(key, GRADE_DEFAULTS.get(key, "-")))
+
+
+func set_grade(key: String, value: String) -> void:
+	grades[key] = value
+	grades_changed.emit()
+
+
+# ---------------------------------------------------------------- 人物卡（社交 / 队友状态展示）
+
+func char_def(id: String) -> Dictionary:
+	_load_tables()
+	return _characters.get(id, {})
+
+
+func char_model_path(id: String) -> String:
+	if CHAR_MODEL_OVERRIDE.has(id):
+		return "res://assets/models/characters/" + str(CHAR_MODEL_OVERRIDE[id]) + ".glb"
+	var d := char_def(id)
+	var m := str(d.get("model", ""))
+	if m == "":
+		m = "res://assets/models/characters/" + id + ".glb"
+	return m
+
+
+func _aff_relation(id: String) -> String:
+	for t in affection_targets():
+		if t is Dictionary and str(t.get("id", "")) == id:
+			return str(t.get("relation", ""))
+	return ""
+
+
+## 展示用人物卡：{id, name, title, lv, hp_text, weapon, atk, def, bio, relation, aff, is_player}
+## 林昼取实时数值（等级 / 血量 / 当前武器 / 攻防）；其余人取 CHAR_BASE，好感对象叠加好感等级与加成
+func char_profile(id: String) -> Dictionary:
+	var d := char_def(id)
+	var bio := Loc.char_bio(id)
+	if bio == "":
+		bio = str(d.get("bio", ""))
+	var out := {
+		"id": id,
+		"name": Loc.char_name(id),
+		"title": Loc.char_title(id),
+		"lv": 1,
+		"hp_text": "100 / 100",
+		"weapon": "—",
+		"atk": 10,
+		"def": 10,
+		"bio": bio,
+		"relation": "",
+		"aff": -1,
+		"is_player": id == "lin_zhou",
+	}
+	if id == "lin_zhou":
+		out.lv = 1 + int((stat("iq") + stat("eq")) / 40.0)
+		out.hp_text = "%d / %d" % [stat("hp"), stat("max_hp")]
+		out.weapon = Loc.t("weapon." + equipped_weapon + ".name")
+		out.atk = total_atk()
+		out.def = total_def()
+		return out
+	var base: Dictionary = CHAR_BASE.get(id, {})
+	var lv := int(base.get("lv", 1))
+	var atk := int(base.get("atk", 10))
+	var df := int(base.get("def", 10))
+	if affection.has(id):
+		out.aff = aff_value(id)
+		lv += aff_rank(id) - 1
+		var b := aff_bonus(id)
+		atk = int(round(float(atk) * (1.0 + float(b.get("atk", 0)) / 100.0)))
+		df = int(round(float(df) * (1.0 + float(b.get("def", 0)) / 100.0)))
+		var rel := _aff_relation(id)
+		if rel != "":
+			out.relation = Loc.t("aff.relation." + rel)
+	out.lv = lv
+	out.atk = atk
+	out.def = df
+	out.hp_text = str(base.get("hp", "100 / 100"))
+	var w := str(d.get("weapon", ""))
+	out.weapon = w if w != "" else "—"
+	return out
 
 
 func damage_player(amount: int) -> int:
@@ -386,6 +498,7 @@ func to_dict() -> Dictionary:
 		"obj_key": _obj_key,
 		"obj_args": _obj_args.duplicate(true),
 		"stats": stats.duplicate(true),
+		"grades": grades.duplicate(true),
 		"affection": affection.duplicate(true),
 		"items": items.duplicate(true),
 		"weapons": weapons.duplicate(),
@@ -402,6 +515,7 @@ func from_dict(d: Dictionary) -> void:
 	_obj_args = (d.get("obj_args", {}) as Dictionary).duplicate(true)
 	objective = str(d.get("objective", ""))
 	stats = (d.get("stats", stats) as Dictionary).duplicate(true)
+	grades = (d.get("grades", GRADE_DEFAULTS) as Dictionary).duplicate(true)
 	affection = (d.get("affection", affection) as Dictionary).duplicate(true)
 	items = (d.get("items", items) as Dictionary).duplicate(true)
 	weapons = (d.get("weapons", weapons) as Array).duplicate()
@@ -409,6 +523,7 @@ func from_dict(d: Dictionary) -> void:
 	currency = int(d.get("currency", 0))
 	objective_changed.emit(objective_text())
 	stats_changed.emit()
+	grades_changed.emit()
 	inventory_changed.emit()
 	affection_changed.emit()
 	currency_changed.emit()

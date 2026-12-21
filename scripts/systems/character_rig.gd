@@ -63,7 +63,7 @@ func setup(inst: Node3D) -> void:
 	leg_r = inst.find_child("LegR", true, false)
 	if hips != null:
 		_hips_y = hips.position.y
-	_rng.seed = int(absf(global_position.x) * 977.0 + absf(global_position.z) * 131.0) + 4321
+	_rng.seed = int(absf(global_position.x) * 977.0 + absf(global_position.z) * 131.0) + 4321 if is_inside_tree() else int(absf(position.x) * 977.0 + absf(position.z) * 131.0) + 4321
 	_seed = _rng.randf() * 10.0
 	_idle_next = 1.2 + _rng.randf() * 3.2
 	_nod_next = 0.7 + _rng.randf() * 1.5

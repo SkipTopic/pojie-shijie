@@ -54,7 +54,13 @@ var top_menu: TopMenu = null
 var settings_panel: SettingsPanel = null
 var backpack_panel: BackpackPanel = null
 var status_panel: StatusPanel = null
+var status_hub: StatusHubPanel = null
+var weapon_panel: WeaponPanel = null
+var social_panel: SocialPanel = null
+var teammate_panel: TeammatePanel = null
+var skills_panel: SkillsPanel = null
 var _active_panel := ""
+var _hub_sub := ""
 var _end_mode := "ch1"
 
 var day := 1
@@ -91,6 +97,7 @@ var _debug_battle_test := false
 var _debug_save_test := false
 var _debug_title_debug := false
 var _debug_title_panel := ""
+var _debug_ui_test := ""
 var stealth_hud: StealthHUD = null
 var stealth: StealthGame = null
 var town_map: TownMapPanel = null
@@ -152,6 +159,8 @@ func _ready() -> void:
 			_debug_title_debug = true
 		elif a.begins_with("--title-panel="):
 			_debug_title_panel = a.substr(14)
+		elif a.begins_with("--ui-test="):
+			_debug_ui_test = a.substr(10)
 
 	if _debug_weapon != "":
 		GameState.add_weapon(_debug_weapon)
@@ -161,6 +170,9 @@ func _ready() -> void:
 	cam.name = "CameraRig"
 	add_child(cam)
 
+	if _debug_ui_test != "":
+		_debug_run_ui_test(_debug_ui_test)
+		return
 	if _debug_flow:
 		debug_full_flow()
 		return
@@ -174,12 +186,7 @@ func _ready() -> void:
 		_debug_jump(_debug_stage)
 		if _debug_panel != "":
 			await get_tree().create_timer(0.6).timeout
-			if _debug_panel == "status" and _debug_tab != "":
-				status_panel._tab = _debug_tab
-			if _debug_panel == "backpack" and _debug_tab != "":
-				backpack_panel._tab = _debug_tab
-				backpack_panel._selected = ""
-			_on_menu_panel_requested(_debug_panel)
+			_debug_open_panel(_debug_panel)
 		if _debug_say != "":
 			_debug_say_scene(_debug_say)
 		if _debug_repeat:
@@ -227,13 +234,40 @@ func _build_ui() -> void:
 	backpack_panel = BackpackPanel.new()
 	backpack_panel.name = "BackpackPanel"
 	add_child(backpack_panel)
-	backpack_panel.closed.connect(_on_panel_closed)
+	backpack_panel.closed.connect(_on_sub_panel_closed.bind("backpack"))
 	backpack_panel.return_hub_requested.connect(_on_return_hub_requested)
+
+	# 状态面板（七块悬浮框游走）→ 子面板：个人状态栏 / 武器 / 社交 / 队友状态 / 技能
+	status_hub = StatusHubPanel.new()
+	status_hub.name = "StatusHubPanel"
+	add_child(status_hub)
+	status_hub.closed.connect(_on_panel_closed)
+	status_hub.tile_requested.connect(_on_hub_tile_requested)
 
 	status_panel = StatusPanel.new()
 	status_panel.name = "StatusPanel"
 	add_child(status_panel)
-	status_panel.closed.connect(_on_panel_closed)
+	status_panel.closed.connect(_on_sub_panel_closed.bind("status"))
+
+	weapon_panel = WeaponPanel.new()
+	weapon_panel.name = "WeaponPanel"
+	add_child(weapon_panel)
+	weapon_panel.closed.connect(_on_sub_panel_closed.bind("weapons"))
+
+	social_panel = SocialPanel.new()
+	social_panel.name = "SocialPanel"
+	add_child(social_panel)
+	social_panel.closed.connect(_on_sub_panel_closed.bind("social"))
+
+	teammate_panel = TeammatePanel.new()
+	teammate_panel.name = "TeammatePanel"
+	add_child(teammate_panel)
+	teammate_panel.closed.connect(_on_sub_panel_closed.bind("teammates"))
+
+	skills_panel = SkillsPanel.new()
+	skills_panel.name = "SkillsPanel"
+	add_child(skills_panel)
+	skills_panel.closed.connect(_on_sub_panel_closed.bind("skills"))
 
 	stealth_hud = StealthHUD.new()
 	stealth_hud.name = "StealthHUD"
@@ -477,6 +511,10 @@ func show_title() -> void:
 		save_panel.close()
 	if shop_panel != null and shop_panel.is_open():
 		shop_panel.close()
+	_hub_sub = ""
+	for p in [status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, settings_panel]:
+		if p != null and p.is_open():
+			p.close()
 	_clear_world()
 	_free_end_screen()
 	_build_title_screen()
@@ -537,11 +575,56 @@ func _on_menu_panel_requested(panel_name: String) -> void:
 	interact_btn.visible = false
 	match panel_name:
 		"settings":
-			settings_panel.open()
+			settings_panel.open(false)
 		"backpack":
 			backpack_panel.open()
 		"status":
-			status_panel.open()
+			status_hub.open()
+
+
+## 状态面板（游走方块）→ 子面板
+func _sub_panel_by_id(id: String) -> CanvasLayer:
+	match id:
+		"backpack":
+			return backpack_panel
+		"status":
+			return status_panel
+		"weapons":
+			return weapon_panel
+		"social":
+			return social_panel
+		"teammates":
+			return teammate_panel
+		"skills":
+			return skills_panel
+	return null
+
+
+func _on_hub_tile_requested(tile_id: String) -> void:
+	if busy or dialogue.active or _active_panel != "status":
+		return
+	var panel := _sub_panel_by_id(tile_id)
+	if panel == null:
+		return
+	_hub_sub = tile_id
+	status_hub.hide_for_sub()
+	_active_panel = tile_id
+	if panel.has_method("open"):
+		panel.call("open")
+
+
+## 子面板关闭：从状态面板进入的 → 回到状态面板；从右上角图标直接打开的 → 回到游戏
+func _on_sub_panel_closed(tile_id: String) -> void:
+	if current_stage == STAGE_TITLE:
+		_hub_sub = ""
+		_active_panel = ""
+		return
+	if _hub_sub == tile_id and status_hub != null:
+		_hub_sub = ""
+		_active_panel = "status"
+		status_hub.show_again()
+		return
+	_on_panel_closed()
 
 
 func _on_panel_closed() -> void:
@@ -1996,6 +2079,99 @@ func _on_dialogue_line(speaker: String) -> void:
 
 
 # ---------------------------------------------------------------- 调试 / 自动测试
+
+## 调试：UI 流程自测（--ui-test=hubflow）：状态面板 → 子面板 → 返回状态面板 → 关闭
+func _debug_run_ui_test(name: String) -> void:
+	await get_tree().create_timer(0.2).timeout
+	if name != "hubflow":
+		print("UI_TEST unknown ", name)
+		get_tree().quit()
+		return
+	_debug_jump("hall")
+	await get_tree().create_timer(0.8).timeout
+	var ok := true
+	_on_menu_panel_requested("status")
+	await get_tree().create_timer(0.25).timeout
+	if not (status_hub.is_open() and status_hub.visible and _active_panel == "status"):
+		print("UI_TEST fail step1 hub open active=", _active_panel)
+		ok = false
+	_on_hub_tile_requested("backpack")
+	await get_tree().create_timer(0.25).timeout
+	if not (backpack_panel.is_open() and not status_hub.visible and _active_panel == "backpack"):
+		print("UI_TEST fail step2 backpack open active=", _active_panel, " hub_vis=", status_hub.visible)
+		ok = false
+	backpack_panel.close()
+	await get_tree().create_timer(0.25).timeout
+	if not (status_hub.visible and _active_panel == "status" and not backpack_panel.is_open()):
+		print("UI_TEST fail step3 back to hub active=", _active_panel, " hub_vis=", status_hub.visible)
+		ok = false
+	_on_hub_tile_requested("teammates")
+	await get_tree().create_timer(0.25).timeout
+	if not (teammate_panel.is_open() and teammate_panel._page == 0):
+		print("UI_TEST fail step4 teammates open active=", _active_panel)
+		ok = false
+	teammate_panel.select_char("lin_zhou")
+	await get_tree().create_timer(0.25).timeout
+	if teammate_panel._page != 1:
+		print("UI_TEST fail step5 teammates detail")
+		ok = false
+	teammate_panel.close()
+	await get_tree().create_timer(0.25).timeout
+	if not (status_hub.visible and _active_panel == "status"):
+		print("UI_TEST fail step6 back to hub active=", _active_panel)
+		ok = false
+	_on_hub_tile_requested("status")
+	await get_tree().create_timer(0.25).timeout
+	if not (status_panel.is_open() and not status_hub.visible):
+		print("UI_TEST fail step7 status open active=", _active_panel)
+		ok = false
+	status_panel.close()
+	await get_tree().create_timer(0.25).timeout
+	if not (status_hub.visible and _active_panel == "status"):
+		print("UI_TEST fail step8 back to hub active=", _active_panel)
+		ok = false
+	status_hub.close()
+	await get_tree().create_timer(0.25).timeout
+	if not (_active_panel == "" and not status_hub.is_open() and not player.locked):
+		print("UI_TEST fail step9 hub close active=", _active_panel, " locked=", player.locked)
+		ok = false
+	_on_menu_panel_requested("backpack")
+	await get_tree().create_timer(0.25).timeout
+	if not (backpack_panel.is_open() and _active_panel == "backpack"):
+		print("UI_TEST fail step10 top backpack active=", _active_panel)
+		ok = false
+	backpack_panel.close()
+	await get_tree().create_timer(0.25).timeout
+	if not (_active_panel == "" and not backpack_panel.is_open() and not player.locked):
+		print("UI_TEST fail step11 top backpack close active=", _active_panel)
+		ok = false
+	print("UI_TEST hubflow ", "OK" if ok else "FAIL", " active=", _active_panel)
+	get_tree().quit()
+
+
+## 调试：直接打开某个面板（--panel=hub|settings|backpack|status|weapons|social|teammates|skills，--tab= 可指定人物/页面）
+func _debug_open_panel(panel_name: String) -> void:
+	match panel_name:
+		"hub":
+			_on_menu_panel_requested("status")
+		"settings":
+			_on_menu_panel_requested("settings")
+		"backpack":
+			_on_menu_panel_requested("backpack")
+		_:
+			if panel_name == "social" and _debug_tab != "":
+				social_panel._selected = _debug_tab
+			elif panel_name == "teammates":
+				if _debug_tab == "list":
+					teammate_panel._page = 0
+				else:
+					if _debug_tab != "":
+						teammate_panel._selected = _debug_tab
+					teammate_panel._page = 1
+			_on_menu_panel_requested("status")
+			if _active_panel == "status":
+				_on_hub_tile_requested(panel_name)
+
 
 func _debug_jump(stage_id: String) -> void:
 	match stage_id:
