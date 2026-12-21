@@ -366,5 +366,13 @@
   "char.zhou_hang.bio": "Bespectacled math representative with a warm heart; knows Teacher Chen's temper inside out.",
   "char.chen_li.bio": "Strict. Caught sleeping in class → reports to parents → their alertness rises.",
   "char.lin_yue.bio": "A man of few words with keen eyes. Drives you to and from school every day.",
-  "char.su_qing.bio": "Nags a lot but remembers everything. Checks your report card and notices when you sleep too deeply in the daytime."
+  "char.su_qing.bio": "Nags a lot but remembers everything. Checks your report card and notices when you sleep too deeply in the daytime.",
+  "town.market.name": "Supermarket",
+  "town.market.desc": "A corner supermarket. Not much on the shelves, but there is always coffee.",
+  "town.plaza.name": "Plaza",
+  "town.plaza.desc": "The plaza at the heart of town. People often take a stroll here in the evening.",
+  "town.park.name": "Park",
+  "town.park.desc": "A park full of trees — nice and cool whenever the wind blows.",
+  "town.hint.info": "Just passing by today.",
+  "town.home.hint": "Going home ends the afternoon and skips straight to the evening."
 }

@@ -259,7 +259,7 @@
   "town.station.name": "临江站",
   "town.station.desc": "老火车站，站前广场总有人下棋。今天只是路过看看。",
   "town.action.buy_coffee": "买一杯咖啡（20 镜币）",
-  "town.action.walk": "沿河散步（情商 +2）",
+  "town.action.walk": "散散步（情商 +2）",
   "town.done": "今天已经做过了",
   "town.return_home": "回家（跳过下午，直接到晚上）",
   "town.confirm_home": "确定回家？\n回家后会跳过今天下午，直接到晚上。",
@@ -366,5 +366,13 @@
   "char.zhou_hang.bio": "戴眼镜的数学课代表，热心肠，对陈立的脾气摸得门儿清。",
   "char.chen_li.bio": "严厉。上课补觉被抓 → 告状 → 父母警觉度上升。",
   "char.lin_yue.bio": "沉默寡言、观察力强。每天接送上下学。",
-  "char.su_qing.bio": "唠叨但记性好。看成绩单、发现你白天睡得太沉。"
+  "char.su_qing.bio": "唠叨但记性好。看成绩单、发现你白天睡得太沉。",
+  "town.market.name": "超市",
+  "town.market.desc": "街角的超市，东西不多，但咖啡总是有的。",
+  "town.plaza.name": "广场",
+  "town.plaza.desc": "小城中心的广场，傍晚常有人在这里散步。",
+  "town.park.name": "公园",
+  "town.park.desc": "种满树的公园，风一吹就很凉快。",
+  "town.hint.info": "今天只是路过看看。",
+  "town.home.hint": "回家后今天下午就结束了，直接到晚上。"
 }
