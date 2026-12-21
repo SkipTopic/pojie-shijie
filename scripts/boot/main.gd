@@ -2314,6 +2314,42 @@ func _on_dialogue_line(speaker: String) -> void:
 
 # ---------------------------------------------------------------- 调试 / 自动测试
 
+## 调试：主菜单自测（--ui-test=titleflow）：设置/读取面板开关（标题下不解锁摇杆）→ 开始新游戏进入序章
+func _debug_title_flow_test() -> void:
+	var ok := true
+	show_title()
+	await get_tree().create_timer(0.4).timeout
+	if title_menu == null or current_stage != STAGE_TITLE:
+		print("TITLE_TEST fail show title")
+		ok = false
+	_on_title_settings_pressed()
+	await get_tree().create_timer(0.25).timeout
+	if not settings_panel.is_open() or _active_panel != "settings" or not settings_panel._from_title:
+		print("TITLE_TEST fail settings open active=", _active_panel)
+		ok = false
+	settings_panel.close()
+	await get_tree().create_timer(0.25).timeout
+	if _active_panel != "" or settings_panel.is_open() or joystick.enabled:
+		print("TITLE_TEST fail settings close active=", _active_panel)
+		ok = false
+	_on_title_load_pressed()
+	await get_tree().create_timer(0.25).timeout
+	if not save_panel.is_open() or _active_panel != "load":
+		print("TITLE_TEST fail load open active=", _active_panel)
+		ok = false
+	save_panel.close()
+	await get_tree().create_timer(0.25).timeout
+	if _active_panel != "" or save_panel.is_open() or joystick.enabled:
+		print("TITLE_TEST fail load close active=", _active_panel)
+		ok = false
+	_on_start_pressed()
+	await get_tree().create_timer(1.6).timeout
+	if current_stage != STAGE_LAB_CORRIDOR or title_menu != null:
+		print("TITLE_TEST fail new game stage=", current_stage, " menu=", title_menu)
+		ok = false
+	print("TITLE_TEST titleflow ", "OK" if ok else "FAIL")
+
+
 ## 调试：学校 1 楼分区自测（--ui-test=zoneflow）：所有出口→目标分区/出生点、109 前后门进出、不可进门的提示、魔术部进出
 func _debug_zone_flow_test() -> void:
 	var ok := true
@@ -2412,6 +2448,10 @@ func _debug_run_ui_test(name: String) -> void:
 	await get_tree().create_timer(0.2).timeout
 	if name == "zoneflow":
 		await _debug_zone_flow_test()
+		get_tree().quit()
+		return
+	if name == "titleflow":
+		await _debug_title_flow_test()
 		get_tree().quit()
 		return
 	if name != "hubflow":
