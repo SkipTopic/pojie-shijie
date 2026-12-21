@@ -32,6 +32,7 @@ func _load_all() -> void:
 			files.append("quiz_" + loc + ".json")
 			files.append("daily_" + loc + ".json")
 			files.append("chatter_" + loc + ".json")
+			files.append("npc_" + loc + ".json")
 		for fname_v in files:
 			var path: String = I18N_DIR + str(fname_v)
 			if not FileAccess.file_exists(path):

@@ -24,11 +24,11 @@ const ANCHORS := {
 		"curb": Vector3(0.6, 0.0, 0.9),
 	},
 	"old_school": {
-		"default": Vector3(0.0, 0.0, 3.9),
+		"default": Vector3(0.0, 0.0, 3.75),
 		"center": Vector3(0.0, 0.0, 0.6),
-		"gate": Vector3(0.0, 0.0, 3.9),
+		"gate": Vector3(0.0, 0.0, 3.75),
 		"guard": Vector3(-1.6, 0.0, 3.6),
-		"yard": Vector3(0.0, 0.0, 4.0),
+		"yard": Vector3(0.0, 0.0, 3.9),
 		"hall": Vector3(0.0, 0.0, 2.9),
 		"corridor": Vector3(0.0, 0.0, -0.6),
 		"classroom": Vector3(-3.0, 0.0, 1.4),
@@ -90,7 +90,7 @@ const ANCHORS := {
 	"auditorium": {
 		"default": Vector3(0.0, 0.0, 3.6),
 		"center": Vector3(0.0, 0.0, 1.2),
-		"door": Vector3(0.0, 0.0, 3.85),
+		"door": Vector3(0.0, 0.0, 3.6),
 		"stage": Vector3(0.0, 0.0, -1.8),
 		"backstage": Vector3(6.2, 0.0, -3.2),
 		"parent_seat": Vector3(-3.4, 0.0, -1.8),

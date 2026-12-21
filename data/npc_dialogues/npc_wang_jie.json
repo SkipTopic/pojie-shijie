@@ -1,0 +1,231 @@
+{
+  "id": "npc_wang_jie",
+  "name": "王姐",
+  "name_en": "Aunt Wang",
+  "model": "town_wang_jie",
+  "place": "supermarket",
+  "role": "超市老板娘",
+  "role_en": "Supermarket owner",
+  "entries": [
+    {
+      "id": "d20090331",
+      "from": "2009-03-31",
+      "to": "2009-03-31",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "辣条、干脆面、冰红茶——自己拿，跟阿姨说一声。",
+          "key": "npc.npc_wang_jie.20090331.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090401",
+      "from": "2009-04-01",
+      "to": "2009-04-01",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "橘子糖新到的。你们班那个夏栀天天来买，一买一小把。",
+          "key": "npc.npc_wang_jie.20090401.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090517",
+      "from": "2009-05-17",
+      "to": "2009-05-17",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "冰棍自己拿，有绿豆的、奶油的、橘子味的。……你拿的是我的绿豆汤，放回去。",
+          "key": "npc.npc_wang_jie.20090517.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090614",
+      "from": "2009-06-14",
+      "to": "2009-06-14",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "冰棍自己拿，有绿豆的、奶油的、橘子味的。……你拿的是我的绿豆汤，放回去。",
+          "key": "npc.npc_wang_jie.20090614.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090701",
+      "from": "2009-07-01",
+      "to": "2009-07-01",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "冰棍！绿豆、奶油、橘子、老冰棍——自己拿，别挡着后面的人。",
+          "key": "npc.npc_wang_jie.20090701.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090725",
+      "from": "2009-07-25",
+      "to": "2009-07-25",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "冰棍！绿豆、奶油、橘子、老冰棍——自己拿，别挡着后面的人。",
+          "key": "npc.npc_wang_jie.20090725.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090811",
+      "from": "2009-08-11",
+      "to": "2009-08-11",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "冰棍！绿豆、奶油、橘子、老冰棍——自己拿，别挡着后面的人。",
+          "key": "npc.npc_wang_jie.20090811.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090828",
+      "from": "2009-08-28",
+      "to": "2009-08-28",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "冰棍！绿豆、奶油、橘子、老冰棍——自己拿，别挡着后面的人。",
+          "key": "npc.npc_wang_jie.20090828.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090916",
+      "from": "2009-09-16",
+      "to": "2009-09-16",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "天凉了，冰棍不进了。热牛奶、热豆浆，要吗？",
+          "key": "npc.npc_wang_jie.20090916.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091003",
+      "from": "2009-10-03",
+      "to": "2009-10-03",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "天凉了，冰棍不进了。热牛奶、热豆浆，要吗？",
+          "key": "npc.npc_wang_jie.20091003.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091020",
+      "from": "2009-10-20",
+      "to": "2009-10-20",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "天凉了，冰棍不进了。热牛奶、热豆浆，要吗？",
+          "key": "npc.npc_wang_jie.20091020.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091106",
+      "from": "2009-11-06",
+      "to": "2009-11-06",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "天凉了，冰棍不进了。热牛奶、热豆浆，要吗？",
+          "key": "npc.npc_wang_jie.20091106.0"
+        }
+      ]
+    },
+    {
+      "id": "spring",
+      "from": "2009-03-01",
+      "to": "2009-04-30",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "新到的教辅在门口那排货架，自己翻。",
+          "key": "npc.npc_wang_jie.spring.0"
+        }
+      ]
+    },
+    {
+      "id": "may_june",
+      "from": "2009-05-01",
+      "to": "2009-06-30",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "天热了，冰柜里的绿豆冰棍给你留了两根。",
+          "key": "npc.npc_wang_jie.may_june.0"
+        }
+      ]
+    },
+    {
+      "id": "summer",
+      "from": "2009-07-01",
+      "to": "2009-08-31",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "暑假进货多，西瓜管够，别中暑了。",
+          "key": "npc.npc_wang_jie.summer.0"
+        }
+      ]
+    },
+    {
+      "id": "autumn",
+      "from": "2009-09-01",
+      "to": "2009-11-09",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_wang_jie",
+          "text": "开学啦？笔和本子要不要，阿姨给你算便宜点。",
+          "key": "npc.npc_wang_jie.autumn.0"
+        }
+      ]
+    }
+  ],
+  "default": [
+    {
+      "speaker": "npc_wang_jie",
+      "text": "小昼来啦？要什么自己拿，跟阿姨说一声。",
+      "key": "npc.npc_wang_jie.default.0"
+    },
+    {
+      "speaker": "npc_wang_jie",
+      "text": "咖啡在收银台旁边那格，今天刚补的货。",
+      "key": "npc.npc_wang_jie.default.1"
+    }
+  ]
+}

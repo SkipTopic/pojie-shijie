@@ -1,0 +1,252 @@
+{
+  "id": "npc_lao_zhao",
+  "name": "老赵",
+  "name_en": "Old Zhao",
+  "model": "town_lao_zhao",
+  "place": "plaza",
+  "role": "面摊老板",
+  "role_en": "Noodle stall owner",
+  "entries": [
+    {
+      "id": "d20090315",
+      "from": "2009-03-15",
+      "to": "2009-03-15",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "牛肉面，加蛋，不要香菜——谁要的？",
+          "key": "npc.npc_lao_zhao.20090315.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090318",
+      "from": "2009-03-18",
+      "to": "2009-03-18",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "下雨天，来吃面的多。挤一挤啊，拼个桌。",
+          "key": "npc.npc_lao_zhao.20090318.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090319",
+      "from": "2009-03-19",
+      "to": "2009-03-19",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "葱花自己加。你妈说你爱吃葱，对吧？——多给你抓一把。",
+          "key": "npc.npc_lao_zhao.20090319.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090429",
+      "from": "2009-04-29",
+      "to": "2009-04-29",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "牛肉面，加蛋，不要香菜——谁要的？",
+          "key": "npc.npc_lao_zhao.20090429.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090505",
+      "from": "2009-05-05",
+      "to": "2009-05-05",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "天热，凉面也有。不过我还是推荐热汤面，吃完出身汗，舒服。",
+          "key": "npc.npc_lao_zhao.20090505.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090602",
+      "from": "2009-06-02",
+      "to": "2009-06-02",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "天热，凉面也有。不过我还是推荐热汤面，吃完出身汗，舒服。",
+          "key": "npc.npc_lao_zhao.20090602.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090630",
+      "from": "2009-06-30",
+      "to": "2009-06-30",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "天热，凉面也有。不过我还是推荐热汤面，吃完出身汗，舒服。",
+          "key": "npc.npc_lao_zhao.20090630.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090720",
+      "from": "2009-07-20",
+      "to": "2009-07-20",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "绿豆汤，冰的！一碗一块五。夏天嘛，喝这个比喝汽水强。",
+          "key": "npc.npc_lao_zhao.20090720.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090806",
+      "from": "2009-08-06",
+      "to": "2009-08-06",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "绿豆汤，冰的！一碗一块五。夏天嘛，喝这个比喝汽水强。",
+          "key": "npc.npc_lao_zhao.20090806.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090823",
+      "from": "2009-08-23",
+      "to": "2009-08-23",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "绿豆汤，冰的！一碗一块五。夏天嘛，喝这个比喝汽水强。",
+          "key": "npc.npc_lao_zhao.20090823.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090910",
+      "from": "2009-09-10",
+      "to": "2009-09-10",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "天凉了，凉面不卖了。热汤面，加辣，管够。",
+          "key": "npc.npc_lao_zhao.20090910.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090927",
+      "from": "2009-09-27",
+      "to": "2009-09-27",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "天凉了，凉面不卖了。热汤面，加辣，管够。",
+          "key": "npc.npc_lao_zhao.20090927.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091014",
+      "from": "2009-10-14",
+      "to": "2009-10-14",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "天凉了，凉面不卖了。热汤面，加辣，管够。",
+          "key": "npc.npc_lao_zhao.20091014.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091031",
+      "from": "2009-10-31",
+      "to": "2009-10-31",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "天凉了，凉面不卖了。热汤面，加辣，管够。",
+          "key": "npc.npc_lao_zhao.20091031.0"
+        }
+      ]
+    },
+    {
+      "id": "spring",
+      "from": "2009-03-01",
+      "to": "2009-04-30",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "牛肉面加蛋不要香菜——是你吧？老规矩。",
+          "key": "npc.npc_lao_zhao.spring.0"
+        }
+      ]
+    },
+    {
+      "id": "exam_days",
+      "from": "2009-06-07",
+      "to": "2009-06-08",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "高考两天，面摊开到考完最后一科。",
+          "key": "npc.npc_lao_zhao.exam_days.0"
+        }
+      ]
+    },
+    {
+      "id": "summer",
+      "from": "2009-07-01",
+      "to": "2009-08-31",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "天热，凉面卖得快。要不要来一碗？",
+          "key": "npc.npc_lao_zhao.summer.0"
+        }
+      ]
+    },
+    {
+      "id": "autumn",
+      "from": "2009-09-01",
+      "to": "2009-11-09",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_lao_zhao",
+          "text": "秋凉了，汤面热乎，多喝两口汤。",
+          "key": "npc.npc_lao_zhao.autumn.0"
+        }
+      ]
+    }
+  ],
+  "default": [
+    {
+      "speaker": "npc_lao_zhao",
+      "text": "来啦？先坐，面马上就好。",
+      "key": "npc.npc_lao_zhao.default.0"
+    }
+  ]
+}

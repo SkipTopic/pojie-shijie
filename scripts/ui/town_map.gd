@@ -6,6 +6,7 @@ extends CanvasLayer
 
 signal closed
 signal return_home_requested
+signal enter_location_requested(id: String)
 
 const TOWN_PATH := "res://data/town/linjiang.json"
 const C_BOX := Color(0.055, 0.075, 0.13, 0.95)
@@ -71,7 +72,8 @@ func _loc_by_id(id: String) -> Dictionary:
 
 
 func _done_flag(id: String) -> String:
-	return "town_%s_%s" % [id, TimeSystem.date_str()]
+	var key := "supermarket" if id == "market" else id
+	return "town_%s_%s" % [key, TimeSystem.date_str()]
 
 
 func _rebuild() -> void:
@@ -140,13 +142,19 @@ func _rebuild() -> void:
 		UiKit.make_label(card, Loc.t(str(sel_loc.get("name_key", sid))), Vector2(24, 16), 30, Color(1, 1, 1), 344)
 		UiKit.make_wrap_label(card, Loc.t(str(sel_loc.get("desc_key", ""))), Vector2(24, 60), 19, UiKit.C_TEXT, 344, 108)
 		var kind := str(sel_loc.get("kind", "info"))
-		if kind == "action":
+		if kind == "explore" or kind == "action":
+			# v1.1：超市 / 广场 / 公园 都是可自由走动的 3D 场景 —— 点「进入」进场景探索
 			var action := str(sel_loc.get("action", ""))
 			var done := bool(GameState.get_flag(_done_flag(sid), false))
-			var btn := UiKit.make_button(card, Loc.t("town.done") if done else Loc.t("town.action." + action), Vector2(24, 182), Vector2(344, 52), 21)
-			btn.disabled = done
-			btn.pressed.connect(func() -> void: _on_action(sid, action))
-			UiKit.make_label(card, Loc.tf("ui.backpack.currency", {"n": GameState.currency}), Vector2(24, 246), 19, UiKit.C_GOLD, 344)
+			var btn := UiKit.make_button(card, Loc.t("town.enter"), Vector2(24, 176), Vector2(344, 52), 22)
+			btn.pressed.connect(func() -> void:
+				AudioManager.play_sfx("ui_confirm.ogg", -9.0)
+				enter_location_requested.emit(sid))
+			if done:
+				UiKit.make_label(card, Loc.t("town.done"), Vector2(24, 234), 18, UiKit.C_DIM, 344)
+			else:
+				UiKit.make_label(card, Loc.t("town.action." + action), Vector2(24, 234), 18, UiKit.C_DIM, 344)
+			UiKit.make_label(card, Loc.tf("ui.backpack.currency", {"n": GameState.currency}), Vector2(24, 258), 18, UiKit.C_GOLD, 344)
 		elif kind == "home":
 			var hb := UiKit.make_button(card, Loc.t("town.return_home"), Vector2(24, 182), Vector2(344, 52), 20)
 			hb.pressed.connect(func() -> void:

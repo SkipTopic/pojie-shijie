@@ -1,4 +1,4 @@
-[gd_scene format=4]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/stages/school_zone_stage.gd" id="1_k4jkp"]
 [ext_resource type="FontFile" path="res://assets/fonts/fusion-pixel-12px-zh_hans.woff2" id="2_t1247"]
@@ -15,750 +15,467 @@ albedo_color = Color(0.12, 0.11, 0.11, 1)
 roughness = 0.95
 
 [sub_resource type="BoxMesh" id="BoxMesh_7k0rf"]
-size = Vector3(17.6, 0.15, 25.6)
+size = Vector3(3.6, 0.15, 21.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uyhy8"]
-albedo_color = Color(0.56, 0.59, 0.64, 1)
+albedo_color = Color(0.58, 0.61, 0.66, 1)
 roughness = 0.95
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_wrghl"]
 size = Vector2(3, 21)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_54dt6"]
-albedo_color = Color(0.46, 0.38, 0.32, 1)
+albedo_color = Color(0.44, 0.47, 0.52, 1)
 roughness = 0.95
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_bebti"]
-size = Vector2(12, 4)
+size = Vector2(3, 0.04)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8aq85"]
-albedo_color = Color(0.47, 0.43, 0.38, 1)
-roughness = 0.95
+[sub_resource type="PlaneMesh" id="PlaneMesh_8aq85"]
+size = Vector2(3, 0.04)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_mc6lq"]
-size = Vector2(7, 2.3)
+size = Vector2(3, 0.04)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_rneug"]
-size = Vector2(7, 4.6)
+size = Vector2(3, 0.04)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_dgsla"]
-size = Vector2(7, 6)
+size = Vector2(3, 0.04)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lknjp"]
-albedo_color = Color(0.44, 0.38, 0.42, 1)
-roughness = 0.95
+[sub_resource type="PlaneMesh" id="PlaneMesh_lknjp"]
+size = Vector2(3, 0.04)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_shwu4"]
-size = Vector2(7, 6)
+size = Vector2(3, 0.04)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_8x8lu"]
-size = Vector2(7, 6.9)
+size = Vector2(3, 0.04)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_3olkb"]
-size = Vector2(7, 6)
+size = Vector2(3, 0.04)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_8a6h6"]
-size = Vector2(7, 6)
+size = Vector2(3, 0.04)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x0wx4"]
-albedo_color = Color(0.42, 0.45, 0.5, 1)
-roughness = 0.95
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_d0rct"]
-size = Vector2(3, 0.04)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_5dnpf"]
-size = Vector2(3, 0.04)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_huoxk"]
-size = Vector2(3, 0.04)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_t1118"]
-size = Vector2(3, 0.04)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_biy1l"]
-size = Vector2(3, 0.04)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_pmv38"]
-size = Vector2(3, 0.04)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_0bk4e"]
-size = Vector2(3, 0.04)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_ovdad"]
-size = Vector2(3, 0.04)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_bhmkm"]
-size = Vector2(3, 0.04)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_uga51"]
-size = Vector2(3, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8m4fv"]
 albedo_color = Color(0.86, 0.82, 0.73, 1)
 roughness = 0.95
 
-[sub_resource type="BoxMesh" id="BoxMesh_tfgy1"]
-size = Vector3(0.16, 1.05, 21)
+[sub_resource type="BoxMesh" id="BoxMesh_d0rct"]
+size = Vector3(0.16, 2.8, 21)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eg84o"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5dnpf"]
 albedo_color = Color(0.36, 0.31, 0.26, 1)
 roughness = 0.95
 
-[sub_resource type="BoxMesh" id="BoxMesh_nqnh0"]
+[sub_resource type="BoxMesh" id="BoxMesh_huoxk"]
 size = Vector3(0.24, 0.06, 21)
 
-[sub_resource type="BoxMesh" id="BoxMesh_ikehb"]
-size = Vector3(0.16, 1.05, 21)
+[sub_resource type="BoxMesh" id="BoxMesh_t1118"]
+size = Vector3(0.16, 2.8, 21)
 
-[sub_resource type="BoxMesh" id="BoxMesh_735lj"]
+[sub_resource type="BoxMesh" id="BoxMesh_biy1l"]
 size = Vector3(0.24, 0.06, 21)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2ndr5"]
-albedo_color = Color(0.74, 0.7, 0.62, 1)
-roughness = 0.95
+[sub_resource type="BoxMesh" id="BoxMesh_pmv38"]
+size = Vector3(3, 2.8, 0.16)
 
-[sub_resource type="BoxMesh" id="BoxMesh_cmkky"]
-size = Vector3(12, 1.05, 0.16)
+[sub_resource type="BoxMesh" id="BoxMesh_0bk4e"]
+size = Vector3(3, 0.06, 0.24)
 
-[sub_resource type="BoxMesh" id="BoxMesh_rma1g"]
-size = Vector3(12, 0.06, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_l6fj2"]
-size = Vector3(0.16, 1.05, 4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_v1k4u"]
-size = Vector3(0.24, 0.06, 4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_gj0wg"]
-size = Vector3(0.16, 1.05, 4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ietle"]
-size = Vector3(0.24, 0.06, 4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hlfo8"]
-size = Vector3(5.5, 1.05, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4wnec"]
-size = Vector3(5.5, 0.06, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_trddt"]
-size = Vector3(5.5, 1.05, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_crxmk"]
-size = Vector3(5.5, 0.06, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_au1b2"]
-size = Vector3(0.16, 1.05, 18.9)
-
-[sub_resource type="BoxMesh" id="BoxMesh_w8in6"]
-size = Vector3(0.24, 0.06, 18.9)
-
-[sub_resource type="BoxMesh" id="BoxMesh_npmyh"]
-size = Vector3(7, 1.05, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_oylun"]
-size = Vector3(7, 0.06, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bmo02"]
-size = Vector3(7, 1.05, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pnd86"]
-size = Vector3(7, 0.06, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_kfiii"]
-size = Vector3(7, 1.05, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_lfh8y"]
-size = Vector3(7, 0.06, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_dk2ji"]
-size = Vector3(7, 1.05, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wywd3"]
-size = Vector3(7, 0.06, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_x8442"]
-size = Vector3(7, 1.05, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_lndsy"]
-size = Vector3(7, 0.06, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_278pa"]
-size = Vector3(0.16, 1.05, 18.9)
-
-[sub_resource type="BoxMesh" id="BoxMesh_6vtam"]
-size = Vector3(0.24, 0.06, 18.9)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pk5xi"]
-size = Vector3(7, 1.05, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_blgbi"]
-size = Vector3(7, 0.06, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vc0b5"]
-size = Vector3(7, 1.05, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_fj33t"]
-size = Vector3(7, 0.06, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ri5jl"]
-size = Vector3(7, 1.05, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_d41et"]
-size = Vector3(7, 0.06, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_g1wj8"]
-size = Vector3(7, 1.05, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_6idjf"]
-size = Vector3(7, 0.06, 0.24)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wyn2q"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ovdad"]
 albedo_color = Color(0.3, 0.21, 0.14, 1)
 roughness = 0.95
 
-[sub_resource type="BoxMesh" id="BoxMesh_m5y3p"]
-size = Vector3(0.24, 2.6, 0.16)
+[sub_resource type="BoxMesh" id="BoxMesh_bhmkm"]
+size = Vector3(0.12, 2.2, 0.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_mcjip"]
-size = Vector3(0.24, 2.6, 0.16)
+[sub_resource type="BoxMesh" id="BoxMesh_uga51"]
+size = Vector3(0.12, 2.2, 0.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_0tl30"]
-size = Vector3(0.26, 0.16, 1.34)
+[sub_resource type="BoxMesh" id="BoxMesh_8m4fv"]
+size = Vector3(0.12, 0.1, 1.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2iaud"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tfgy1"]
 albedo_color = Color(0.44, 0.3, 0.19, 1)
 roughness = 0.95
 
-[sub_resource type="BoxMesh" id="BoxMesh_jwy0y"]
-size = Vector3(0.1, 1.9, 0.94)
+[sub_resource type="BoxMesh" id="BoxMesh_eg84o"]
+size = Vector3(0.06, 2.1, 0.96)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0i853"]
-albedo_color = Color(0.86, 0.76, 0.46, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nqnh0"]
+albedo_color = Color(0.5, 0.36, 0.23, 1)
 roughness = 0.95
 
-[sub_resource type="BoxMesh" id="BoxMesh_vweyd"]
-size = Vector3(0.06, 0.13, 0.06)
+[sub_resource type="BoxMesh" id="BoxMesh_ikehb"]
+size = Vector3(0.02, 1.76, 0.76)
 
-[sub_resource type="BoxMesh" id="BoxMesh_52ku3"]
-size = Vector3(0.06, 0.13, 0.06)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_735lj"]
+albedo_color = Color(0.88, 0.78, 0.46, 1)
+roughness = 0.95
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gcfs0"]
+[sub_resource type="BoxMesh" id="BoxMesh_2ndr5"]
+size = Vector3(0.05, 0.14, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cmkky"]
 albedo_color = Color(0.74, 0.3, 0.26, 1)
 roughness = 0.95
 emission_enabled = true
 emission = Color(0.74, 0.3, 0.26, 1)
 emission_energy_multiplier = 0.15
 
+[sub_resource type="BoxMesh" id="BoxMesh_rma1g"]
+size = Vector3(0.03, 0.18, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_l6fj2"]
+size = Vector3(0.12, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v1k4u"]
+size = Vector3(0.12, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gj0wg"]
+size = Vector3(0.12, 0.1, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ietle"]
+size = Vector3(0.06, 2.1, 0.96)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hlfo8"]
+size = Vector3(0.02, 1.76, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4wnec"]
+size = Vector3(0.05, 0.14, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trddt"]
+size = Vector3(0.03, 0.18, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crxmk"]
+size = Vector3(0.12, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_au1b2"]
+size = Vector3(0.12, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w8in6"]
+size = Vector3(0.12, 0.1, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_npmyh"]
+size = Vector3(0.06, 2.1, 0.96)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oylun"]
+size = Vector3(0.02, 1.76, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bmo02"]
+size = Vector3(0.05, 0.14, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pnd86"]
+size = Vector3(0.03, 0.18, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kfiii"]
+size = Vector3(0.12, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lfh8y"]
+size = Vector3(0.12, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dk2ji"]
+size = Vector3(0.12, 0.1, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wywd3"]
+size = Vector3(0.08, 2.1, 0.96)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x8442"]
+size = Vector3(0.02, 1.76, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lndsy"]
+size = Vector3(0.05, 0.14, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_278pa"]
+albedo_color = Color(1, 0.86, 0.55, 1)
+roughness = 0.95
+emission_enabled = true
+emission = Color(1, 0.86, 0.55, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_6vtam"]
+size = Vector3(0.12, 0.09, 0.94)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pk5xi"]
+size = Vector3(0.12, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_blgbi"]
+size = Vector3(0.12, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vc0b5"]
+size = Vector3(0.12, 0.1, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fj33t"]
+size = Vector3(0.06, 2.1, 0.96)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ri5jl"]
+size = Vector3(0.02, 1.76, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d41et"]
+size = Vector3(0.05, 0.14, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g1wj8"]
+size = Vector3(0.03, 0.18, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6idjf"]
+size = Vector3(0.12, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wyn2q"]
+size = Vector3(0.12, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m5y3p"]
+size = Vector3(0.12, 0.1, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mcjip"]
+size = Vector3(0.06, 2.1, 0.96)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0tl30"]
+size = Vector3(0.02, 1.76, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2iaud"]
+size = Vector3(0.05, 0.14, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jwy0y"]
+size = Vector3(0.03, 0.18, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0i853"]
+size = Vector3(0.12, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vweyd"]
+size = Vector3(0.12, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_52ku3"]
+size = Vector3(0.12, 0.1, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gcfs0"]
+size = Vector3(0.06, 2.1, 0.96)
+
 [sub_resource type="BoxMesh" id="BoxMesh_3liwm"]
-size = Vector3(0.08, 0.24, 0.24)
+size = Vector3(0.02, 1.76, 0.76)
 
 [sub_resource type="BoxMesh" id="BoxMesh_hd75j"]
-size = Vector3(0.24, 2.6, 0.16)
+size = Vector3(0.05, 0.14, 0.06)
 
 [sub_resource type="BoxMesh" id="BoxMesh_mdjoa"]
-size = Vector3(0.24, 2.6, 0.16)
+size = Vector3(0.03, 0.18, 0.26)
 
 [sub_resource type="BoxMesh" id="BoxMesh_tdvrf"]
-size = Vector3(0.26, 0.16, 1.34)
+size = Vector3(0.1, 2.2, 0.12)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ewhwg"]
-size = Vector3(0.1, 1.9, 0.94)
+size = Vector3(0.1, 2.2, 0.12)
 
 [sub_resource type="BoxMesh" id="BoxMesh_us8j0"]
-size = Vector3(0.06, 0.13, 0.06)
+size = Vector3(1.2, 0.1, 0.12)
 
 [sub_resource type="BoxMesh" id="BoxMesh_a4viy"]
-size = Vector3(0.06, 0.13, 0.06)
+size = Vector3(0.96, 2.1, 0.06)
 
 [sub_resource type="BoxMesh" id="BoxMesh_c3d4q"]
-size = Vector3(0.08, 0.24, 0.24)
+size = Vector3(0.76, 1.76, 0.02)
 
 [sub_resource type="BoxMesh" id="BoxMesh_sk3uq"]
-size = Vector3(0.24, 2.6, 0.16)
+size = Vector3(0.06, 0.14, 0.05)
 
 [sub_resource type="BoxMesh" id="BoxMesh_hh1i8"]
-size = Vector3(0.24, 2.6, 0.16)
+size = Vector3(0.26, 0.18, 0.03)
 
-[sub_resource type="BoxMesh" id="BoxMesh_jxy8s"]
-size = Vector3(0.26, 0.16, 1.34)
-
-[sub_resource type="BoxMesh" id="BoxMesh_yryba"]
-size = Vector3(0.1, 1.9, 0.94)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8hpxe"]
-size = Vector3(0.06, 0.13, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hbt0u"]
-size = Vector3(0.06, 0.13, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_lvv5y"]
-size = Vector3(0.08, 0.24, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4ulq5"]
-size = Vector3(0.24, 2.6, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_s4blw"]
-size = Vector3(0.24, 2.6, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_7am00"]
-size = Vector3(0.26, 0.16, 1.34)
-
-[sub_resource type="BoxMesh" id="BoxMesh_rgkej"]
-size = Vector3(0.1, 1.9, 0.94)
-
-[sub_resource type="BoxMesh" id="BoxMesh_6o7dr"]
-size = Vector3(0.06, 0.13, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ks6s8"]
-size = Vector3(0.06, 0.13, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_08xcl"]
-size = Vector3(0.24, 2.6, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_yntwj"]
-size = Vector3(0.24, 2.6, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bb6hg"]
-size = Vector3(0.26, 0.16, 1.34)
-
-[sub_resource type="BoxMesh" id="BoxMesh_3lfpi"]
-size = Vector3(0.1, 1.9, 0.94)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bqg8k"]
-size = Vector3(0.06, 0.13, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_3art4"]
-size = Vector3(0.06, 0.13, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_gdbl2"]
-size = Vector3(0.08, 0.24, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_mubvv"]
-size = Vector3(0.24, 2.6, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vt50e"]
-size = Vector3(0.24, 2.6, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wxb53"]
-size = Vector3(0.26, 0.16, 1.34)
-
-[sub_resource type="BoxMesh" id="BoxMesh_dnib1"]
-size = Vector3(0.1, 1.9, 0.94)
-
-[sub_resource type="BoxMesh" id="BoxMesh_qgn6a"]
-size = Vector3(0.06, 0.13, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_kv0qr"]
-size = Vector3(0.06, 0.13, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_jxykg"]
-size = Vector3(0.08, 0.24, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vopvy"]
-size = Vector3(0.24, 2.6, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_otxbk"]
-size = Vector3(0.24, 2.6, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_q5xar"]
-size = Vector3(0.26, 0.16, 1.34)
-
-[sub_resource type="BoxMesh" id="BoxMesh_0h8r4"]
-size = Vector3(0.1, 1.9, 0.94)
-
-[sub_resource type="BoxMesh" id="BoxMesh_tqei2"]
-size = Vector3(0.06, 0.13, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_l3uwu"]
-size = Vector3(0.06, 0.13, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_awocf"]
-size = Vector3(0.08, 0.24, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bul3d"]
-size = Vector3(0.16, 2.6, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bexm3"]
-size = Vector3(0.16, 2.6, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_5i81x"]
-size = Vector3(1.34, 0.16, 0.26)
-
-[sub_resource type="BoxMesh" id="BoxMesh_1iush"]
-size = Vector3(0.94, 1.9, 0.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_il14g"]
-size = Vector3(0.06, 0.13, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_jdfha"]
-size = Vector3(0.06, 0.13, 0.06)
-
-[sub_resource type="BoxMesh" id="BoxMesh_63guh"]
-size = Vector3(0.24, 0.24, 0.08)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uinda"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jxy8s"]
 albedo_color = Color(0.2, 0.34, 0.4, 1)
 roughness = 0.95
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_vo4aa"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_yryba"]
 size = Vector2(2, 1.1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xvu6p"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8hpxe"]
 albedo_color = Color(0.98, 0.82, 0.36, 1)
 roughness = 0.95
 emission_enabled = true
 emission = Color(0.98, 0.82, 0.36, 1)
 emission_energy_multiplier = 0.85
 
-[sub_resource type="BoxMesh" id="BoxMesh_whw7u"]
+[sub_resource type="BoxMesh" id="BoxMesh_hbt0u"]
 size = Vector3(0.18, 0.035, 0.78)
 
-[sub_resource type="BoxMesh" id="BoxMesh_24c8p"]
+[sub_resource type="BoxMesh" id="BoxMesh_lvv5y"]
 size = Vector3(0.18, 0.035, 0.44)
 
-[sub_resource type="BoxMesh" id="BoxMesh_elbes"]
+[sub_resource type="BoxMesh" id="BoxMesh_4ulq5"]
 size = Vector3(0.18, 0.035, 0.44)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7xrtm"]
-cull_mode = 2
-vertex_color_use_as_albedo = true
-roughness = 0.95
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_wqhsu"]
-_surfaces = [{
-"aabb": AABB(-7.7, 0, -13.6, 15.4, 1.4, 20),
-"attribute_data": PackedByteArray("a0wz/2tMM/9rTDP/a0wz/2tMM/9rTDP/a0wz/2tMM/9rTDP/a0wz/2tMM/9rTDP/a0wz/2tMM/9rTDP/a0wz/2tMM/9rTDP/a0wz/2tMM/9rTDP/a0wz/2tMM/9rTDP/a0wz/2tMM/9rTDP/a0wz/2tMM/9rTDP/a0wz/2tMM/9rTDP/a0wz/2tMM/9rTDP/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/jlZM/45WTP+OVkz/28aO/9vGjv/bxo7/28aO/9vGjv/bxo7/28aO/9vGjv/bxo7/28aO/9vGjv/bxo7/28aO/9vGjv/bxo7/28aO/9vGjv/bxo7/28aO/9vGjv/bxo7/28aO/9vGjv/bxo7/28aO/9vGjv/bxo7/28aO/9vGjv/bxo7/28aO/9vGjv/bxo7/28aO/9vGjv/bxo7/W39W/1t/Vv9bf1b/W39W/1t/Vv9bf1b/W39W/1t/Vv9bf1b/W39W/1t/Vv9bf1b/W39W/1t/Vv9bf1b/W39W/1t/Vv9bf1b/W39W/1t/Vv9bf1b/W39W/1t/Vv9bf1b/W39W/1t/Vv9bf1b/W39W/1t/Vv9bf1b/W39W/1t/Vv9bf1b/W39W/1t/Vv9bf1b/t45W/7eOVv+3jlb/t45W/7eOVv+3jlb/t45W/7eOVv+3jlb/t45W/7eOVv+3jlb/t45W/7eOVv+3jlb/t45W/7eOVv+3jlb/t45W/7eOVv+3jlb/t45W/7eOVv+3jlb/t45W/7eOVv+3jlb/t45W/7eOVv+3jlb/t45W/7eOVv+3jlb/t45W/7eOVv+3jlb/0ahr/9Goa//RqGv/0ahr/9Goa//RqGv/0ahr/9Goa//RqGv/0ahr/9Goa//RqGv/0ahr/9Goa//RqGv/0ahr/9Goa//RqGv/0ahr/9Goa//RqGv/0ahr/9Goa//RqGv/0ahr/9Goa//RqGv/0ahr/9Goa//RqGv/0ahr/9Goa//RqGv/0ahr/9Goa//RqGv/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/0dvl/9Hb5f/R2+X/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f4mZ/3+Jmf9/iZn/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/f8zb/3/M2/9/zNv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/255r/9uea//bnmv/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/KDNC/ygzQv8oM0L/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/TISy/0yEsv9MhLL/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/f1s9/39bPf9/Wz3/My09/zMtPf8zLT3/My09/zMtPf8zLT3/My09/zMtPf8zLT3/My09/zMtPf8zLT3/My09/zMtPf8zLT3/My09/zMtPf8zLT3/My09/zMtPf8zLT3/My09/zMtPf8zLT3/My09/zMtPf8zLT3/My09/zMtPf8zLT3/My09/zMtPf8zLT3/My09/zMtPf8zLT3/t0xM/7dMTP+3TEz/t0xM/7dMTP+3TEz/t0xM/7dMTP+3TEz/t0xM/7dMTP+3TEz/t0xM/7dMTP+3TEz/t0xM/7dMTP+3TEz/t0xM/7dMTP+3TEz/t0xM/7dMTP+3TEz/t0xM/7dMTP+3TEz/t0xM/7dMTP+3TEz/t0xM/7dMTP+3TEz/t0xM/7dMTP+3TEz/VkIz/1ZCM/9WQjP/VkIz/1ZCM/9WQjP/VkIz/1ZCM/9WQjP/VkIz/1ZCM/9WQjP/VkIz/1ZCM/9WQjP/VkIz/1ZCM/9WQjP/VkIz/1ZCM/9WQjP/VkIz/1ZCM/9WQjP/VkIz/1ZCM/9WQjP/VkIz/1ZCM/9WQjP/VkIz/1ZCM/9WQjP/VkIz/1ZCM/9WQjP/qMzy/6jM8v+ozPL/qMzy/6jM8v+ozPL/qMzy/6jM8v+ozPL/qMzy/6jM8v+ozPL/qMzy/6jM8v+ozPL/qMzy/6jM8v+ozPL/qMzy/6jM8v+ozPL/qMzy/6jM8v+ozPL/qMzy/6jM8v+ozPL/qMzy/6jM8v+ozPL/qMzy/6jM8v+ozPL/qMzy/6jM8v+ozPL/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/t5Nm/7eTZv+3k2b/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/mXdR/5l3Uf+Zd1H/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/iWtM/4lrTP+Ja0z/TFZ1/0xWdf9MVnX/TFZ1/0xWdf9MVnX/TFZ1/0xWdf9MVnX/TFZ1/0xWdf9MVnX/TFZ1/0xWdf9MVnX/TFZ1/0xWdf9MVnX/TFZ1/0xWdf9MVnX/TFZ1/0xWdf9MVnX/TFZ1/0xWdf9MVnX/TFZ1/0xWdf9MVnX/TFZ1/0xWdf9MVnX/TFZ1/0xWdf9MVnX/PUdm/z1HZv89R2b/PUdm/z1HZv89R2b/PUdm/z1HZv89R2b/PUdm/z1HZv89R2b/PUdm/z1HZv89R2b/PUdm/z1HZv89R2b/PUdm/z1HZv89R2b/PUdm/z1HZv89R2b/PUdm/z1HZv89R2b/PUdm/z1HZv89R2b/PUdm/z1HZv89R2b/PUdm/z1HZv89R2b/0dvq/9Hb6v/R2+r/0dvq/9Hb6v/R2+r/0dvq/9Hb6v/R2+r/0dvq/9Hb6v/R2+r/0dvq/9Hb6v/R2+r/0dvq/9Hb6v/R2+r/0dvq/9Hb6v/R2+r/0dvq/9Hb6v/R2+r/0dvq/9Hb6v/R2+r/0dvq/9Hb6v/R2+r/0dvq/9Hb6v/R2+r/0dvq/9Hb6v/R2+r/27Jb/9uyW//bslv/27Jb/9uyW//bslv/27Jb/9uyW//bslv/27Jb/9uyW//bslv/27Jb/9uyW//bslv/27Jb/9uyW//bslv/27Jb/9uyW//bslv/27Jb/9uyW//bslv/27Jb/9uyW//bslv/27Jb/9uyW//bslv/27Jb/9uyW//bslv/27Jb/9uyW//bslv/ZnCO/2Zwjv9mcI7/ZnCO/2Zwjv9mcI7/ZnCO/2Zwjv9mcI7/ZnCO/2Zwjv9mcI7/ZnCO/2Zwjv9mcI7/ZnCO/2Zwjv9mcI7/ZnCO/2Zwjv9mcI7/ZnCO/2Zwjv9mcI7/ZnCO/2Zwjv9mcI7/ZnCO/2Zwjv9mcI7/ZnCO/2Zwjv9mcI7/ZnCO/2Zwjv9mcI7/jltR/45bUf+OW1H/jltR/45bUf+OW1H/jltR/45bUf+OW1H/jltR/45bUf+OW1H/jltR/45bUf+OW1H/jltR/45bUf+OW1H/jltR/45bUf+OW1H/jltR/45bUf+OW1H/jltR/45bUf+OW1H/jltR/45bUf+OW1H/jltR/45bUf+OW1H/jltR/45bUf+OW1H/t0JM/7dCTP+3Qkz/t0JM/7dCTP+3Qkz/t0JM/7dCTP+3Qkz/t0JM/7dCTP+3Qkz/t0JM/7dCTP+3Qkz/t0JM/7dCTP+3Qkz/t0JM/7dCTP+3Qkz/t0JM/7dCTP+3Qkz/t0JM/7dCTP+3Qkz/t0JM/7dCTP+3Qkz/t0JM/7dCTP+3Qkz/t0JM/7dCTP+3Qkz/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/28F1/9vBdf/bwXX/"),
-"format": 34359738383,
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 2376,
-"vertex_data": PackedByteArray("AAAgwDMzMz8AAFDBAAAgQDMzMz8AAFDBAAAgQDMzMz8AAEDBAAAgwDMzMz8AAFDBAAAgQDMzMz8AAEDBAAAgwDMzMz8AAEDBAAAgwBWuRz8AAFDBAAAgwBWuRz8AAEDBAAAgQBWuRz8AAEDBAAAgwBWuRz8AAFDBAAAgQBWuRz8AAEDBAAAgQBWuRz8AAFDBAAAgwDMzMz8AAFDBAAAgwBWuRz8AAFDBAAAgQBWuRz8AAFDBAAAgwDMzMz8AAFDBAAAgQBWuRz8AAFDBAAAgQDMzMz8AAFDBAAAgwDMzMz8AAEDBAAAgQDMzMz8AAEDBAAAgQBWuRz8AAEDBAAAgwDMzMz8AAEDBAAAgQBWuRz8AAEDBAAAgwBWuRz8AAEDBAAAgwDMzMz8AAFDBAAAgwDMzMz8AAEDBAAAgwBWuRz8AAEDBAAAgwDMzMz8AAFDBAAAgwBWuRz8AAEDBAAAgwBWuRz8AAFDBAAAgQDMzMz8AAFDBAAAgQBWuRz8AAFDBAAAgQBWuRz8AAEDBAAAgQDMzMz8AAFDBAAAgQBWuRz8AAEDBAAAgQDMzMz8AAEDBzczsvwAAAACamVnBzcysvwAAAACamVnBzcysvwAAAACamVHBzczsvwAAAACamVnBzcysvwAAAACamVHBzczsvwAAAACamVHBzczsvz0KVz+amVnBzczsvz0KVz+amVHBzcysvz0KVz+amVHBzczsvz0KVz+amVnBzcysvz0KVz+amVHBzcysvz0KVz+amVnBzczsvwAAAACamVnBzczsvz0KVz+amVnBzcysvz0KVz+amVnBzczsvwAAAACamVnBzcysvz0KVz+amVnBzcysvwAAAACamVnBzczsvwAAAACamVHBzcysvwAAAACamVHBzcysvz0KVz+amVHBzczsvwAAAACamVHBzcysvz0KVz+amVHBzczsvz0KVz+amVHBzczsvwAAAACamVnBzczsvwAAAACamVHBzczsvz0KVz+amVHBzczsvwAAAACamVnBzczsvz0KVz+amVHBzczsvz0KVz+amVnBzcysvwAAAACamVnBzcysvz0KVz+amVnBzcysvz0KVz+amVHBzcysvwAAAACamVnBzcysvz0KVz+amVHBzcysvwAAAACamVHBzczsvwAAAABmZj7BzcysvwAAAABmZj7BzcysvwAAAABmZjbBzczsvwAAAABmZj7BzcysvwAAAABmZjbBzczsvwAAAABmZjbBzczsvz0KVz9mZj7Bzczsvz0KVz9mZjbBzcysvz0KVz9mZjbBzczsvz0KVz9mZj7Bzcysvz0KVz9mZjbBzcysvz0KVz9mZj7BzczsvwAAAABmZj7Bzczsvz0KVz9mZj7Bzcysvz0KVz9mZj7BzczsvwAAAABmZj7Bzcysvz0KVz9mZj7BzcysvwAAAABmZj7BzczsvwAAAABmZjbBzcysvwAAAABmZjbBzcysvz0KVz9mZjbBzczsvwAAAABmZjbBzcysvz0KVz9mZjbBzczsvz0KVz9mZjbBzczsvwAAAABmZj7BzczsvwAAAABmZjbBzczsvz0KVz9mZjbBzczsvwAAAABmZj7Bzczsvz0KVz9mZjbBzczsvz0KVz9mZj7BzcysvwAAAABmZj7Bzcysvz0KVz9mZj7Bzcysvz0KVz9mZjbBzcysvwAAAABmZj7Bzcysvz0KVz9mZjbBzcysvwAAAABmZjbBAACAvgAAAACamVnBAACAPgAAAACamVnBAACAPgAAAACamVHBAACAvgAAAACamVnBAACAPgAAAACamVHBAACAvgAAAACamVHBAACAvj0KVz+amVnBAACAvj0KVz+amVHBAACAPj0KVz+amVHBAACAvj0KVz+amVnBAACAPj0KVz+amVHBAACAPj0KVz+amVnBAACAvgAAAACamVnBAACAvj0KVz+amVnBAACAPj0KVz+amVnBAACAvgAAAACamVnBAACAPj0KVz+amVnBAACAPgAAAACamVnBAACAvgAAAACamVHBAACAPgAAAACamVHBAACAPj0KVz+amVHBAACAvgAAAACamVHBAACAPj0KVz+amVHBAACAvj0KVz+amVHBAACAvgAAAACamVnBAACAvgAAAACamVHBAACAvj0KVz+amVHBAACAvgAAAACamVnBAACAvj0KVz+amVHBAACAvj0KVz+amVnBAACAPgAAAACamVnBAACAPj0KVz+amVnBAACAPj0KVz+amVHBAACAPgAAAACamVnBAACAPj0KVz+amVHBAACAPgAAAACamVHBAACAvgAAAABmZj7BAACAPgAAAABmZj7BAACAPgAAAABmZjbBAACAvgAAAABmZj7BAACAPgAAAABmZjbBAACAvgAAAABmZjbBAACAvj0KVz9mZj7BAACAvj0KVz9mZjbBAACAPj0KVz9mZjbBAACAvj0KVz9mZj7BAACAPj0KVz9mZjbBAACAPj0KVz9mZj7BAACAvgAAAABmZj7BAACAvj0KVz9mZj7BAACAPj0KVz9mZj7BAACAvgAAAABmZj7BAACAPj0KVz9mZj7BAACAPgAAAABmZj7BAACAvgAAAABmZjbBAACAPgAAAABmZjbBAACAPj0KVz9mZjbBAACAvgAAAABmZjbBAACAPj0KVz9mZjbBAACAvj0KVz9mZjbBAACAvgAAAABmZj7BAACAvgAAAABmZjbBAACAvj0KVz9mZjbBAACAvgAAAABmZj7BAACAvj0KVz9mZjbBAACAvj0KVz9mZj7BAACAPgAAAABmZj7BAACAPj0KVz9mZj7BAACAPj0KVz9mZjbBAACAPgAAAABmZj7BAACAPj0KVz9mZjbBAACAPgAAAABmZjbBzcysPwAAAACamVnBzczsPwAAAACamVnBzczsPwAAAACamVHBzcysPwAAAACamVnBzczsPwAAAACamVHBzcysPwAAAACamVHBzcysPz0KVz+amVnBzcysPz0KVz+amVHBzczsPz0KVz+amVHBzcysPz0KVz+amVnBzczsPz0KVz+amVHBzczsPz0KVz+amVnBzcysPwAAAACamVnBzcysPz0KVz+amVnBzczsPz0KVz+amVnBzcysPwAAAACamVnBzczsPz0KVz+amVnBzczsPwAAAACamVnBzcysPwAAAACamVHBzczsPwAAAACamVHBzczsPz0KVz+amVHBzcysPwAAAACamVHBzczsPz0KVz+amVHBzcysPz0KVz+amVHBzcysPwAAAACamVnBzcysPwAAAACamVHBzcysPz0KVz+amVHBzcysPwAAAACamVnBzcysPz0KVz+amVHBzcysPz0KVz+amVnBzczsPwAAAACamVnBzczsPz0KVz+amVnBzczsPz0KVz+amVHBzczsPwAAAACamVnBzczsPz0KVz+amVHBzczsPwAAAACamVHBzcysPwAAAABmZj7BzczsPwAAAABmZj7BzczsPwAAAABmZjbBzcysPwAAAABmZj7BzczsPwAAAABmZjbBzcysPwAAAABmZjbBzcysPz0KVz9mZj7BzcysPz0KVz9mZjbBzczsPz0KVz9mZjbBzcysPz0KVz9mZj7BzczsPz0KVz9mZjbBzczsPz0KVz9mZj7BzcysPwAAAABmZj7BzcysPz0KVz9mZj7BzczsPz0KVz9mZj7BzcysPwAAAABmZj7BzczsPz0KVz9mZj7BzczsPwAAAABmZj7BzcysPwAAAABmZjbBzczsPwAAAABmZjbBzczsPz0KVz9mZjbBzcysPwAAAABmZjbBzczsPz0KVz9mZjbBzcysPz0KVz9mZjbBzcysPwAAAABmZj7BzcysPwAAAABmZjbBzcysPz0KVz9mZjbBzcysPwAAAABmZj7BzcysPz0KVz9mZjbBzcysPz0KVz9mZj7BzczsPwAAAABmZj7BzczsPz0KVz9mZj7BzczsPz0KVz9mZjbBzczsPwAAAABmZj7BzczsPz0KVz9mZjbBzczsPwAAAABmZjbBzcxMvrgeRT9mZkrBzcxMPrgeRT9mZkrBzcxMPrgeRT+amUXBzcxMvrgeRT9mZkrBzcxMPrgeRT+amUXBzcxMvrgeRT+amUXBzcxMvtejkD9mZkrBzcxMvtejkD+amUXBzcxMPtejkD+amUXBzcxMvtejkD9mZkrBzcxMPtejkD+amUXBzcxMPtejkD9mZkrBzcxMvrgeRT9mZkrBzcxMvtejkD9mZkrBzcxMPtejkD9mZkrBzcxMvrgeRT9mZkrBzcxMPtejkD9mZkrBzcxMPrgeRT9mZkrBzcxMvrgeRT+amUXBzcxMPrgeRT+amUXBzcxMPtejkD+amUXBzcxMvrgeRT+amUXBzcxMPtejkD+amUXBzcxMvtejkD+amUXBzcxMvrgeRT9mZkrBzcxMvrgeRT+amUXBzcxMvtejkD+amUXBzcxMvrgeRT9mZkrBzcxMvtejkD+amUXBzcxMvtejkD9mZkrBzcxMPrgeRT9mZkrBzcxMPtejkD9mZkrBzcxMPtejkD+amUXBzcxMPrgeRT9mZkrBzcxMPtejkD+amUXBzcxMPrgeRT+amUXBZ2bmwNDMTD3NzCDBMzOzwNDMTD3NzCDBMzOzwNDMTD1nZgrBZ2bmwNDMTD3NzCDBMzOzwNDMTD1nZgrBZ2bmwNDMTD1nZgrBZ2bmwDMzcz/NzCDBZ2bmwDMzcz9nZgrBMzOzwDMzcz9nZgrBZ2bmwDMzcz/NzCDBMzOzwDMzcz9nZgrBMzOzwDMzcz/NzCDBZ2bmwNDMTD3NzCDBZ2bmwDMzcz/NzCDBMzOzwDMzcz/NzCDBZ2bmwNDMTD3NzCDBMzOzwDMzcz/NzCDBMzOzwNDMTD3NzCDBZ2bmwNDMTD1nZgrBMzOzwNDMTD1nZgrBMzOzwDMzcz9nZgrBZ2bmwNDMTD1nZgrBMzOzwDMzcz9nZgrBZ2bmwDMzcz9nZgrBZ2bmwNDMTD3NzCDBZ2bmwNDMTD1nZgrBZ2bmwDMzcz9nZgrBZ2bmwNDMTD3NzCDBZ2bmwDMzcz9nZgrBZ2bmwDMzcz/NzCDBMzOzwNDMTD3NzCDBMzOzwDMzcz/NzCDBMzOzwDMzcz9nZgrBMzOzwNDMTD3NzCDBMzOzwDMzcz9nZgrBMzOzwNDMTD1nZgrBzcyMwMjMTD00Mx/BzMxMwMjMTD00Mx/BzMxMwMjMTD0AAAzBzcyMwMjMTD00Mx/BzMxMwMjMTD0AAAzBzcyMwMjMTD0AAAzBzcyMwJqZWT80Mx/BzcyMwJqZWT8AAAzBzMxMwJqZWT8AAAzBzcyMwJqZWT80Mx/BzMxMwJqZWT8AAAzBzMxMwJqZWT80Mx/BzcyMwMjMTD00Mx/BzcyMwJqZWT80Mx/BzMxMwJqZWT80Mx/BzcyMwMjMTD00Mx/BzMxMwJqZWT80Mx/BzMxMwMjMTD00Mx/BzcyMwMjMTD0AAAzBzMxMwMjMTD0AAAzBzMxMwJqZWT8AAAzBzcyMwMjMTD0AAAzBzMxMwJqZWT8AAAzBzcyMwJqZWT8AAAzBzcyMwMjMTD00Mx/BzcyMwMjMTD0AAAzBzcyMwJqZWT8AAAzBzcyMwMjMTD00Mx/BzcyMwJqZWT8AAAzBzcyMwJqZWT80Mx/BzMxMwMjMTD00Mx/BzMxMwJqZWT80Mx/BzMxMwJqZWT8AAAzBzMxMwMjMTD00Mx/BzMxMwJqZWT8AAAzBzMxMwMjMTD0AAAzBAACIwJmZWT/NzBzBZmZWwJmZWT/NzBzBZmZWwJmZWT9nZg7BAACIwJmZWT/NzBzBZmZWwJmZWT9nZg7BAACIwJmZWT9nZg7BAACIwDMzcz/NzBzBAACIwDMzcz9nZg7BZmZWwDMzcz9nZg7BAACIwDMzcz/NzBzBZmZWwDMzcz9nZg7BZmZWwDMzcz/NzBzBAACIwJmZWT/NzBzBAACIwDMzcz/NzBzBZmZWwDMzcz/NzBzBAACIwJmZWT/NzBzBZmZWwDMzcz/NzBzBZmZWwJmZWT/NzBzBAACIwJmZWT9nZg7BZmZWwJmZWT9nZg7BZmZWwDMzcz9nZg7BAACIwJmZWT9nZg7BZmZWwDMzcz9nZg7BAACIwDMzcz9nZg7BAACIwJmZWT/NzBzBAACIwJmZWT9nZg7BAACIwDMzcz9nZg7BAACIwJmZWT/NzBzBAACIwDMzcz9nZg7BAACIwDMzcz/NzBzBZmZWwJmZWT/NzBzBZmZWwDMzcz/NzBzBZmZWwDMzcz9nZg7BZmZWwJmZWT/NzBzBZmZWwDMzcz9nZg7BZmZWwJmZWT9nZg7BZmb2wDMzMz8yM8vAAACwwDMzMz8yM8vAAACwwDMzMz9mZq7AZmb2wDMzMz8yM8vAAACwwDMzMz9mZq7AZmb2wDMzMz9mZq7AZmb2wBWuRz8yM8vAZmb2wBWuRz9mZq7AAACwwBWuRz9mZq7AZmb2wBWuRz8yM8vAAACwwBWuRz9mZq7AAACwwBWuRz8yM8vAZmb2wDMzMz8yM8vAZmb2wBWuRz8yM8vAAACwwBWuRz8yM8vAZmb2wDMzMz8yM8vAAACwwBWuRz8yM8vAAACwwDMzMz8yM8vAZmb2wDMzMz9mZq7AAACwwDMzMz9mZq7AAACwwBWuRz9mZq7AZmb2wDMzMz9mZq7AAACwwBWuRz9mZq7AZmb2wBWuRz9mZq7AZmb2wDMzMz8yM8vAZmb2wDMzMz9mZq7AZmb2wBWuRz9mZq7AZmb2wDMzMz8yM8vAZmb2wBWuRz9mZq7AZmb2wBWuRz8yM8vAAACwwDMzMz8yM8vAAACwwBWuRz8yM8vAAACwwBWuRz9mZq7AAACwwDMzMz8yM8vAAACwwBWuRz9mZq7AAACwwDMzMz9mZq7AmZnxwMjMTD1mZsbAzcy0wMjMTD1mZsbAzcy0wMjMTD0yM7PAmZnxwMjMTD1mZsbAzcy0wMjMTD0yM7PAmZnxwMjMTD0yM7PAmZnxwJDCNT9mZsbAmZnxwJDCNT8yM7PAzcy0wJDCNT8yM7PAmZnxwJDCNT9mZsbAzcy0wJDCNT8yM7PAzcy0wJDCNT9mZsbAmZnxwMjMTD1mZsbAmZnxwJDCNT9mZsbAzcy0wJDCNT9mZsbAmZnxwMjMTD1mZsbAzcy0wJDCNT9mZsbAzcy0wMjMTD1mZsbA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KVzPwFyPQj9wPeq/KVzPwJDCdT9cj+K/KVzPwFyPQj9cj+K/MzPzwNijMD8DAIA+mZm5wNijMD8DAIA+mZm5wNijMD80M3M/MzPzwNijMD8DAIA+mZm5wNijMD80M3M/MzPzwNijMD80M3M/MzPzwAAAQD8DAIA+MzPzwAAAQD80M3M/mZm5wAAAQD80M3M/MzPzwAAAQD8DAIA+mZm5wAAAQD80M3M/mZm5wAAAQD8DAIA+MzPzwNijMD8DAIA+MzPzwAAAQD8DAIA+mZm5wAAAQD8DAIA+MzPzwNijMD8DAIA+mZm5wAAAQD8DAIA+mZm5wNijMD8DAIA+MzPzwNijMD80M3M/mZm5wNijMD80M3M/mZm5wAAAQD80M3M/MzPzwNijMD80M3M/mZm5wAAAQD80M3M/MzPzwAAAQD80M3M/MzPzwNijMD8DAIA+MzPzwNijMD80M3M/MzPzwAAAQD80M3M/MzPzwNijMD8DAIA+MzPzwAAAQD80M3M/MzPzwAAAQD8DAIA+mZm5wNijMD8DAIA+mZm5wAAAQD8DAIA+mZm5wAAAQD80M3M/mZm5wNijMD8DAIA+mZm5wAAAQD80M3M/mZm5wNijMD80M3M/AADwwI/C9T5pZqY+zMy8wI/C9T5pZqY+zMy8wI/C9T4CAGA/AADwwI/C9T5pZqY+zMy8wI/C9T4CAGA/AADwwI/C9T4CAGA/AADwwHsULj9pZqY+AADwwHsULj8CAGA/zMy8wHsULj8CAGA/AADwwHsULj9pZqY+zMy8wHsULj8CAGA/zMy8wHsULj9pZqY+AADwwI/C9T5pZqY+AADwwHsULj9pZqY+zMy8wHsULj9pZqY+AADwwI/C9T5pZqY+zMy8wHsULj9pZqY+zMy8wI/C9T5pZqY+AADwwI/C9T4CAGA/zMy8wI/C9T4CAGA/zMy8wHsULj8CAGA/AADwwI/C9T4CAGA/zMy8wHsULj8CAGA/AADwwHsULj8CAGA/AADwwI/C9T5pZqY+AADwwI/C9T4CAGA/AADwwHsULj8CAGA/AADwwI/C9T5pZqY+AADwwHsULj8CAGA/AADwwHsULj9pZqY+zMy8wI/C9T5pZqY+zMy8wHsULj9pZqY+zMy8wHsULj8CAGA/zMy8wI/C9T5pZqY+zMy8wHsULj8CAGA/zMy8wI/C9T4CAGA/ZmbewOF6VD8qXA8/ZmbOwOF6VD8qXA8/ZmbOwOF6VD8M1yM/ZmbewOF6VD8qXA8/ZmbOwOF6VD8M1yM/ZmbewOF6VD8M1yM/ZmbewEjhmj8qXA8/ZmbewEjhmj8M1yM/ZmbOwEjhmj8M1yM/ZmbewEjhmj8qXA8/ZmbOwEjhmj8M1yM/ZmbOwEjhmj8qXA8/ZmbewOF6VD8qXA8/ZmbewEjhmj8qXA8/ZmbOwEjhmj8qXA8/ZmbewOF6VD8qXA8/ZmbOwEjhmj8qXA8/ZmbOwOF6VD8qXA8/ZmbewOF6VD8M1yM/ZmbOwOF6VD8M1yM/ZmbOwEjhmj8M1yM/ZmbewOF6VD8M1yM/ZmbOwEjhmj8M1yM/ZmbewEjhmj8M1yM/ZmbewOF6VD8qXA8/ZmbewOF6VD8M1yM/ZmbewEjhmj8M1yM/ZmbewOF6VD8qXA8/ZmbewEjhmj8M1yM/ZmbewEjhmj8qXA8/ZmbOwOF6VD8qXA8/ZmbOwEjhmj8qXA8/ZmbOwEjhmj8M1yM/ZmbOwOF6VD8qXA8/ZmbOwEjhmj8M1yM/ZmbOwOF6VD8M1yM/o3DdwFyPQj+H6xE/KVzPwFyPQj+H6xE/KVzPwFyPQj+vRyE/o3DdwFyPQj+H6xE/KVzPwFyPQj+vRyE/o3DdwFyPQj+vRyE/o3DdwJDCdT+H6xE/o3DdwJDCdT+vRyE/KVzPwJDCdT+vRyE/o3DdwJDCdT+H6xE/KVzPwJDCdT+vRyE/KVzPwJDCdT+H6xE/o3DdwFyPQj+H6xE/o3DdwJDCdT+H6xE/KVzPwJDCdT+H6xE/o3DdwFyPQj+H6xE/KVzPwJDCdT+H6xE/KVzPwFyPQj+H6xE/o3DdwFyPQj+vRyE/KVzPwFyPQj+vRyE/KVzPwJDCdT+vRyE/o3DdwFyPQj+vRyE/KVzPwJDCdT+vRyE/o3DdwJDCdT+vRyE/o3DdwFyPQj+H6xE/o3DdwFyPQj+vRyE/o3DdwJDCdT+vRyE/o3DdwFyPQj+H6xE/o3DdwJDCdT+vRyE/o3DdwJDCdT+H6xE/KVzPwFyPQj+H6xE/KVzPwJDCdT+H6xE/KVzPwJDCdT+vRyE/KVzPwFyPQj+H6xE/KVzPwJDCdT+vRyE/KVzPwFyPQj+vRyE/ZmaGwNijMD+ZmQnAmpkZwNijMD+ZmQnAmpkZwNijMD+Zmbm/ZmaGwNijMD+ZmQnAmpkZwNijMD+Zmbm/ZmaGwNijMD+Zmbm/ZmaGwAAAQD+ZmQnAZmaGwAAAQD+Zmbm/mpkZwAAAQD+Zmbm/ZmaGwAAAQD+ZmQnAmpkZwAAAQD+Zmbm/mpkZwAAAQD+ZmQnAZmaGwNijMD+ZmQnAZmaGwAAAQD+ZmQnAmpkZwAAAQD+ZmQnAZmaGwNijMD+ZmQnAmpkZwAAAQD+ZmQnAmpkZwNijMD+ZmQnAZmaGwNijMD+Zmbm/mpkZwNijMD+Zmbm/mpkZwAAAQD+Zmbm/ZmaGwNijMD+Zmbm/mpkZwAAAQD+Zmbm/ZmaGwAAAQD+Zmbm/ZmaGwNijMD+ZmQnAZmaGwNijMD+Zmbm/ZmaGwAAAQD+Zmbm/ZmaGwNijMD+ZmQnAZmaGwAAAQD+Zmbm/ZmaGwAAAQD+ZmQnAmpkZwNijMD+ZmQnAmpkZwAAAQD+ZmQnAmpkZwAAAQD+Zmbm/mpkZwNijMD+ZmQnAmpkZwAAAQD+Zmbm/mpkZwNijMD+Zmbm/MzODwI/C9T7NzATAAAAgwI/C9T7NzATAAAAgwI/C9T4zM8O/MzODwI/C9T7NzATAAAAgwI/C9T4zM8O/MzODwI/C9T4zM8O/MzODwHsULj/NzATAMzODwHsULj8zM8O/AAAgwHsULj8zM8O/MzODwHsULj/NzATAAAAgwHsULj8zM8O/AAAgwHsULj/NzATAMzODwI/C9T7NzATAMzODwHsULj/NzATAAAAgwHsULj/NzATAMzODwI/C9T7NzATAAAAgwHsULj/NzATAAAAgwI/C9T7NzATAMzODwI/C9T4zM8O/AAAgwI/C9T4zM8O/AAAgwHsULj8zM8O/MzODwI/C9T4zM8O/AAAgwHsULj8zM8O/MzODwHsULj8zM8O/MzODwI/C9T7NzATAMzODwI/C9T4zM8O/MzODwHsULj8zM8O/MzODwI/C9T7NzATAMzODwHsULj8zM8O/MzODwHsULj/NzATAAAAgwI/C9T7NzATAAAAgwHsULj/NzATAAAAgwHsULj8zM8O/AAAgwI/C9T7NzATAAAAgwHsULj8zM8O/AAAgwI/C9T4zM8O/MzNjwOF6VD8eheu/MzNDwOF6VD8eheu/MzNDwOF6VD+uR+G/MzNjwOF6VD8eheu/MzNDwOF6VD+uR+G/MzNjwOF6VD+uR+G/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zczswNijMD9mZoZAMzOzwAAAQD9mZoZAMzOzwNijMD9mZoZAzczswNijMD8AAKBAMzOzwNijMD8AAKBAMzOzwAAAQD8AAKBAzczswNijMD8AAKBAMzOzwAAAQD8AAKBAzczswAAAQD8AAKBAzczswNijMD9mZoZAzczswNijMD8AAKBAzczswAAAQD8AAKBAzczswNijMD9mZoZAzczswAAAQD8AAKBAzczswAAAQD9mZoZAMzOzwNijMD9mZoZAMzOzwAAAQD9mZoZAMzOzwAAAQD8AAKBAMzOzwNijMD9mZoZAMzOzwAAAQD8AAKBAMzOzwNijMD8AAKBAzcyMwNijMD8zM7NAZmYmwNijMD8zM7NAZmYmwNijMD/NzMxAzcyMwNijMD8zM7NAZmYmwNijMD/NzMxAzcyMwNijMD/NzMxAzcyMwAAAQD8zM7NAzcyMwAAAQD/NzMxAZmYmwAAAQD/NzMxAzcyMwAAAQD8zM7NAZmYmwAAAQD/NzMxAZmYmwAAAQD8zM7NAzcyMwNijMD8zM7NAzcyMwAAAQD8zM7NAZmYmwAAAQD8zM7NAzcyMwNijMD8zM7NAZmYmwAAAQD8zM7NAZmYmwNijMD8zM7NAzcyMwNijMD/NzMxAZmYmwNijMD/NzMxAZmYmwAAAQD/NzMxAzcyMwNijMD/NzMxAZmYmwAAAQD/NzMxAzcyMwAAAQD/NzMxAzcyMwNijMD8zM7NAzcyMwNijMD/NzMxAzcyMwAAAQD/NzMxAzcyMwNijMD8zM7NAzcyMwAAAQD/NzMxAzcyMwAAAQD8zM7NAZmYmwNijMD8zM7NAZmYmwAAAQD8zM7NAZmYmwAAAQD/NzMxAZmYmwNijMD8zM7NAZmYmwAAAQD/NzMxAZmYmwNijMD/NzMxAzczUwAAAQD9mZo5AMzPLwAAAQD9mZo5AMzPLwAAAQD8AAJhAzczUwAAAQD9mZo5AMzPLwAAAQD8AAJhAzczUwAAAQD8AAJhAzczUwGZmhj9mZo5AzczUwGZmhj8AAJhAMzPLwGZmhj8AAJhAzczUwGZmhj9mZo5AMzPLwGZmhj8AAJhAMzPLwGZmhj9mZo5AzczUwAAAQD9mZo5AzczUwGZmhj9mZo5AMzPLwGZmhj9mZo5AzczUwAAAQD9mZo5AMzPLwGZmhj9mZo5AMzPLwAAAQD9mZo5AzczUwAAAQD8AAJhAMzPLwAAAQD8AAJhAMzPLwGZmhj8AAJhAzczUwAAAQD8AAJhAMzPLwGZmhj8AAJhAzczUwGZmhj8AAJhAzczUwAAAQD9mZo5AzczUwAAAQD8AAJhAzczUwGZmhj8AAJhAzczUwAAAQD9mZo5AzczUwGZmhj8AAJhAzczUwGZmhj9mZo5AMzPLwAAAQD9mZo5AMzPLwGZmhj9mZo5AMzPLwGZmhj8AAJhAMzPLwAAAQD9mZo5AMzPLwGZmhj8AAJhAMzPLwAAAQD8AAJhAzcxswAAAQD8zM7tAMzNTwAAAQD8zM7tAMzNTwAAAQD/NzMRAzcxswAAAQD8zM7tAMzNTwAAAQD/NzMRAzcxswAAAQD/NzMRAzcxswOxReD8zM7tAzcxswOxReD/NzMRAMzNTwOxReD/NzMRAzcxswOxReD8zM7tAMzNTwOxReD/NzMRAMzNTwOxReD8zM7tAzcxswAAAQD8zM7tAzcxswOxReD8zM7tAMzNTwOxReD8zM7tAzcxswAAAQD8zM7tAMzNTwOxReD8zM7tAMzNTwAAAQD8zM7tAzcxswAAAQD/NzMRAMzNTwAAAQD/NzMRAMzNTwOxReD/NzMRAzcxswAAAQD/NzMRAMzNTwOxReD/NzMRAzcxswOxReD/NzMRAzcxswAAAQD8zM7tAzcxswAAAQD/NzMRAzcxswOxReD/NzMRAzcxswAAAQD8zM7tAzcxswOxReD/NzMRAzcxswOxReD8zM7tAMzNTwAAAQD8zM7tAMzNTwOxReD8zM7tAMzNTwOxReD/NzMRAMzNTwAAAQD8zM7tAMzNTwOxReD/NzMRAMzNTwAAAQD/NzMRAAACowAAAAACamYFANDOLwAAAAACamYFANDOLwAAAAAA0M4tAAACowAAAAACamYFANDOLwAAAAAA0M4tAAACowAAAAAA0M4tAAACowFK4nj+amYFAAACowFK4nj80M4tANDOLwFK4nj80M4tAAACowFK4nj+amYFANDOLwFK4nj80M4tANDOLwFK4nj+amYFAAACowAAAAACamYFAAACowFK4nj+amYFANDOLwFK4nj+amYFAAACowAAAAACamYFANDOLwFK4nj+amYFANDOLwAAAAACamYFAAACowAAAAAA0M4tANDOLwAAAAAA0M4tANDOLwFK4nj80M4tAAACowAAAAAA0M4tANDOLwFK4nj80M4tAAACowFK4nj80M4tAAACowAAAAACamYFAAACowAAAAAA0M4tAAACowFK4nj80M4tAAACowAAAAACamYFAAACowFK4nj80M4tAAACowFK4nj+amYFANDOLwAAAAACamYFANDOLwFK4nj+amYFANDOLwFK4nj80M4tANDOLwAAAAACamYFANDOLwFK4nj80M4tANDOLwAAAAAA0M4tA9iikwKRwvT4zM4tAPgqPwKRwvT4zM4tAPgqPwKRwvT7heoxA9iikwKRwvT4zM4tAPgqPwKRwvT7heoxA9iikwKRwvT7heoxA9iikwKRwnT8zM4tA9iikwKRwnT/heoxAPgqPwKRwnT/heoxA9iikwKRwnT8zM4tAPgqPwKRwnT/heoxAPgqPwKRwnT8zM4tA9iikwKRwvT4zM4tA9iikwKRwnT8zM4tAPgqPwKRwnT8zM4tA9iikwKRwvT4zM4tAPgqPwKRwnT8zM4tAPgqPwKRwvT4zM4tA9iikwKRwvT7heoxAPgqPwKRwvT7heoxAPgqPwKRwnT/heoxA9iikwKRwvT7heoxAPgqPwKRwnT/heoxA9iikwKRwnT/heoxA9iikwKRwvT4zM4tA9iikwKRwvT7heoxA9iikwKRwnT/heoxA9iikwKRwvT4zM4tA9iikwKRwnT/heoxA9iikwKRwnT8zM4tAPgqPwKRwvT4zM4tAPgqPwKRwnT8zM4tAPgqPwKRwnT/heoxAPgqPwKRwvT4zM4tAPgqPwKRwnT/heoxAPgqPwKRwvT7heoxAMzMzQNijMD/MzBDBZmbmQNijMD/MzBDBZmbmQNijMD8AAATBMzMzQNijMD/MzBDBZmbmQNijMD8AAATBMzMzQNijMD8AAATBMzMzQAAAQD/MzBDBMzMzQAAAQD8AAATBZmbmQAAAQD8AAATBMzMzQAAAQD/MzBDBZmbmQAAAQD8AAATBZmbmQAAAQD/MzBDBMzMzQNijMD/MzBDBMzMzQAAAQD/MzBDBZmbmQAAAQD/MzBDBMzMzQNijMD/MzBDBZmbmQAAAQD/MzBDBZmbmQNijMD/MzBDBMzMzQNijMD8AAATBZmbmQNijMD8AAATBZmbmQAAAQD8AAATBMzMzQNijMD8AAATBZmbmQAAAQD8AAATBMzMzQAAAQD8AAATBMzMzQNijMD/MzBDBMzMzQNijMD8AAATBMzMzQAAAQD8AAATBMzMzQNijMD/MzBDBMzMzQAAAQD8AAATBMzMzQAAAQD/MzBDBZmbmQNijMD/MzBDBZmbmQAAAQD/MzBDBZmbmQAAAQD8AAATBZmbmQNijMD/MzBDBZmbmQAAAQD8AAATBZmbmQNijMD8AAATBAABAQI/C9T4zMw/BAADgQI/C9T4zMw/BAADgQI/C9T6ZmQXBAABAQI/C9T4zMw/BAADgQI/C9T6ZmQXBAABAQI/C9T6ZmQXBAABAQHsULj8zMw/BAABAQHsULj+ZmQXBAADgQHsULj+ZmQXBAABAQHsULj8zMw/BAADgQHsULj+ZmQXBAADgQHsULj8zMw/BAABAQI/C9T4zMw/BAABAQHsULj8zMw/BAADgQHsULj8zMw/BAABAQI/C9T4zMw/BAADgQHsULj8zMw/BAADgQI/C9T4zMw/BAABAQI/C9T6ZmQXBAADgQI/C9T6ZmQXBAADgQHsULj+ZmQXBAABAQI/C9T6ZmQXBAADgQHsULj+ZmQXBAABAQHsULj+ZmQXBAABAQI/C9T4zMw/BAABAQI/C9T6ZmQXBAABAQHsULj+ZmQXBAABAQI/C9T4zMw/BAABAQHsULj+ZmQXBAABAQHsULj8zMw/BAADgQI/C9T4zMw/BAADgQHsULj8zMw/BAADgQHsULj+ZmQXBAADgQI/C9T4zMw/BAADgQHsULj+ZmQXBAADgQI/C9T6ZmQXBXI9SQHA9yj7NzBTBpHBtQHA9yj7NzBTBpHBtQHA9yj5nZg7BXI9SQHA9yj7NzBTBpHBtQHA9yj5nZg7BXI9SQHA9yj5nZg7BXI9SQArX4z7NzBTBXI9SQArX4z5nZg7BpHBtQArX4z5nZg7BXI9SQArX4z7NzBTBpHBtQArX4z5nZg7BpHBtQArX4z7NzBTBXI9SQHA9yj7NzBTBXI9SQArX4z7NzBTBpHBtQArX4z7NzBTBXI9SQHA9yj7NzBTBpHBtQArX4z7NzBTBpHBtQHA9yj7NzBTBXI9SQHA9yj5nZg7BpHBtQHA9yj5nZg7BpHBtQArX4z5nZg7BXI9SQHA9yj5nZg7BpHBtQArX4z5nZg7BXI9SQArX4z5nZg7BXI9SQHA9yj7NzBTBXI9SQHA9yj5nZg7BXI9SQArX4z5nZg7BXI9SQHA9yj7NzBTBXI9SQArX4z5nZg7BXI9SQArX4z7NzBTBpHBtQHA9yj7NzBTBpHBtQArX4z7NzBTBpHBtQArX4z5nZg7BpHBtQHA9yj7NzBTBpHBtQArX4z5nZg7BpHBtQHA9yj5nZg7BXI9SQFyPAj8zMxXBpHBtQFyPAj8zMxXBpHBtQFyPAj9nZhTBXI9SQFyPAj8zMxXBpHBtQFyPAj9nZhTBXI9SQFyPAj9nZhTBXI9SQJqZWT8zMxXBXI9SQJqZWT9nZhTBpHBtQJqZWT9nZhTBXI9SQJqZWT8zMxXBpHBtQJqZWT9nZhTBpHBtQJqZWT8zMxXBXI9SQFyPAj8zMxXBXI9SQJqZWT8zMxXBpHBtQJqZWT8zMxXBXI9SQFyPAj8zMxXBpHBtQJqZWT8zMxXBpHBtQFyPAj8zMxXBXI9SQFyPAj9nZhTBpHBtQFyPAj9nZhTBpHBtQJqZWT9nZhTBXI9SQFyPAj9nZhTBpHBtQJqZWT9nZhTBXI9SQJqZWT9nZhTBXI9SQFyPAj8zMxXBXI9SQFyPAj9nZhTBXI9SQJqZWT9nZhTBXI9SQFyPAj8zMxXBXI9SQJqZWT9nZhTBXI9SQJqZWT8zMxXBpHBtQFyPAj8zMxXBpHBtQJqZWT8zMxXBpHBtQJqZWT9nZhTBpHBtQFyPAj8zMxXBpHBtQJqZWT9nZhTBpHBtQFyPAj9nZhTBrkeZQHA9yj7NzBTBUrimQHA9yj7NzBTBUrimQHA9yj5nZg7BrkeZQHA9yj7NzBTBUrimQHA9yj5nZg7BrkeZQHA9yj5nZg7BrkeZQArX4z7NzBTBrkeZQArX4z5nZg7BUrimQArX4z5nZg7BrkeZQArX4z7NzBTBUrimQArX4z5nZg7BUrimQArX4z7NzBTBrkeZQHA9yj7NzBTBrkeZQArX4z7NzBTBUrimQArX4z7NzBTBrkeZQHA9yj7NzBTBUrimQArX4z7NzBTBUrimQHA9yj7NzBTBrkeZQHA9yj5nZg7BUrimQHA9yj5nZg7BUrimQArX4z5nZg7BrkeZQHA9yj5nZg7BUrimQArX4z5nZg7BrkeZQArX4z5nZg7BrkeZQHA9yj7NzBTBrkeZQHA9yj5nZg7BrkeZQArX4z5nZg7BrkeZQHA9yj7NzBTBrkeZQArX4z5nZg7BrkeZQArX4z7NzBTBUrimQHA9yj7NzBTBUrimQArX4z7NzBTBUrimQArX4z5nZg7BUrimQHA9yj7NzBTBUrimQArX4z5nZg7BUrimQHA9yj5nZg7BrkeZQFyPAj8zMxXBUrimQFyPAj8zMxXBUrimQFyPAj9nZhTBrkeZQFyPAj8zMxXBUrimQFyPAj9nZhTBrkeZQFyPAj9nZhTBrkeZQJqZWT8zMxXBrkeZQJqZWT9nZhTBUrimQJqZWT9nZhTBrkeZQJqZWT8zMxXBUrimQJqZWT9nZhTBUrimQJqZWT8zMxXBrkeZQFyPAj8zMxXBrkeZQJqZWT8zMxXBUrimQJqZWT8zMxXBrkeZQFyPAj8zMxXBUrimQJqZWT8zMxXBUrimQFyPAj8zMxXBrkeZQFyPAj9nZhTBUrimQFyPAj9nZhTBUrimQJqZWT9nZhTBrkeZQFyPAj9nZhTBUrimQJqZWT9nZhTBrkeZQJqZWT9nZhTBrkeZQFyPAj8zMxXBrkeZQFyPAj9nZhTBrkeZQJqZWT9nZhTBrkeZQFyPAj8zMxXBrkeZQJqZWT9nZhTBrkeZQJqZWT8zMxXBUrimQFyPAj8zMxXBUrimQJqZWT8zMxXBUrimQJqZWT9nZhTBUrimQFyPAj8zMxXBUrimQJqZWT9nZhTBUrimQFyPAj9nZhTBrkfJQHA9yj7NzBTBUrjWQHA9yj7NzBTBUrjWQHA9yj5nZg7BrkfJQHA9yj7NzBTBUrjWQHA9yj5nZg7BrkfJQHA9yj5nZg7BrkfJQArX4z7NzBTBrkfJQArX4z5nZg7BUrjWQArX4z5nZg7BrkfJQArX4z7NzBTBUrjWQArX4z5nZg7BUrjWQArX4z7NzBTBrkfJQHA9yj7NzBTBrkfJQArX4z7NzBTBUrjWQArX4z7NzBTBrkfJQHA9yj7NzBTBUrjWQArX4z7NzBTBUrjWQHA9yj7NzBTBrkfJQHA9yj5nZg7BUrjWQHA9yj5nZg7BUrjWQArX4z5nZg7BrkfJQHA9yj5nZg7BUrjWQArX4z5nZg7BrkfJQArX4z5nZg7BrkfJQHA9yj7NzBTBrkfJQHA9yj5nZg7BrkfJQArX4z5nZg7BrkfJQHA9yj7NzBTBrkfJQArX4z5nZg7BrkfJQArX4z7NzBTBUrjWQHA9yj7NzBTBUrjWQArX4z7NzBTBUrjWQArX4z5nZg7BUrjWQHA9yj7NzBTBUrjWQArX4z5nZg7BUrjWQHA9yj5nZg7BrkfJQFyPAj8zMxXBUrjWQFyPAj8zMxXBUrjWQFyPAj9nZhTBrkfJQFyPAj8zMxXBUrjWQFyPAj9nZhTBrkfJQFyPAj9nZhTBrkfJQJqZWT8zMxXBrkfJQJqZWT9nZhTBUrjWQJqZWT9nZhTBrkfJQJqZWT8zMxXBUrjWQJqZWT9nZhTBUrjWQJqZWT8zMxXBrkfJQFyPAj8zMxXBrkfJQJqZWT8zMxXBUrjWQJqZWT8zMxXBrkfJQFyPAj8zMxXBUrjWQJqZWT8zMxXBUrjWQFyPAj8zMxXBrkfJQFyPAj9nZhTBUrjWQFyPAj9nZhTBUrjWQJqZWT9nZhTBrkfJQFyPAj9nZhTBUrjWQJqZWT9nZhTBrkfJQJqZWT9nZhTBrkfJQFyPAj8zMxXBrkfJQFyPAj9nZhTBrkfJQJqZWT9nZhTBrkfJQFyPAj8zMxXBrkfJQJqZWT9nZhTBrkfJQJqZWT8zMxXBUrjWQFyPAj8zMxXBUrjWQJqZWT8zMxXBUrjWQJqZWT9nZhTBUrjWQFyPAj8zMxXBUrjWQJqZWT9nZhTBUrjWQFyPAj9nZhTBMzMzQNijMD9nZs7AZmbmQNijMD9nZs7AZmbmQNijMD/NzLTAMzMzQNijMD9nZs7AZmbmQNijMD/NzLTAMzMzQNijMD/NzLTAMzMzQAAAQD9nZs7AMzMzQAAAQD/NzLTAZmbmQAAAQD/NzLTAMzMzQAAAQD9nZs7AZmbmQAAAQD/NzLTAZmbmQAAAQD9nZs7AMzMzQNijMD9nZs7AMzMzQAAAQD9nZs7AZmbmQAAAQD9nZs7AMzMzQNijMD9nZs7AZmbmQAAAQD9nZs7AZmbmQNijMD9nZs7AMzMzQNijMD/NzLTAZmbmQNijMD/NzLTAZmbmQAAAQD/NzLTAMzMzQNijMD/NzLTAZmbmQAAAQD/NzLTAMzMzQAAAQD/NzLTAMzMzQNijMD9nZs7AMzMzQNijMD/NzLTAMzMzQAAAQD/NzLTAMzMzQNijMD9nZs7AMzMzQAAAQD/NzLTAMzMzQAAAQD9nZs7AZmbmQNijMD9nZs7AZmbmQAAAQD9nZs7AZmbmQAAAQD/NzLTAZmbmQNijMD9nZs7AZmbmQAAAQD/NzLTAZmbmQNijMD/NzLTAAABAQI/C9T40M8vAAADgQI/C9T40M8vAAADgQI/C9T4AALjAAABAQI/C9T40M8vAAADgQI/C9T4AALjAAABAQI/C9T4AALjAAABAQHsULj80M8vAAABAQHsULj8AALjAAADgQHsULj8AALjAAABAQHsULj80M8vAAADgQHsULj8AALjAAADgQHsULj80M8vAAABAQI/C9T40M8vAAABAQHsULj80M8vAAADgQHsULj80M8vAAABAQI/C9T40M8vAAADgQHsULj80M8vAAADgQI/C9T40M8vAAABAQI/C9T4AALjAAADgQI/C9T4AALjAAADgQHsULj8AALjAAABAQI/C9T4AALjAAADgQHsULj8AALjAAABAQHsULj8AALjAAABAQI/C9T40M8vAAABAQI/C9T4AALjAAABAQHsULj8AALjAAABAQI/C9T40M8vAAABAQHsULj8AALjAAABAQHsULj80M8vAAADgQI/C9T40M8vAAADgQHsULj80M8vAAADgQHsULj8AALjAAADgQI/C9T40M8vAAADgQHsULj8AALjAAADgQI/C9T4AALjAXI9SQHA9yj5mZtbApHBtQHA9yj5mZtbApHBtQHA9yj6amcnAXI9SQHA9yj5mZtbApHBtQHA9yj6amcnAXI9SQHA9yj6amcnAXI9SQArX4z5mZtbAXI9SQArX4z6amcnApHBtQArX4z6amcnAXI9SQArX4z5mZtbApHBtQArX4z6amcnApHBtQArX4z5mZtbAXI9SQHA9yj5mZtbAXI9SQArX4z5mZtbApHBtQArX4z5mZtbAXI9SQHA9yj5mZtbApHBtQArX4z5mZtbApHBtQHA9yj5mZtbAXI9SQHA9yj6amcnApHBtQHA9yj6amcnApHBtQArX4z6amcnAXI9SQHA9yj6amcnApHBtQArX4z6amcnAXI9SQArX4z6amcnAXI9SQHA9yj5mZtbAXI9SQHA9yj6amcnAXI9SQArX4z6amcnAXI9SQHA9yj5mZtbAXI9SQArX4z6amcnAXI9SQArX4z5mZtbApHBtQHA9yj5mZtbApHBtQArX4z5mZtbApHBtQArX4z6amcnApHBtQHA9yj5mZtbApHBtQArX4z6amcnApHBtQHA9yj6amcnAXI9SQFyPAj8zM9fApHBtQFyPAj8zM9fApHBtQFyPAj+ZmdXAXI9SQFyPAj8zM9fApHBtQFyPAj+ZmdXAXI9SQFyPAj+ZmdXAXI9SQJqZWT8zM9fAXI9SQJqZWT+ZmdXApHBtQJqZWT+ZmdXAXI9SQJqZWT8zM9fApHBtQJqZWT+ZmdXApHBtQJqZWT8zM9fAXI9SQFyPAj8zM9fAXI9SQJqZWT8zM9fApHBtQJqZWT8zM9fAXI9SQFyPAj8zM9fApHBtQJqZWT8zM9fApHBtQFyPAj8zM9fAXI9SQFyPAj+ZmdXApHBtQFyPAj+ZmdXApHBtQJqZWT+ZmdXAXI9SQFyPAj+ZmdXApHBtQJqZWT+ZmdXAXI9SQJqZWT+ZmdXAXI9SQFyPAj8zM9fAXI9SQFyPAj+ZmdXAXI9SQJqZWT+ZmdXAXI9SQFyPAj8zM9fAXI9SQJqZWT+ZmdXAXI9SQJqZWT8zM9fApHBtQFyPAj8zM9fApHBtQJqZWT8zM9fApHBtQJqZWT+ZmdXApHBtQFyPAj8zM9fApHBtQJqZWT+ZmdXApHBtQFyPAj+ZmdXArkeZQHA9yj5mZtbAUrimQHA9yj5mZtbAUrimQHA9yj6amcnArkeZQHA9yj5mZtbAUrimQHA9yj6amcnArkeZQHA9yj6amcnArkeZQArX4z5mZtbArkeZQArX4z6amcnAUrimQArX4z6amcnArkeZQArX4z5mZtbAUrimQArX4z6amcnAUrimQArX4z5mZtbArkeZQHA9yj5mZtbArkeZQArX4z5mZtbAUrimQArX4z5mZtbArkeZQHA9yj5mZtbAUrimQArX4z5mZtbAUrimQHA9yj5mZtbArkeZQHA9yj6amcnAUrimQHA9yj6amcnAUrimQArX4z6amcnArkeZQHA9yj6amcnAUrimQArX4z6amcnArkeZQArX4z6amcnArkeZQHA9yj5mZtbArkeZQHA9yj6amcnArkeZQArX4z6amcnArkeZQHA9yj5mZtbArkeZQArX4z6amcnArkeZQArX4z5mZtbAUrimQHA9yj5mZtbAUrimQArX4z5mZtbAUrimQArX4z6amcnAUrimQHA9yj5mZtbAUrimQArX4z6amcnAUrimQHA9yj6amcnArkeZQFyPAj8zM9fAUrimQFyPAj8zM9fAUrimQFyPAj+ZmdXArkeZQFyPAj8zM9fAUrimQFyPAj+ZmdXArkeZQFyPAj+ZmdXArkeZQJqZWT8zM9fArkeZQJqZWT+ZmdXAUrimQJqZWT+ZmdXArkeZQJqZWT8zM9fAUrimQJqZWT+ZmdXAUrimQJqZWT8zM9fArkeZQFyPAj8zM9fArkeZQJqZWT8zM9fAUrimQJqZWT8zM9fArkeZQFyPAj8zM9fAUrimQJqZWT8zM9fAUrimQFyPAj8zM9fArkeZQFyPAj+ZmdXAUrimQFyPAj+ZmdXAUrimQJqZWT+ZmdXArkeZQFyPAj+ZmdXAUrimQJqZWT+ZmdXArkeZQJqZWT+ZmdXArkeZQFyPAj8zM9fArkeZQFyPAj+ZmdXArkeZQJqZWT+ZmdXArkeZQFyPAj8zM9fArkeZQJqZWT+ZmdXArkeZQJqZWT8zM9fAUrimQFyPAj8zM9fAUrimQJqZWT8zM9fAUrimQJqZWT+ZmdXAUrimQFyPAj8zM9fAUrimQJqZWT+ZmdXAUrimQFyPAj+ZmdXArkfJQHA9yj5mZtbAUrjWQHA9yj5mZtbAUrjWQHA9yj6amcnArkfJQHA9yj5mZtbAUrjWQHA9yj6amcnArkfJQHA9yj6amcnArkfJQArX4z5mZtbArkfJQArX4z6amcnAUrjWQArX4z6amcnArkfJQArX4z5mZtbAUrjWQArX4z6amcnAUrjWQArX4z5mZtbArkfJQHA9yj5mZtbArkfJQArX4z5mZtbAUrjWQArX4z5mZtbArkfJQHA9yj5mZtbAUrjWQArX4z5mZtbAUrjWQHA9yj5mZtbArkfJQHA9yj6amcnAUrjWQHA9yj6amcnAUrjWQArX4z6amcnArkfJQHA9yj6amcnAUrjWQArX4z6amcnArkfJQArX4z6amcnArkfJQHA9yj5mZtbArkfJQHA9yj6amcnArkfJQArX4z6amcnArkfJQHA9yj5mZtbArkfJQArX4z6amcnArkfJQArX4z5mZtbAUrjWQHA9yj5mZtbAUrjWQArX4z5mZtbAUrjWQArX4z6amcnAUrjWQHA9yj5mZtbAUrjWQArX4z6amcnAUrjWQHA9yj6amcnArkfJQFyPAj8zM9fAUrjWQFyPAj8zM9fAUrjWQFyPAj+ZmdXArkfJQFyPAj8zM9fAUrjWQFyPAj+ZmdXArkfJQFyPAj+ZmdXArkfJQJqZWT8zM9fArkfJQJqZWT+ZmdXAUrjWQJqZWT+ZmdXArkfJQJqZWT8zM9fAUrjWQJqZWT+ZmdXAUrjWQJqZWT8zM9fArkfJQFyPAj8zM9fArkfJQJqZWT8zM9fAUrjWQJqZWT8zM9fArkfJQFyPAj8zM9fAUrjWQJqZWT8zM9fAUrjWQFyPAj8zM9fArkfJQFyPAj+ZmdXAUrjWQFyPAj+ZmdXAUrjWQJqZWT+ZmdXArkfJQFyPAj+ZmdXAUrjWQJqZWT+ZmdXArkfJQJqZWT+ZmdXArkfJQFyPAj8zM9fArkfJQFyPAj+ZmdXArkfJQJqZWT+ZmdXArkfJQFyPAj8zM9fArkfJQJqZWT+ZmdXArkfJQJqZWT8zM9fAUrjWQFyPAj8zM9fAUrjWQJqZWT8zM9fAUrjWQJqZWT+ZmdXAUrjWQFyPAj8zM9fAUrjWQJqZWT+ZmdXAUrjWQFyPAj+ZmdXAmpl5QHsULj8yM5O/MzPDQHsULj8yM5O/MzPDQHsULj+wzEy9mpl5QHsULj8yM5O/MzPDQHsULj+wzEy9mpl5QHsULj+wzEy9mpl5QF2PQj8yM5O/mpl5QF2PQj+wzEy9MzPDQF2PQj+wzEy9mpl5QF2PQj8yM5O/MzPDQF2PQj+wzEy9MzPDQF2PQj8yM5O/mpl5QHsULj8yM5O/mpl5QF2PQj8yM5O/MzPDQF2PQj8yM5O/mpl5QHsULj8yM5O/MzPDQF2PQj8yM5O/MzPDQHsULj8yM5O/mpl5QHsULj+wzEy9MzPDQHsULj+wzEy9MzPDQF2PQj+wzEy9mpl5QHsULj+wzEy9MzPDQF2PQj+wzEy9mpl5QF2PQj+wzEy9mpl5QHsULj8yM5O/mpl5QHsULj+wzEy9mpl5QF2PQj+wzEy9mpl5QHsULj8yM5O/mpl5QF2PQj+wzEy9mpl5QF2PQj8yM5O/MzPDQHsULj8yM5O/MzPDQF2PQj8yM5O/MzPDQF2PQj+wzEy9MzPDQHsULj8yM5O/MzPDQF2PQj+wzEy9MzPDQHsULj+wzEy9MzODQJDCdT3+/3+/zcy8QJDCdT3+/3+/zcy8QJDCdT3GzEy+MzODQJDCdT3+/3+/zcy8QJDCdT3GzEy+MzODQJDCdT3GzEy+MzODQDMzMz/+/3+/MzODQDMzMz/GzEy+zcy8QDMzMz/GzEy+MzODQDMzMz/+/3+/zcy8QDMzMz/GzEy+zcy8QDMzMz/+/3+/MzODQJDCdT3+/3+/MzODQDMzMz/+/3+/zcy8QDMzMz/+/3+/MzODQJDCdT3+/3+/zcy8QDMzMz/+/3+/zcy8QJDCdT3+/3+/MzODQJDCdT3GzEy+zcy8QJDCdT3GzEy+zcy8QDMzMz/GzEy+MzODQJDCdT3GzEy+zcy8QDMzMz/GzEy+MzODQDMzMz/GzEy+MzODQJDCdT3+/3+/MzODQJDCdT3GzEy+MzODQDMzMz/GzEy+MzODQJDCdT3+/3+/MzODQDMzMz/GzEy+MzODQDMzMz/+/3+/zcy8QJDCdT3+/3+/zcy8QDMzMz/+/3+/zcy8QDMzMz/GzEy+zcy8QJDCdT3+/3+/zcy8QDMzMz/GzEy+zcy8QJDCdT3GzEy+KVyPQAAAQD/qUTi/PQqXQAAAQD/qUTi/PQqXQAAAQD+MwvW+KVyPQAAAQD/qUTi/PQqXQAAAQD+MwvW+KVyPQAAAQD+MwvW+KVyPQAAAoD/qUTi/KVyPQAAAoD+MwvW+PQqXQAAAoD+MwvW+KVyPQAAAoD/qUTi/PQqXQAAAoD+MwvW+PQqXQAAAoD/qUTi/KVyPQAAAQD/qUTi/KVyPQAAAoD/qUTi/PQqXQAAAoD/qUTi/KVyPQAAAQD/qUTi/PQqXQAAAoD/qUTi/PQqXQAAAQD/qUTi/KVyPQAAAQD+MwvW+PQqXQAAAQD+MwvW+PQqXQAAAoD+MwvW+KVyPQAAAQD+MwvW+PQqXQAAAoD+MwvW+KVyPQAAAoD+MwvW+KVyPQAAAQD/qUTi/KVyPQAAAQD+MwvW+KVyPQAAAoD+MwvW+KVyPQAAAQD/qUTi/KVyPQAAAoD+MwvW+KVyPQAAAoD/qUTi/PQqXQAAAQD/qUTi/PQqXQAAAoD/qUTi/PQqXQAAAoD+MwvW+PQqXQAAAQD/qUTi/PQqXQAAAoD+MwvW+PQqXQAAAQD+MwvW+MzOrQLgeRT/+/z+/zcy0QLgeRT/+/z+/zcy0QLgeRT9jZua+MzOrQLgeRT/+/z+/zcy0QLgeRT9jZua+MzOrQLgeRT9jZua+MzOrQHsUjj/+/z+/MzOrQHsUjj9jZua+zcy0QHsUjj9jZua+MzOrQHsUjj/+/z+/zcy0QHsUjj9jZua+zcy0QHsUjj/+/z+/MzOrQLgeRT/+/z+/MzOrQHsUjj/+/z+/zcy0QHsUjj/+/z+/MzOrQLgeRT/+/z+/zcy0QHsUjj/+/z+/zcy0QLgeRT/+/z+/MzOrQLgeRT9jZua+zcy0QLgeRT9jZua+zcy0QHsUjj9jZua+MzOrQLgeRT9jZua+zcy0QHsUjj9jZua+MzOrQHsUjj9jZua+MzOrQLgeRT/+/z+/MzOrQLgeRT9jZua+MzOrQHsUjj9jZua+MzOrQLgeRT/+/z+/MzOrQHsUjj9jZua+MzOrQHsUjj/+/z+/zcy0QLgeRT/+/z+/zcy0QHsUjj/+/z+/zcy0QHsUjj9jZua+zcy0QLgeRT/+/z+/zcy0QHsUjj9jZua+zcy0QLgeRT9jZua+mpnhQMzMzD7//9+/mpnxQMzMzD7//9+/mpnxQMzMzD7//5+/mpnhQMzMzD7//9+/mpnxQMzMzD7//5+/mpnhQMzMzD7//5+/mpnhQDMzsz///9+/mpnhQDMzsz///5+/mpnxQDMzsz///5+/mpnhQDMzsz///9+/mpnxQDMzsz///5+/mpnxQDMzsz///9+/mpnhQMzMzD7//9+/mpnhQDMzsz///9+/mpnxQDMzsz///9+/mpnhQMzMzD7//9+/mpnxQDMzsz///9+/mpnxQMzMzD7//9+/mpnhQMzMzD7//5+/mpnxQMzMzD7//5+/mpnxQDMzsz///5+/mpnhQMzMzD7//5+/mpnxQDMzsz///5+/mpnhQDMzsz///5+/mpnhQMzMzD7//9+/mpnhQMzMzD7//5+/mpnhQDMzsz///5+/mpnhQMzMzD7//9+/mpnhQDMzsz///5+/mpnhQDMzsz///9+/mpnxQMzMzD7//9+/mpnxQDMzsz///9+/mpnxQDMzsz///5+/mpnxQMzMzD7//9+/mpnxQDMzsz///5+/mpnxQMzMzD7//5+/AAAgQAAAAAABAGBAAADwQAAAAAABAGBAAADwQAAAAAA0M8NAAAAgQAAAAAABAGBAAADwQAAAAAA0M8NAAAAgQAAAAAA0M8NAAAAgQJqZGT8BAGBAAAAgQJqZGT80M8NAAADwQJqZGT80M8NAAAAgQJqZGT8BAGBAAADwQJqZGT80M8NAAADwQJqZGT8BAGBAAAAgQAAAAAABAGBAAAAgQJqZGT8BAGBAAADwQJqZGT8BAGBAAAAgQAAAAAABAGBAAADwQJqZGT8BAGBAAADwQAAAAAABAGBAAAAgQAAAAAA0M8NAAADwQAAAAAA0M8NAAADwQJqZGT80M8NAAAAgQAAAAAA0M8NAAADwQJqZGT80M8NAAAAgQJqZGT80M8NAAAAgQAAAAAABAGBAAAAgQAAAAAA0M8NAAAAgQJqZGT80M8NAAAAgQAAAAAABAGBAAAAgQJqZGT80M8NAAAAgQJqZGT8BAGBAAADwQAAAAAABAGBAAADwQJqZGT8BAGBAAADwQJqZGT80M8NAAADwQAAAAAABAGBAAADwQJqZGT80M8NAAADwQAAAAAA0M8NAMzMTQADXozxTuF5AZmb2QADXozxTuF5AZmb2QADXozxnZmZAMzMTQADXozxTuF5AZmb2QADXozxnZmZAMzMTQADXozxnZmZAMzMTQPYonD9TuF5AMzMTQPYonD9nZmZAZmb2QPYonD9nZmZAMzMTQPYonD9TuF5AZmb2QPYonD9nZmZAZmb2QPYonD9TuF5AMzMTQADXozxTuF5AMzMTQPYonD9TuF5AZmb2QPYonD9TuF5AMzMTQADXozxTuF5AZmb2QPYonD9TuF5AZmb2QADXozxTuF5AMzMTQADXozxnZmZAZmb2QADXozxnZmZAZmb2QPYonD9nZmZAMzMTQADXozxnZmZAZmb2QPYonD9nZmZAMzMTQPYonD9nZmZAMzMTQADXozxTuF5AMzMTQADXozxnZmZAMzMTQPYonD9nZmZAMzMTQADXozxTuF5AMzMTQPYonD9nZmZAMzMTQPYonD9TuF5AZmb2QADXozxTuF5AZmb2QPYonD9TuF5AZmb2QPYonD9nZmZAZmb2QADXozxTuF5AZmb2QPYonD9nZmZAZmb2QADXozxnZmZAexROQFK4Hj8L15NAuR5lQFK4Hj8L15NAuR5lQFK4Hj8pXJ9AexROQFK4Hj8L15NAuR5lQFK4Hj8pXJ9AexROQFK4Hj8pXJ9AexROQEjhej8L15NAexROQEjhej8pXJ9AuR5lQEjhej8pXJ9AexROQEjhej8L15NAuR5lQEjhej8pXJ9AuR5lQEjhej8L15NAexROQFK4Hj8L15NAexROQEjhej8L15NAuR5lQEjhej8L15NAexROQFK4Hj8L15NAuR5lQEjhej8L15NAuR5lQFK4Hj8L15NAexROQFK4Hj8pXJ9AuR5lQFK4Hj8pXJ9AuR5lQEjhej8pXJ9AexROQFK4Hj8pXJ9AuR5lQEjhej8pXJ9AexROQEjhej8pXJ9AexROQFK4Hj8L15NAexROQFK4Hj8pXJ9AexROQEjhej8pXJ9AexROQFK4Hj8L15NAexROQEjhej8pXJ9AexROQEjhej8L15NAuR5lQFK4Hj8L15NAuR5lQEjhej8L15NAuR5lQEjhej8pXJ9AuR5lQFK4Hj8L15NAuR5lQEjhej8pXJ9AuR5lQFK4Hj8pXJ9AAADIQPYoHD/NzJRAmpnRQPYoHD/NzJRAmpnRQPYoHD9nZp5AAADIQPYoHD/NzJRAmpnRQPYoHD9nZp5AAADIQPYoHD9nZp5AAADIQHsUjj/NzJRAAADIQHsUjj9nZp5AmpnRQHsUjj9nZp5AAADIQHsUjj/NzJRAmpnRQHsUjj9nZp5AmpnRQHsUjj/NzJRAAADIQPYoHD/NzJRAAADIQHsUjj/NzJRAmpnRQHsUjj/NzJRAAADIQPYoHD/NzJRAmpnRQHsUjj/NzJRAmpnRQPYoHD/NzJRAAADIQPYoHD9nZp5AmpnRQPYoHD9nZp5AmpnRQHsUjj9nZp5AAADIQPYoHD9nZp5AmpnRQHsUjj9nZp5AAADIQHsUjj9nZp5AAADIQPYoHD/NzJRAAADIQPYoHD9nZp5AAADIQHsUjj9nZp5AAADIQPYoHD/NzJRAAADIQHsUjj9nZp5AAADIQHsUjj/NzJRAmpnRQPYoHD/NzJRAmpnRQHsUjj/NzJRAmpnRQHsUjj9nZp5AmpnRQPYoHD/NzJRAmpnRQHsUjj9nZp5AmpnRQPYoHD9nZp5A/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/")
-}]
-
-[node name="School1fClubs" type="Node3D" unique_id=110798086]
+[node name="School1fClubs" type="Node3D" unique_id=1514773310]
 script = ExtResource("1_k4jkp")
 zone = "clubs"
 baked = true
 spawn_point = Vector3(0, 0, 8.8)
-walk_bounds = Rect2(-8.5, -14.5, 17, 25)
-obstacles = Array[Rect2]([Rect2(-1.58, -10.5, 0.16, 21), Rect2(1.42, -10.5, 0.16, 21), Rect2(-6, -14.58, 12, 0.16), Rect2(-6.08, -14.5, 0.16, 4), Rect2(5.92, -14.5, 0.16, 4), Rect2(-6, -10.58, 5.5, 0.16), Rect2(0.5, -10.58, 5.5, 0.16), Rect2(-8.58, -10.5, 0.16, 18.9), Rect2(-8.5, -10.58, 7, 0.16), Rect2(-8.5, -8.28, 7, 0.16), Rect2(-8.5, -3.6799998, 7, 0.16), Rect2(-8.5, 2.3200002, 7, 0.16), Rect2(-8.5, 8.32, 7, 0.16), Rect2(8.42, -10.5, 0.16, 18.9), Rect2(1.5, -10.58, 7, 0.16), Rect2(1.5, -3.6799998, 7, 0.16), Rect2(1.5, 2.3200002, 7, 0.16), Rect2(1.5, 8.32, 7, 0.16)])
-cam_offset = Vector3(0, 13.6, 6.8)
-cam_look_offset = Vector3(0, 0.7, -1)
+walk_bounds = Rect2(-1.5, -10.5, 3, 21)
+obstacles = Array[Rect2]([Rect2(-1.58, -10.5, 0.16, 21), Rect2(1.42, -10.5, 0.16, 21), Rect2(-1.5, -10.58, 3, 0.16)])
+cam_offset = Vector3(0, 12.8, 6.1)
+cam_look_offset = Vector3(0, 0.7, -0.5)
 
-[node name="@WorldEnvironment@713" type="WorldEnvironment" parent="." unique_id=1566556469]
+[node name="@WorldEnvironment@610" type="WorldEnvironment" parent="." unique_id=1584256448]
 environment = SubResource("Environment_1gjhp")
 
-[node name="@DirectionalLight3D@714" type="DirectionalLight3D" parent="." unique_id=1004681048]
+[node name="@DirectionalLight3D@611" type="DirectionalLight3D" parent="." unique_id=1152215336]
 transform = Transform3D(0.4694716, -0.6957722, 0.5435968, 0, 0.6156615, 0.7880107, -0.88294756, -0.36994866, 0.2890356, 0, 0, 0)
 light_color = Color(1, 0.95, 0.84, 1)
 light_energy = 0.4
 
-[node name="@MeshInstance3D@715" type="MeshInstance3D" parent="." unique_id=1993895315]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085, -2)
+[node name="@MeshInstance3D@612" type="MeshInstance3D" parent="." unique_id=1001402656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085, 0)
 material_override = SubResource("StandardMaterial3D_23gwq")
 mesh = SubResource("BoxMesh_7k0rf")
 
-[node name="@MeshInstance3D@716" type="MeshInstance3D" parent="." unique_id=2122243953]
+[node name="@MeshInstance3D@613" type="MeshInstance3D" parent="." unique_id=1328458670]
 material_override = SubResource("StandardMaterial3D_uyhy8")
 mesh = SubResource("PlaneMesh_wrghl")
 
-[node name="@MeshInstance3D@717" type="MeshInstance3D" parent="." unique_id=1301833282]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.5)
+[node name="@MeshInstance3D@614" type="MeshInstance3D" parent="." unique_id=1508407764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -8.5)
 material_override = SubResource("StandardMaterial3D_54dt6")
 mesh = SubResource("PlaneMesh_bebti")
 
-[node name="@MeshInstance3D@718" type="MeshInstance3D" parent="." unique_id=588161343]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -9.35)
-material_override = SubResource("StandardMaterial3D_8aq85")
+[node name="@MeshInstance3D@615" type="MeshInstance3D" parent="." unique_id=1228901522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -6.5)
+material_override = SubResource("StandardMaterial3D_54dt6")
+mesh = SubResource("PlaneMesh_8aq85")
+
+[node name="@MeshInstance3D@616" type="MeshInstance3D" parent="." unique_id=1807976253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -4.5)
+material_override = SubResource("StandardMaterial3D_54dt6")
 mesh = SubResource("PlaneMesh_mc6lq")
 
-[node name="@MeshInstance3D@719" type="MeshInstance3D" parent="." unique_id=1156845603]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -5.8999996)
-material_override = SubResource("StandardMaterial3D_8aq85")
+[node name="@MeshInstance3D@617" type="MeshInstance3D" parent="." unique_id=1771911574]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -2.5)
+material_override = SubResource("StandardMaterial3D_54dt6")
 mesh = SubResource("PlaneMesh_rneug")
 
-[node name="@MeshInstance3D@720" type="MeshInstance3D" parent="." unique_id=445113893]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -0.5999999)
-material_override = SubResource("StandardMaterial3D_8aq85")
+[node name="@MeshInstance3D@618" type="MeshInstance3D" parent="." unique_id=272305246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -0.5)
+material_override = SubResource("StandardMaterial3D_54dt6")
 mesh = SubResource("PlaneMesh_dgsla")
 
-[node name="@MeshInstance3D@721" type="MeshInstance3D" parent="." unique_id=1755801683]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 5.4)
-material_override = SubResource("StandardMaterial3D_lknjp")
+[node name="@MeshInstance3D@619" type="MeshInstance3D" parent="." unique_id=309382345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 1.5)
+material_override = SubResource("StandardMaterial3D_54dt6")
+mesh = SubResource("PlaneMesh_lknjp")
+
+[node name="@MeshInstance3D@620" type="MeshInstance3D" parent="." unique_id=961407809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 3.5)
+material_override = SubResource("StandardMaterial3D_54dt6")
 mesh = SubResource("PlaneMesh_shwu4")
 
-[node name="@MeshInstance3D@722" type="MeshInstance3D" parent="." unique_id=295538188]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -7.05)
-material_override = SubResource("StandardMaterial3D_8aq85")
+[node name="@MeshInstance3D@621" type="MeshInstance3D" parent="." unique_id=1829844583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 5.5)
+material_override = SubResource("StandardMaterial3D_54dt6")
 mesh = SubResource("PlaneMesh_8x8lu")
 
-[node name="@MeshInstance3D@723" type="MeshInstance3D" parent="." unique_id=1351390417]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -0.5999999)
-material_override = SubResource("StandardMaterial3D_8aq85")
+[node name="@MeshInstance3D@622" type="MeshInstance3D" parent="." unique_id=398617573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 7.5)
+material_override = SubResource("StandardMaterial3D_54dt6")
 mesh = SubResource("PlaneMesh_3olkb")
 
-[node name="@MeshInstance3D@724" type="MeshInstance3D" parent="." unique_id=699339735]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 5.4)
-material_override = SubResource("StandardMaterial3D_8aq85")
+[node name="@MeshInstance3D@623" type="MeshInstance3D" parent="." unique_id=1444045353]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 9.5)
+material_override = SubResource("StandardMaterial3D_54dt6")
 mesh = SubResource("PlaneMesh_8a6h6")
 
-[node name="@MeshInstance3D@725" type="MeshInstance3D" parent="." unique_id=735941145]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -8.5)
+[node name="@MeshInstance3D@624" type="MeshInstance3D" parent="." unique_id=1261062253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.4, 0)
 material_override = SubResource("StandardMaterial3D_x0wx4")
-mesh = SubResource("PlaneMesh_d0rct")
+mesh = SubResource("BoxMesh_d0rct")
 
-[node name="@MeshInstance3D@726" type="MeshInstance3D" parent="." unique_id=857447311]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -6.5)
+[node name="@MeshInstance3D@625" type="MeshInstance3D" parent="." unique_id=2023926119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.83, 0)
+material_override = SubResource("StandardMaterial3D_5dnpf")
+mesh = SubResource("BoxMesh_huoxk")
+
+[node name="@MeshInstance3D@626" type="MeshInstance3D" parent="." unique_id=566790422]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.4, 0)
 material_override = SubResource("StandardMaterial3D_x0wx4")
-mesh = SubResource("PlaneMesh_5dnpf")
+mesh = SubResource("BoxMesh_t1118")
 
-[node name="@MeshInstance3D@727" type="MeshInstance3D" parent="." unique_id=586841768]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -4.5)
+[node name="@MeshInstance3D@627" type="MeshInstance3D" parent="." unique_id=2126670273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.83, 0)
+material_override = SubResource("StandardMaterial3D_5dnpf")
+mesh = SubResource("BoxMesh_biy1l")
+
+[node name="@MeshInstance3D@628" type="MeshInstance3D" parent="." unique_id=818327843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -10.5)
 material_override = SubResource("StandardMaterial3D_x0wx4")
-mesh = SubResource("PlaneMesh_huoxk")
+mesh = SubResource("BoxMesh_pmv38")
 
-[node name="@MeshInstance3D@728" type="MeshInstance3D" parent="." unique_id=1836687248]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -2.5)
-material_override = SubResource("StandardMaterial3D_x0wx4")
-mesh = SubResource("PlaneMesh_t1118")
+[node name="@MeshInstance3D@629" type="MeshInstance3D" parent="." unique_id=2126430834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.83, -10.5)
+material_override = SubResource("StandardMaterial3D_5dnpf")
+mesh = SubResource("BoxMesh_0bk4e")
 
-[node name="@MeshInstance3D@729" type="MeshInstance3D" parent="." unique_id=1052541536]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -0.5)
-material_override = SubResource("StandardMaterial3D_x0wx4")
-mesh = SubResource("PlaneMesh_biy1l")
+[node name="@MeshInstance3D@630" type="MeshInstance3D" parent="." unique_id=1164325676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 1.1, -9.900001)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_bhmkm")
 
-[node name="@MeshInstance3D@730" type="MeshInstance3D" parent="." unique_id=1142935265]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 1.5)
-material_override = SubResource("StandardMaterial3D_x0wx4")
-mesh = SubResource("PlaneMesh_pmv38")
+[node name="@MeshInstance3D@631" type="MeshInstance3D" parent="." unique_id=1401754504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 1.1, -8.8)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_uga51")
 
-[node name="@MeshInstance3D@731" type="MeshInstance3D" parent="." unique_id=1688493918]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 3.5)
-material_override = SubResource("StandardMaterial3D_x0wx4")
-mesh = SubResource("PlaneMesh_0bk4e")
+[node name="@MeshInstance3D@632" type="MeshInstance3D" parent="." unique_id=1337654497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 2.15, -9.35)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_8m4fv")
 
-[node name="@MeshInstance3D@732" type="MeshInstance3D" parent="." unique_id=1858859025]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 5.5)
-material_override = SubResource("StandardMaterial3D_x0wx4")
-mesh = SubResource("PlaneMesh_ovdad")
-
-[node name="@MeshInstance3D@733" type="MeshInstance3D" parent="." unique_id=126234314]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 7.5)
-material_override = SubResource("StandardMaterial3D_x0wx4")
-mesh = SubResource("PlaneMesh_bhmkm")
-
-[node name="@MeshInstance3D@734" type="MeshInstance3D" parent="." unique_id=1872920931]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 9.5)
-material_override = SubResource("StandardMaterial3D_x0wx4")
-mesh = SubResource("PlaneMesh_uga51")
-
-[node name="@MeshInstance3D@735" type="MeshInstance3D" parent="." unique_id=1655250256]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.525, 0)
-material_override = SubResource("StandardMaterial3D_8m4fv")
-mesh = SubResource("BoxMesh_tfgy1")
-
-[node name="@MeshInstance3D@736" type="MeshInstance3D" parent="." unique_id=997122960]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.08, 0)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_nqnh0")
-
-[node name="@MeshInstance3D@737" type="MeshInstance3D" parent="." unique_id=1386585288]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.525, 0)
-material_override = SubResource("StandardMaterial3D_8m4fv")
-mesh = SubResource("BoxMesh_ikehb")
-
-[node name="@MeshInstance3D@738" type="MeshInstance3D" parent="." unique_id=21460699]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.08, 0)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_735lj")
-
-[node name="@MeshInstance3D@739" type="MeshInstance3D" parent="." unique_id=1749968201]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, -14.5)
-material_override = SubResource("StandardMaterial3D_2ndr5")
-mesh = SubResource("BoxMesh_cmkky")
-
-[node name="@MeshInstance3D@740" type="MeshInstance3D" parent="." unique_id=898054837]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, -14.5)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_rma1g")
-
-[node name="@MeshInstance3D@741" type="MeshInstance3D" parent="." unique_id=219181785]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.525, -12.5)
-material_override = SubResource("StandardMaterial3D_2ndr5")
-mesh = SubResource("BoxMesh_l6fj2")
-
-[node name="@MeshInstance3D@742" type="MeshInstance3D" parent="." unique_id=516572248]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.08, -12.5)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_v1k4u")
-
-[node name="@MeshInstance3D@743" type="MeshInstance3D" parent="." unique_id=122926963]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.525, -12.5)
-material_override = SubResource("StandardMaterial3D_2ndr5")
-mesh = SubResource("BoxMesh_gj0wg")
-
-[node name="@MeshInstance3D@744" type="MeshInstance3D" parent="." unique_id=898727220]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.08, -12.5)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_ietle")
-
-[node name="@MeshInstance3D@745" type="MeshInstance3D" parent="." unique_id=1361540603]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0.525, -10.5)
-material_override = SubResource("StandardMaterial3D_8m4fv")
-mesh = SubResource("BoxMesh_hlfo8")
-
-[node name="@MeshInstance3D@746" type="MeshInstance3D" parent="." unique_id=707588981]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 1.08, -10.5)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_4wnec")
-
-[node name="@MeshInstance3D@747" type="MeshInstance3D" parent="." unique_id=677565843]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0.525, -10.5)
-material_override = SubResource("StandardMaterial3D_8m4fv")
-mesh = SubResource("BoxMesh_trddt")
-
-[node name="@MeshInstance3D@748" type="MeshInstance3D" parent="." unique_id=414374230]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 1.08, -10.5)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_crxmk")
-
-[node name="@MeshInstance3D@749" type="MeshInstance3D" parent="." unique_id=1826401891]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.525, -1.05)
-material_override = SubResource("StandardMaterial3D_2ndr5")
-mesh = SubResource("BoxMesh_au1b2")
-
-[node name="@MeshInstance3D@750" type="MeshInstance3D" parent="." unique_id=776784434]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 1.08, -1.05)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_w8in6")
-
-[node name="@MeshInstance3D@751" type="MeshInstance3D" parent="." unique_id=88017496]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.525, -10.5)
-material_override = SubResource("StandardMaterial3D_8m4fv")
-mesh = SubResource("BoxMesh_npmyh")
-
-[node name="@MeshInstance3D@752" type="MeshInstance3D" parent="." unique_id=1806439549]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.08, -10.5)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_oylun")
-
-[node name="@MeshInstance3D@753" type="MeshInstance3D" parent="." unique_id=1070998606]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.525, -8.2)
-material_override = SubResource("StandardMaterial3D_8m4fv")
-mesh = SubResource("BoxMesh_bmo02")
-
-[node name="@MeshInstance3D@754" type="MeshInstance3D" parent="." unique_id=1803204029]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.08, -8.2)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_pnd86")
-
-[node name="@MeshInstance3D@755" type="MeshInstance3D" parent="." unique_id=89252050]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.525, -3.6)
-material_override = SubResource("StandardMaterial3D_8m4fv")
-mesh = SubResource("BoxMesh_kfiii")
-
-[node name="@MeshInstance3D@756" type="MeshInstance3D" parent="." unique_id=1220599314]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.08, -3.6)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_lfh8y")
-
-[node name="@MeshInstance3D@757" type="MeshInstance3D" parent="." unique_id=1161724713]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.525, 2.4)
-material_override = SubResource("StandardMaterial3D_8m4fv")
-mesh = SubResource("BoxMesh_dk2ji")
-
-[node name="@MeshInstance3D@758" type="MeshInstance3D" parent="." unique_id=1950591320]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.08, 2.4)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_wywd3")
-
-[node name="@MeshInstance3D@759" type="MeshInstance3D" parent="." unique_id=1894630815]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.525, 8.4)
-material_override = SubResource("StandardMaterial3D_2ndr5")
-mesh = SubResource("BoxMesh_x8442")
-
-[node name="@MeshInstance3D@760" type="MeshInstance3D" parent="." unique_id=1751542466]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.08, 8.4)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_lndsy")
-
-[node name="@MeshInstance3D@761" type="MeshInstance3D" parent="." unique_id=1947747522]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.525, -1.05)
-material_override = SubResource("StandardMaterial3D_2ndr5")
-mesh = SubResource("BoxMesh_278pa")
-
-[node name="@MeshInstance3D@762" type="MeshInstance3D" parent="." unique_id=1266551311]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 1.08, -1.05)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_6vtam")
-
-[node name="@MeshInstance3D@763" type="MeshInstance3D" parent="." unique_id=1599613107]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.525, -10.5)
-material_override = SubResource("StandardMaterial3D_8m4fv")
-mesh = SubResource("BoxMesh_pk5xi")
-
-[node name="@MeshInstance3D@764" type="MeshInstance3D" parent="." unique_id=1070623178]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.08, -10.5)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_blgbi")
-
-[node name="@MeshInstance3D@765" type="MeshInstance3D" parent="." unique_id=991382132]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.525, -3.6)
-material_override = SubResource("StandardMaterial3D_8m4fv")
-mesh = SubResource("BoxMesh_vc0b5")
-
-[node name="@MeshInstance3D@766" type="MeshInstance3D" parent="." unique_id=447678083]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.08, -3.6)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_fj33t")
-
-[node name="@MeshInstance3D@767" type="MeshInstance3D" parent="." unique_id=279294582]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.525, 2.4)
-material_override = SubResource("StandardMaterial3D_8m4fv")
-mesh = SubResource("BoxMesh_ri5jl")
-
-[node name="@MeshInstance3D@768" type="MeshInstance3D" parent="." unique_id=1707661475]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.08, 2.4)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_d41et")
-
-[node name="@MeshInstance3D@769" type="MeshInstance3D" parent="." unique_id=396067966]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.525, 8.4)
-material_override = SubResource("StandardMaterial3D_2ndr5")
-mesh = SubResource("BoxMesh_g1wj8")
-
-[node name="@MeshInstance3D@770" type="MeshInstance3D" parent="." unique_id=1758528053]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.08, 8.4)
-material_override = SubResource("StandardMaterial3D_eg84o")
-mesh = SubResource("BoxMesh_6idjf")
-
-[node name="@Label3D@771" type="Label3D" parent="." unique_id=1058325655]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -12.5)
-pixel_size = 0.011
-billboard = 1
-modulate = Color(1, 0.92, 0.68, 1)
-outline_modulate = Color(0, 0, 0, 0.9)
-text = "社团总部"
-font = ExtResource("2_t1247")
-font_size = 44
-outline_size = 14
-
-[node name="@Label3D@772" type="Label3D" parent="." unique_id=1243754843]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.25, -9.35)
-pixel_size = 0.011
+[node name="@Label3D@633" type="Label3D" parent="." unique_id=1007154262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.32, 2.48, -9.35)
+pixel_size = 0.008
 billboard = 1
 modulate = Color(0.96, 0.97, 1, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
 text = "野营部门"
 font = ExtResource("2_t1247")
-font_size = 30
+font_size = 34
 outline_size = 14
 
-[node name="@Label3D@773" type="Label3D" parent="." unique_id=138378395]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.3, -5.9)
-pixel_size = 0.011
+[node name="@MeshInstance3D@634" type="MeshInstance3D" parent="." unique_id=546122566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.385, 1.05, -9.35)
+material_override = SubResource("StandardMaterial3D_tfgy1")
+mesh = SubResource("BoxMesh_eg84o")
+
+[node name="@MeshInstance3D@635" type="MeshInstance3D" parent="." unique_id=490439025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.351, 1.05, -9.35)
+material_override = SubResource("StandardMaterial3D_nqnh0")
+mesh = SubResource("BoxMesh_ikehb")
+
+[node name="@MeshInstance3D@636" type="MeshInstance3D" parent="." unique_id=770309905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.335, 1.02, -9.05)
+material_override = SubResource("StandardMaterial3D_735lj")
+mesh = SubResource("BoxMesh_2ndr5")
+
+[node name="@MeshInstance3D@637" type="MeshInstance3D" parent="." unique_id=59624217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.335, 1.6, -9.63)
+material_override = SubResource("StandardMaterial3D_cmkky")
+mesh = SubResource("BoxMesh_rma1g")
+
+[node name="@MeshInstance3D@638" type="MeshInstance3D" parent="." unique_id=2079451211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 1.1, -6.4500003)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_l6fj2")
+
+[node name="@MeshInstance3D@639" type="MeshInstance3D" parent="." unique_id=1244450309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 1.1, -5.35)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_v1k4u")
+
+[node name="@MeshInstance3D@640" type="MeshInstance3D" parent="." unique_id=1546237409]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 2.15, -5.9)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_gj0wg")
+
+[node name="@Label3D@641" type="Label3D" parent="." unique_id=627283896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.32, 2.48, -5.9)
+pixel_size = 0.008
 billboard = 1
 modulate = Color(0.96, 0.97, 1, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
@@ -767,9 +484,44 @@ font = ExtResource("2_t1247")
 font_size = 34
 outline_size = 14
 
-[node name="@Label3D@774" type="Label3D" parent="." unique_id=1421180291]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.3, -0.6)
-pixel_size = 0.011
+[node name="@MeshInstance3D@642" type="MeshInstance3D" parent="." unique_id=1184058983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.385, 1.05, -5.9)
+material_override = SubResource("StandardMaterial3D_tfgy1")
+mesh = SubResource("BoxMesh_ietle")
+
+[node name="@MeshInstance3D@643" type="MeshInstance3D" parent="." unique_id=263244974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.351, 1.05, -5.9)
+material_override = SubResource("StandardMaterial3D_nqnh0")
+mesh = SubResource("BoxMesh_hlfo8")
+
+[node name="@MeshInstance3D@644" type="MeshInstance3D" parent="." unique_id=208906771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.335, 1.02, -5.6)
+material_override = SubResource("StandardMaterial3D_735lj")
+mesh = SubResource("BoxMesh_4wnec")
+
+[node name="@MeshInstance3D@645" type="MeshInstance3D" parent="." unique_id=213680305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.335, 1.6, -6.1800003)
+material_override = SubResource("StandardMaterial3D_cmkky")
+mesh = SubResource("BoxMesh_trddt")
+
+[node name="@MeshInstance3D@646" type="MeshInstance3D" parent="." unique_id=2145372822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 1.1, -1.15)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_crxmk")
+
+[node name="@MeshInstance3D@647" type="MeshInstance3D" parent="." unique_id=1121116019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 1.1, -0.050000023)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_au1b2")
+
+[node name="@MeshInstance3D@648" type="MeshInstance3D" parent="." unique_id=630035069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 2.15, -0.6)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_w8in6")
+
+[node name="@Label3D@649" type="Label3D" parent="." unique_id=906896607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.32, 2.48, -0.6)
+pixel_size = 0.008
 billboard = 1
 modulate = Color(0.96, 0.97, 1, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
@@ -778,19 +530,99 @@ font = ExtResource("2_t1247")
 font_size = 34
 outline_size = 14
 
-[node name="@Label3D@775" type="Label3D" parent="." unique_id=1448318157]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.3, 5.4)
-pixel_size = 0.011
+[node name="@MeshInstance3D@650" type="MeshInstance3D" parent="." unique_id=690581283]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.385, 1.05, -0.6)
+material_override = SubResource("StandardMaterial3D_tfgy1")
+mesh = SubResource("BoxMesh_npmyh")
+
+[node name="@MeshInstance3D@651" type="MeshInstance3D" parent="." unique_id=204062537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.351, 1.05, -0.6)
+material_override = SubResource("StandardMaterial3D_nqnh0")
+mesh = SubResource("BoxMesh_oylun")
+
+[node name="@MeshInstance3D@652" type="MeshInstance3D" parent="." unique_id=1047143112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.335, 1.02, -0.3)
+material_override = SubResource("StandardMaterial3D_735lj")
+mesh = SubResource("BoxMesh_bmo02")
+
+[node name="@MeshInstance3D@653" type="MeshInstance3D" parent="." unique_id=1191770740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.335, 1.6, -0.88)
+material_override = SubResource("StandardMaterial3D_cmkky")
+mesh = SubResource("BoxMesh_pnd86")
+
+[node name="@MeshInstance3D@654" type="MeshInstance3D" parent="." unique_id=36922194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 1.1, 4.85)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_kfiii")
+
+[node name="@MeshInstance3D@655" type="MeshInstance3D" parent="." unique_id=461080889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 1.1, 5.9500003)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_lfh8y")
+
+[node name="@MeshInstance3D@656" type="MeshInstance3D" parent="." unique_id=51652835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 2.15, 5.4)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_dk2ji")
+
+[node name="@Label3D@657" type="Label3D" parent="." unique_id=1751416498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.32, 2.48, 5.4)
+pixel_size = 0.008
 billboard = 1
-modulate = Color(1, 0.92, 0.66, 1)
+modulate = Color(0.96, 0.97, 1, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
-text = "魔术部（主角）"
+text = "魔术部"
 font = ExtResource("2_t1247")
+font_size = 34
 outline_size = 14
 
-[node name="@Label3D@776" type="Label3D" parent="." unique_id=2034642023]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.3, -7.05)
-pixel_size = 0.011
+[node name="MagicDoorPivot" type="Node3D" parent="." unique_id=60150665]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 0, 4.9)
+
+[node name="@MeshInstance3D@658" type="MeshInstance3D" parent="MagicDoorPivot" unique_id=683318773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 1.05, -4.4)
+material_override = SubResource("StandardMaterial3D_tfgy1")
+mesh = SubResource("BoxMesh_wywd3")
+
+[node name="@MeshInstance3D@659" type="MeshInstance3D" parent="MagicDoorPivot" unique_id=951637158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.416, 1.05, -4.4)
+material_override = SubResource("StandardMaterial3D_nqnh0")
+mesh = SubResource("BoxMesh_x8442")
+
+[node name="@MeshInstance3D@660" type="MeshInstance3D" parent="MagicDoorPivot" unique_id=408966916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1.02, -4.1)
+material_override = SubResource("StandardMaterial3D_735lj")
+mesh = SubResource("BoxMesh_lndsy")
+
+[node name="MagicDoorGlow" type="MeshInstance3D" parent="." unique_id=1644434391]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 0.045, 5.4)
+visible = false
+material_override = SubResource("StandardMaterial3D_278pa")
+mesh = SubResource("BoxMesh_6vtam")
+
+[node name="MagicDoorOmni" type="OmniLight3D" parent="." unique_id=2037184410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.2, 5.4)
+light_color = Color(1, 0.82, 0.52, 1)
+light_energy = 0.3
+
+[node name="@MeshInstance3D@663" type="MeshInstance3D" parent="." unique_id=492485974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 1.1, -7.6000004)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_pk5xi")
+
+[node name="@MeshInstance3D@664" type="MeshInstance3D" parent="." unique_id=1710576451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 1.1, -6.5)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_blgbi")
+
+[node name="@MeshInstance3D@665" type="MeshInstance3D" parent="." unique_id=946924672]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 2.15, -7.05)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_vc0b5")
+
+[node name="@Label3D@666" type="Label3D" parent="." unique_id=314484048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 2.48, -7.05)
+pixel_size = 0.008
 billboard = 1
 modulate = Color(0.96, 0.97, 1, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
@@ -799,9 +631,44 @@ font = ExtResource("2_t1247")
 font_size = 34
 outline_size = 14
 
-[node name="@Label3D@777" type="Label3D" parent="." unique_id=814528502]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.3, -0.6)
-pixel_size = 0.011
+[node name="@MeshInstance3D@667" type="MeshInstance3D" parent="." unique_id=1930369546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.385, 1.05, -7.05)
+material_override = SubResource("StandardMaterial3D_tfgy1")
+mesh = SubResource("BoxMesh_fj33t")
+
+[node name="@MeshInstance3D@668" type="MeshInstance3D" parent="." unique_id=388458344]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.351, 1.05, -7.05)
+material_override = SubResource("StandardMaterial3D_nqnh0")
+mesh = SubResource("BoxMesh_ri5jl")
+
+[node name="@MeshInstance3D@669" type="MeshInstance3D" parent="." unique_id=43365313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.335, 1.02, -6.75)
+material_override = SubResource("StandardMaterial3D_735lj")
+mesh = SubResource("BoxMesh_d41et")
+
+[node name="@MeshInstance3D@670" type="MeshInstance3D" parent="." unique_id=1368640051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.335, 1.6, -7.3300004)
+material_override = SubResource("StandardMaterial3D_cmkky")
+mesh = SubResource("BoxMesh_g1wj8")
+
+[node name="@MeshInstance3D@671" type="MeshInstance3D" parent="." unique_id=2073188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 1.1, -1.15)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_6idjf")
+
+[node name="@MeshInstance3D@672" type="MeshInstance3D" parent="." unique_id=503794647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 1.1, -0.050000023)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_wyn2q")
+
+[node name="@MeshInstance3D@673" type="MeshInstance3D" parent="." unique_id=262015551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 2.15, -0.6)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_m5y3p")
+
+[node name="@Label3D@674" type="Label3D" parent="." unique_id=496501675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 2.48, -0.6)
+pixel_size = 0.008
 billboard = 1
 modulate = Color(0.96, 0.97, 1, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
@@ -810,9 +677,44 @@ font = ExtResource("2_t1247")
 font_size = 34
 outline_size = 14
 
-[node name="@Label3D@778" type="Label3D" parent="." unique_id=65357289]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.3, 5.4)
-pixel_size = 0.011
+[node name="@MeshInstance3D@675" type="MeshInstance3D" parent="." unique_id=1043165973]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.385, 1.05, -0.6)
+material_override = SubResource("StandardMaterial3D_tfgy1")
+mesh = SubResource("BoxMesh_mcjip")
+
+[node name="@MeshInstance3D@676" type="MeshInstance3D" parent="." unique_id=371400765]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.351, 1.05, -0.6)
+material_override = SubResource("StandardMaterial3D_nqnh0")
+mesh = SubResource("BoxMesh_0tl30")
+
+[node name="@MeshInstance3D@677" type="MeshInstance3D" parent="." unique_id=1231214624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.335, 1.02, -0.3)
+material_override = SubResource("StandardMaterial3D_735lj")
+mesh = SubResource("BoxMesh_2iaud")
+
+[node name="@MeshInstance3D@678" type="MeshInstance3D" parent="." unique_id=1760371648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.335, 1.6, -0.88)
+material_override = SubResource("StandardMaterial3D_cmkky")
+mesh = SubResource("BoxMesh_jwy0y")
+
+[node name="@MeshInstance3D@679" type="MeshInstance3D" parent="." unique_id=1031524953]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 1.1, 4.85)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_0i853")
+
+[node name="@MeshInstance3D@680" type="MeshInstance3D" parent="." unique_id=101975577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 1.1, 5.9500003)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_vweyd")
+
+[node name="@MeshInstance3D@681" type="MeshInstance3D" parent="." unique_id=1820830664]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 2.15, 5.4)
+material_override = SubResource("StandardMaterial3D_ovdad")
+mesh = SubResource("BoxMesh_52ku3")
+
+[node name="@Label3D@682" type="Label3D" parent="." unique_id=1882161609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 2.48, 5.4)
+pixel_size = 0.008
 billboard = 1
 modulate = Color(0.96, 0.97, 1, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
@@ -821,363 +723,132 @@ font = ExtResource("2_t1247")
 font_size = 34
 outline_size = 14
 
-[node name="@MeshInstance3D@779" type="MeshInstance3D" parent="." unique_id=914994488]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.3, -9.940001)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_m5y3p")
+[node name="@MeshInstance3D@683" type="MeshInstance3D" parent="." unique_id=2145888731]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.385, 1.05, 5.4)
+material_override = SubResource("StandardMaterial3D_tfgy1")
+mesh = SubResource("BoxMesh_gcfs0")
 
-[node name="@MeshInstance3D@780" type="MeshInstance3D" parent="." unique_id=1599049396]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.3, -8.76)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_mcjip")
-
-[node name="@MeshInstance3D@781" type="MeshInstance3D" parent="." unique_id=1938603425]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.52, -9.35)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_0tl30")
-
-[node name="@MeshInstance3D@782" type="MeshInstance3D" parent="." unique_id=1568276217]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.02, -9.35)
-material_override = SubResource("StandardMaterial3D_2iaud")
-mesh = SubResource("BoxMesh_jwy0y")
-
-[node name="@MeshInstance3D@783" type="MeshInstance3D" parent="." unique_id=1754634567]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.43, 1, -9.05)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_vweyd")
-
-[node name="@MeshInstance3D@784" type="MeshInstance3D" parent="." unique_id=1527415938]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.57, 1, -9.05)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_52ku3")
-
-[node name="@MeshInstance3D@785" type="MeshInstance3D" parent="." unique_id=184116018]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.42, 1.55, -9.35)
-material_override = SubResource("StandardMaterial3D_gcfs0")
+[node name="@MeshInstance3D@684" type="MeshInstance3D" parent="." unique_id=240024124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.351, 1.05, 5.4)
+material_override = SubResource("StandardMaterial3D_nqnh0")
 mesh = SubResource("BoxMesh_3liwm")
 
-[node name="@MeshInstance3D@786" type="MeshInstance3D" parent="." unique_id=621178121]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.3, -6.4900002)
-material_override = SubResource("StandardMaterial3D_wyn2q")
+[node name="@MeshInstance3D@685" type="MeshInstance3D" parent="." unique_id=727586962]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.335, 1.02, 5.7000003)
+material_override = SubResource("StandardMaterial3D_735lj")
 mesh = SubResource("BoxMesh_hd75j")
 
-[node name="@MeshInstance3D@787" type="MeshInstance3D" parent="." unique_id=145371339]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.3, -5.31)
-material_override = SubResource("StandardMaterial3D_wyn2q")
+[node name="@MeshInstance3D@686" type="MeshInstance3D" parent="." unique_id=607907673]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.335, 1.6, 5.12)
+material_override = SubResource("StandardMaterial3D_cmkky")
 mesh = SubResource("BoxMesh_mdjoa")
 
-[node name="@MeshInstance3D@788" type="MeshInstance3D" parent="." unique_id=18906294]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.52, -5.9)
-material_override = SubResource("StandardMaterial3D_wyn2q")
+[node name="@MeshInstance3D@687" type="MeshInstance3D" parent="." unique_id=180813872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.1, -10.38)
+material_override = SubResource("StandardMaterial3D_ovdad")
 mesh = SubResource("BoxMesh_tdvrf")
 
-[node name="@MeshInstance3D@789" type="MeshInstance3D" parent="." unique_id=1195885542]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.02, -5.9)
-material_override = SubResource("StandardMaterial3D_2iaud")
+[node name="@MeshInstance3D@688" type="MeshInstance3D" parent="." unique_id=1713034480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.1, -10.38)
+material_override = SubResource("StandardMaterial3D_ovdad")
 mesh = SubResource("BoxMesh_ewhwg")
 
-[node name="@MeshInstance3D@790" type="MeshInstance3D" parent="." unique_id=1930577598]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.43, 1, -5.6)
-material_override = SubResource("StandardMaterial3D_0i853")
+[node name="@MeshInstance3D@689" type="MeshInstance3D" parent="." unique_id=42456133]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, -10.38)
+material_override = SubResource("StandardMaterial3D_ovdad")
 mesh = SubResource("BoxMesh_us8j0")
 
-[node name="@MeshInstance3D@791" type="MeshInstance3D" parent="." unique_id=372538456]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.57, 1, -5.6)
-material_override = SubResource("StandardMaterial3D_0i853")
+[node name="@Label3D@690" type="Label3D" parent="." unique_id=598413049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.48, -10.32)
+pixel_size = 0.008
+billboard = 1
+modulate = Color(0.96, 0.97, 1, 1)
+outline_modulate = Color(0, 0, 0, 0.9)
+text = "社团总部"
+font = ExtResource("2_t1247")
+font_size = 34
+outline_size = 14
+
+[node name="@MeshInstance3D@691" type="MeshInstance3D" parent="." unique_id=255352717]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -10.385)
+material_override = SubResource("StandardMaterial3D_tfgy1")
 mesh = SubResource("BoxMesh_a4viy")
 
-[node name="@MeshInstance3D@792" type="MeshInstance3D" parent="." unique_id=1531052873]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.42, 1.55, -5.9)
-material_override = SubResource("StandardMaterial3D_gcfs0")
+[node name="@MeshInstance3D@692" type="MeshInstance3D" parent="." unique_id=1996869361]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -10.351)
+material_override = SubResource("StandardMaterial3D_nqnh0")
 mesh = SubResource("BoxMesh_c3d4q")
 
-[node name="@MeshInstance3D@793" type="MeshInstance3D" parent="." unique_id=1698006517]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.3, -1.19)
-material_override = SubResource("StandardMaterial3D_wyn2q")
+[node name="@MeshInstance3D@693" type="MeshInstance3D" parent="." unique_id=250847167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.02, -10.335)
+material_override = SubResource("StandardMaterial3D_735lj")
 mesh = SubResource("BoxMesh_sk3uq")
 
-[node name="@MeshInstance3D@794" type="MeshInstance3D" parent="." unique_id=1692158018]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.3, -0.010000024)
-material_override = SubResource("StandardMaterial3D_wyn2q")
+[node name="@MeshInstance3D@694" type="MeshInstance3D" parent="." unique_id=1017165146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 1.6, -10.335)
+material_override = SubResource("StandardMaterial3D_cmkky")
 mesh = SubResource("BoxMesh_hh1i8")
 
-[node name="@MeshInstance3D@795" type="MeshInstance3D" parent="." unique_id=1350492470]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.52, -0.6)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_jxy8s")
-
-[node name="@MeshInstance3D@796" type="MeshInstance3D" parent="." unique_id=2122577740]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.02, -0.6)
-material_override = SubResource("StandardMaterial3D_2iaud")
-mesh = SubResource("BoxMesh_yryba")
-
-[node name="@MeshInstance3D@797" type="MeshInstance3D" parent="." unique_id=1566336099]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.43, 1, -0.3)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_8hpxe")
-
-[node name="@MeshInstance3D@798" type="MeshInstance3D" parent="." unique_id=1540777287]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.57, 1, -0.3)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_hbt0u")
-
-[node name="@MeshInstance3D@799" type="MeshInstance3D" parent="." unique_id=826038581]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.42, 1.55, -0.6)
-material_override = SubResource("StandardMaterial3D_gcfs0")
-mesh = SubResource("BoxMesh_lvv5y")
-
-[node name="@MeshInstance3D@800" type="MeshInstance3D" parent="." unique_id=1346125924]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.3, 4.81)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_4ulq5")
-
-[node name="@MeshInstance3D@801" type="MeshInstance3D" parent="." unique_id=329750930]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.3, 5.9900002)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_s4blw")
-
-[node name="@MeshInstance3D@802" type="MeshInstance3D" parent="." unique_id=42273916]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.52, 5.4)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_7am00")
-
-[node name="@MeshInstance3D@803" type="MeshInstance3D" parent="." unique_id=1440934186]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.02, 5.4)
-material_override = SubResource("StandardMaterial3D_2iaud")
-mesh = SubResource("BoxMesh_rgkej")
-
-[node name="@MeshInstance3D@804" type="MeshInstance3D" parent="." unique_id=317684222]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.43, 1, 5.7000003)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_6o7dr")
-
-[node name="@MeshInstance3D@805" type="MeshInstance3D" parent="." unique_id=806704038]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.57, 1, 5.7000003)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_ks6s8")
-
-[node name="@MeshInstance3D@806" type="MeshInstance3D" parent="." unique_id=580785354]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.3, -7.6400003)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_08xcl")
-
-[node name="@MeshInstance3D@807" type="MeshInstance3D" parent="." unique_id=724953440]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.3, -6.46)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_yntwj")
-
-[node name="@MeshInstance3D@808" type="MeshInstance3D" parent="." unique_id=1860731373]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.52, -7.05)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_bb6hg")
-
-[node name="@MeshInstance3D@809" type="MeshInstance3D" parent="." unique_id=1413527992]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.02, -7.05)
-material_override = SubResource("StandardMaterial3D_2iaud")
-mesh = SubResource("BoxMesh_3lfpi")
-
-[node name="@MeshInstance3D@810" type="MeshInstance3D" parent="." unique_id=612860308]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.57, 1, -6.75)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_bqg8k")
-
-[node name="@MeshInstance3D@811" type="MeshInstance3D" parent="." unique_id=579337051]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1, -6.75)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_3art4")
-
-[node name="@MeshInstance3D@812" type="MeshInstance3D" parent="." unique_id=1576546066]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.58, 1.55, -7.05)
-material_override = SubResource("StandardMaterial3D_gcfs0")
-mesh = SubResource("BoxMesh_gdbl2")
-
-[node name="@MeshInstance3D@813" type="MeshInstance3D" parent="." unique_id=1940128710]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.3, -1.19)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_mubvv")
-
-[node name="@MeshInstance3D@814" type="MeshInstance3D" parent="." unique_id=120485824]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.3, -0.010000024)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_vt50e")
-
-[node name="@MeshInstance3D@815" type="MeshInstance3D" parent="." unique_id=359918932]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.52, -0.6)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_wxb53")
-
-[node name="@MeshInstance3D@816" type="MeshInstance3D" parent="." unique_id=1033749661]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.02, -0.6)
-material_override = SubResource("StandardMaterial3D_2iaud")
-mesh = SubResource("BoxMesh_dnib1")
-
-[node name="@MeshInstance3D@817" type="MeshInstance3D" parent="." unique_id=826577539]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.57, 1, -0.3)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_qgn6a")
-
-[node name="@MeshInstance3D@818" type="MeshInstance3D" parent="." unique_id=152263935]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1, -0.3)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_kv0qr")
-
-[node name="@MeshInstance3D@819" type="MeshInstance3D" parent="." unique_id=375508426]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.58, 1.55, -0.6)
-material_override = SubResource("StandardMaterial3D_gcfs0")
-mesh = SubResource("BoxMesh_jxykg")
-
-[node name="@MeshInstance3D@820" type="MeshInstance3D" parent="." unique_id=1236129149]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.3, 4.81)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_vopvy")
-
-[node name="@MeshInstance3D@821" type="MeshInstance3D" parent="." unique_id=543096035]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.3, 5.9900002)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_otxbk")
-
-[node name="@MeshInstance3D@822" type="MeshInstance3D" parent="." unique_id=1857683590]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.52, 5.4)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_q5xar")
-
-[node name="@MeshInstance3D@823" type="MeshInstance3D" parent="." unique_id=1514689276]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.02, 5.4)
-material_override = SubResource("StandardMaterial3D_2iaud")
-mesh = SubResource("BoxMesh_0h8r4")
-
-[node name="@MeshInstance3D@824" type="MeshInstance3D" parent="." unique_id=1266731931]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.57, 1, 5.7000003)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_tqei2")
-
-[node name="@MeshInstance3D@825" type="MeshInstance3D" parent="." unique_id=672009114]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1, 5.7000003)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_l3uwu")
-
-[node name="@MeshInstance3D@826" type="MeshInstance3D" parent="." unique_id=534555903]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.58, 1.55, 5.4)
-material_override = SubResource("StandardMaterial3D_gcfs0")
-mesh = SubResource("BoxMesh_awocf")
-
-[node name="@MeshInstance3D@827" type="MeshInstance3D" parent="." unique_id=816490659]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.59, 1.3, -10.5)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_bul3d")
-
-[node name="@MeshInstance3D@828" type="MeshInstance3D" parent="." unique_id=839778073]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.59, 1.3, -10.5)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_bexm3")
-
-[node name="@MeshInstance3D@829" type="MeshInstance3D" parent="." unique_id=1977506964]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.52, -10.5)
-material_override = SubResource("StandardMaterial3D_wyn2q")
-mesh = SubResource("BoxMesh_5i81x")
-
-[node name="@MeshInstance3D@830" type="MeshInstance3D" parent="." unique_id=338061829]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -10.5)
-material_override = SubResource("StandardMaterial3D_2iaud")
-mesh = SubResource("BoxMesh_1iush")
-
-[node name="@MeshInstance3D@831" type="MeshInstance3D" parent="." unique_id=1494386770]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1, -10.43)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_il14g")
-
-[node name="@MeshInstance3D@832" type="MeshInstance3D" parent="." unique_id=702573404]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1, -10.57)
-material_override = SubResource("StandardMaterial3D_0i853")
-mesh = SubResource("BoxMesh_jdfha")
-
-[node name="@MeshInstance3D@833" type="MeshInstance3D" parent="." unique_id=1313955119]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -10.42)
-material_override = SubResource("StandardMaterial3D_gcfs0")
-mesh = SubResource("BoxMesh_63guh")
-
-[node name="@MeshInstance3D@834" type="MeshInstance3D" parent="." unique_id=1672275435]
+[node name="@MeshInstance3D@695" type="MeshInstance3D" parent="." unique_id=1191097016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 9.95)
-material_override = SubResource("StandardMaterial3D_uinda")
-mesh = SubResource("PlaneMesh_vo4aa")
+material_override = SubResource("StandardMaterial3D_jxy8s")
+mesh = SubResource("PlaneMesh_yryba")
 
-[node name="ExitArrow" type="Node3D" parent="." unique_id=1991817594]
+[node name="ExitArrow" type="Node3D" parent="." unique_id=1458501859]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 9.95)
 
-[node name="@MeshInstance3D@835" type="MeshInstance3D" parent="ExitArrow" unique_id=2128731730]
+[node name="@MeshInstance3D@696" type="MeshInstance3D" parent="ExitArrow" unique_id=1603990628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.08)
-material_override = SubResource("StandardMaterial3D_xvu6p")
-mesh = SubResource("BoxMesh_whw7u")
+material_override = SubResource("StandardMaterial3D_8hpxe")
+mesh = SubResource("BoxMesh_hbt0u")
 
-[node name="@MeshInstance3D@836" type="MeshInstance3D" parent="ExitArrow" unique_id=1848044512]
+[node name="@MeshInstance3D@697" type="MeshInstance3D" parent="ExitArrow" unique_id=857073273]
 transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -0.15, 0, 0.18)
-material_override = SubResource("StandardMaterial3D_xvu6p")
-mesh = SubResource("BoxMesh_24c8p")
+material_override = SubResource("StandardMaterial3D_8hpxe")
+mesh = SubResource("BoxMesh_lvv5y")
 
-[node name="@MeshInstance3D@837" type="MeshInstance3D" parent="ExitArrow" unique_id=1062532412]
+[node name="@MeshInstance3D@698" type="MeshInstance3D" parent="ExitArrow" unique_id=117098807]
 transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 0.15, 0, 0.18)
-material_override = SubResource("StandardMaterial3D_xvu6p")
-mesh = SubResource("BoxMesh_elbes")
+material_override = SubResource("StandardMaterial3D_8hpxe")
+mesh = SubResource("BoxMesh_4ulq5")
 
-[node name="@Label3D@838" type="Label3D" parent="." unique_id=1214736675]
+[node name="@Label3D@699" type="Label3D" parent="." unique_id=1224720231]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 9.95)
-pixel_size = 0.011
+pixel_size = 0.009
 billboard = 1
 modulate = Color(1, 0.9, 0.62, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
 text = "↓ 1楼东部上"
 font = ExtResource("2_t1247")
-font_size = 44
+font_size = 38
 outline_size = 14
 
-[node name="@OmniLight3D@839" type="OmniLight3D" parent="." unique_id=1586351092]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -12.4)
+[node name="@OmniLight3D@700" type="OmniLight3D" parent="." unique_id=258612074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -9)
 light_color = Color(1, 0.94, 0.84, 1)
 light_energy = 0.85
 omni_range = 11.0
 
-[node name="@OmniLight3D@840" type="OmniLight3D" parent="." unique_id=2074292596]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -6.5)
+[node name="@OmniLight3D@701" type="OmniLight3D" parent="." unique_id=769164079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -4.5)
 light_color = Color(1, 0.94, 0.84, 1)
 light_energy = 0.85
 omni_range = 11.0
 
-[node name="@OmniLight3D@841" type="OmniLight3D" parent="." unique_id=1224621435]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+[node name="@OmniLight3D@702" type="OmniLight3D" parent="." unique_id=825922427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0.5)
 light_color = Color(1, 0.94, 0.84, 1)
 light_energy = 0.85
 omni_range = 11.0
 
-[node name="@OmniLight3D@842" type="OmniLight3D" parent="." unique_id=1864721949]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 6)
+[node name="@OmniLight3D@703" type="OmniLight3D" parent="." unique_id=1929060937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 5.5)
 light_color = Color(1, 0.94, 0.84, 1)
 light_energy = 0.85
 omni_range = 11.0
 
-[node name="@OmniLight3D@843" type="OmniLight3D" parent="." unique_id=1774380516]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.6, -5)
+[node name="@OmniLight3D@704" type="OmniLight3D" parent="." unique_id=830414689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 8.8)
 light_color = Color(1, 0.94, 0.84, 1)
 light_energy = 0.85
 omni_range = 11.0
-
-[node name="@OmniLight3D@844" type="OmniLight3D" parent="." unique_id=1135002467]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.6, 4.5)
-light_color = Color(1, 0.94, 0.84, 1)
-light_energy = 0.85
-omni_range = 11.0
-
-[node name="@OmniLight3D@845" type="OmniLight3D" parent="." unique_id=1543718610]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.6, -5)
-light_color = Color(1, 0.94, 0.84, 1)
-light_energy = 0.85
-omni_range = 11.0
-
-[node name="@OmniLight3D@846" type="OmniLight3D" parent="." unique_id=357784013]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.6, 4.5)
-light_color = Color(1, 0.94, 0.84, 1)
-light_energy = 0.85
-omni_range = 11.0
-
-[node name="FurnitureMesh" type="MeshInstance3D" parent="." unique_id=1379889980]
-material_override = SubResource("StandardMaterial3D_7xrtm")
-mesh = SubResource("ArrayMesh_wqhsu")

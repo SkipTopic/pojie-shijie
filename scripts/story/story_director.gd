@@ -19,9 +19,11 @@ const STORY_STAGE := "story"
 ## 现有地图锚点（[x, z]）；新地图（StoryLocationStage）用自己的 anchor_pos()
 const ANCHORS := {
 	"home": {
-		"default": [2.55, -1.72], "bed_side": [2.55, -1.72], "bed_wake": [2.5, -2.25],
+		# bed_wake 在剧情导演里统一指向「床边站立的空地」（床的碰撞盒 x1.9–3.1/z-4.1–-2.1 内不可出生）
+		# exit 指向玄关内的安全站位（EXIT_POS 本身紧贴北墙，出生会被墙的碰撞卡住）；desk 指向书桌/椅子南侧空地
+		"default": [2.55, -1.72], "bed_side": [2.55, -1.72], "bed_wake": [2.55, -1.72],
 		"living": [-1.9, 0.25], "kitchen": [-0.8, -0.9], "mirror": [-1.2, -3.0],
-		"exit": [0.95, -3.9], "desk": [3.55, -2.3], "center": [-1.5, 0.5], "balcony": [-3.25, 4.2],
+		"exit": [0.95, -3.3], "desk": [3.7, -1.1], "center": [-1.5, 0.5], "balcony": [-3.25, 4.2],
 	},
 	"classroom": {
 		"default": [-4.12, 1.3], "seat": [-4.12, 1.3], "front": [0.0, -2.0], "door": [4.1, -1.65],
@@ -349,6 +351,7 @@ func _enter_map(step: Dictionary, token: int) -> bool:
 		sp = Vector3(float(spawn_name[0]), 0.0, float(spawn_name[1]))
 	else:
 		sp = _anchor_pos(st, map_key, str(spawn_name))
+	sp = _safe_spawn(st, sp)
 	main._setup_player(st, sp, st.player_model)
 	if main.player != null and main.player.model != null:
 		main.player.model.rotation_degrees = Vector3(0.0, float(step.get("yaw", 180.0)), 0.0)
@@ -447,6 +450,55 @@ func _anchor_pos(st: StageBase, map_key: String, anchor: String) -> Vector3:
 func _model_of(id: String) -> String:
 	var path := GameState.char_model_path(id)
 	return str(path).get_file().get_basename()
+
+
+## 出生点安全检查：若落在障碍物/边界外，就近找一块空地（防止出生在床/桌椅里被卡住）
+func _safe_spawn(st: StageBase, sp: Vector3) -> Vector3:
+	if st == null:
+		return sp
+	var p := Vector2(sp.x, sp.z)
+	var wb := st.walk_bounds
+	p.x = clampf(p.x, wb.position.x + 0.36, wb.position.x + wb.size.x - 0.36)
+	p.y = clampf(p.y, wb.position.y + 0.36, wb.position.y + wb.size.y - 0.36)
+	if not _spawn_blocked_at(st, p):
+		return Vector3(p.x, 0.0, p.y)
+	for ring in range(1, 16):
+		var r := float(ring) * 0.3
+		for i in 20:
+			var a := TAU * float(i) / 20.0
+			var q := p + Vector2(cos(a), sin(a)) * r
+			if not _spawn_blocked_at(st, q):
+				push_warning("StoryDirector: spawn %s blocked, moved to %s" % [str(sp), str(q)])
+				return Vector3(q.x, 0.0, q.y)
+	push_warning("StoryDirector: spawn %s blocked, fallback to stage spawn_point" % str(sp))
+	return st.spawn_point
+
+
+func _spawn_blocked_at(st: StageBase, p: Vector2) -> bool:
+	# 与 PlayerController._blocked 一致（body_radius=0.28），另加 0.06 余量，避免贴边卡住
+	var r := 0.34
+	var wb := st.walk_bounds
+	if p.x < wb.position.x + r or p.x > wb.position.x + wb.size.x - r or p.y < wb.position.y + r or p.y > wb.position.y + wb.size.y - r:
+		return true
+	for o in st.obstacles:
+		if (o as Rect2).grow(r).has_point(p):
+			return true
+	return false
+
+
+## 出生点审计用：返回全部关键日的全部步骤 [{date, step}]
+func spawn_audit() -> Array:
+	_load_flows()
+	var out: Array = []
+	for date in _days.keys():
+		for step in _days[date].get("steps", []):
+			if step is Dictionary:
+				out.append({"date": str(date), "step": step})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a["date"] == b["date"]:
+			return str(a["step"].get("id", "")) < str(b["step"].get("id", ""))
+		return a["date"] < b["date"])
+	return out
 
 
 # ---------------------------------------------------------------- 对白播放

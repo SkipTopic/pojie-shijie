@@ -1,0 +1,421 @@
+{
+  "id": "npc_student_c",
+  "name": "同学丙",
+  "name_en": "Student C",
+  "model": "student_c",
+  "place": "school_walk",
+  "role": "高二（2）班同学",
+  "role_en": "Class 2-2",
+  "entries": [
+    {
+      "id": "d20090311",
+      "from": "2009-03-11",
+      "to": "2009-03-11",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "放学去不去网吧？就一小时。",
+          "key": "npc.npc_student_c.20090311.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090318",
+      "from": "2009-03-18",
+      "to": "2009-03-18",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "阿姨手别抖啊！",
+          "key": "npc.npc_student_c.20090318.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090324",
+      "from": "2009-03-24",
+      "to": "2009-03-24",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "周航，你最近怎么老盯着林昼看？",
+          "key": "npc.npc_student_c.20090324.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090325",
+      "from": "2009-03-25",
+      "to": "2009-03-25",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "今天体育课测一千米，我废了。",
+          "key": "npc.npc_student_c.20090325.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090406",
+      "from": "2009-04-06",
+      "to": "2009-04-06",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "老板，有没有《变形金刚》？……还没上映？那先租个碟。",
+          "key": "npc.npc_student_c.20090406.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090407",
+      "from": "2009-04-07",
+      "to": "2009-04-07",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "你们几个最近老开小会。是不是在搞什么社团？",
+          "key": "npc.npc_student_c.20090407.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090408",
+      "from": "2009-04-08",
+      "to": "2009-04-08",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "可惜不能天天来。下周要期中，我妈说考完才让我出门。",
+          "key": "npc.npc_student_c.20090408.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090415",
+      "from": "2009-04-15",
+      "to": "2009-04-15",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "阿姨，我也瘦了！多给我打点肉！",
+          "key": "npc.npc_student_c.20090415.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090429",
+      "from": "2009-04-29",
+      "to": "2009-04-29",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "快五一了，撑住！",
+          "key": "npc.npc_student_c.20090429.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090505",
+      "from": "2009-05-05",
+      "to": "2009-05-05",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "夏天来了！",
+          "key": "npc.npc_student_c.20090505.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090513",
+      "from": "2009-05-13",
+      "to": "2009-05-13",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "天气热了，改喝冰红茶。",
+          "key": "npc.npc_student_c.20090513.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090521",
+      "from": "2009-05-21",
+      "to": "2009-05-21",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "空调什么时候开啊。",
+          "key": "npc.npc_student_c.20090521.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090612",
+      "from": "2009-06-12",
+      "to": "2009-06-12",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "买把梳子也行啊。",
+          "key": "npc.npc_student_c.20090612.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090619",
+      "from": "2009-06-19",
+      "to": "2009-06-19",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "我买了两罐，够撑到半夜。",
+          "key": "npc.npc_student_c.20090619.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090624",
+      "from": "2009-06-24",
+      "to": "2009-06-24",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "《变形金刚2》上映了！谁去看？",
+          "key": "npc.npc_student_c.20090624.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090703",
+      "from": "2009-07-03",
+      "to": "2009-07-03",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "阿杰，有没有周杰伦的《魔杰座》？……藏哪了？",
+          "key": "npc.npc_student_c.20090703.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090705",
+      "from": "2009-07-05",
+      "to": "2009-07-05",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "暑假网吧包夜，走起！",
+          "key": "npc.npc_student_c.20090705.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090708",
+      "from": "2009-07-08",
+      "to": "2009-07-08",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "修车铺新来了个打工的，挺帅，就是不爱说话。",
+          "key": "npc.npc_student_c.20090708.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090712",
+      "from": "2009-07-12",
+      "to": "2009-07-12",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "修车铺那个小哥，今天没来上班。",
+          "key": "npc.npc_student_c.20090712.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090723",
+      "from": "2009-07-23",
+      "to": "2009-07-23",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "我一天吃了三根冰棍。",
+          "key": "npc.npc_student_c.20090723.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090727",
+      "from": "2009-07-27",
+      "to": "2009-07-27",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "阿杰，有没有周杰伦的《魔杰座》？……藏哪了？",
+          "key": "npc.npc_student_c.20090727.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090813",
+      "from": "2009-08-13",
+      "to": "2009-08-13",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "阿杰，有没有周杰伦的《魔杰座》？……藏哪了？",
+          "key": "npc.npc_student_c.20090813.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090817",
+      "from": "2009-08-17",
+      "to": "2009-08-17",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "他最近怎么跟林昼他们混在一起？",
+          "key": "npc.npc_student_c.20090817.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090830",
+      "from": "2009-08-30",
+      "to": "2009-08-30",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "阿杰，有没有周杰伦的《魔杰座》？……藏哪了？",
+          "key": "npc.npc_student_c.20090830.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090903",
+      "from": "2009-09-03",
+      "to": "2009-09-03",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "高三的体育课是不是都被占了？",
+          "key": "npc.npc_student_c.20090903.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090911",
+      "from": "2009-09-11",
+      "to": "2009-09-11",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "陈老师今天讲课声音都小了。",
+          "key": "npc.npc_student_c.20090911.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091017",
+      "from": "2009-10-17",
+      "to": "2009-10-17",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "运动会我报了 100 米。",
+          "key": "npc.npc_student_c.20091017.0"
+        }
+      ]
+    },
+    {
+      "id": "spring",
+      "from": "2009-03-02",
+      "to": "2009-04-30",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "小卖部新到了一批干脆面，要不要一起去？",
+          "key": "npc.npc_student_c.spring.0"
+        }
+      ]
+    },
+    {
+      "id": "may_june",
+      "from": "2009-05-01",
+      "to": "2009-06-30",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "等高考完，我一定要睡三天三夜。",
+          "key": "npc.npc_student_c.may_june.0"
+        }
+      ]
+    },
+    {
+      "id": "summer",
+      "from": "2009-07-01",
+      "to": "2009-08-31",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "暑假计划：空调、西瓜、漫画，一样都不能少。",
+          "key": "npc.npc_student_c.summer.0"
+        }
+      ]
+    },
+    {
+      "id": "autumn",
+      "from": "2009-09-01",
+      "to": "2009-11-09",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_student_c",
+          "text": "高三第一次月考，你准备好了吗？",
+          "key": "npc.npc_student_c.autumn.0"
+        }
+      ]
+    }
+  ],
+  "default": [
+    {
+      "speaker": "npc_student_c",
+      "text": "走廊尽头的自动贩卖机又坏了。",
+      "key": "npc.npc_student_c.default.0"
+    }
+  ]
+}

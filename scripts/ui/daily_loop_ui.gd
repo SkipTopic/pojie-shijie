@@ -10,6 +10,7 @@ signal day_finished
 signal skip_done(target_date: String)
 signal quiz_requested(subject: String)
 signal town_requested
+signal explore_requested(place: String)
 signal save_requested
 
 const CITY_PATH := "res://data/daily/city_2009.json"
@@ -150,6 +151,11 @@ func _build_slots(ds: String) -> Array:
 					"effect": {"parent_aff": {"su_qing": 1, "lin_yue": 1}}},
 				{"id": "mirror", "label_key": "ui.daily.after.mirror", "result_key": "ui.daily.after.reply_mirror",
 					"effect": {"currency": 15}},
+				# v1.1：放学后去学校走廊转转（3D 走廊 + 同学 NPC 日期台词）/ 去临江街上逛逛（临江地图 → 超市·广场·公园 3D 场景）
+				{"id": "school_walk", "label_key": "ui.daily.after.walk_school", "result_key": "ui.daily.after.reply_walk_school",
+					"effect": {"stat": {"energy": -3}}, "explore": "school_walk"},
+				{"id": "town", "label_key": "ui.daily.after.town", "result_key": "ui.daily.after.reply_town",
+					"effect": {}, "town": true},
 			],
 		})
 		slots.append({
@@ -185,6 +191,8 @@ func _build_slots(ds: String) -> Array:
 					"effect": {"affection": {"gu_qinglan": 1, "xia_zhi": 1, "zhou_hang": 1}}},
 				{"id": "home", "label_key": "ui.daily.after.home", "result_key": "ui.daily.after.reply_home",
 					"effect": {"parent_aff": {"su_qing": 1, "lin_yue": 1}}},
+				{"id": "town", "label_key": "ui.daily.after.town", "result_key": "ui.daily.after.reply_town",
+					"effect": {}, "town": true},
 			],
 		})
 	else:
@@ -207,6 +215,8 @@ func _build_slots(ds: String) -> Array:
 					"effect": {"parent_aff": {"su_qing": 1, "lin_yue": 1}}},
 				{"id": "social", "label_key": "ui.daily.after.social", "result_key": "ui.daily.after.reply_social",
 					"effect": {"affection": {"gu_qinglan": 1, "xia_zhi": 1, "zhou_hang": 1}}},
+				{"id": "town", "label_key": "ui.daily.after.town", "result_key": "ui.daily.after.reply_town",
+					"effect": {}, "town": true},
 			],
 		})
 	slots.append({
@@ -263,6 +273,17 @@ func _subject_name(subject: String) -> String:
 
 func _select_choice(ch: Dictionary) -> void:
 	var slot: Dictionary = _slots[_slot_i] if _slot_i < _slots.size() else {}
+	# v1.1：去临江街上逛逛 / 去学校走廊转转 → 不立即结算，先进入 3D 场景（离开/回家后再结算本时段）
+	if bool(ch.get("town", false)):
+		GameState.set_flag("daily_slot_" + _date + "_" + str(slot.get("id", "")), "town")
+		AudioManager.play_sfx("ui_click.ogg", -10.0)
+		town_requested.emit()
+		return
+	if str(ch.get("explore", "")) != "":
+		GameState.set_flag("daily_slot_" + _date + "_" + str(slot.get("id", "")), str(ch.get("id", "")))
+		AudioManager.play_sfx("ui_click.ogg", -10.0)
+		explore_requested.emit(str(ch.get("explore", "")))
+		return
 	var eff: Variant = ch.get("effect", {})
 	if eff is Dictionary and not (eff as Dictionary).is_empty():
 		GameState.apply_effect(eff)
@@ -280,6 +301,19 @@ func _select_choice(ch: Dictionary) -> void:
 	_result_text = rtext
 	_phase = "result"
 	AudioManager.play_sfx("ui_confirm.ogg", -10.0)
+	_rebuild()
+
+
+## v1.1：3D 场景探索结束后由 main 回调，结算当前时段的选择（结果页）
+## choice_id = "town"（逛街回家）/ "school_walk"（放学后走廊散步结束）
+func resolve_external(choice_id: String, result_key: String) -> void:
+	if not _open or _slot_i >= _slots.size():
+		return
+	var slot: Dictionary = _slots[_slot_i]
+	GameState.set_flag("daily_slot_" + _date + "_" + str(slot.get("id", "")), choice_id)
+	_result_text = Loc.t(result_key) if Loc.has_key(result_key) else result_key
+	_phase = "result"
+	visible = true
 	_rebuild()
 
 
@@ -538,13 +572,6 @@ func _rebuild() -> void:
 			save_b.pressed.connect(func() -> void:
 				AudioManager.play_sfx("ui_click.ogg", -10.0)
 				save_requested.emit())
-	if _phase == "choose" and _slot_i < _slots.size():
-		var sid2 := str((_slots[_slot_i] as Dictionary).get("id", ""))
-		if sid2 == "after_school" and TimeSystem.day_kind(_date) != "school":
-			var town_b := UiKit.make_button(panel, Loc.t("ui.daily.town"), Vector2(616, 588), Vector2(230, 54), 21)
-			town_b.pressed.connect(func() -> void:
-				AudioManager.play_sfx("ui_click.ogg", -10.0)
-				town_requested.emit())
 	if _phase == "end":
 		var end_b := UiKit.make_button(panel, Loc.t("ui.daily.next"), Vector2(860, 588), Vector2(200, 54), 23)
 		end_b.pressed.connect(_continue)

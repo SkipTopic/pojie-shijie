@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "folder": "data/npc_dialogues/",
+  "desc": "NPC 日期对话档案：NPC 被激活后先看今天日期（TimeSystem），再取 from<=日期<=to 的条目台词；没有则用 default",
+  "files": [
+    "npc_student_a.json",
+    "npc_student_b.json",
+    "npc_student_c.json",
+    "npc_wang_jie.json",
+    "npc_xu_clerk.json",
+    "npc_liu_shen.json",
+    "npc_lao_zhao.json",
+    "npc_chess_grandpa.json",
+    "npc_walk_aunt.json",
+    "npc_grandpa_kid.json",
+    "npc_fishing_grandpa.json",
+    "npc_kite_aunt.json",
+    "npc_jog_uncle.json"
+  ]
+}

@@ -16,7 +16,7 @@
       "desc_key": "town.market.desc",
       "x": 154,
       "y": 372,
-      "kind": "action",
+      "kind": "explore",
       "action": "buy_coffee"
     },
     {
@@ -25,7 +25,7 @@
       "desc_key": "town.plaza.desc",
       "x": 852,
       "y": 588,
-      "kind": "action",
+      "kind": "explore",
       "action": "walk"
     },
     {
@@ -42,7 +42,7 @@
       "desc_key": "town.park.desc",
       "x": 1126,
       "y": 628,
-      "kind": "action",
+      "kind": "explore",
       "action": "walk"
     }
   ]

@@ -11,7 +11,7 @@
           "map_props": {
             "mode": "morning"
           },
-          "spawn": "bed_wake",
+          "spawn": "bed_side",
           "yaw": 180,
           "slot": "morning",
           "title": [
@@ -673,7 +673,7 @@
           "map_props": {
             "mode": "morning"
           },
-          "spawn": "bed_wake",
+          "spawn": "bed_side",
           "yaw": 180,
           "slot": "morning",
           "title": [

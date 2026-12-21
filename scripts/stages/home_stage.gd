@@ -11,7 +11,7 @@ const BED_SIDE_POINT := Vector3(2.55, 0.0, -1.72)    # 起床后站到床尾
 const LIVING_POINT := Vector3(-1.9, 0.0, 0.25)       # 客厅/餐厅中央（傍晚出生点）
 const MIRROR_FRONT_POINT := Vector3(-1.2, 0.0, -3.0) # 浴室镜前
 const EXIT_POS := Vector3(0.95, 0.0, -3.9)           # 入户门前（玄关）
-const DESK_POS := Vector3(3.55, 0.0, -2.3)           # 书桌前（存档点 / 夜晚学习处）
+const DESK_POS := Vector3(3.7, 0.0, -1.1)            # 书桌前（存档点 / 夜晚学习处；椅子/书桌/床/衣柜之间的空地）
 const LIVING_TRIGGER_RECT := Rect2(-4.8, -2.4, 5.1, 6.8)  # 客厅/餐厅区域
 
 var exit_pos := EXIT_POS

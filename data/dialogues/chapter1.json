@@ -15,12 +15,22 @@
       ]
     },
     {
+      "id": "p_club_corridor",
+      "name": "社团部门走廊 · 听见声音",
+      "bg": "corridor",
+      "lines": [
+        { "speaker": "narration", "text": "社团部门的长廊里静悄悄的，只有几间活动室的门牌在灯下泛着微光。" },
+        { "speaker": "narration", "text": "走到一半，林昼忽然听见——旁边那间活动室里，传出了压低的说话声。" },
+        { "speaker": "lin_zhou", "text": "……这个时间，还有人在活动室里？", "think": true }
+      ]
+    },
+    {
       "id": "p_corridor",
       "name": "走廊 · 偷听",
       "bg": "corridor",
       "lines": [
-        { "speaker": "narration", "text": "走廊的灯暗了一半，脚步声在瓷砖上回响。走到尽头拐角时，林昼忽然停住了脚。" },
-        { "speaker": "narration", "text": "尽头那间社团活动室还亮着灯，门缝里传来说话声。" },
+        { "speaker": "narration", "text": "林昼放轻脚步，走到那扇亮着灯的活动室门前，忽然停住了脚。" },
+        { "speaker": "narration", "text": "门没有关严，门缝里透出暖光，压低的说话声清楚了起来。" },
         { "speaker": "xia_zhi", "text": "在晚会上表演「穿过镜子」的魔术，绝对会炸场！你就不能考虑一下吗？", "emote": "angry" },
         { "speaker": "gu_qinglan", "text": "不可能。太危险了。", "emote": "cold" },
         { "speaker": "xia_zhi", "text": "哪里危险了？不就是开一次镜门——", "emote": "angry" },

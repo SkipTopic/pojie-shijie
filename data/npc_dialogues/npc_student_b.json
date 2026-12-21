@@ -1,0 +1,1045 @@
+{
+  "id": "npc_student_b",
+  "name": "同学乙",
+  "name_en": "Student B",
+  "model": "student_b",
+  "place": "school_walk",
+  "role": "高二（2）班同学",
+  "role_en": "Class 2-2",
+  "entries": [
+    {
+      "id": "d20090303",
+      "from": "2009-03-03",
+      "to": "2009-03-03",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "我昨晚偷菜偷到十二点，今天数学课差点睡过去。",
+          "key": "npc.npc_student_b.20090303.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090307",
+      "from": "2009-03-07",
+      "to": "2009-03-07",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "昨天考完，我回家倒头就睡，作业都没写。",
+          "key": "npc.npc_student_b.20090307.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090309",
+      "from": "2009-03-09",
+      "to": "2009-03-09",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "林昼，你以前在哪个学校啊？怎么突然转来？",
+          "key": "npc.npc_student_b.20090309.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090310",
+      "from": "2009-03-10",
+      "to": "2009-03-10",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "你们听说了吗？旧校舍三楼晚上有光。",
+          "key": "npc.npc_student_b.20090310.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090314",
+      "from": "2009-03-14",
+      "to": "2009-03-14",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "明天周日，终于可以睡懒觉了。",
+          "key": "npc.npc_student_b.20090314.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090318",
+      "from": "2009-03-18",
+      "to": "2009-03-18",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "周航，你饭卡借我刷一下，我明天还你。",
+          "key": "npc.npc_student_b.20090318.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090320",
+      "from": "2009-03-20",
+      "to": "2009-03-20",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "今天春分，白天和黑夜一样长。",
+          "key": "npc.npc_student_b.20090320.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090323",
+      "from": "2009-03-23",
+      "to": "2009-03-23",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "我妈开完家长会，回来第一句就是'你看看人家'。",
+          "key": "npc.npc_student_b.20090323.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090331",
+      "from": "2009-03-31",
+      "to": "2009-03-31",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "明天四月了。月考成绩快出了，紧张。",
+          "key": "npc.npc_student_b.20090331.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090402",
+      "from": "2009-04-02",
+      "to": "2009-04-02",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "周航，你昨天怎么那么晚才回家？",
+          "key": "npc.npc_student_b.20090402.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090403",
+      "from": "2009-04-03",
+      "to": "2009-04-03",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "三天假！我要睡到自然醒。",
+          "key": "npc.npc_student_b.20090403.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090408",
+      "from": "2009-04-08",
+      "to": "2009-04-08",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "周航最近怎么老跟转学生他们混在一起？",
+          "key": "npc.npc_student_b.20090408.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090413",
+      "from": "2009-04-13",
+      "to": "2009-04-13",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "周航，你昨天去哪了？你妈打电话到我家问你。",
+          "key": "npc.npc_student_b.20090413.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090419",
+      "from": "2009-04-19",
+      "to": "2009-04-19",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "完了，作文我写跑题了。",
+          "key": "npc.npc_student_b.20090419.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090421",
+      "from": "2009-04-21",
+      "to": "2009-04-21",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "你们听说了吗？学校在查旧校舍的监控。",
+          "key": "npc.npc_student_b.20090421.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090425",
+      "from": "2009-04-25",
+      "to": "2009-04-25",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "听说顾学姐被教导主任叫去了？",
+          "key": "npc.npc_student_b.20090425.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090426",
+      "from": "2009-04-26",
+      "to": "2009-04-26",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "我听见了……顾学姐好像休学过一年。",
+          "key": "npc.npc_student_b.20090426.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090427",
+      "from": "2009-04-27",
+      "to": "2009-04-27",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "难怪她比我们大。",
+          "key": "npc.npc_student_b.20090427.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090506",
+      "from": "2009-05-06",
+      "to": "2009-05-06",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "母亲节快到了。你们准备送什么？",
+          "key": "npc.npc_student_b.20090506.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090509",
+      "from": "2009-05-09",
+      "to": "2009-05-09",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "明天母亲节，花店都涨价了。",
+          "key": "npc.npc_student_b.20090509.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090511",
+      "from": "2009-05-11",
+      "to": "2009-05-11",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "母亲节你们送什么了？",
+          "key": "npc.npc_student_b.20090511.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090514",
+      "from": "2009-05-14",
+      "to": "2009-05-14",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "教导主任又在查旧校舍的门禁。",
+          "key": "npc.npc_student_b.20090514.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090518",
+      "from": "2009-05-18",
+      "to": "2009-05-18",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "真的假的？他不是转学生吗？",
+          "key": "npc.npc_student_b.20090518.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090520",
+      "from": "2009-05-20",
+      "to": "2009-05-20",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "你有人可以表白吗？",
+          "key": "npc.npc_student_b.20090520.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090523",
+      "from": "2009-05-23",
+      "to": "2009-05-23",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "是不是生病了？",
+          "key": "npc.npc_student_b.20090523.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090529",
+      "from": "2009-05-29",
+      "to": "2009-05-29",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "粽子吃多了，撑死我了。",
+          "key": "npc.npc_student_b.20090529.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090602",
+      "from": "2009-06-02",
+      "to": "2009-06-02",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "高考倒计时了。高三的都疯了。",
+          "key": "npc.npc_student_b.20090602.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090604",
+      "from": "2009-06-04",
+      "to": "2009-06-04",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "我表哥今年高考。他说他昨晚没睡着。",
+          "key": "npc.npc_student_b.20090604.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090606",
+      "from": "2009-06-06",
+      "to": "2009-06-06",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "明天高考。",
+          "key": "npc.npc_student_b.20090606.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090608",
+      "from": "2009-06-08",
+      "to": "2009-06-08",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "高考第二天了。",
+          "key": "npc.npc_student_b.20090608.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090610",
+      "from": "2009-06-10",
+      "to": "2009-06-10",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "高考完了，高三的学长学姐要走了。",
+          "key": "npc.npc_student_b.20090610.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090614",
+      "from": "2009-06-14",
+      "to": "2009-06-14",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "我爸只会问我成绩。",
+          "key": "npc.npc_student_b.20090614.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090617",
+      "from": "2009-06-17",
+      "to": "2009-06-17",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "陈老师，重点就是整本书吧？",
+          "key": "npc.npc_student_b.20090617.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090620",
+      "from": "2009-06-20",
+      "to": "2009-06-20",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "明天父亲节。",
+          "key": "npc.npc_student_b.20090620.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090622",
+      "from": "2009-06-22",
+      "to": "2009-06-22",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "父亲节你们送什么了？",
+          "key": "npc.npc_student_b.20090622.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090625",
+      "from": "2009-06-25",
+      "to": "2009-06-25",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "你们看新闻了吗？迈克尔·杰克逊去世了。",
+          "key": "npc.npc_student_b.20090625.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090626",
+      "from": "2009-06-26",
+      "to": "2009-06-26",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "又到了临时抱佛脚的时候。",
+          "key": "npc.npc_student_b.20090626.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090630",
+      "from": "2009-06-30",
+      "to": "2009-06-30",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "暑假来了！",
+          "key": "npc.npc_student_b.20090630.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090702",
+      "from": "2009-07-02",
+      "to": "2009-07-02",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "我妈给我报了补习班。",
+          "key": "npc.npc_student_b.20090702.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090707",
+      "from": "2009-07-07",
+      "to": "2009-07-07",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "热死了，不想出门。",
+          "key": "npc.npc_student_b.20090707.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090713",
+      "from": "2009-07-13",
+      "to": "2009-07-13",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "真的假的？我妈都开始不让我晚上出门了。",
+          "key": "npc.npc_student_b.20090713.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090715",
+      "from": "2009-07-15",
+      "to": "2009-07-15",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "先看电影还是先写暑假作业？",
+          "key": "npc.npc_student_b.20090715.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090722",
+      "from": "2009-07-22",
+      "to": "2009-07-22",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "天黑了！",
+          "key": "npc.npc_student_b.20090722.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090727",
+      "from": "2009-07-27",
+      "to": "2009-07-27",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "暑假过半了。",
+          "key": "npc.npc_student_b.20090727.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090728",
+      "from": "2009-07-28",
+      "to": "2009-07-28",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "《哈利波特6》……还行，就是有点长。我中间差点睡着。",
+          "key": "npc.npc_student_b.20090728.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090730",
+      "from": "2009-07-30",
+      "to": "2009-07-30",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "一个字没动。",
+          "key": "npc.npc_student_b.20090730.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090801",
+      "from": "2009-08-01",
+      "to": "2009-08-01",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "电视上全是军旅剧。",
+          "key": "npc.npc_student_b.20090801.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090806",
+      "from": "2009-08-06",
+      "to": "2009-08-06",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "我妈也出差了，我天天吃泡面。",
+          "key": "npc.npc_student_b.20090806.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090813",
+      "from": "2009-08-13",
+      "to": "2009-08-13",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "还有十天开学。",
+          "key": "npc.npc_student_b.20090813.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090814",
+      "from": "2009-08-14",
+      "to": "2009-08-14",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "《哈利波特6》……还行，就是有点长。我中间差点睡着。",
+          "key": "npc.npc_student_b.20090814.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090817",
+      "from": "2009-08-17",
+      "to": "2009-08-17",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "沈砚？是不是修车铺那个？",
+          "key": "npc.npc_student_b.20090817.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090821",
+      "from": "2009-08-21",
+      "to": "2009-08-21",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "去啊！",
+          "key": "npc.npc_student_b.20090821.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090825",
+      "from": "2009-08-25",
+      "to": "2009-08-25",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "去啊，看热闹。",
+          "key": "npc.npc_student_b.20090825.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090827",
+      "from": "2009-08-27",
+      "to": "2009-08-27",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "昨晚的烟花好漂亮。",
+          "key": "npc.npc_student_b.20090827.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090829",
+      "from": "2009-08-29",
+      "to": "2009-08-29",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "我不想开学。",
+          "key": "npc.npc_student_b.20090829.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090831",
+      "from": "2009-08-31",
+      "to": "2009-08-31",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "《哈利波特6》……还行，就是有点长。我中间差点睡着。",
+          "key": "npc.npc_student_b.20090831.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090902",
+      "from": "2009-09-02",
+      "to": "2009-09-02",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "高三第一天，我就困了。",
+          "key": "npc.npc_student_b.20090902.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090907",
+      "from": "2009-09-07",
+      "to": "2009-09-07",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "白露了。早上有点凉。",
+          "key": "npc.npc_student_b.20090907.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090909",
+      "from": "2009-09-09",
+      "to": "2009-09-09",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "送张贺卡吧。",
+          "key": "npc.npc_student_b.20090909.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090916",
+      "from": "2009-09-16",
+      "to": "2009-09-16",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "高三的月考，排名要贴出来的吧？",
+          "key": "npc.npc_student_b.20090916.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090923",
+      "from": "2009-09-23",
+      "to": "2009-09-23",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "秋分了。晚上变长了。",
+          "key": "npc.npc_student_b.20090923.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090926",
+      "from": "2009-09-26",
+      "to": "2009-09-26",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "……大概吧。",
+          "key": "npc.npc_student_b.20090926.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090928",
+      "from": "2009-09-28",
+      "to": "2009-09-28",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "月考成绩什么时候出？",
+          "key": "npc.npc_student_b.20090928.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090930",
+      "from": "2009-09-30",
+      "to": "2009-09-30",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "八天假！我要睡到自然醒。",
+          "key": "npc.npc_student_b.20090930.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091001",
+      "from": "2009-10-01",
+      "to": "2009-10-01",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "放假八天，我先睡两天。",
+          "key": "npc.npc_student_b.20091001.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091002",
+      "from": "2009-10-02",
+      "to": "2009-10-02",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "月饼吃不完。",
+          "key": "npc.npc_student_b.20091002.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091006",
+      "from": "2009-10-06",
+      "to": "2009-10-06",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "夏栀你还会魔术？",
+          "key": "npc.npc_student_b.20091006.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091007",
+      "from": "2009-10-07",
+      "to": "2009-10-07",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "夏栀的魔术排在第几个？",
+          "key": "npc.npc_student_b.20091007.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091008",
+      "from": "2009-10-08",
+      "to": "2009-10-08",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "寒露了。早晚凉。明天要返校了。",
+          "key": "npc.npc_student_b.20091008.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091010",
+      "from": "2009-10-10",
+      "to": "2009-10-10",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "听说有游园会。",
+          "key": "npc.npc_student_b.20091010.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091011",
+      "from": "2009-10-11",
+      "to": "2009-10-11",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "她怎么做到的？",
+          "key": "npc.npc_student_b.20091011.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091016",
+      "from": "2009-10-16",
+      "to": "2009-10-16",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "高三还有运动会？",
+          "key": "npc.npc_student_b.20091016.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091019",
+      "from": "2009-10-19",
+      "to": "2009-10-19",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "这周日成人礼。你们家长来吗？",
+          "key": "npc.npc_student_b.20091019.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091024",
+      "from": "2009-10-24",
+      "to": "2009-10-24",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "明天成人礼！",
+          "key": "npc.npc_student_b.20091024.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091030",
+      "from": "2009-10-30",
+      "to": "2009-10-30",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "明天 10 月 31 日了。",
+          "key": "npc.npc_student_b.20091030.0"
+        }
+      ]
+    },
+    {
+      "id": "spring",
+      "from": "2009-03-02",
+      "to": "2009-04-30",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "陈老师今天又拖堂了……下节是体育课啊！",
+          "key": "npc.npc_student_b.spring.0"
+        }
+      ]
+    },
+    {
+      "id": "may_june",
+      "from": "2009-05-01",
+      "to": "2009-06-30",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "听说高三的学长学姐们快高考了，好紧张。",
+          "key": "npc.npc_student_b.may_june.0"
+        }
+      ]
+    },
+    {
+      "id": "summer",
+      "from": "2009-07-01",
+      "to": "2009-08-31",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "这么热的天，真不想来补课。",
+          "key": "npc.npc_student_b.summer.0"
+        }
+      ]
+    },
+    {
+      "id": "autumn",
+      "from": "2009-09-01",
+      "to": "2009-11-09",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_student_b",
+          "text": "高三的走廊好安静，我都不敢大声说话。",
+          "key": "npc.npc_student_b.autumn.0"
+        }
+      ]
+    }
+  ],
+  "default": [
+    {
+      "speaker": "npc_student_b",
+      "text": "同学，让一下，我赶着去小卖部。",
+      "key": "npc.npc_student_b.default.0"
+    }
+  ]
+}

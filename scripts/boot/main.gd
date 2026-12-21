@@ -20,6 +20,7 @@ const STAGE_HALL := "hall"
 const STAGE_FLOOR1 := "floor1"
 const STAGE_STORY := "story"
 const STAGE_DAILY := "daily"
+const STAGE_TOWN_LIFE := "town_life"
 const STAGE_END := "end"
 
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
@@ -61,6 +62,11 @@ const MAP_SCENES := {
 	"school_office": "res://scenes/maps/school_office.tscn",
 	"street_shop": "res://scenes/maps/street_shop.tscn",
 	"mirror_lake": "res://scenes/maps/mirror_lake.tscn",
+	# 城镇生活场景（v1.1：TownLifeStage，可自由移动探索 + NPC 日期对话）
+	"town_supermarket": "res://scenes/maps/town_supermarket.tscn",
+	"town_plaza": "res://scenes/maps/town_plaza.tscn",
+	"town_park": "res://scenes/maps/town_park.tscn",
+	"school_walk": "res://scenes/maps/school_walk.tscn",
 }
 
 var current_stage := ""
@@ -139,6 +145,7 @@ var _auto_story := false
 var _debug_day := ""
 var _story_test := ""
 var _debug_ending := ""
+var _debug_check_spawns_flag := false
 var _quiz_bank_data: Dictionary = {}
 var _daily_quiz_date := ""
 var _daily_quiz_subject := ""
@@ -163,6 +170,12 @@ var _near_door: Dictionary = {} # 当前靠近的门（提示/进入）
 var _school_explore := false    # 当前教室场景是否为「探索模式」（无剧情 NPC，前后门通往 1 楼分区）
 var _school_story_exit := ""    # 从剧情教室后门走出时的剧情出口："day1"（放学）/ "clean"（值日→走廊）
 var _club_explore := false      # 当前社团教室是否为「探索模式」（魔术部，不触发镜门吸入）
+# ---- 第一章 · 社团部门走廊（剧情模式：v1.1 起正常流程不再允许自由探索学校）----
+var _zone_story := false            # true = 社团部门走廊剧情模式（只走魔术部门口，不走分区出口）
+var _club_corridor_listened := false  # 是否已在社团部门走廊触发偷听（p_corridor）
+# ---- 城镇生活场景（v1.1：超市 / 广场 / 公园 / 教学楼走廊）----
+var _town_loc := ""                 # 当前所在的城镇 3D 地点（supermarket/plaza/park/school_walk）
+var _town_from_daily := false       # true = 从日常循环面板进入（离开后回临江地图或回到日程面板）
 
 
 func _ready() -> void:
@@ -218,6 +231,8 @@ func _ready() -> void:
 			_debug_ending = a.substr(9)
 		elif a == "--story-auto":
 			_auto_story = true
+		elif a == "--check-spawns":
+			_debug_check_spawns_flag = true
 
 	if _debug_weapon != "":
 		GameState.add_weapon(_debug_weapon)
@@ -229,6 +244,9 @@ func _ready() -> void:
 
 	if _debug_ui_test != "":
 		_debug_run_ui_test(_debug_ui_test)
+		return
+	if _debug_check_spawns_flag:
+		_debug_check_spawns()
 		return
 	if _debug_flow:
 		debug_full_flow()
@@ -351,6 +369,7 @@ func _build_ui() -> void:
 	add_child(town_map)
 	town_map.closed.connect(_on_town_closed)
 	town_map.return_home_requested.connect(_on_town_return_home)
+	town_map.enter_location_requested.connect(_on_town_enter_location)
 
 	save_panel = SavePanel.new()
 	save_panel.name = "SavePanel"
@@ -384,6 +403,7 @@ func _build_ui() -> void:
 	daily_loop.quiz_requested.connect(_on_daily_quiz_requested)
 	daily_loop.save_requested.connect(_on_daily_save_requested)
 	daily_loop.town_requested.connect(_on_daily_town_requested)
+	daily_loop.explore_requested.connect(_on_daily_explore_requested)
 
 	story = StoryDirector.new()
 	story.name = "StoryDirector"
@@ -629,6 +649,8 @@ func show_title() -> void:
 	_club_explore = false
 	_near_door = {}
 	_zone_guard = 0.0
+	_town_from_daily = false
+	_town_loc = ""
 	if top_menu != null:
 		top_menu.set_panel_open(false)
 		top_menu.set_available(false)
@@ -882,6 +904,9 @@ func _clear_world() -> void:
 	_near_door = {}
 	_school_explore = false
 	_club_explore = false
+	_zone_story = false
+	_club_corridor_listened = false
+	_town_loc = ""
 	GameState.set_objective("")
 	hud.set_alarm(false)
 	hud.set_prompt("")
@@ -1262,6 +1287,51 @@ func _on_corridor_listen() -> void:
 		st.open_club_door()
 	AudioManager.play_sfx("door_open.ogg", -8.0)
 	GameState.set_objective_key("obj.corridor_door")
+	_unlock_player()
+
+
+## 2（v1.1 起）. 社团部门走廊 · 偷听（scenes/maps/school_1f_clubs.tscn 剧情模式）
+## 值日结束后强制传送到这里：只走「听到声音 → 好奇走到魔术部门口 → 偷听 → 推门进社团教室」，不允许自由探索学校
+func _goto_club_corridor() -> void:
+	_lock_player()
+	_school_story_exit = ""
+	AudioManager.play_sfx("door_open.ogg", -6.0)
+	await hud.fade_to(1.0, 0.35)
+	_clear_world()
+	current_stage = STAGE_SCHOOL_ZONE
+	_zone_story = true
+	_zone_guard = 0.9
+	var st := _load_map("school_1f_clubs") as SchoolZoneStage
+	stage_obj = st
+	add_child(st)
+	var sp := st.spawn_pos("from_east_upper")
+	_setup_player(st, sp.pos, st.player_model)
+	if player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, float(sp.yaw), 0.0)
+	_show_gameplay_ui()
+	joystick.enabled = false
+	player.locked = true
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	await hud.fade_to(0.0, 0.5)
+	# 自动旁白：听见活动室里的声音（好奇）
+	_lock_player()
+	await _play_dialogue("p_club_corridor")
+	GameState.set_objective_key("obj.club_corridor")
+	_unlock_player()
+
+
+## 社团部门走廊：走近魔术部门口 → 偷听争吵（p_corridor）→ 门没锁（open_club_door）
+func _on_club_corridor_listen() -> void:
+	if _club_corridor_listened or busy:
+		return
+	_club_corridor_listened = true
+	_lock_player()
+	await _play_dialogue("p_corridor")
+	var st := stage_obj as SchoolZoneStage
+	if st != null:
+		st.open_club_door()
+	AudioManager.play_sfx("door_open.ogg", -8.0)
+	GameState.set_objective_key("obj.club_corridor_enter")
 	_unlock_player()
 
 
@@ -1692,6 +1762,12 @@ func _near_action_key() -> String:
 		var home := stage_obj as HomeStage
 		if home != null and home.mode != "late_night" and not _stealth_active and player.position.distance_to(HomeStage.DESK_POS) < 0.95:
 			return "save_home"
+	if current_stage == STAGE_TOWN_LIFE:
+		var tl := stage_obj as TownLifeStage
+		if tl != null and tl.action_kind() != "" and player.position.distance_to(tl.action_pos()) < tl.action_radius():
+			var done_flag := "town_%s_%s" % [_town_loc, TimeSystem.date_str()]
+			if not bool(GameState.get_flag(done_flag, false)):
+				return "town:" + tl.action_kind()
 	return ""
 
 
@@ -1810,8 +1886,9 @@ func _on_town_closed() -> void:
 	if daily_loop != null and daily_loop.is_open():
 		busy = false
 		_daily_town_active = false
-		if daily_loop != null:
-			daily_loop._rebuild()
+		_town_from_daily = false
+		daily_loop.visible = true
+		daily_loop._rebuild()
 		return
 	_unlock_player()
 
@@ -1827,16 +1904,20 @@ func _open_town_map() -> void:
 
 func _on_town_return_home() -> void:
 	if _daily_town_active:
-		var yes2: bool = await confirm.ask(Loc.t("town.confirm_home"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+		var yes2: bool = await confirm.ask(Loc.t("town.confirm_home_daily"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
 		if not yes2:
 			return
 		_daily_town_active = false
+		_town_from_daily = false
 		town_map.close()
 		top_menu.set_panel_open(false)
 		GameState.apply_effect({"parent_aff": {"lin_yue": 1, "su_qing": 1}, "stat": {"energy": -5}})
 		if daily_loop != null and daily_loop.is_open():
+			# 回家：结算「放学后 / 假日自由活动」时段（时间流逝，进入下一时段）
+			TimeSystem.set_slot("morning")
 			busy = false
-			daily_loop._rebuild()
+			daily_loop.visible = true
+			daily_loop.resolve_external("town", "ui.daily.after.reply_town")
 		_unlock_player()
 		return
 	var yes: bool = await confirm.ask(Loc.t("town.confirm_home"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
@@ -1861,6 +1942,140 @@ func _enter_home_night_after_town() -> void:
 	GameState.set_objective_key("home.night.menu_hint")
 	_unlock_player()
 	_update_time_hud()
+
+
+# ---------------------------------------------------------------- 城镇生活场景（v1.1：超市 / 广场 / 公园 / 教学楼走廊）
+
+## 进入城镇 3D 地点（location = supermarket / plaza / park / school_walk）
+## 场景可自由移动探索：和 NPC 对话（NpcDialogueDB 按日期取台词）、做日常活动、走到出口离开
+func _enter_town_life(location: String) -> void:
+	if busy:
+		return
+	_lock_player()
+	AudioManager.play_sfx("door_open.ogg", -12.0)
+	await hud.fade_to(1.0, 0.28)
+	_clear_world()
+	current_stage = STAGE_TOWN_LIFE
+	_town_loc = location
+	_zone_guard = 0.7
+	var map_key := "school_walk" if location == "school_walk" else ("town_" + location)
+	var st := _load_map(map_key) as TownLifeStage
+	if st == null:
+		await hud.fade_to(0.0, 0.1)
+		_unlock_player()
+		return
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, st.spawn_point, st.player_model)
+	if player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, st.spawn_yaw, 0.0)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	if not TimeSystem.active or TimeSystem.date_str() == "":
+		TimeSystem.begin("2009-03-02", "after_school")
+	else:
+		TimeSystem.set_slot("after_school")
+	hud.set_time_text(TimeSystem.time_text())
+	GameState.set_objective_key("obj.town.explore")
+	await hud.fade_to(0.0, 0.36)
+	await hud.title_card(Loc.t(st.place_name_key()), TimeSystem.time_text(), 1.1)
+	_unlock_player()
+
+
+## 离开城镇 3D 地点：回到临江地图（超市/广场/公园）或直接回到日常循环面板（教学楼走廊）
+func _leave_town_life() -> void:
+	if busy:
+		return
+	_lock_player()
+	AudioManager.play_sfx("door_open.ogg", -12.0)
+	await hud.fade_to(1.0, 0.26)
+	var was_loc := _town_loc
+	_clear_world()
+	if _town_from_daily:
+		current_stage = STAGE_DAILY
+		if daily_loop != null and daily_loop.is_open():
+			if was_loc == "school_walk":
+				# 放学后走廊散步结束：结算「放学后」时段
+				_town_from_daily = false
+				TimeSystem.set_slot("morning")
+				busy = false
+				daily_loop.visible = true
+				daily_loop.resolve_external("school_walk", "ui.daily.after.reply_walk_school")
+				hud.fade_to(0.0, 0.26)
+				return
+			# 回临江地图继续选地点（时间照旧是放学后）
+			_daily_town_active = true
+			busy = false
+			_open_town_map()
+			hud.fade_to(0.0, 0.26)
+			return
+	_town_from_daily = false
+	_unlock_player()
+
+
+## 城镇活动：买咖啡（超市，20 镜币）/ 散步（广场、公园，情商 +2）；每个地点每天一次
+func _do_town_action(kind: String) -> void:
+	if busy or dialogue.active:
+		return
+	var date_str := TimeSystem.date_str()
+	var flag := "town_%s_%s" % [_town_loc, date_str]
+	if bool(GameState.get_flag(flag, false)):
+		return
+	var text := ""
+	match kind:
+		"buy_coffee":
+			if GameState.currency < 20:
+				_toast_line(Loc.t("town.no_money"))
+				return
+			GameState.add_currency(-20)
+			GameState.add_item("coffee", 1)
+			text = Loc.t("town.bought_coffee")
+		"walk":
+			GameState.add_stat("eq", 2)
+			text = Loc.t("town.walked_plaza" if _town_loc == "plaza" else "town.walked_park")
+	GameState.set_flag(flag, true)
+	_toast_line(text)
+
+
+## 用对白框弹一条旁白（支持中英切换：文本已按当前语言取好，key 用 "__raw" 原样显示）
+func _toast_line(text: String) -> void:
+	if text == "":
+		return
+	_lock_player()
+	AudioManager.play_sfx("ui_confirm.ogg", -9.0)
+	dialogue.play_lines([{"speaker": "narration", "text": text, "key": "__raw"}], "__toast")
+	await dialogue.finished
+	_clear_dialogue_focus()
+	_unlock_player()
+
+
+## 临江地图点「进入」某地点（日常循环自由活动）
+func _on_town_enter_location(id: String) -> void:
+	if dialogue.active:
+		return
+	if not ["market", "plaza", "park"].has(id):
+		return
+	_town_from_daily = true
+	if town_map != null and town_map.is_open():
+		town_map.close()
+	_town_from_daily = true
+	_daily_town_active = false
+	if daily_loop != null and daily_loop.is_open():
+		daily_loop.visible = false
+	busy = false
+	var loc := "supermarket" if id == "market" else id
+	_enter_town_life(loc)
+
+
+## 日常循环面板选择「去学校走廊转转」/「去临江街上逛逛」→ 进入 3D 场景
+func _on_daily_explore_requested(place: String) -> void:
+	if dialogue.active:
+		return
+	_town_from_daily = true
+	if daily_loop != null and daily_loop.is_open():
+		daily_loop.visible = false
+	busy = false
+	_enter_town_life(place)
 
 
 # ---------------------------------------------------------------- 学校 1 楼探索（8 分区 + 中间花园）
@@ -2014,6 +2229,9 @@ func _debug_enter_school_zone(zone: String, spawn_id: String) -> void:
 # ---------------------------------------------------------------- 交互（旧教室同学 / 通道研究员）
 
 func _dialogue_for_npc(id: String) -> String:
+	# 城镇 / 走廊 NPC（data/npc_dialogues/）：任何场景都可以对话（日期台词由 NpcDialogueDB 解析）
+	if NpcDialogueDB.has_npc(id):
+		return "@npc:" + id
 	match current_stage:
 		STAGE_LAB_CORRIDOR:
 			match id:
@@ -2056,6 +2274,9 @@ func _on_interact_pressed() -> void:
 	if busy or dialogue.active or _active_panel != "":
 		return
 	if _near_save != "" and _near_npc.is_empty():
+		if _near_save.begins_with("town:"):
+			_do_town_action(_near_save.substr(5))
+			return
 		if _near_save == "shop":
 			_open_shop_panel()
 		else:
@@ -2072,6 +2293,23 @@ func _on_interact_pressed() -> void:
 func _talk_to(npc: Dictionary) -> void:
 	_lock_player()
 	var id := str(npc.id)
+	# 城镇 / 走廊 NPC（作者口述设计）：激活后先向系统询问今天日期，再从 data/npc_dialogues/<id>.json 取对应日期的台词
+	if NpcDialogueDB.has_npc(id):
+		AudioManager.play_sfx("ui_click.ogg", -10.0)
+		var res := NpcDialogueDB.resolve(id, TimeSystem.date_str())
+		var lines: Array = res.get("lines", [])
+		if not lines.is_empty():
+			dialogue.play_lines(lines, "npc_%s_%s" % [id, str(res.get("entry", "default"))])
+			await dialogue.finished
+			_clear_dialogue_focus()
+		GameState.add_talk(id)
+		# 每天第一次和街坊 / 同学搭话：情商 +1（鼓励探索与交流）
+		var tf := "npc_talk_%s_%s" % [id, TimeSystem.date_str()]
+		if not bool(GameState.get_flag(tf, false)):
+			GameState.set_flag(tf, true)
+			GameState.add_stat("eq", 1)
+		_unlock_player()
+		return
 	# 重复对话：先确认（已记录在案的人，再点「对话」会提示是否还要继续聊）
 	if GameState.talked(id) and confirm != null:
 		var yes: bool = await confirm.ask(Loc.tf("ui.confirm.repeat", {"name": DialogueDB.char_name(id)}))
@@ -2155,7 +2393,11 @@ func _update_near_npc() -> void:
 	if best.is_empty():
 		_near_save = _near_action_key()
 		if _near_save != "":
-			if _near_save == "shop":
+			if _near_save.begins_with("town:"):
+				var kind := _near_save.substr(5)
+				hud.set_prompt(Loc.t("town.action." + kind))
+				interact_btn.text = Loc.t("ui.hud.enter")
+			elif _near_save == "shop":
 				hud.set_prompt(Loc.t("shop.title"))
 				interact_btn.text = Loc.t("shop.buy")
 			else:
@@ -2163,7 +2405,7 @@ func _update_near_npc() -> void:
 				interact_btn.text = Loc.t("save.tab_save")
 			interact_btn.visible = true
 		else:
-			_near_door = _near_school_door()
+			_near_door = {} if _zone_story else _near_school_door()
 			if not _near_door.is_empty():
 				if bool(_near_door.get("locked", true)):
 					# 不能进的门（别人的教室 / 别的社团 / 办公室 / 社团总部 / 厕所 / 楼梯）：走到门口直接提示
@@ -2413,6 +2655,50 @@ func _resolve_true_ending() -> String:
 	return "bad_stopped"
 
 
+## 自测（--check-spawns）：全部 flow 步骤的出生点不得落在障碍物内或边界外（防止出生在床/桌椅里卡住）
+func _debug_check_spawns() -> void:
+	await get_tree().process_frame
+	var items := story.spawn_audit()
+	var total := 0
+	var blocked_n := 0
+	var cache: Dictionary = {}
+	for it in items:
+		var step: Dictionary = it["step"]
+		var map_key := str(step.get("map", "home"))
+		var props: Dictionary = step.get("map_props", {})
+		var key := map_key + "|" + JSON.stringify(props)
+		var st: StageBase = cache.get(key, null)
+		if st == null:
+			st = _load_map(map_key)
+			if st == null:
+				print("SPAWN_AUDIT FAIL missing map ", map_key)
+				blocked_n += 1
+				continue
+			if props.has("mode"):
+				st.set("mode", str(props["mode"]))
+			if props.has("phase"):
+				st.set("phase", str(props["phase"]))
+			if props.has("show_dad_night"):
+				st.set("show_dad_night", bool(props["show_dad_night"]))
+			add_child(st)
+			cache[key] = st
+		var spawn_name: Variant = step.get("spawn", "default")
+		var sp := Vector3.ZERO
+		if spawn_name is Array and (spawn_name as Array).size() >= 2:
+			sp = Vector3(float(spawn_name[0]), 0.0, float(spawn_name[1]))
+		else:
+			sp = story._anchor_pos(st, map_key, str(spawn_name))
+		total += 1
+		if story._spawn_blocked_at(st, Vector2(sp.x, sp.z)):
+			blocked_n += 1
+			var safe := story._safe_spawn(st, sp)
+			print("SPAWN_AUDIT BLOCKED ", it["date"], " ", step.get("id", ""), " map=", map_key, " props=", props, " spawn=", spawn_name, " pos=(", sp.x, ",", sp.z, ") -> safe=(", safe.x, ",", safe.z, ")")
+	for k in cache.keys():
+		(cache[k] as Node).queue_free()
+	print("SPAWN_AUDIT ", "OK" if blocked_n == 0 else "FAIL", " total=", total, " blocked=", blocked_n)
+	get_tree().quit()
+
+
 func _debug_enter_day(date_str: String) -> void:
 	_prep_story_state(date_str)
 	_enter_day(date_str)
@@ -2535,37 +2821,36 @@ func _check_triggers() -> void:
 				return
 			var day1_done := _school_exit_armed and _school_talked_count() >= school_npcs.size()
 			if _school_explore:
-				# 探索模式的教室：前门 / 后门 → 1 楼最南部走廊；剧情出口（放学 / 值日）优先
+				# 探索模式的教室（仅调试用 --stage=class_explore / zoneflow 自测）：前门 / 后门 → 1 楼最南部走廊
 				if player.position.distance_to(ClassroomStage.DOOR_POINT) < 0.85:
-					if day1_done:
-						_on_school_exit()
-					elif _school_story_exit == "clean":
-						_goto_corridor()
-					else:
-						_goto_school_zone("southmost", "class109_front")
+					_goto_school_zone("southmost", "class109_front")
 				elif player.position.distance_to(ClassroomStage.BACK_DOOR_POINT) < 0.85:
-					if day1_done:
-						_on_school_exit()
-					else:
-						_goto_school_zone("southmost", "class109_back")
+					_goto_school_zone("southmost", "class109_back")
 			elif day1_done and player.position.distance_to(ClassroomStage.DOOR_POINT) < 1.35:
 				_on_school_exit()
 			elif day1_done and player.position.distance_to(ClassroomStage.BACK_DOOR_POINT) < 1.0:
-				# 放学后（已和三位同学聊过）从后门出去 → 进入 1 楼探索
-				_school_story_exit = "day1"
-				_goto_school_zone("southmost", "class109_back")
+				# 放学后（已和三位同学聊过）从后门出去：同样进入放学剧情（不再进入自由探索）
+				_on_school_exit()
 		STAGE_CLEAN:
 			if player.position.distance_to(ClassroomCleanStage.DOOR_POINT) < 1.15:
-				_goto_corridor()
+				_goto_club_corridor()
 			elif player.position.distance_to(ClassroomCleanStage.BACK_DOOR_POINT) < 1.0:
-				# 值日时从后门出去 → 进入 1 楼探索（回到教室前门仍可继续值日后的走廊剧情）
-				_school_story_exit = "clean"
-				_goto_school_zone("southmost", "class109_back")
+				# 值日时从后门出去：同样直接进入社团部门走廊（第一章剧情，不允许自由探索）
+				_goto_club_corridor()
 		STAGE_SCHOOL_ZONE:
 			if _zone_guard > 0.0:
 				return
 			var zst := stage_obj as SchoolZoneStage
 			if zst == null:
+				return
+			if _zone_story:
+				# 第一章 · 社团部门走廊剧情模式：只有魔术部门口有交互（自动触发）
+				var md := player.position.distance_to(SchoolZoneStage.MAGIC_DOOR_POINT)
+				if _club_corridor_listened:
+					if md < 1.05:
+						_goto_clubroom()
+				elif md < 1.45:
+					_on_club_corridor_listen()
 				return
 			var pp := Vector2(player.position.x, player.position.z)
 			for e in zst.exits:
@@ -2573,6 +2858,12 @@ func _check_triggers() -> void:
 				if er.has_point(pp):
 					_on_zone_exit(e)
 					return
+		STAGE_TOWN_LIFE:
+			if _zone_guard > 0.0:
+				return
+			var tl := stage_obj as TownLifeStage
+			if tl != null and tl.exit_rect().has_point(Vector2(player.position.x, player.position.z)):
+				_leave_town_life()
 		STAGE_CORRIDOR:
 			if not _corridor_listened and player.position.z < SchoolCorridorStage.LISTEN_Z:
 				_on_corridor_listen()
@@ -2923,6 +3214,13 @@ func _debug_run_ui_test(name: String) -> void:
 		await _debug_daily_flow_test()
 		get_tree().quit()
 		return
+	if name == "townflow":
+		await _debug_town_flow_test()
+		get_tree().quit()
+		return
+	if name == "npctest":
+		_debug_npc_test()
+		return
 	if name != "hubflow":
 		print("UI_TEST unknown ", name)
 		get_tree().quit()
@@ -3041,6 +3339,187 @@ func _debug_daily_flow_test() -> void:
 	get_tree().quit()
 
 
+## 调试：城镇生活场景自测（--ui-test=townflow）
+## A. 2009-03-15（周日）日常 → 自由活动选「去临江街上逛逛」→ 临江地图 → 进入超市 3D → 和王姐对话（按日期取台词）
+##    → 买咖啡 → 走到出口回临江地图 → 回家结算本时段
+## B. 2009-03-10（周二）日常 → 放学后选「在学校走廊转转」→ 教学楼走廊 3D → 和同学对话 → 出口 → 回面板结算
+func _debug_town_flow_test() -> void:
+	var ok := true
+	dialogue.auto_play = true
+	_prep_story_state("2009-03-15")
+	_enter_day("2009-03-15")
+	await _wait(0.5)
+	if daily_loop == null or not daily_loop.is_open():
+		print("UI_TEST fail town daily not open stage=", current_stage)
+		ok = false
+	else:
+		# 推进到 after_school 时段
+		var guard := 0
+		while daily_loop.is_open() and daily_loop._phase == "choose" and guard < 20:
+			guard += 1
+			var slot: Dictionary = daily_loop._slots[daily_loop._slot_i]
+			if str(slot.get("id", "")) == "after_school":
+				break
+			daily_loop._select_choice((slot.get("choices", []) as Array)[0])
+			await _wait(0.1)
+			if daily_loop._phase == "result":
+				daily_loop._continue()
+				await _wait(0.1)
+		var at_after := daily_loop._slot_i < daily_loop._slots.size() and str((daily_loop._slots[daily_loop._slot_i] as Dictionary).get("id", "")) == "after_school"
+		if not at_after:
+			print("UI_TEST fail town cannot reach after_school slot=", daily_loop._slot_i)
+			ok = false
+		else:
+			var town_ch := {}
+			for ch in (daily_loop._slots[daily_loop._slot_i] as Dictionary).get("choices", []):
+				if ch is Dictionary and bool((ch as Dictionary).get("town", false)):
+					town_ch = ch
+			if town_ch.is_empty():
+				print("UI_TEST fail town choice missing")
+				ok = false
+			else:
+				daily_loop._select_choice(town_ch)
+				await _wait(0.4)
+				if town_map == null or not town_map.is_open():
+					print("UI_TEST fail town map not open")
+					ok = false
+				else:
+					_on_town_enter_location("market")
+					await _wait_until(func() -> bool: return current_stage == STAGE_TOWN_LIFE and not busy and not player.locked, 25.0)
+					var tl := stage_obj as TownLifeStage
+					if tl == null or _town_loc != "supermarket" or tl.npcs.size() != 3:
+						print("UI_TEST fail town enter stage=", current_stage, " loc=", _town_loc, " npcs=", (tl.npcs.size() if tl != null else -1))
+						ok = false
+					else:
+						# 与王姐对话（NPC 激活 → 向系统问今天日期 → 取 2009-03-15 的台词）
+						var res := NpcDialogueDB.resolve("npc_wang_jie", TimeSystem.date_str())
+						if (res.get("lines", []) as Array).is_empty():
+							print("UI_TEST fail town npc resolve empty")
+							ok = false
+						_talk_to(tl.npcs[0])
+						await _wait_until(func() -> bool: return not busy and not dialogue.active, 30.0)
+						if not bool(GameState.get_flag("npc_talk_npc_wang_jie_2009-03-15", false)):
+							print("UI_TEST fail town npc talk flag")
+							ok = false
+						# 买咖啡（20 镜币 → 咖啡 +1）
+						GameState.add_currency(50)
+						var cur0 := GameState.currency
+						var coffee0 := GameState.item_count("coffee")
+						_do_town_action("buy_coffee")
+						await _wait_until(func() -> bool: return not busy and not dialogue.active, 20.0)
+						if GameState.item_count("coffee") != coffee0 + 1 or GameState.currency != cur0 - 20:
+							print("UI_TEST fail town buy coffee cur=", GameState.currency, " coffee=", GameState.item_count("coffee"))
+							ok = false
+						# 走到出口 → 回临江地图
+						player.position = Vector3(0.0, 0.0, 3.7)
+						await _wait_until(func() -> bool: return current_stage == STAGE_DAILY and town_map != null and town_map.is_open(), 25.0)
+						if town_map == null or not town_map.is_open():
+							print("UI_TEST fail town exit did not reopen map stage=", current_stage)
+							ok = false
+						else:
+							_on_town_return_home()
+							await _wait(0.4)
+							if confirm.is_open():
+								confirm._on_answer(true)
+							await _wait(0.6)
+							if daily_loop._phase != "result" or str(GameState.get_flag("daily_slot_2009-03-15_after_school", "")) != "town":
+								print("UI_TEST fail town home resolve phase=", daily_loop._phase, " flag=", GameState.get_flag("daily_slot_2009-03-15_after_school", ""))
+								ok = false
+	# ---- B. 上学日放学后 → 教学楼走廊 3D ----
+	_prep_story_state("2009-03-10")
+	_enter_day("2009-03-10")
+	await _wait(0.5)
+	var guard2 := 0
+	while daily_loop != null and daily_loop.is_open() and daily_loop._phase == "choose" and guard2 < 20:
+		guard2 += 1
+		var slot2: Dictionary = daily_loop._slots[daily_loop._slot_i]
+		if str(slot2.get("id", "")) == "after_school":
+			break
+		daily_loop._select_choice((slot2.get("choices", []) as Array)[0])
+		await _wait(0.1)
+		if daily_loop._phase == "result":
+			daily_loop._continue()
+			await _wait(0.1)
+	var walk_ch := {}
+	if daily_loop != null and daily_loop._slot_i < daily_loop._slots.size() and str((daily_loop._slots[daily_loop._slot_i] as Dictionary).get("id", "")) == "after_school":
+		for ch2 in (daily_loop._slots[daily_loop._slot_i] as Dictionary).get("choices", []):
+			if ch2 is Dictionary and str((ch2 as Dictionary).get("explore", "")) == "school_walk":
+				walk_ch = ch2
+	if walk_ch.is_empty():
+		print("UI_TEST fail town school_walk choice missing")
+		ok = false
+	else:
+		daily_loop._select_choice(walk_ch)
+		await _wait_until(func() -> bool: return current_stage == STAGE_TOWN_LIFE and not busy and not player.locked, 25.0)
+		var sw := stage_obj as TownLifeStage
+		if sw == null or _town_loc != "school_walk" or sw.npcs.size() != 3:
+			print("UI_TEST fail town school_walk enter stage=", current_stage, " loc=", _town_loc, " npcs=", (sw.npcs.size() if sw != null else -1))
+			ok = false
+		else:
+			var r2 := NpcDialogueDB.resolve("npc_student_a", TimeSystem.date_str())
+			if (r2.get("lines", []) as Array).is_empty():
+				print("UI_TEST fail town student resolve empty")
+				ok = false
+			_talk_to(sw.npcs[0])
+			await _wait_until(func() -> bool: return not busy and not dialogue.active, 30.0)
+			player.position = Vector3(0.0, 0.0, 7.2)
+			await _wait_until(func() -> bool: return current_stage == STAGE_DAILY and daily_loop != null and daily_loop._phase == "result", 25.0)
+			if daily_loop._phase != "result" or str(GameState.get_flag("daily_slot_2009-03-10_after_school", "")) != "school_walk":
+				print("UI_TEST fail town school_walk resolve phase=", daily_loop._phase, " flag=", GameState.get_flag("daily_slot_2009-03-10_after_school", ""))
+				ok = false
+	print("UI_TEST townflow ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
+## 调试：NPC 日期对话档案自检（--ui-test=npctest）：每个 NPC 在多日期都能取到台词、中英 key 齐全、精确日期条目生效
+func _debug_npc_test() -> void:
+	var ok := true
+	var ids := NpcDialogueDB.ids()
+	if ids.size() < 10:
+		print("UI_TEST fail npc count=", ids.size())
+		ok = false
+	var dates := ["2009-03-01", "2009-03-02", "2009-04-20", "2009-07-15", "2009-11-01"]
+	var total_entries := 0
+	var en_tbl: Dictionary = Loc._tables.get("en", {})
+	for id_v in ids:
+		var nid := str(id_v)
+		total_entries += NpcDialogueDB.entry_count(nid)
+		var d := NpcDialogueDB.def(nid)
+		var model := str(d.get("model", ""))
+		if model == "" or not ResourceLoader.exists("res://assets/models/characters/" + model + ".glb"):
+			print("UI_TEST fail npc model missing ", nid, " ", model)
+			ok = false
+		if not Loc.has_key("char." + nid + ".name"):
+			print("UI_TEST fail npc name key missing ", nid)
+			ok = false
+		for ds in dates:
+			var res := NpcDialogueDB.resolve(nid, ds)
+			var lines: Array = res.get("lines", [])
+			if lines.is_empty():
+				print("UI_TEST fail npc resolve empty ", nid, " ", ds)
+				ok = false
+				continue
+			for ln_v in lines:
+				var ln: Dictionary = ln_v
+				var k := str(ln.get("key", ""))
+				if str(ln.get("text", "")) == "":
+					print("UI_TEST fail npc zh text empty ", nid, " ", ds, " ", k)
+					ok = false
+				if k == "" or not en_tbl.has(k) or str(en_tbl.get(k, "")).strip_edges() == "":
+					print("UI_TEST fail npc en missing ", nid, " ", ds, " ", k)
+					ok = false
+	var wang := NpcDialogueDB.resolve("npc_wang_jie", "2009-03-31")
+	if str(wang.get("entry", "")) != "d20090331":
+		print("UI_TEST fail npc date entry wang 2009-03-31 -> ", wang.get("entry", ""))
+		ok = false
+	var pair := NpcDialogueDB.resolve("npc_student_a", "2009-03-05")
+	if (pair.get("lines", []) as Array).size() < 2:
+		print("UI_TEST fail npc pair overhear entry 2009-03-05")
+		ok = false
+	print("UI_TEST npctest ", "OK" if ok else "FAIL", " npcs=", ids.size(), " entries=", total_entries)
+	get_tree().quit()
+
+
 ## 调试：直接打开某个面板（--panel=hub|settings|backpack|status|weapons|social|teammates|skills，--tab= 可指定人物/页面）
 func _debug_open_panel(panel_name: String) -> void:
 	match panel_name:
@@ -3122,6 +3601,17 @@ func _debug_jump(stage_id: String) -> void:
 			_enter_classroom_explore("front")
 		"club_explore":
 			_enter_clubroom_explore()
+		"town_supermarket", "town_plaza", "town_park":
+			TimeSystem.begin("2009-03-08", "after_school")
+			_town_from_daily = false
+			_enter_town_life(stage_id.substr(5))
+		"school_walk":
+			TimeSystem.begin("2009-03-03", "after_school")
+			_town_from_daily = false
+			_enter_town_life("school_walk")
+		"club_corridor":
+			TimeSystem.begin("2009-03-01", "after_school")
+			_goto_club_corridor()
 
 
 func _debug_enter_lab_room(accident: bool) -> void:
@@ -3400,12 +3890,12 @@ func debug_full_flow() -> void:
 	_on_school_exit()
 	await _wait_until(func() -> bool: return current_stage == STAGE_CLEAN and not busy and not player.locked, 60.0)
 	print("FLOW stage=clean")
-	_goto_corridor()
-	await _wait_until(func() -> bool: return current_stage == STAGE_CORRIDOR and not busy and not player.locked, 30.0)
-	print("FLOW stage=corridor")
-	_on_corridor_listen()
-	await _wait_until(func() -> bool: return _corridor_listened and not busy and not player.locked, 50.0)
-	print("FLOW stage=corridor_listened")
+	_goto_club_corridor()
+	await _wait_until(func() -> bool: return current_stage == STAGE_SCHOOL_ZONE and _zone_story and not busy and not player.locked, 40.0)
+	print("FLOW stage=club_corridor")
+	_on_club_corridor_listen()
+	await _wait_until(func() -> bool: return _club_corridor_listened and not busy and not player.locked, 50.0)
+	print("FLOW stage=club_corridor_listened")
 	_goto_clubroom()
 	await _wait_until(func() -> bool: return current_stage == STAGE_CLUBROOM and not busy and not player.locked, 30.0)
 	print("FLOW stage=clubroom")

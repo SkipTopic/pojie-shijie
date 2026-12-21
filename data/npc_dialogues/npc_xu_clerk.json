@@ -1,0 +1,187 @@
+{
+  "id": "npc_xu_clerk",
+  "name": "店员小徐",
+  "name_en": "Xu the Clerk",
+  "model": "town_xu_clerk",
+  "place": "supermarket",
+  "role": "超市店员",
+  "role_en": "Supermarket clerk",
+  "entries": [
+    {
+      "id": "d20090309",
+      "from": "2009-03-09",
+      "to": "2009-03-09",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "新到的教辅在右边。语文阅读、数学大题、英语完形，都有。",
+          "key": "npc.npc_xu_clerk.20090309.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090313",
+      "from": "2009-03-13",
+      "to": "2009-03-13",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "下雨天人多。你们要看书的，往里走，别堵门口。",
+          "key": "npc.npc_xu_clerk.20090313.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090423",
+      "from": "2009-04-23",
+      "to": "2009-04-23",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "新到的教辅在右边。语文阅读、数学大题、英语完形，都有。",
+          "key": "npc.npc_xu_clerk.20090423.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090427",
+      "from": "2009-04-27",
+      "to": "2009-04-27",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "下雨天人多。你们要看书的，往里走，别堵门口。",
+          "key": "npc.npc_xu_clerk.20090427.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090502",
+      "from": "2009-05-02",
+      "to": "2009-05-02",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "热吧？靠窗有风，坐那边。",
+          "key": "npc.npc_xu_clerk.20090502.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090530",
+      "from": "2009-05-30",
+      "to": "2009-05-30",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "热吧？靠窗有风，坐那边。",
+          "key": "npc.npc_xu_clerk.20090530.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090627",
+      "from": "2009-06-27",
+      "to": "2009-06-27",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "热吧？靠窗有风，坐那边。",
+          "key": "npc.npc_xu_clerk.20090627.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090702",
+      "from": "2009-07-02",
+      "to": "2009-07-02",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "暑假来书店吹空调的多。你看，那边一排坐地上看小说的。",
+          "key": "npc.npc_xu_clerk.20090702.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090704",
+      "from": "2009-07-04",
+      "to": "2009-07-04",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "暑假来书店吹空调的多。你看，那边一排坐地上看小说的。",
+          "key": "npc.npc_xu_clerk.20090704.0"
+        }
+      ]
+    },
+    {
+      "id": "spring",
+      "from": "2009-03-01",
+      "to": "2009-04-30",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "要买教辅吗？语文阅读、数学大题都在右边第三排。",
+          "key": "npc.npc_xu_clerk.spring.0"
+        }
+      ]
+    },
+    {
+      "id": "exam_days",
+      "from": "2009-06-07",
+      "to": "2009-06-08",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "高考那两天，店里的矿泉水都卖空了。",
+          "key": "npc.npc_xu_clerk.exam_days.0"
+        }
+      ]
+    },
+    {
+      "id": "summer",
+      "from": "2009-07-01",
+      "to": "2009-08-31",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "暑假学生多，冷饮一天要补三次货。",
+          "key": "npc.npc_xu_clerk.summer.0"
+        }
+      ]
+    },
+    {
+      "id": "autumn",
+      "from": "2009-09-01",
+      "to": "2009-11-09",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_xu_clerk",
+          "text": "新学期的文具礼包在收银台旁边。",
+          "key": "npc.npc_xu_clerk.autumn.0"
+        }
+      ]
+    }
+  ],
+  "default": [
+    {
+      "speaker": "npc_xu_clerk",
+      "text": "欢迎光临，慢慢看。",
+      "key": "npc.npc_xu_clerk.default.0"
+    }
+  ]
+}

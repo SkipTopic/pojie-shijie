@@ -1,0 +1,174 @@
+{
+  "id": "npc_liu_shen",
+  "name": "菜市场刘婶",
+  "name_en": "Aunt Liu",
+  "model": "town_liu_shen",
+  "place": "supermarket",
+  "role": "菜摊摊主",
+  "role_en": "Vegetable stall keeper",
+  "entries": [
+    {
+      "id": "d20090305",
+      "from": "2009-03-05",
+      "to": "2009-03-05",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_liu_shen",
+          "text": "香椿！早上刚摘的，就这一小把。炒鸡蛋，香得很。",
+          "key": "npc.npc_liu_shen.20090305.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090419",
+      "from": "2009-04-19",
+      "to": "2009-04-19",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_liu_shen",
+          "text": "香椿！早上刚摘的，就这一小把。炒鸡蛋，香得很。",
+          "key": "npc.npc_liu_shen.20090419.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090526",
+      "from": "2009-05-26",
+      "to": "2009-05-26",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_liu_shen",
+          "text": "西瓜！沙瓤的！不甜不要钱——你先尝一块。",
+          "key": "npc.npc_liu_shen.20090526.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090623",
+      "from": "2009-06-23",
+      "to": "2009-06-23",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_liu_shen",
+          "text": "西瓜！沙瓤的！不甜不要钱——你先尝一块。",
+          "key": "npc.npc_liu_shen.20090623.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090905",
+      "from": "2009-09-05",
+      "to": "2009-09-05",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_liu_shen",
+          "text": "迁西板栗？……不是，本地栗子。炒着吃、炖鸡吃，都香。",
+          "key": "npc.npc_liu_shen.20090905.0"
+        }
+      ]
+    },
+    {
+      "id": "d20090922",
+      "from": "2009-09-22",
+      "to": "2009-09-22",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_liu_shen",
+          "text": "迁西板栗？……不是，本地栗子。炒着吃、炖鸡吃，都香。",
+          "key": "npc.npc_liu_shen.20090922.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091009",
+      "from": "2009-10-09",
+      "to": "2009-10-09",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_liu_shen",
+          "text": "迁西板栗？……不是，本地栗子。炒着吃、炖鸡吃，都香。",
+          "key": "npc.npc_liu_shen.20091009.0"
+        }
+      ]
+    },
+    {
+      "id": "d20091026",
+      "from": "2009-10-26",
+      "to": "2009-10-26",
+      "source": "data",
+      "lines": [
+        {
+          "speaker": "npc_liu_shen",
+          "text": "迁西板栗？……不是，本地栗子。炒着吃、炖鸡吃，都香。",
+          "key": "npc.npc_liu_shen.20091026.0"
+        }
+      ]
+    },
+    {
+      "id": "spring",
+      "from": "2009-03-01",
+      "to": "2009-04-30",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_liu_shen",
+          "text": "香椿刚上市，炒鸡蛋香得很，来一把？",
+          "key": "npc.npc_liu_shen.spring.0"
+        }
+      ]
+    },
+    {
+      "id": "may_june",
+      "from": "2009-05-01",
+      "to": "2009-06-30",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_liu_shen",
+          "text": "端午快到了，粽叶要不要？我这儿有新鲜的。",
+          "key": "npc.npc_liu_shen.may_june.0"
+        }
+      ]
+    },
+    {
+      "id": "summer",
+      "from": "2009-07-01",
+      "to": "2009-08-31",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_liu_shen",
+          "text": "西瓜沙瓤的，不甜不要钱。",
+          "key": "npc.npc_liu_shen.summer.0"
+        }
+      ]
+    },
+    {
+      "id": "autumn",
+      "from": "2009-09-01",
+      "to": "2009-11-09",
+      "source": "authored",
+      "lines": [
+        {
+          "speaker": "npc_liu_shen",
+          "text": "板栗刚出锅，热乎的，捧一把走。",
+          "key": "npc.npc_liu_shen.autumn.0"
+        }
+      ]
+    }
+  ],
+  "default": [
+    {
+      "speaker": "npc_liu_shen",
+      "text": "今天的菜新鲜，随便挑。",
+      "key": "npc.npc_liu_shen.default.0"
+    }
+  ]
+}
