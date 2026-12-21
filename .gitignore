@@ -10,3 +10,6 @@ tools/_downloads/
 .workbuddy-ai/
 *.tmp
 *.log
+
+# 大体积参考资料（只读，不进仓库）
+可能对你有帮助的资料/
