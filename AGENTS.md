@@ -121,3 +121,19 @@
 - 新地图：`scenes/maps/mirror_floor1.tscn`（`MirrorFloor1Stage`，已加入 `tools/bake_maps.gd`）；`home.tscn` 新增 `mode="late_night"`（夜色用 `NightTint` 叠加层）；`mirror_hall.tscn` 运行期生成存档终端。
 - 调试：`--locale=`、`--panel=`、`--tab=`、`--weapon=`、`--battle-test`、`--save-test`、`--stage=floor1|town|home_night|stealth|shop|save`；`--flow` 已扩展到第二天清晨（FLOW_OK stage=home）。
 - 已知限制：3D 烘焙场景静态标签仍中文；周日城镇为 2D 地图面板；镜界仅第 1 层；潜入父母为纯数值；读档回第 1 层会重置该层敌人。
+
+## 移动版 v0.9 约定（2026-12-21 · 系统改版 + 学校 1 楼分区；未 push GitHub）
+
+- 作者 12-21 口述 + `人手工画的示意素材/`（18 张手绘图，目录内加 `.gdignore` 不进包体）：**先改系统与地图，剧本先不动**（剧本资料在 `C:/Users/admin/Desktop/剧情问题/` 只读副本）；**先不要推到 GitHub**，本地提交、作者验收。
+- **主菜单** `TitleMenu`（`scripts/ui/title_menu.gd`，layer 33）：3D 漂浮镜子背景（独立 `SubViewport` + `own_world_3d`）+ 标题 + 左侧「开始新游戏 / 读取 / 离开」+ 左上 debug（展开 4 个章节入口）+ 右上设置；`开始新游戏` = 序章；`读取` = `SavePanel.open("load")`；`离开` = `get_tree().quit()`。`SettingsPanel.open(from_title)` 在主菜单打开时隐藏「返回主菜单」。
+- **状态面板体系**：右上角三图标（背包/状态/设置）不变；状态图标 → `StatusHubPanel`（七块悬浮按钮：背包/状态/武器/社交/队友状态/技能/???，像鱼缸里的鱼一样无规律游走：随机换向 + 平滑转向 + 边界反弹 + 互斥绕开 + 避开返回键）；`tile_requested(id)` → main `_on_hub_tile_requested` 隐藏状态面板并打开子面板（`_hub_sub` 记录来源，子面板 `closed` → `_on_sub_panel_closed` 回到状态面板；从右上角背包图标直接开背包则回到游戏）。
+- **子面板**（layer 38）：`BackpackPanel`（左清单 + 右图标/介绍/使用）、`StatusPanel` 个人状态栏（`CharPreview` 3D 立绘 + 五项评级：成绩/勇气/手工/自我/睡眠 → `GameState.grades`，默认 C+/D+/C+/C+/B，入存档）、`WeaponPanel`、`SocialPanel`（左侧滚动头像列，框有大有小）、`TeammatePanel`（两页：7 个不规则竖条选择 → 详情）、`SkillsPanel`（挥刀/震刀 + 空槽 + 右侧分类）。人物卡数据 `GameState.char_profile(id)`（`SOCIAL_IDS` 7 人、`CHAR_BASE` 展示数值、`char.<id>.bio` 双语）。
+- **`CharPreview`**（`scripts/ui/char_preview.gd`）：`SubViewportContainer` + 独立透明 `SubViewport`；`mode = full|bust|face` 自动算相机距离；`once=true` → `UPDATE_ONCE`（缩略图省性能），大立绘 `once=false` + `idle` 摇摆。
+- **UI 工具**：`UiKit.make_wrap_label()` 用于所有多行文本（先开 autowrap 再设文本与宽度，否则英文不换行会溢出）；`UiKit.item_icon_texture("bandage|orb|shard|coffee|blade|pistol")` 像素图标。
+- **城镇地图**（`TownMapPanel`）：全屏手绘风地图（弧形公路 + 家/超市/广场/学校/公园）+ 左上信息卡 + 右上返回；`data/town/linjiang.json` 地点 = home/market/plaza/school/park。
+- **教室前后双门**：`ClassroomStage.DOOR_POINT`（前门，z=-1.65）与 `ClassroomStage.BACK_DOOR_POINT`（后门，z=3.25）；`classroom.tscn` / `classroom_clean.tscn` 已重新烘焙。
+- **学校 1 楼探索**（`STAGE_SCHOOL_ZONE`）：`scripts/stages/school_zone_stage.gd`（`SchoolZoneStage`，`@export var zone`）+ 9 个 `scenes/maps/school_1f_{southmost,south,mid,office,north,east_upper,east_lower,clubs,garden}.tscn`（一个分区一个场景）。`bind_baked()` 用 `_data_only=true` 重跑分区构建函数只重建 `exits/doors/spawn_points` 数据；只改数据（出生点/出口/门）不需要重新烘焙，改几何/标签/灯光才要烘焙（`tools/bake_maps.gd` 已含 9 项，共 21 个场景）。**注意：重烘焙会覆盖作者未提交的场景改动，烘焙后对未改动的场景 `git checkout --` 还原，并保留 `school_corridor.tscn` 的作者改动（`ClubDoorPivot visible=false`、地面 y=-0.031422615）。**
+- **学校探索规则**：主角教室 = 教室 109（最南部，前后门可进）；可进社团 = 魔术部（主角，`clubroom.tscn` 探索模式不触发镜门吸入）；其它教室/社团/办公室/总部/厕所/楼梯走近即在 HUD 提示（`ui.school.locked_* / stairs`）。入口：第一天放学条件达成后从教室后门出去、或值日时从教室后门出去（`_school_story_exit = "day1"|"clean"` 保证回探索教室后前门仍可继续主线）；探索教室 `ClassroomStage.phase="explore"` 无剧情 NPC、出生在门内 1.1m 处（前/后门阈值 0.85，避免出生即触发）；`_zone_guard` 防止切换分区后立刻再次触发出口；「离开学校」确认后回主菜单。
+- 手绘歧义处：`1楼北部` 走廊底部按手绘是「离开学校」地垫，另在底部左侧加「↓ 1楼中部」出口保证互通；`中间花园` 手绘未画，自拟为连接最南部 ↔ 中部的小庭院。
+- 调试：`--title-debug`、`--title-panel=settings|load`、`--panel=hub|settings|backpack|status|weapons|social|teammates|skills`（`--tab=` 对 social/teammates 指定人物，teammates `list` 看选择页）、`--stage=zone_<zone> [--tab=center|class109_back|shot_108|shot_magic|shot_locked_club|…]`、`--stage=class_explore|club_explore`、`--ui-test=hubflow|zoneflow`。
+- 本轮未做：剧本/对白（等作者）、APK/Windows 重新导出、push GitHub。
