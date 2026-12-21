@@ -7,7 +7,8 @@ extends StageBase
 
 const SEAT_POINT := Vector3(-4.12, 0.0, 1.3)     # 主角座位旁（西侧过道）
 const FRONT_POINT := Vector3(0.0, 0.0, -2.0)     # 讲台前（第一天自我介绍站位）
-const DOOR_POINT := Vector3(4.1, 0.0, -1.65)     # 教室门内
+const DOOR_POINT := Vector3(4.1, 0.0, -1.65)     # 教室前门内（靠讲台/黑板一侧）
+const BACK_DOOR_POINT := Vector3(4.1, 0.0, 3.25) # 教室后门内（东墙南段，靠教室后部）
 
 const COL_X := [-3.3, -2.05, -0.8, 0.45, 1.7, 2.95]
 const ROW_Z := [-1.0, 0.15, 1.3, 2.45, 3.6]
@@ -339,34 +340,41 @@ func _build_board() -> void:
 	add_box(Vector3(-1.7, 0.1, -2.9), Vector3(0.34, 0.2, 0.28), Color(0.62, 0.52, 0.4))
 
 
-# ---------------------------------------------------------------- 东墙：前门 + 学习园地 + 卫生角
+# ---------------------------------------------------------------- 东墙：前门 + 学习园地 + 后门 + 卫生角
+
+## 一扇门（门板 + 门框 + 门把手，位于东墙 x=4.66 的 z 处）
+func _door_visual(z: float) -> void:
+	add_box(Vector3(4.66, 1.05, z), Vector3(0.12, 2.1, 1.06), C_WOOD_D)
+	add_box(Vector3(4.6, 1.05, z), Vector3(0.04, 1.9, 0.86), Color(0.4, 0.28, 0.18))
+	add_box(Vector3(4.56, 1.02, z + 0.37), Vector3(0.06, 0.14, 0.06), Color(0.82, 0.72, 0.42))
+	add_box(Vector3(4.66, 2.24, z), Vector3(0.2, 0.16, 1.3), C_WOOD)
+	add_box(Vector3(4.66, 1.05, z - 0.63), Vector3(0.2, 2.2, 0.14), C_WOOD)
+	add_box(Vector3(4.66, 1.05, z + 0.63), Vector3(0.2, 2.2, 0.14), C_WOOD)
+
 
 func _build_door_and_east() -> void:
-	# 教室前门（东墙 z -2.2..-1.1）
-	add_box(Vector3(4.66, 1.05, -1.65), Vector3(0.12, 2.1, 1.06), C_WOOD_D)
-	add_box(Vector3(4.6, 1.05, -1.65), Vector3(0.04, 1.9, 0.86), Color(0.4, 0.28, 0.18))
-	add_box(Vector3(4.56, 1.02, -1.28), Vector3(0.06, 0.14, 0.06), Color(0.82, 0.72, 0.42))
-	add_box(Vector3(4.66, 2.24, -1.65), Vector3(0.2, 0.16, 1.3), C_WOOD)
-	add_box(Vector3(4.66, 1.05, -2.28), Vector3(0.2, 2.2, 0.14), C_WOOD)
-	add_box(Vector3(4.66, 1.05, -1.02), Vector3(0.2, 2.2, 0.14), C_WOOD)
-	# 门内脚垫
+	# 教室前门（东墙 z -2.2..-1.1，靠讲台/黑板一侧）+ 门内脚垫
+	_door_visual(-1.65)
 	add_plane(Vector3(4.2, 0.012, -1.65), Vector2(0.7, 1.0), Color(0.34, 0.3, 0.27))
-	# 学习园地（东墙后部）
-	add_box(Vector3(4.66, 1.55, 2.1), Vector3(0.06, 1.1, 2.0), Color(0.22, 0.36, 0.28))
-	add_box(Vector3(4.64, 1.55, 2.1), Vector3(0.04, 1.0, 1.9), Color(0.3, 0.44, 0.34))
+	# 学习园地（东墙中部，前门与后门之间）
+	add_box(Vector3(4.66, 1.55, 0.5), Vector3(0.06, 1.1, 1.6), Color(0.22, 0.36, 0.28))
+	add_box(Vector3(4.64, 1.55, 0.5), Vector3(0.04, 1.0, 1.5), Color(0.3, 0.44, 0.34))
 	for i in 6:
-		var pz := 1.35 + (i % 3) * 0.62
+		var pz := -0.1 + (i % 3) * 0.5
 		var py: float = 1.32 + floorf(float(i) / 3.0) * 0.5
 		var pc: Color = [Color(0.92, 0.9, 0.82), Color(0.86, 0.78, 0.62), Color(0.8, 0.88, 0.92)][i % 3]
-		add_box(Vector3(4.61, py, pz), Vector3(0.03, 0.34, 0.44), pc)
-	# 卫生角（东南角）：扫把 + 水桶 + 书柜
-	add_solid_box(Vector3(4.42, 0.5, 3.65), Vector3(0.5, 1.0, 0.7), C_WOOD)
-	add_box(Vector3(4.42, 1.02, 3.65), Vector3(0.54, 0.05, 0.74), Color(0.56, 0.42, 0.28))
-	add_box(Vector3(4.3, 0.9, 3.55), Vector3(0.06, 0.7, 0.3), Color(0.3, 0.5, 0.66))
-	add_box(Vector3(4.3, 0.86, 3.8), Vector3(0.06, 0.62, 0.26), Color(0.72, 0.42, 0.36))
-	add_box(Vector3(4.35, 0.72, 4.0), Vector3(0.05, 1.2, 0.05), Color(0.62, 0.5, 0.34))
-	add_box(Vector3(4.35, 0.1, 4.0), Vector3(0.3, 0.2, 0.3), Color(0.36, 0.52, 0.56))
-	add_box(Vector3(4.35, 0.06, 3.9), Vector3(0.26, 0.12, 0.26), Color(0.5, 0.54, 0.58))
+		add_box(Vector3(4.61, py, pz), Vector3(0.03, 0.34, 0.36), pc)
+	# 教室后门（东墙 z 2.7..3.8，靠教室后部）+ 门内脚垫
+	_door_visual(3.25)
+	add_plane(Vector3(4.2, 0.012, 3.25), Vector2(0.7, 1.0), Color(0.34, 0.3, 0.27))
+	# 卫生角（西南角）：书柜 + 扫把 + 水桶
+	add_solid_box(Vector3(-4.38, 0.5, 3.78), Vector3(0.55, 1.0, 0.5), C_WOOD)
+	add_box(Vector3(-4.38, 1.02, 3.78), Vector3(0.59, 0.05, 0.54), Color(0.56, 0.42, 0.28))
+	add_box(Vector3(-4.3, 0.9, 3.72), Vector3(0.06, 0.7, 0.3), Color(0.3, 0.5, 0.66))
+	add_box(Vector3(-4.3, 0.86, 3.86), Vector3(0.06, 0.62, 0.24), Color(0.72, 0.42, 0.36))
+	add_box(Vector3(-4.12, 0.72, 3.98), Vector3(0.05, 1.2, 0.05), Color(0.62, 0.5, 0.34))
+	add_box(Vector3(-4.12, 0.1, 3.96), Vector3(0.3, 0.2, 0.3), Color(0.36, 0.52, 0.56))
+	add_box(Vector3(-4.12, 0.06, 3.86), Vector3(0.26, 0.12, 0.26), Color(0.5, 0.54, 0.58))
 
 
 # ---------------------------------------------------------------- 课桌椅（合并网格）
