@@ -374,5 +374,15 @@
   "town.park.name": "公园",
   "town.park.desc": "种满树的公园，风一吹就很凉快。",
   "town.hint.info": "今天只是路过看看。",
-  "town.home.hint": "回家后今天下午就结束了，直接到晚上。"
+  "town.home.hint": "回家后今天下午就结束了，直接到晚上。",
+  "obj.school.explore": "1 楼自由探索：走廊、社团部门、中间花园都可以走走（不是自己的教室就别进去了）",
+  "ui.school.locked_class": "不是自己的教室，进去不太好吧。",
+  "ui.school.locked_club": "这里不是魔术部，还是不要随便进去了。",
+  "ui.school.locked_office": "老师办公室……没被叫到还是别进去了。",
+  "ui.school.locked_hq": "社团总部……现在还是别进去了。",
+  "ui.school.locked_toilet": "厕所……现在还是别进去了。",
+  "ui.school.stairs": "楼梯——二楼尚未开放。",
+  "ui.school.confirm_leave": "确定要离开学校吗？",
+  "ui.hud.enter": "进入",
+  "ui.hud.prompt_enter": "进入 {name}"
 }

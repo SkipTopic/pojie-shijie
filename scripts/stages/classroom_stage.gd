@@ -97,6 +97,9 @@ func _setup_runtime() -> void:
 		var sz: float = ROW_Z[ri] + CHAIR_OFFSET
 		var rig := add_decor_npc("seat_%d" % i, models[i % models.size()], Vector3(sx, 0.0, sz), 180.0, true)
 		_seated.append(rig)
+	# 探索模式（1 楼自由探索进入自己的教室）：只保留坐姿群演，不放剧情 NPC
+	if phase == "explore":
+		return
 	# 可对话 NPC
 	if phase == "class":
 		# 第一天上课中：只有讲台上的陈立（面向全班），目标同学要等下课才出现

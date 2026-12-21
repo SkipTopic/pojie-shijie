@@ -13,6 +13,7 @@ const STAGE_HOME := "home"
 const STAGE_SCHOOL := "school"
 const STAGE_CLEAN := "clean_classroom"
 const STAGE_CORRIDOR := "corridor"
+const STAGE_SCHOOL_ZONE := "school_zone"
 const STAGE_CLUBROOM := "clubroom"
 const STAGE_ARENA := "arena"
 const STAGE_HALL := "hall"
@@ -34,6 +35,16 @@ const MAP_SCENES := {
 	"mirror_arena": "res://scenes/maps/mirror_arena.tscn",
 	"mirror_hall": "res://scenes/maps/mirror_hall.tscn",
 	"mirror_floor1": "res://scenes/maps/mirror_floor1.tscn",
+	# 学校 1 楼分区（手绘 8 分区 + 中间花园，一个分区一个场景）
+	"school_1f_southmost": "res://scenes/maps/school_1f_southmost.tscn",
+	"school_1f_south": "res://scenes/maps/school_1f_south.tscn",
+	"school_1f_mid": "res://scenes/maps/school_1f_mid.tscn",
+	"school_1f_office": "res://scenes/maps/school_1f_office.tscn",
+	"school_1f_north": "res://scenes/maps/school_1f_north.tscn",
+	"school_1f_east_upper": "res://scenes/maps/school_1f_east_upper.tscn",
+	"school_1f_east_lower": "res://scenes/maps/school_1f_east_lower.tscn",
+	"school_1f_clubs": "res://scenes/maps/school_1f_clubs.tscn",
+	"school_1f_garden": "res://scenes/maps/school_1f_garden.tscn",
 }
 
 var current_stage := ""
@@ -114,6 +125,12 @@ var _home_night_menu_armed := false
 var _floor_return_confirm := false
 var _floor_chest_done := false
 var _floor_stairs_told := false
+# ---- 学校 1 楼探索（新分区地图：最南部/南部/中部/办公室/北部/东部上/东下/社团部门/中间花园）----
+var _zone_guard := 0.0          # 切换分区后的短暂保护时间（避免出生点立刻再次触发出口）
+var _near_door: Dictionary = {} # 当前靠近的门（提示/进入）
+var _school_explore := false    # 当前教室场景是否为「探索模式」（无剧情 NPC，前后门通往 1 楼分区）
+var _school_story_exit := ""    # 从剧情教室后门走出时的剧情出口："day1"（放学）/ "clean"（值日→走廊）
+var _club_explore := false      # 当前社团教室是否为「探索模式」（魔术部，不触发镜门吸入）
 
 
 func _ready() -> void:
@@ -502,6 +519,11 @@ func show_title() -> void:
 	day = 1
 	busy = false
 	_active_panel = ""
+	_school_story_exit = ""
+	_school_explore = false
+	_club_explore = false
+	_near_door = {}
+	_zone_guard = 0.0
 	if top_menu != null:
 		top_menu.set_panel_open(false)
 		top_menu.set_available(false)
@@ -748,6 +770,9 @@ func _clear_world() -> void:
 	_floor_return_confirm = false
 	_floor_chest_done = false
 	_floor_stairs_told = false
+	_near_door = {}
+	_school_explore = false
+	_club_explore = false
 	GameState.set_objective("")
 	hud.set_alarm(false)
 	hud.set_prompt("")
@@ -1062,6 +1087,7 @@ func _school_talked_count() -> int:
 
 func _on_school_exit() -> void:
 	_school_exit_armed = false
+	_school_story_exit = ""
 	_day1_end()
 
 
@@ -1098,6 +1124,7 @@ func _enter_classroom_clean() -> void:
 ## 2. 走廊 · 偷听争吵（scenes/maps/school_corridor.tscn）
 func _goto_corridor() -> void:
 	_lock_player()
+	_school_story_exit = ""
 	AudioManager.play_sfx("door_open.ogg", -6.0)
 	await hud.fade_to(1.0, 0.35)
 	_clear_world()
@@ -1703,6 +1730,154 @@ func _enter_home_night_after_town() -> void:
 	_update_time_hud()
 
 
+# ---------------------------------------------------------------- 学校 1 楼探索（8 分区 + 中间花园）
+
+## 切换到指定分区（scenes/maps/school_1f_<zone>.tscn），出生在 spawn_id 对应的出生点
+func _goto_school_zone(zone: String, spawn_id: String, fade := true) -> void:
+	if busy:
+		return
+	_lock_player()
+	if fade:
+		AudioManager.play_sfx("door_open.ogg", -12.0)
+		await hud.fade_to(1.0, 0.26)
+	_clear_world()
+	current_stage = STAGE_SCHOOL_ZONE
+	_zone_guard = 0.8
+	var st := _load_map("school_1f_" + zone) as SchoolZoneStage
+	if st == null:
+		await hud.fade_to(0.0, 0.1)
+		_unlock_player()
+		return
+	stage_obj = st
+	add_child(st)
+	var sp := st.spawn_pos(spawn_id)
+	_setup_player(st, sp.pos, st.player_model)
+	if player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, float(sp.yaw), 0.0)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	GameState.set_objective_key("obj.school.explore")
+	await hud.fade_to(0.0, 0.32)
+	_unlock_player()
+
+
+func _on_zone_exit(e: Dictionary) -> void:
+	var to := str(e.get("to", ""))
+	if to == "leave":
+		_on_leave_school()
+		return
+	_goto_school_zone(to, str(e.get("spawn", "")))
+
+
+## 离开学校（出口「离开学校」）：确认后回到主菜单
+func _on_leave_school() -> void:
+	if busy:
+		return
+	_lock_player()
+	var yes: bool = await confirm.ask(Loc.t("ui.school.confirm_leave"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+	if not yes:
+		_unlock_player()
+		return
+	busy = false
+	await _back_to_title_from_game()
+
+
+## 当前靠近的门（教室门 / 社团门 / 办公室 / 社团总部 / 厕所 / 楼梯）
+func _near_school_door() -> Dictionary:
+	if current_stage != STAGE_SCHOOL_ZONE or stage_obj == null or player == null:
+		return {}
+	var zst := stage_obj as SchoolZoneStage
+	if zst == null:
+		return {}
+	var best := {}
+	var best_d := 999.0
+	for d in zst.doors:
+		var p: Vector3 = d.pos
+		var dist := Vector2(player.position.x - p.x, player.position.z - p.z).length()
+		var lim := float(d.get("radius", 1.12))
+		if dist < lim and dist < best_d:
+			best_d = dist
+			best = d
+	return best
+
+
+## 交互键：进入自己的教室（109 前/后门）或魔术部
+func _enter_school_door(d: Dictionary) -> void:
+	if busy:
+		return
+	var kind := str(d.get("kind", ""))
+	if kind == "class":
+		_enter_classroom_explore(str(d.get("side", "front")))
+	elif kind == "club":
+		_enter_clubroom_explore()
+
+
+## 进入主角教室（探索模式：没有剧情 NPC；前门/后门回到 1 楼最南部走廊）
+func _enter_classroom_explore(side: String) -> void:
+	if busy:
+		return
+	_lock_player()
+	AudioManager.play_sfx("door_open.ogg", -10.0)
+	await hud.fade_to(1.0, 0.24)
+	_clear_world()
+	current_stage = STAGE_SCHOOL
+	_school_explore = true
+	_zone_guard = 0.7
+	var st := _load_map("classroom") as ClassroomStage
+	st.phase = "explore"
+	stage_obj = st
+	add_child(st)
+	var sp := Vector3(3.0, 0.0, -1.65) if side == "front" else Vector3(3.0, 0.0, 3.25)
+	_setup_player(st, sp, st.player_model)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	GameState.set_objective_key("obj.school.explore")
+	await hud.fade_to(0.0, 0.32)
+	_unlock_player()
+
+
+## 进入魔术部（社团教室，探索模式：不触发镜门吸入；走到南侧门口回到社团部门走廊）
+func _enter_clubroom_explore() -> void:
+	if busy:
+		return
+	_lock_player()
+	AudioManager.play_sfx("door_open.ogg", -10.0)
+	await hud.fade_to(1.0, 0.24)
+	_clear_world()
+	current_stage = STAGE_CLUBROOM
+	_club_explore = true
+	_zone_guard = 0.7
+	var st := _load_map("clubroom") as ClubroomStage
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, Vector3(0.0, 0.0, 1.5), st.player_model)
+	if player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -13.0)
+	GameState.set_objective_key("obj.school.explore")
+	await hud.fade_to(0.0, 0.32)
+	_unlock_player()
+
+
+func _debug_enter_school_zone(zone: String, spawn_id: String) -> void:
+	_clear_world()
+	current_stage = STAGE_SCHOOL_ZONE
+	_zone_guard = 0.0
+	var st := _load_map("school_1f_" + zone) as SchoolZoneStage
+	stage_obj = st
+	add_child(st)
+	var sp := st.spawn_pos(spawn_id)
+	_setup_player(st, sp.pos, st.player_model)
+	if player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, float(sp.yaw), 0.0)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -13.0)
+	hud.fade_to(0.0, 0.0)
+	GameState.set_objective_key("obj.school.explore")
+	_unlock_player()
+
+
 # ---------------------------------------------------------------- 交互（旧教室同学 / 通道研究员）
 
 func _dialogue_for_npc(id: String) -> String:
@@ -1750,6 +1925,9 @@ func _on_interact_pressed() -> void:
 			_open_shop_panel()
 		else:
 			_open_save_panel()
+		return
+	if _near_npc.is_empty() and not _near_door.is_empty() and not bool(_near_door.get("locked", true)):
+		_enter_school_door(_near_door)
 		return
 	if _near_npc.is_empty():
 		return
@@ -1811,6 +1989,7 @@ func _after_talk(id: String) -> void:
 
 
 func _update_near_npc() -> void:
+	_near_door = {}
 	if stage_obj == null or player == null or busy or dialogue.active or _active_panel != "" or _stealth_active or current_stage == STAGE_END or current_stage == STAGE_TITLE:
 		_near_npc = {}
 		_near_save = ""
@@ -1838,9 +2017,21 @@ func _update_near_npc() -> void:
 				interact_btn.text = Loc.t("save.tab_save")
 			interact_btn.visible = true
 		else:
-			hud.set_prompt("")
-			interact_btn.text = Loc.t("ui.hud.talk")
-			interact_btn.visible = false
+			_near_door = _near_school_door()
+			if not _near_door.is_empty():
+				if bool(_near_door.get("locked", true)):
+					# 不能进的门（别人的教室 / 别的社团 / 办公室 / 社团总部 / 厕所 / 楼梯）：走到门口直接提示
+					hud.set_prompt(Loc.t(str(_near_door.get("prompt_key", ""))))
+					interact_btn.text = Loc.t("ui.hud.talk")
+					interact_btn.visible = false
+				else:
+					hud.set_prompt(Loc.tf("ui.hud.prompt_enter", {"name": str(_near_door.get("name", ""))}))
+					interact_btn.text = Loc.t("ui.hud.enter")
+					interact_btn.visible = true
+			else:
+				hud.set_prompt("")
+				interact_btn.text = Loc.t("ui.hud.talk")
+				interact_btn.visible = false
 	else:
 		_near_save = ""
 		interact_btn.text = Loc.t("ui.hud.talk")
@@ -1880,18 +2071,59 @@ func _check_triggers() -> void:
 				if player.position.distance_to(HomeStage.DESK_POS) < 1.05:
 					_on_home_night_desk()
 		STAGE_SCHOOL:
-			if _school_exit_armed and _school_talked_count() >= school_npcs.size() and player.position.distance_to(ClassroomStage.DOOR_POINT) < 1.35:
+			if _school_explore and _zone_guard > 0.0:
+				return
+			var day1_done := _school_exit_armed and _school_talked_count() >= school_npcs.size()
+			if _school_explore:
+				# 探索模式的教室：前门 / 后门 → 1 楼最南部走廊；剧情出口（放学 / 值日）优先
+				if player.position.distance_to(ClassroomStage.DOOR_POINT) < 0.85:
+					if day1_done:
+						_on_school_exit()
+					elif _school_story_exit == "clean":
+						_goto_corridor()
+					else:
+						_goto_school_zone("southmost", "class109_front")
+				elif player.position.distance_to(ClassroomStage.BACK_DOOR_POINT) < 0.85:
+					if day1_done:
+						_on_school_exit()
+					else:
+						_goto_school_zone("southmost", "class109_back")
+			elif day1_done and player.position.distance_to(ClassroomStage.DOOR_POINT) < 1.35:
 				_on_school_exit()
+			elif day1_done and player.position.distance_to(ClassroomStage.BACK_DOOR_POINT) < 1.0:
+				# 放学后（已和三位同学聊过）从后门出去 → 进入 1 楼探索
+				_school_story_exit = "day1"
+				_goto_school_zone("southmost", "class109_back")
 		STAGE_CLEAN:
 			if player.position.distance_to(ClassroomCleanStage.DOOR_POINT) < 1.15:
 				_goto_corridor()
+			elif player.position.distance_to(ClassroomCleanStage.BACK_DOOR_POINT) < 1.0:
+				# 值日时从后门出去 → 进入 1 楼探索（回到教室前门仍可继续值日后的走廊剧情）
+				_school_story_exit = "clean"
+				_goto_school_zone("southmost", "class109_back")
+		STAGE_SCHOOL_ZONE:
+			if _zone_guard > 0.0:
+				return
+			var zst := stage_obj as SchoolZoneStage
+			if zst == null:
+				return
+			var pp := Vector2(player.position.x, player.position.z)
+			for e in zst.exits:
+				var er: Rect2 = e.rect
+				if er.has_point(pp):
+					_on_zone_exit(e)
+					return
 		STAGE_CORRIDOR:
 			if not _corridor_listened and player.position.z < SchoolCorridorStage.LISTEN_Z:
 				_on_corridor_listen()
 			elif _corridor_listened and player.position.z < SchoolCorridorStage.ENTER_Z:
 				_goto_clubroom()
 		STAGE_CLUBROOM:
-			if player.position.distance_to(ClubroomStage.MIRROR_POS) < ClubroomStage.TOUCH_DIST:
+			if _club_explore:
+				# 探索模式（魔术部）：走到南侧门口 → 回到社团部门走廊
+				if player.position.z > 2.12 and absf(player.position.x) < 0.8:
+					_goto_school_zone("clubs", "from_magic")
+			elif player.position.distance_to(ClubroomStage.MIRROR_POS) < ClubroomStage.TOUCH_DIST:
 				_on_mirror_touch()
 		STAGE_HALL:
 			if _hall_doctor_armed and player.position.distance_to(MirrorHallStage.DOCTOR_POS) < MirrorHallStage.DOCTOR_TALK_DIST:
@@ -1926,6 +2158,8 @@ func _on_home_exit() -> void:
 
 func _process(_delta: float) -> void:
 	_frame += 1
+	if _zone_guard > 0.0:
+		_zone_guard = maxf(0.0, _zone_guard - _delta)
 	if _shot_path != "" and _frame >= _shot_frames and not _shot_done:
 		_shot_done = true
 		await RenderingServer.frame_post_draw
@@ -1957,7 +2191,7 @@ func _process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	# 触屏兜底：按住摇杆时另一根手指点「对话」
 	if event is InputEventScreenTouch and event.pressed:
-		if interact_btn.visible and not busy and not dialogue.active and (not _near_npc.is_empty() or _near_save != ""):
+		if interact_btn.visible and not busy and not dialogue.active and (not _near_npc.is_empty() or _near_save != "" or not _near_door.is_empty()):
 			if interact_btn.get_global_rect().has_point(event.position):
 				_on_interact_pressed()
 				get_viewport().set_input_as_handled()
@@ -1978,7 +2212,7 @@ func _input(event: InputEvent) -> void:
 				_on_chapter_selected(3)
 		elif current_stage == STAGE_END and event.keycode in [KEY_ENTER, KEY_SPACE, KEY_R]:
 			_on_restart_pressed()
-		elif event.keycode == KEY_E and not dialogue.active and not busy and (not _near_npc.is_empty() or _near_save != ""):
+		elif event.keycode == KEY_E and not dialogue.active and not busy and (not _near_npc.is_empty() or _near_save != "" or not _near_door.is_empty()):
 			_on_interact_pressed()
 
 
@@ -2080,9 +2314,106 @@ func _on_dialogue_line(speaker: String) -> void:
 
 # ---------------------------------------------------------------- 调试 / 自动测试
 
+## 调试：学校 1 楼分区自测（--ui-test=zoneflow）：所有出口→目标分区/出生点、109 前后门进出、不可进门的提示、魔术部进出
+func _debug_zone_flow_test() -> void:
+	var ok := true
+	var zones := ["southmost", "south", "mid", "office", "north", "east_upper", "east_lower", "clubs", "garden"]
+	for z in zones:
+		_debug_enter_school_zone(str(z), "")
+		await get_tree().create_timer(0.35).timeout
+		var st := stage_obj as SchoolZoneStage
+		if st == null:
+			print("ZONE_TEST fail load ", z)
+			ok = false
+			continue
+		for e in st.exits.duplicate():
+			if str(e.to) == "leave":
+				continue
+			var to := str(e.to)
+			var sp := str(e.spawn)
+			_goto_school_zone(to, sp)
+			await get_tree().create_timer(0.95).timeout
+			var nst := stage_obj as SchoolZoneStage
+			if current_stage != STAGE_SCHOOL_ZONE or nst == null or nst.zone != to:
+				print("ZONE_TEST fail exit ", z, "->", to, " stage=", current_stage)
+				ok = false
+				_debug_enter_school_zone(str(z), "")
+				await get_tree().create_timer(0.35).timeout
+				continue
+			var want: Vector3 = nst.spawn_pos(sp).pos
+			if player.position.distance_to(want) > 0.6:
+				print("ZONE_TEST fail spawn ", z, "->", to, " spawn=", sp, " pos=", player.position, " want=", want)
+				ok = false
+	# 教室 109 后门（可进）→ 探索教室 → 后门回到走廊
+	_debug_enter_school_zone("southmost", "class109_back")
+	await get_tree().create_timer(0.35).timeout
+	_update_near_npc()
+	var d := _near_door
+	if d.is_empty() or str(d.get("kind", "")) != "class" or bool(d.get("locked", true)) or str(d.get("side", "")) != "back":
+		print("ZONE_TEST fail near 109 back door: ", d)
+		ok = false
+	else:
+		_enter_school_door(d)
+		await get_tree().create_timer(1.0).timeout
+		if current_stage != STAGE_SCHOOL or not _school_explore or not (stage_obj is ClassroomStage):
+			print("ZONE_TEST fail enter classroom explore stage=", current_stage, " explore=", _school_explore)
+			ok = false
+		else:
+			player.position = ClassroomStage.BACK_DOOR_POINT
+			await get_tree().create_timer(0.3).timeout
+			await get_tree().create_timer(0.95).timeout
+			var bst := stage_obj as SchoolZoneStage
+			if current_stage != STAGE_SCHOOL_ZONE or bst == null or bst.zone != "southmost" or player.position.distance_to(bst.spawn_pos("class109_back").pos) > 0.6:
+				print("ZONE_TEST fail leave classroom back door stage=", current_stage)
+				ok = false
+	# 教室 108 门（不可进）：提示「不是自己的教室」
+	_debug_enter_school_zone("southmost", "shot_108")
+	await get_tree().create_timer(0.35).timeout
+	_update_near_npc()
+	d = _near_door
+	if d.is_empty() or not bool(d.get("locked", true)) or str(d.get("prompt_key", "")) != "ui.school.locked_class":
+		print("ZONE_TEST fail near 108 door: ", d)
+		ok = false
+	# 魔术部（可进）→ 社团教室探索 → 南门回社团部门
+	_debug_enter_school_zone("clubs", "shot_magic")
+	await get_tree().create_timer(0.35).timeout
+	_update_near_npc()
+	d = _near_door
+	if d.is_empty() or str(d.get("kind", "")) != "club" or bool(d.get("locked", true)):
+		print("ZONE_TEST fail near magic door: ", d)
+		ok = false
+	else:
+		_enter_school_door(d)
+		await get_tree().create_timer(1.0).timeout
+		if current_stage != STAGE_CLUBROOM or not _club_explore:
+			print("ZONE_TEST fail enter club explore stage=", current_stage)
+			ok = false
+		else:
+			player.position = Vector3(0.0, 0.0, 2.25)
+			await get_tree().create_timer(0.3).timeout
+			await get_tree().create_timer(0.95).timeout
+			var cst := stage_obj as SchoolZoneStage
+			if current_stage != STAGE_SCHOOL_ZONE or cst == null or cst.zone != "clubs":
+				print("ZONE_TEST fail leave magic club stage=", current_stage)
+				ok = false
+	# 学习部（不可进）
+	_debug_enter_school_zone("clubs", "shot_locked_club")
+	await get_tree().create_timer(0.35).timeout
+	_update_near_npc()
+	d = _near_door
+	if d.is_empty() or not bool(d.get("locked", true)) or str(d.get("prompt_key", "")) != "ui.school.locked_club":
+		print("ZONE_TEST fail near locked club door: ", d)
+		ok = false
+	print("ZONE_TEST zoneflow ", "OK" if ok else "FAIL")
+
+
 ## 调试：UI 流程自测（--ui-test=hubflow）：状态面板 → 子面板 → 返回状态面板 → 关闭
 func _debug_run_ui_test(name: String) -> void:
 	await get_tree().create_timer(0.2).timeout
+	if name == "zoneflow":
+		await _debug_zone_flow_test()
+		get_tree().quit()
+		return
 	if name != "hubflow":
 		print("UI_TEST unknown ", name)
 		get_tree().quit()
@@ -2224,6 +2555,12 @@ func _debug_jump(stage_id: String) -> void:
 		"save":
 			_debug_enter_hall()
 			_open_save_panel()
+		"zone_southmost", "zone_south", "zone_mid", "zone_office", "zone_north", "zone_east_upper", "zone_east_lower", "zone_clubs", "zone_garden":
+			_debug_enter_school_zone(stage_id.substr(5), _debug_tab)
+		"class_explore":
+			_enter_classroom_explore("front")
+		"club_explore":
+			_enter_clubroom_explore()
 
 
 func _debug_enter_lab_room(accident: bool) -> void:

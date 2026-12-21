@@ -374,5 +374,15 @@
   "town.park.name": "Park",
   "town.park.desc": "A park full of trees — nice and cool whenever the wind blows.",
   "town.hint.info": "Just passing by today.",
-  "town.home.hint": "Going home ends the afternoon and skips straight to the evening."
+  "town.home.hint": "Going home ends the afternoon and skips straight to the evening.",
+  "obj.school.explore": "Explore the first floor: corridors, club rooms and the garden (stay out of other classrooms)",
+  "ui.school.locked_class": "This isn't my classroom. Better not go in.",
+  "ui.school.locked_club": "This isn't the Magic Club. Better not wander in.",
+  "ui.school.locked_office": "The teachers' office... better not go in unless called.",
+  "ui.school.locked_hq": "The club headquarters... better not go in right now.",
+  "ui.school.locked_toilet": "The restroom... better not go in right now.",
+  "ui.school.stairs": "Stairs — the second floor isn't open yet.",
+  "ui.school.confirm_leave": "Leave school now?",
+  "ui.hud.enter": "Enter",
+  "ui.hud.prompt_enter": "Enter {name}"
 }

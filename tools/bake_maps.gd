@@ -25,6 +25,16 @@ func _run() -> void:
 		["lab_room", "res://scripts/stages/lab_room_stage.gd", {}],
 		["rift_outer", "res://scripts/stages/rift_stage.gd", {"deep": false}],
 		["rift_deep", "res://scripts/stages/rift_stage.gd", {"deep": true}],
+		# 学校 1 楼分区（一个分区一个场景）+ 中间花园
+		["school_1f_southmost", "res://scripts/stages/school_zone_stage.gd", {"zone": "southmost"}],
+		["school_1f_south", "res://scripts/stages/school_zone_stage.gd", {"zone": "south"}],
+		["school_1f_mid", "res://scripts/stages/school_zone_stage.gd", {"zone": "mid"}],
+		["school_1f_office", "res://scripts/stages/school_zone_stage.gd", {"zone": "office"}],
+		["school_1f_north", "res://scripts/stages/school_zone_stage.gd", {"zone": "north"}],
+		["school_1f_east_upper", "res://scripts/stages/school_zone_stage.gd", {"zone": "east_upper"}],
+		["school_1f_east_lower", "res://scripts/stages/school_zone_stage.gd", {"zone": "east_lower"}],
+		["school_1f_clubs", "res://scripts/stages/school_zone_stage.gd", {"zone": "clubs"}],
+		["school_1f_garden", "res://scripts/stages/school_zone_stage.gd", {"zone": "garden"}],
 	]
 	for m in maps:
 		await _bake(str(m[0]), str(m[1]), m[2])
