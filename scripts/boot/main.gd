@@ -18,6 +18,8 @@ const STAGE_CLUBROOM := "clubroom"
 const STAGE_ARENA := "arena"
 const STAGE_HALL := "hall"
 const STAGE_FLOOR1 := "floor1"
+const STAGE_STORY := "story"
+const STAGE_DAILY := "daily"
 const STAGE_END := "end"
 
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
@@ -45,6 +47,20 @@ const MAP_SCENES := {
 	"school_1f_east_lower": "res://scenes/maps/school_1f_east_lower.tscn",
 	"school_1f_clubs": "res://scenes/maps/school_1f_clubs.tscn",
 	"school_1f_garden": "res://scenes/maps/school_1f_garden.tscn",
+	# 五卷主线（3/2–11/9）新增剧情地图（StoryLocationStage）
+	"car": "res://scenes/maps/car.tscn",
+	"old_school": "res://scenes/maps/old_school.tscn",
+	"old_school_basement": "res://scenes/maps/old_school_basement.tscn",
+	"hospital": "res://scenes/maps/hospital.tscn",
+	"river_park": "res://scenes/maps/river_park.tscn",
+	"graveyard": "res://scenes/maps/graveyard.tscn",
+	"qingshi_du": "res://scenes/maps/qingshi_du.tscn",
+	"repair_shop": "res://scenes/maps/repair_shop.tscn",
+	"auditorium": "res://scenes/maps/auditorium.tscn",
+	"school_gate": "res://scenes/maps/school_gate.tscn",
+	"school_office": "res://scenes/maps/school_office.tscn",
+	"street_shop": "res://scenes/maps/street_shop.tscn",
+	"mirror_lake": "res://scenes/maps/mirror_lake.tscn",
 }
 
 var current_stage := ""
@@ -114,6 +130,22 @@ var stealth: StealthGame = null
 var town_map: TownMapPanel = null
 var save_panel: SavePanel = null
 var shop_panel: ShopPanel = null
+# ---- 五卷主线（3/2–11/9）----
+var story: StoryDirector = null
+var daily_loop: DailyLoopUI = null
+var quiz_panel: QuizPanel = null
+var exam_panel: ExamPanel = null
+var _auto_story := false
+var _debug_day := ""
+var _story_test := ""
+var _debug_ending := ""
+var _quiz_bank_data: Dictionary = {}
+var _daily_quiz_date := ""
+var _daily_quiz_subject := ""
+var _daily_quiz_q: Dictionary = {}
+var _daily_town_active := false
+var _story_test_stop := ""
+var _story_test_t0 := 0
 var _near_save := ""
 var _stealth_active := false
 var _night_layer: CanvasLayer = null
@@ -178,6 +210,14 @@ func _ready() -> void:
 			_debug_title_panel = a.substr(14)
 		elif a.begins_with("--ui-test="):
 			_debug_ui_test = a.substr(10)
+		elif a.begins_with("--day="):
+			_debug_day = a.substr(6)
+		elif a.begins_with("--story-test="):
+			_story_test = a.substr(13)
+		elif a.begins_with("--ending="):
+			_debug_ending = a.substr(9)
+		elif a == "--story-auto":
+			_auto_story = true
 
 	if _debug_weapon != "":
 		GameState.add_weapon(_debug_weapon)
@@ -192,6 +232,17 @@ func _ready() -> void:
 		return
 	if _debug_flow:
 		debug_full_flow()
+		return
+	if _story_test != "":
+		_debug_story_test_run(_story_test)
+		return
+	if _debug_day != "":
+		_debug_enter_day(_debug_day)
+		return
+	if _debug_ending != "":
+		current_stage = STAGE_END
+		_show_end_screen(_debug_ending)
+		hud.fade_to(0.0, 0.0)
 		return
 	if _debug_chapter >= 0:
 		show_title()
@@ -312,6 +363,32 @@ func _build_ui() -> void:
 	shop_panel.name = "ShopPanel"
 	add_child(shop_panel)
 	shop_panel.closed.connect(_on_shop_panel_closed)
+
+	# ---- 五卷主线：课堂抽问 / 期中考试 / 日常循环 / 剧情导演 ----
+	quiz_panel = QuizPanel.new()
+	quiz_panel.name = "QuizPanel"
+	add_child(quiz_panel)
+	quiz_panel.answered.connect(_on_quiz_answered)
+	quiz_panel.closed.connect(_on_quiz_closed)
+
+	exam_panel = ExamPanel.new()
+	exam_panel.name = "ExamPanel"
+	add_child(exam_panel)
+
+	daily_loop = DailyLoopUI.new()
+	daily_loop.name = "DailyLoop"
+	daily_loop.main = self
+	add_child(daily_loop)
+	daily_loop.day_finished.connect(_on_daily_day_finished)
+	daily_loop.skip_done.connect(_on_daily_skip_done)
+	daily_loop.quiz_requested.connect(_on_daily_quiz_requested)
+	daily_loop.save_requested.connect(_on_daily_save_requested)
+	daily_loop.town_requested.connect(_on_daily_town_requested)
+
+	story = StoryDirector.new()
+	story.name = "StoryDirector"
+	add_child(story)
+	story.setup(self)
 
 	_night_layer = CanvasLayer.new()
 	_night_layer.name = "NightTint"
@@ -450,8 +527,9 @@ func _on_quit_pressed() -> void:
 	get_tree().quit()
 
 
-## 章节选择（一条主线上的 4 个入口）：
-## 0=序章（七年前实验室→事故→七年后→第一天…一路走到底） 1=第一天（家→教室→放学后…） 2=第一章·镜之门（放学后值日→…） 3=第二章·正式生活（待续）
+## 章节选择（一条主线上的入口）：
+## 0=序章 1=第一天 2=第一章·镜之门 3=第二章·正式生活（3/2 新队长第一天）
+## 4=第三章·妈妈，我没事（5/1 调试起点） 5=终章·11月1日（11/1 调试起点，父母 100%）
 func _on_chapter_selected(idx: int) -> void:
 	if busy or current_stage != STAGE_TITLE:
 		return
@@ -470,6 +548,15 @@ func _on_chapter_selected(idx: int) -> void:
 			_enter_home_day1()
 		2:
 			_enter_classroom_clean()
+		3:
+			_prep_story_state("2009-03-02")
+			_enter_day("2009-03-02")
+		4:
+			_prep_story_state("2009-05-01")
+			_enter_day("2009-05-01")
+		5:
+			_prep_story_state("2009-11-01")
+			_enter_day("2009-11-01")
 		_:
 			_show_chapter2_teaser()
 
@@ -493,7 +580,18 @@ func _show_end_screen(mode := "ch1") -> void:
 	bg.size = Vector2(1280, 720)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bg)
-	if mode == "ch2":
+	var ending_modes := ["true_plus", "true_dad", "true_mom", "bad_stopped", "bad_reflection"]
+	if ending_modes.has(mode):
+		var is_bad := mode.begins_with("bad_")
+		var tcol := Color(0.72, 0.84, 1.0) if is_bad else Color(1.0, 0.92, 0.66)
+		_make_label(root, Loc.t("ui.end." + mode + "_title"), Vector2(0, 92), 66, Color(1, 1, 1))
+		_make_label(root, Loc.t("ui.end." + mode + "_sub"), Vector2(0, 196), 28, tcol)
+		_make_label(root, Loc.t("ui.end." + mode + "_line1"), Vector2(0, 272), 25, Color(0.86, 0.92, 1.0))
+		_make_label(root, Loc.t("ui.end." + mode + "_line2"), Vector2(0, 318), 23, Color(0.76, 0.84, 0.98))
+		var stats := Loc.tf("ui.end.stats_fmt", {"dad": GameState.aff_value("lin_yue"), "mom": GameState.aff_value("su_qing"), "floor": GameState.mirror_floor})
+		_make_label(root, stats, Vector2(0, 396), 21, Color(0.7, 0.82, 0.95))
+		_make_label(root, Loc.t("ui.end.thanks"), Vector2(0, 438), 20, Color(0.6, 0.66, 0.78))
+	elif mode == "ch2":
 		_make_label(root, Loc.t("ui.end.ch2_title"), Vector2(0, 150), 80, Color(1, 1, 1))
 		_make_label(root, Loc.t("ui.end.ch2_tbd"), Vector2(0, 286), 40, Color(1.0, 0.9, 0.6))
 		_make_label(root, Loc.t("ui.end.ch2_line1"), Vector2(0, 372), 28, Color(0.84, 0.9, 1.0))
@@ -504,7 +602,8 @@ func _show_end_screen(mode := "ch1") -> void:
 		_make_label(root, Loc.t("ui.end.ch1_line2"), Vector2(0, 306), 26, Color(0.76, 0.84, 0.98))
 		_make_label(root, Loc.t("ui.end.ch1_next"), Vector2(0, 384), 28, Color(1.0, 0.9, 0.62))
 		_make_label(root, Loc.t("ui.end.thanks"), Vector2(0, 440), 20, Color(0.6, 0.66, 0.78))
-	var btn := _make_button(root, Loc.t("ui.end.back"), Vector2(540, 516), Vector2(200, 64), 26)
+	var by := 548.0 if ending_modes.has(mode) else 516.0
+	var btn := _make_button(root, Loc.t("ui.end.back"), Vector2(540, by), Vector2(200, 64), 26)
 	btn.pressed.connect(_on_restart_pressed)
 
 
@@ -515,6 +614,12 @@ func _free_end_screen() -> void:
 
 
 func show_title() -> void:
+	if story != null:
+		story.stop()
+	if daily_loop != null and daily_loop.is_open():
+		daily_loop.close()
+	_daily_town_active = false
+	_story_test_stop = ""
 	current_stage = STAGE_TITLE
 	day = 1
 	busy = false
@@ -693,6 +798,10 @@ func _on_return_hub_requested() -> void:
 
 func _menu_allowed() -> bool:
 	if current_stage == "" or current_stage == STAGE_TITLE or current_stage == STAGE_END:
+		return false
+	if current_stage == STAGE_DAILY:
+		return false
+	if story != null and story.active:
 		return false
 	if dialogue.active or confirm.is_open() or _stealth_active:
 		return false
@@ -1309,7 +1418,7 @@ func _show_chapter2_teaser() -> void:
 func _update_time_hud() -> void:
 	if hud == null:
 		return
-	if TimeSystem.active and (action_hud == null or not action_hud.visible):
+	if TimeSystem.active and current_stage != STAGE_DAILY and (action_hud == null or not action_hud.visible):
 		hud.set_time_text(TimeSystem.time_text())
 	else:
 		hud.set_time_text("")
@@ -1436,22 +1545,10 @@ func _on_stealth_success() -> void:
 	_enter_mirror_floor1(true)
 
 
-## 结束今晚（回家睡觉 / 被父母抓到）→ 第二天清晨
+## 结束今晚（回家睡觉 / 被父母抓到 / 大厅「今晚休息」）→ 第二天清晨 → 进入五卷主线或日常循环
 func _end_night_next_day() -> void:
 	TimeSystem.next_day()
-	_clear_world()
-	current_stage = STAGE_HOME
-	_build_home("morning", HomeStage.BED_WAKE_POS, -12.0)
-	_set_player_lying(true)
-	_show_gameplay_ui()
-	joystick.enabled = false
-	player.locked = true
-	await hud.fade_to(0.0, 0.5)
-	await hud.title_card(Loc.t("title.next_morning"), TimeSystem.time_text(), 1.4)
-	await _stand_up_from_bed()
-	GameState.set_objective_key("obj.next_day")
-	_unlock_player()
-	_update_time_hud()
+	_enter_day(TimeSystem.date_str())
 
 
 func _enter_mirror_floor1(first_night := false) -> void:
@@ -1618,6 +1715,10 @@ func _on_save_panel_closed() -> void:
 	top_menu.set_panel_open(false)
 	if _active_panel == "load":
 		_active_panel = ""
+	if daily_loop != null and daily_loop.is_open():
+		busy = false
+		daily_loop._rebuild()
+		return
 	if current_stage != STAGE_TITLE:
 		_unlock_player()
 
@@ -1628,6 +1729,8 @@ func _on_shop_panel_closed() -> void:
 
 
 func _save_place_key() -> String:
+	if current_stage == STAGE_DAILY or current_stage == STAGE_STORY:
+		return "save.place.day"
 	if current_stage == STAGE_HOME:
 		return "save.place.home"
 	if current_stage == STAGE_FLOOR1:
@@ -1636,14 +1739,17 @@ func _save_place_key() -> String:
 
 
 func _on_save_requested(slot: int) -> void:
+	var is_story_save := current_stage == STAGE_DAILY or current_stage == STAGE_STORY or (daily_loop != null and daily_loop.is_open())
 	var data := {
 		"game": GameState.to_dict(),
 		"time": TimeSystem.to_dict(),
 		"date_text": TimeSystem.date_str() if TimeSystem.active else "",
 		"place_key": _save_place_key(),
 		"hp": GameState.stat("hp"),
-		"stage": current_stage,
+		"stage": ("daily" if is_story_save else current_stage),
 		"home_mode": (stage_obj as HomeStage).mode if stage_obj is HomeStage else "",
+		"story_mode": is_story_save,
+		"story_date": TimeSystem.date_str(),
 	}
 	var ok := SaveSystem.write_slot(slot, data)
 	save_panel.open("save", Loc.tf("save.saved_fmt", {"n": slot}) if ok else Loc.t("ui.common.error"))
@@ -1668,6 +1774,14 @@ func _do_load_slot(slot: int) -> void:
 	GameState.from_dict(d.get("game", {}))
 	TimeSystem.from_dict(d.get("time", {}))
 	await hud.fade_to(1.0, 0.2)
+	if bool(d.get("story_mode", false)):
+		var sdate := str(d.get("story_date", ""))
+		if sdate == "":
+			sdate = TimeSystem.date_str()
+		if sdate < "2009-03-02":
+			sdate = "2009-03-02"
+		_enter_day(sdate)
+		return
 	var sid := str(d.get("stage", ""))
 	if sid == STAGE_HOME:
 		_clear_world()
@@ -1693,6 +1807,12 @@ func _do_load_slot(slot: int) -> void:
 
 func _on_town_closed() -> void:
 	top_menu.set_panel_open(false)
+	if daily_loop != null and daily_loop.is_open():
+		busy = false
+		_daily_town_active = false
+		if daily_loop != null:
+			daily_loop._rebuild()
+		return
 	_unlock_player()
 
 
@@ -1706,6 +1826,19 @@ func _open_town_map() -> void:
 
 
 func _on_town_return_home() -> void:
+	if _daily_town_active:
+		var yes2: bool = await confirm.ask(Loc.t("town.confirm_home"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+		if not yes2:
+			return
+		_daily_town_active = false
+		town_map.close()
+		top_menu.set_panel_open(false)
+		GameState.apply_effect({"parent_aff": {"lin_yue": 1, "su_qing": 1}, "stat": {"energy": -5}})
+		if daily_loop != null and daily_loop.is_open():
+			busy = false
+			daily_loop._rebuild()
+		_unlock_player()
+		return
 	var yes: bool = await confirm.ask(Loc.t("town.confirm_home"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
 	if not yes:
 		return
@@ -1918,6 +2051,8 @@ func _dialogue_for_npc(id: String) -> String:
 
 
 func _on_interact_pressed() -> void:
+	if story != null and story.active:
+		return
 	if busy or dialogue.active or _active_panel != "":
 		return
 	if _near_save != "" and _near_npc.is_empty():
@@ -1990,6 +2125,17 @@ func _after_talk(id: String) -> void:
 
 func _update_near_npc() -> void:
 	_near_door = {}
+	if story != null and story.active:
+		# 剧情模式：提示与交互由 StoryDirector 管理
+		_near_npc = {}
+		_near_save = ""
+		interact_btn.visible = false
+		return
+	if current_stage == STAGE_DAILY:
+		_near_npc = {}
+		_near_save = ""
+		interact_btn.visible = false
+		return
 	if stage_obj == null or player == null or busy or dialogue.active or _active_panel != "" or _stealth_active or current_stage == STAGE_END or current_stage == STAGE_TITLE:
 		_near_npc = {}
 		_near_save = ""
@@ -2037,6 +2183,320 @@ func _update_near_npc() -> void:
 		interact_btn.text = Loc.t("ui.hud.talk")
 		hud.set_prompt(Loc.tf("ui.hud.prompt_talk", {"name": DialogueDB.char_name(str(best.id))}))
 		interact_btn.visible = true
+
+
+# ================================================================ 五卷主线（3/2–11/9）：关键日剧情 + 日常循环
+
+## 调试/章节选择用：按日期准备一个大致合理的存档状态（正常游玩时由流程自然累积）
+func _prep_story_state(date_str: String) -> void:
+	GameState.reset()
+	TimeSystem.reset()
+	GameState.set_flag("ch1_done")
+	GameState.set_flag("stealth_tutorial_done")
+	GameState.set_flag("home_mirror_device_installed")
+	GameState.mirror_floor = 1
+	if date_str >= "2009-05-01":
+		# 第一学期（3–4 月）已完成：裂镜觉醒、周航入队、第 10 层
+		GameState.add_parent_affection("lin_yue", 30)
+		GameState.add_parent_affection("su_qing", 25)
+		GameState.add_affection("gu_qinglan", 25)
+		GameState.add_affection("xia_zhi", 25)
+		GameState.add_affection("zhou_hang", 25)
+		GameState.add_weapon("cracked_mirror")
+		GameState.equip_weapon("cracked_mirror")
+		GameState.mirror_floor = 10
+		GameState.add_currency(200)
+	if date_str >= "2009-05-10":
+		GameState.add_parent_affection("su_qing", 10)
+	if date_str > "2009-05-10" and date_str < "2009-06-06":
+		GameState.unlock_heart("su_qing")
+	if date_str >= "2009-06-06":
+		GameState.unlock_heart("su_qing")
+		GameState.add_parent_affection("lin_yue", 40)
+		GameState.mirror_floor = 20
+		GameState.add_affection("shen_yan", 5)
+	if date_str >= "2009-06-21":
+		GameState.add_parent_affection("lin_yue", 10)
+	if date_str > "2009-06-21" and date_str < "2009-09-01":
+		GameState.unlock_heart("lin_yue")
+	if date_str >= "2009-09-01":
+		GameState.unlock_heart("lin_yue")
+		GameState.mirror_floor = 100
+		GameState.add_affection("shen_yan", 20)
+	if date_str >= "2009-11-01":
+		GameState.unlock_heart("lin_yue")
+		GameState.unlock_heart("su_qing")
+		GameState.mirror_floor = 195
+		GameState.apply_effect({"items": {"charm": 1, "first_aid_kit": 1, "old_watch": 1, "old_school_blueprint": 1, "spare_car_key": 1}})
+	TimeSystem.begin(date_str, "morning")
+
+
+## 进入某一天：关键日 → StoryDirector 走图剧情；非关键日 → 日常循环面板
+func _enter_day(date_str: String) -> void:
+	if _story_test_stop != "" and date_str > _story_test_stop:
+		print("STORY_TEST OK stop_date=%s elapsed=%.1fs" % [date_str, (Time.get_ticks_msec() - _story_test_t0) / 1000.0])
+		get_tree().quit()
+		return
+	_daily_town_active = false
+	_daily_quiz_date = ""
+	_daily_quiz_subject = ""
+	_daily_quiz_q = {}
+	if date_str > "2009-11-09":
+		_show_story_ending("auto_true")
+		return
+	if busy and (story == null or not story.active):
+		busy = false
+	TimeSystem.begin(date_str, "morning")
+	if daily_loop != null and daily_loop.is_open():
+		daily_loop.close()
+	_clear_world()
+	if story != null and story.has_day(date_str):
+		current_stage = STAGE_STORY
+		story.auto = _auto_story
+		story.start_day(date_str)
+		return
+	current_stage = STAGE_DAILY
+	busy = false
+	joystick.visible = false
+	joystick.enabled = false
+	if player != null:
+		player.locked = true
+	if daily_loop != null:
+		daily_loop.main = self
+		daily_loop.open_day(date_str)
+	hud.set_time_text(TimeSystem.time_text())
+	if _story_test != "" and _auto_story:
+		# 自动回归：日常日自动安排并跳到下一天
+		_auto_story = true
+
+
+## StoryDirector 完成某关键日流程后回调：推进到下一天
+func _after_story_day() -> void:
+	if current_stage == STAGE_END:
+		return
+	TimeSystem.next_day()
+	_enter_day(TimeSystem.date_str())
+
+
+func _on_daily_day_finished() -> void:
+	busy = false
+	TimeSystem.next_day()
+	_enter_day(TimeSystem.date_str())
+
+
+func _on_daily_skip_done(target_date: String) -> void:
+	busy = false
+	_enter_day(target_date)
+
+
+func _on_daily_quiz_requested(subject: String) -> void:
+	if quiz_panel == null:
+		return
+	if _quiz_bank_data.is_empty() and FileAccess.file_exists("res://data/quiz_bank.json"):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/quiz_bank.json"))
+		if d is Dictionary:
+			_quiz_bank_data = d
+	var qs: Array = []
+	for qv in _quiz_bank_data.get("questions", []):
+		if qv is Dictionary and str((qv as Dictionary).get("subject", "")) == subject:
+			qs.append(qv)
+	if qs.is_empty():
+		return
+	var idx := TimeSystem.date_index() % qs.size()
+	var q: Dictionary = qs[idx]
+	_daily_quiz_date = TimeSystem.date_str()
+	if daily_loop != null and daily_loop._date != "":
+		_daily_quiz_date = daily_loop._date
+	_daily_quiz_subject = subject
+	_daily_quiz_q = q
+	var subject_name := subject
+	if Loc.has_key("quiz.subject." + subject):
+		subject_name = Loc.t("quiz.subject." + subject)
+	elif _quiz_bank_data.get("subject_names") is Dictionary:
+		subject_name = str((_quiz_bank_data["subject_names"] as Dictionary).get(subject, subject))
+	var teachers := {"chinese": "teacher_liang", "math": "chen_li", "english": "teacher_wen", "physics": "teacher_lu", "science": "teacher_tang"}
+	var teacher_name := Loc.char_name(str(teachers.get(subject, "chen_li")))
+	quiz_panel.auto = _auto_story
+	quiz_panel.open_question(q, subject_name, teacher_name)
+
+
+func _on_quiz_answered(qid: String, chosen: int, correct: bool) -> void:
+	var q := _daily_quiz_q
+	if q.is_empty() or str(q.get("id", "")) != qid:
+		# 非日常抽问（若以后有其它入口），直接返回
+		q = {}
+	var lvl := int(q.get("level", 1))
+	var iq := 0
+	var skill := 1
+	var imp := 0
+	if correct:
+		if lvl >= 3:
+			iq = 2
+			skill = 4
+			imp = 2
+		elif lvl == 2:
+			iq = 1
+			skill = 3
+			imp = 2
+		else:
+			iq = 1
+			skill = 2
+			imp = 1
+	GameState.add_stat("iq", iq)
+	var subj := _daily_quiz_subject if _daily_quiz_subject != "" else str(q.get("subject", ""))
+	if subj != "":
+		GameState.flags["skill_" + subj] = int(GameState.flags.get("skill_" + subj, 50)) + skill
+		GameState.flags["teacher_" + subj] = int(GameState.flags.get("teacher_" + subj, 40)) + imp
+	if correct:
+		var streak := int(GameState.flags.get("quiz_streak", 0)) + 1
+		if streak >= 3:
+			GameState.add_stat("iq", 1)
+			streak = 0
+		GameState.flags["quiz_streak"] = streak
+	else:
+		GameState.flags["quiz_streak"] = 0
+	var ds := _daily_quiz_date if _daily_quiz_date != "" else TimeSystem.date_str()
+	if not q.is_empty():
+		GameState.set_flag("daily_quiz_" + ds, true)
+		GameState.set_flag("daily_quiz_ok_" + ds, correct)
+
+
+func _on_quiz_closed() -> void:
+	if daily_loop != null and daily_loop.is_open():
+		daily_loop.on_quiz_closed()
+
+
+func _on_daily_save_requested() -> void:
+	if busy:
+		return
+	GameState.set_flag("daily_saved_" + TimeSystem.date_str(), true)
+	_open_save_panel()
+
+
+func _on_daily_town_requested() -> void:
+	if busy or dialogue.active:
+		return
+	_daily_town_active = true
+	_open_town_map()
+
+
+## 显示五卷主线结局（true_plus / true_dad / true_mom / bad_stopped / bad_reflection / auto_true）
+func _show_story_ending(mode: String) -> void:
+	var resolved := mode
+	if mode == "auto_true":
+		resolved = _resolve_true_ending()
+	GameState.set_flag("ending_" + resolved, true)
+	_end_mode = resolved
+	await hud.fade_to(1.0, 0.45)
+	if story != null:
+		story.stop()
+	if daily_loop != null and daily_loop.is_open():
+		daily_loop.close()
+	_clear_world()
+	current_stage = STAGE_END
+	joystick.visible = false
+	joystick.enabled = false
+	_show_end_screen(resolved)
+	await hud.fade_to(0.0, 0.5)
+	busy = false
+
+
+func _resolve_true_ending() -> String:
+	var d := GameState.aff_value("lin_yue")
+	var m := GameState.aff_value("su_qing")
+	if d >= 100 and m >= 100:
+		return "true_plus"
+	if d >= 100:
+		return "true_dad"
+	if m >= 100:
+		return "true_mom"
+	return "bad_stopped"
+
+
+func _debug_enter_day(date_str: String) -> void:
+	_prep_story_state(date_str)
+	_enter_day(date_str)
+
+
+## 自动回归测试：--story-test=vol1|vol2|vol3|vol4|vol5|all|bad|<日期>
+func _debug_story_test_run(what: String) -> void:
+	dialogue.auto_play = true
+	_auto_story = true
+	_auto_combat = true
+	if story != null:
+		story.auto = true
+	var start_date := "2009-03-02"
+	match what:
+		"vol1":
+			start_date = "2009-03-02"
+			_story_test_stop = "2009-04-30"
+		"vol2":
+			start_date = "2009-05-01"
+			_story_test_stop = "2009-05-31"
+		"vol3":
+			start_date = "2009-06-06"
+			_story_test_stop = "2009-08-30"
+		"vol4":
+			start_date = "2009-09-01"
+			_story_test_stop = "2009-10-31"
+		"vol5":
+			start_date = "2009-11-01"
+			_story_test_stop = ""
+		"all":
+			start_date = "2009-03-02"
+			_story_test_stop = ""
+		"bad", "dad_only", "mom_only":
+			start_date = "2009-11-01"
+			_story_test_stop = ""
+		_:
+			if what.begins_with("2009-"):
+				start_date = what
+				_story_test_stop = what
+	_prep_story_state(start_date)
+	if what == "bad":
+		GameState.affection["lin_yue"] = 60
+		GameState.affection["su_qing"] = 70
+		GameState.flags.erase("dad_heart_unlocked")
+		GameState.flags.erase("mom_heart_unlocked")
+	elif what == "dad_only":
+		GameState.affection["lin_yue"] = 100
+		GameState.flags["dad_heart_unlocked"] = true
+		GameState.affection["su_qing"] = 75
+		GameState.flags.erase("mom_heart_unlocked")
+	elif what == "mom_only":
+		GameState.affection["su_qing"] = 100
+		GameState.flags["mom_heart_unlocked"] = true
+		GameState.affection["lin_yue"] = 75
+		GameState.flags.erase("dad_heart_unlocked")
+	_story_test_t0 = Time.get_ticks_msec()
+	print("STORY_TEST start=%s what=%s" % [start_date, what])
+	_enter_day(start_date)
+	var last := ""
+	while true:
+		await get_tree().process_frame
+		var ds := TimeSystem.date_str()
+		if ds != last:
+			last = ds
+			print("STORY_TEST date=%s stage=%s" % [ds, current_stage])
+		if current_stage == STAGE_END:
+			print("STORY_TEST OK ending=%s elapsed=%.1fs" % [_end_mode, (Time.get_ticks_msec() - _story_test_t0) / 1000.0])
+			get_tree().quit()
+			return
+		if daily_loop != null and daily_loop.is_open():
+			# 自动安排日常日
+			var dday := ds
+			if daily_loop._date != "":
+				dday = daily_loop._date
+			daily_loop._auto_day(dday)
+			GameState.set_flag("daily_done_" + dday, true)
+			daily_loop.close()
+			TimeSystem.next_day()
+			_enter_day(TimeSystem.date_str())
+			continue
+		if (Time.get_ticks_msec() - _story_test_t0) > 1200000:
+			print("STORY_TEST TIMEOUT date=%s stage=%s" % [ds, current_stage])
+			get_tree().quit()
+			return
 
 
 # ---------------------------------------------------------------- 触发 / 每帧 / 输入
@@ -2176,14 +2636,15 @@ func _process(_delta: float) -> void:
 		else:
 			dialogue.advance()
 			_auto_advance -= 1
-	_update_near_npc()
-	_check_triggers()
+	if current_stage != STAGE_DAILY:
+		_update_near_npc()
+		_check_triggers()
 	_update_top_menu()
 	_update_time_hud()
 	if hud != null:
-		hud.objective_label.visible = not (action_hud != null and action_hud.visible)
+		hud.objective_label.visible = not (action_hud != null and action_hud.visible) and current_stage != STAGE_DAILY
 	# 对话/过场期间隐藏摇杆
-	var want_joy := joystick.enabled and not dialogue.active
+	var want_joy := joystick.enabled and not dialogue.active and current_stage != STAGE_DAILY and current_stage != STAGE_END and current_stage != STAGE_TITLE and not (story != null and story.active and dialogue.active)
 	if joystick.visible != want_joy:
 		joystick.visible = want_joy
 
@@ -2210,6 +2671,10 @@ func _input(event: InputEvent) -> void:
 				_on_chapter_selected(2)
 			elif event.keycode in [KEY_4, KEY_KP_4]:
 				_on_chapter_selected(3)
+			elif event.keycode in [KEY_5, KEY_KP_5]:
+				_on_chapter_selected(4)
+			elif event.keycode in [KEY_6, KEY_KP_6]:
+				_on_chapter_selected(5)
 		elif current_stage == STAGE_END and event.keycode in [KEY_ENTER, KEY_SPACE, KEY_R]:
 			_on_restart_pressed()
 		elif event.keycode == KEY_E and not dialogue.active and not busy and (not _near_npc.is_empty() or _near_save != "" or not _near_door.is_empty()):
@@ -2454,6 +2919,10 @@ func _debug_run_ui_test(name: String) -> void:
 		await _debug_title_flow_test()
 		get_tree().quit()
 		return
+	if name == "dailyflow":
+		await _debug_daily_flow_test()
+		get_tree().quit()
+		return
 	if name != "hubflow":
 		print("UI_TEST unknown ", name)
 		get_tree().quit()
@@ -2517,6 +2986,58 @@ func _debug_run_ui_test(name: String) -> void:
 		print("UI_TEST fail step11 top backpack close active=", _active_panel)
 		ok = false
 	print("UI_TEST hubflow ", "OK" if ok else "FAIL", " active=", _active_panel)
+	get_tree().quit()
+
+
+## 调试自测：日常循环（--ui-test=dailyflow）：打开 3/3 → 课堂抽问（auto）→ 走完当日选项 → 进入 3/4
+func _debug_daily_flow_test() -> void:
+	var ok := true
+	_prep_story_state("2009-03-03")
+	_enter_day("2009-03-03")
+	await get_tree().create_timer(0.4).timeout
+	if daily_loop == null or not daily_loop.is_open() or TimeSystem.date_str() != "2009-03-03":
+		print("UI_TEST fail daily open stage=", current_stage, " date=", TimeSystem.date_str())
+		ok = false
+	else:
+		var iq0 := GameState.stat("iq")
+		_auto_story = true
+		_on_daily_quiz_requested("math")
+		await get_tree().create_timer(0.6).timeout
+		_auto_story = false
+		if not bool(GameState.get_flag("daily_quiz_2009-03-03", false)):
+			print("UI_TEST fail daily quiz flag not set; quiz_open=", quiz_panel.is_open())
+			ok = false
+		if GameState.stat("iq") <= iq0:
+			print("UI_TEST fail daily quiz iq not increased")
+			ok = false
+		# 走完当日所有 slot
+		var guard := 0
+		while daily_loop.is_open() and daily_loop._phase != "end" and guard < 60:
+			guard += 1
+			if quiz_panel.is_open():
+				quiz_panel.close()
+				await get_tree().create_timer(0.1).timeout
+				continue
+			if daily_loop._phase == "choose" and daily_loop._slot_i < daily_loop._slots.size():
+				var slot: Dictionary = daily_loop._slots[daily_loop._slot_i]
+				var chs: Array = slot.get("choices", [])
+				if chs.is_empty():
+					daily_loop._continue()
+				else:
+					daily_loop._select_choice(chs[0])
+			else:
+				daily_loop._continue()
+			await get_tree().create_timer(0.05).timeout
+		if daily_loop._phase != "end":
+			print("UI_TEST fail daily did not reach end phase=", daily_loop._phase)
+			ok = false
+		else:
+			daily_loop._continue()
+			await get_tree().create_timer(0.6).timeout
+			if TimeSystem.date_str() != "2009-03-04" or not daily_loop.is_open():
+				print("UI_TEST fail daily next day date=", TimeSystem.date_str(), " open=", daily_loop.is_open())
+				ok = false
+	print("UI_TEST dailyflow ", "OK" if ok else "FAIL", " date=", TimeSystem.date_str())
 	get_tree().quit()
 
 
@@ -2860,6 +3381,7 @@ func _debug_show_confirm() -> void:
 func debug_full_flow() -> void:
 	dialogue.auto_play = true
 	_auto_combat = true
+	_auto_story = true
 	show_title()
 	await get_tree().create_timer(0.2).timeout
 	var t0 := Time.get_ticks_msec()
@@ -2911,8 +3433,8 @@ func debug_full_flow() -> void:
 	await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and not player.locked, 40.0)
 	print("FLOW stage=hall_return")
 	_end_night_next_day()
-	await _wait_until(func() -> bool: return current_stage == STAGE_HOME and not busy and not player.locked, 60.0)
-	print("FLOW stage=next_day")
+	await _wait_until(func() -> bool: return TimeSystem.date_str() == "2009-03-02" and (daily_loop.is_open() or (story != null and story.active)), 60.0)
+	print("FLOW stage=day2 date=", TimeSystem.date_str(), " stage_id=", current_stage)
 	print("FLOW_OK stage=", current_stage, " elapsed=%.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	get_tree().quit()
 

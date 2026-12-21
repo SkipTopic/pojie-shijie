@@ -26,9 +26,14 @@ func _load_all() -> void:
 	for loc_v in SUPPORTED:
 		var loc: String = str(loc_v)
 		var table: Dictionary = {}
-		for suffix_v in ["", "_dialogue"]:
-			var suffix: String = str(suffix_v)
-			var path: String = I18N_DIR + ("dialogue_" + loc + ".json" if suffix == "_dialogue" else loc + ".json")
+		var files: Array = [loc + ".json", "dialogue_" + loc + ".json"]
+		# 附加内容表（只对非 zh_CN 语言）：quiz_<loc>.json（题库英译）、daily_<loc>.json（254 天城市气息英译）
+		if loc != "zh_CN":
+			files.append("quiz_" + loc + ".json")
+			files.append("daily_" + loc + ".json")
+			files.append("chatter_" + loc + ".json")
+		for fname_v in files:
+			var path: String = I18N_DIR + str(fname_v)
 			if not FileAccess.file_exists(path):
 				continue
 			var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))

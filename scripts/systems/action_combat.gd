@@ -1,10 +1,12 @@
 class_name ActionCombat
 extends Node3D
-## 实时动作战斗教学（第一章 · 镜中世界入口）
+## 实时动作战斗（教学 / 镜界探索战斗 / 剧情 Boss 战）
 ##  - 玩家：摇杆/WASD 移动；「挥刀」前方扇形范围判定（半径 1.75m、±68°）；「震刀」短窗口弹反
-##  - 敌人：镜屑（追击 → 蓄力预警（红圈 + 「!」+ 变红膨胀）→ 扑击；被震刀弹开后硬直并受到反击伤害）
+##  - 敌人：追击 → 蓄力预警（红圈 + 「!」+ 变红膨胀）→ 攻击；被震刀弹开后硬直并受到反击伤害
 ##  - 教学步骤：0 移动 → 1 挥刀（1 只）→ 2 震刀（2 只，至少成功弹反 1 次）→ 3 清场（追加 2 只）→ 完成
-##  - auto=true 时自动游玩（用于开发侧 --flow / --auto-combat 关键流程自测）
+##  - 精英 / Boss：spawn_enemy_kind(pos, "mirror_shard"|"shadow_hand"|"watcher_eye"|"cracked_mask")
+##    spawn_boss("shard_guardian"|"reflection_linzhou", pos)（见文件顶部 ENEMY_KINDS 与 docs/reports/action_combat_boss.md）
+##  - auto=true 时自动游玩（靠近 → 攻击 / 敌人蓄力预警时震刀；用于开发侧 --flow / --auto-combat 关键流程自测）
 
 signal tutorial_finished
 signal player_died
@@ -33,6 +35,148 @@ const ENEMY_ATK := 10
 const ENEMY_RANGE := 1.35
 const ENEMY_TELEGRAPH := 0.62
 const ENEMY_COOLDOWN := 1.15
+
+# 精英小怪（数据见 ENEMY_KINDS；第 10 层等）
+const SHADOW_HAND_HP := 56.0
+const SHADOW_HAND_SPEED := 1.15
+const SHADOW_HAND_ATK := 12
+const WATCHER_HP := 80.0
+const WATCHER_ATK := 12
+const WATCHER_RANGE := 7.5
+const WATCHER_TELEGRAPH := 0.80
+const WATCHER_COOLDOWN := 1.8
+const WATCHER_BOLT_SPEED := 6.5
+const CRACKED_MASK_HP := 60.0
+const CRACKED_MASK_SPEED := 1.30
+const CRACKED_MASK_ATK := 11
+
+# 碎镜守卫（中 Boss：5/24 第 20 层）
+const BOSS_GUARDIAN_HP := 260.0
+const BOSS_GUARDIAN_SPEED := 0.9
+const BOSS_GUARDIAN_ATK := 16
+const BOSS_GUARDIAN_RANGE := ENEMY_RANGE + 0.5
+const BOSS_GUARDIAN_HIT_RANGE := ENEMY_RANGE + 0.95
+const BOSS_GUARDIAN_TELEGRAPH := 0.85
+const BOSS_GUARDIAN_COOLDOWN := 1.15
+const BOSS_GUARDIAN_STAGGER := 1.6
+const BOSS_GUARDIAN_COUNTER := 30.0
+const BOSS_GUARDIAN_SCALE := 1.12
+const BOSS_GUARDIAN_PHASE2_RATIO := 0.5
+const BOSS_GUARDIAN_PHASE2_SPEED_MUL := 1.2
+const BOSS_GUARDIAN_PHASE2_TELEGRAPH_MUL := 0.9
+const BOSS_GUARDIAN_PHASE2_COOLDOWN_MUL := 0.8
+const BOSS_GUARDIAN_KNOCKBACK := 0.21
+const BOSS_GUARDIAN_BAR_SCALE := 1.6
+const BOSS_GUARDIAN_RING_RADIUS := 0.98
+const BOSS_GUARDIAN_LOCK_RING_SCALE := 1.55
+
+# 倒影·林昼（最终 Boss：11/6 第 200 层）
+const BOSS_REFLECTION_HP := 320.0
+const BOSS_REFLECTION_SPEED := 1.6
+const BOSS_REFLECTION_ATK := 14
+const BOSS_REFLECTION_RANGE := ENEMY_RANGE + 0.55
+const BOSS_REFLECTION_HIT_RANGE := ENEMY_RANGE + 1.05
+const BOSS_REFLECTION_TELEGRAPH := 0.70
+const BOSS_REFLECTION_COOLDOWN := 1.0
+const BOSS_REFLECTION_STAGGER := 1.5
+const BOSS_REFLECTION_COUNTER := 30.0
+const BOSS_REFLECTION_SCALE := 1.05
+const BOSS_REFLECTION_PHASE2_RATIO := 0.6
+const BOSS_REFLECTION_PHASE2_SPEED_MUL := 1.25
+const BOSS_REFLECTION_PHASE2_TELEGRAPH_MUL := 0.82
+const BOSS_REFLECTION_PHASE2_COOLDOWN_MUL := 0.8
+const BOSS_REFLECTION_KNOCKBACK := 0.21
+const BOSS_REFLECTION_BAR_SCALE := 1.6
+const BOSS_REFLECTION_RING_RADIUS := 0.82
+const BOSS_REFLECTION_LOCK_RING_SCALE := 1.32
+const BOSS_REFLECTION_DASH_SPEED := 8.5
+const BOSS_REFLECTION_DASH_TIME := 0.34
+const BOSS_REFLECTION_DASH_HIT := 1.05
+const BOSS_REFLECTION_BLINK_MIN := 6.0
+const BOSS_REFLECTION_BLINK_MAX := 8.0
+const BOSS_REFLECTION_BLINK_DIST := 2.15
+const BOSS_REFLECTION_FAR_DIST := 3.6
+const BOSS_REFLECTION_FAR_CD := 2.4
+const BOSS_REFLECTION_FAR_CD_INIT := 0.9
+const BOSS_REFLECTION_BLINK_LOCK := 0.38   # 瞬移后短时间不乱跑（给玩家反应）
+
+## 敌人配置表：普通镜屑沿用旧数值；Boss 体型/血条/名字/HUD 目标见各字段
+const ENEMY_KINDS := {
+	"mirror_shard": {
+		"model": "mirror_shard.glb", "name_key": "mon.mirror_shard.name",
+		"hp": ENEMY_HP, "speed": ENEMY_SPEED, "atk": ENEMY_ATK,
+		"range": ENEMY_RANGE, "hit_range": ENEMY_RANGE + 0.45,
+		"telegraph": ENEMY_TELEGRAPH, "cooldown": ENEMY_COOLDOWN,
+		"stagger": PARRY_STAGGER, "counter": PARRY_COUNTER,
+		"scale": 1.0, "ring_radius": 0.62, "bar_scale": 1.0, "bar_y": 1.18, "mark_y": 1.55,
+		"knockback": 0.42, "dash_speed": 4.2, "dash_time": 0.20, "clamp_margin": 0.5,
+		"bob": 0.06, "is_boss": false, "ranged": false, "ranged_max": 0.0,
+		"overhead_name": false, "lock_ring_scale": 1.0,
+		"phase2_ratio": 0.0, "phase2_speed_mul": 1.0, "phase2_telegraph_mul": 1.0, "phase2_cooldown_mul": 1.0,
+	},
+	"shadow_hand": {
+		"model": "shadow_hand.glb", "name_key": "mon.shadow_hand.name",
+		"hp": SHADOW_HAND_HP, "speed": SHADOW_HAND_SPEED, "atk": SHADOW_HAND_ATK,
+		"range": 1.45, "hit_range": 1.90, "telegraph": 0.72, "cooldown": 1.20,
+		"stagger": PARRY_STAGGER, "counter": PARRY_COUNTER,
+		"scale": 1.0, "ring_radius": 0.66, "bar_scale": 1.0, "bar_y": 1.58, "mark_y": 1.92,
+		"knockback": 0.42, "dash_speed": 2.8, "dash_time": 0.20, "clamp_margin": 0.5,
+		"bob": 0.0, "is_boss": false, "ranged": false, "ranged_max": 0.0,
+		"overhead_name": false, "lock_ring_scale": 1.0,
+		"phase2_ratio": 0.0, "phase2_speed_mul": 1.0, "phase2_telegraph_mul": 1.0, "phase2_cooldown_mul": 1.0,
+	},
+	"watcher_eye": {
+		"model": "watcher_eye.glb", "name_key": "mon.watcher_eye.name",
+		"hp": WATCHER_HP, "speed": 0.0, "atk": WATCHER_ATK,
+		"range": WATCHER_RANGE, "hit_range": 1.60, "telegraph": WATCHER_TELEGRAPH, "cooldown": WATCHER_COOLDOWN,
+		"stagger": PARRY_STAGGER, "counter": PARRY_COUNTER,
+		"scale": 1.0, "ring_radius": 0.70, "bar_scale": 1.0, "bar_y": 2.08, "mark_y": 2.42,
+		"knockback": 0.42, "dash_speed": 0.0, "dash_time": 0.20, "clamp_margin": 0.5,
+		"bob": 0.06, "is_boss": false, "ranged": true, "ranged_max": WATCHER_RANGE,
+		"overhead_name": false, "lock_ring_scale": 1.0,
+		"phase2_ratio": 0.0, "phase2_speed_mul": 1.0, "phase2_telegraph_mul": 1.0, "phase2_cooldown_mul": 1.0,
+	},
+	"cracked_mask": {
+		"model": "cracked_mask.glb", "name_key": "mon.cracked_mask.name",
+		"hp": CRACKED_MASK_HP, "speed": CRACKED_MASK_SPEED, "atk": CRACKED_MASK_ATK,
+		"range": 1.45, "hit_range": 1.90, "telegraph": 0.68, "cooldown": 1.15,
+		"stagger": PARRY_STAGGER, "counter": PARRY_COUNTER,
+		"scale": 1.0, "ring_radius": 0.66, "bar_scale": 1.0, "bar_y": 1.96, "mark_y": 2.30,
+		"knockback": 0.42, "dash_speed": 4.2, "dash_time": 0.20, "clamp_margin": 0.5,
+		"bob": 0.06, "is_boss": false, "ranged": false, "ranged_max": 0.0,
+		"overhead_name": false, "lock_ring_scale": 1.0,
+		"phase2_ratio": 0.0, "phase2_speed_mul": 1.0, "phase2_telegraph_mul": 1.0, "phase2_cooldown_mul": 1.0,
+	},
+	"shard_guardian": {
+		"model": "shard_guardian.glb", "name_key": "combat.boss.guardian",
+		"hp": BOSS_GUARDIAN_HP, "speed": BOSS_GUARDIAN_SPEED, "atk": BOSS_GUARDIAN_ATK,
+		"range": BOSS_GUARDIAN_RANGE, "hit_range": BOSS_GUARDIAN_HIT_RANGE,
+		"telegraph": BOSS_GUARDIAN_TELEGRAPH, "cooldown": BOSS_GUARDIAN_COOLDOWN,
+		"stagger": BOSS_GUARDIAN_STAGGER, "counter": BOSS_GUARDIAN_COUNTER,
+		"scale": BOSS_GUARDIAN_SCALE, "ring_radius": BOSS_GUARDIAN_RING_RADIUS,
+		"bar_scale": BOSS_GUARDIAN_BAR_SCALE, "bar_y": 2.36, "mark_y": 2.98,
+		"knockback": BOSS_GUARDIAN_KNOCKBACK, "dash_speed": 2.4, "dash_time": 0.18, "clamp_margin": 0.85,
+		"bob": 0.0, "is_boss": true, "ranged": false, "ranged_max": 0.0,
+		"overhead_name": true, "lock_ring_scale": BOSS_GUARDIAN_LOCK_RING_SCALE,
+		"phase2_ratio": BOSS_GUARDIAN_PHASE2_RATIO, "phase2_speed_mul": BOSS_GUARDIAN_PHASE2_SPEED_MUL,
+		"phase2_telegraph_mul": BOSS_GUARDIAN_PHASE2_TELEGRAPH_MUL, "phase2_cooldown_mul": BOSS_GUARDIAN_PHASE2_COOLDOWN_MUL,
+	},
+	"reflection_linzhou": {
+		"model": "reflection_linzhou.glb", "name_key": "combat.boss.reflection",
+		"hp": BOSS_REFLECTION_HP, "speed": BOSS_REFLECTION_SPEED, "atk": BOSS_REFLECTION_ATK,
+		"range": BOSS_REFLECTION_RANGE, "hit_range": BOSS_REFLECTION_HIT_RANGE,
+		"telegraph": BOSS_REFLECTION_TELEGRAPH, "cooldown": BOSS_REFLECTION_COOLDOWN,
+		"stagger": BOSS_REFLECTION_STAGGER, "counter": BOSS_REFLECTION_COUNTER,
+		"scale": BOSS_REFLECTION_SCALE, "ring_radius": BOSS_REFLECTION_RING_RADIUS,
+		"bar_scale": BOSS_REFLECTION_BAR_SCALE, "bar_y": 2.08, "mark_y": 2.66,
+		"knockback": BOSS_REFLECTION_KNOCKBACK, "dash_speed": BOSS_REFLECTION_DASH_SPEED,
+		"dash_time": BOSS_REFLECTION_DASH_TIME, "clamp_margin": 0.68,
+		"bob": 0.0, "is_boss": true, "ranged": false, "ranged_max": 0.0,
+		"overhead_name": true, "lock_ring_scale": BOSS_REFLECTION_LOCK_RING_SCALE,
+		"phase2_ratio": BOSS_REFLECTION_PHASE2_RATIO, "phase2_speed_mul": BOSS_REFLECTION_PHASE2_SPEED_MUL,
+		"phase2_telegraph_mul": BOSS_REFLECTION_PHASE2_TELEGRAPH_MUL, "phase2_cooldown_mul": BOSS_REFLECTION_PHASE2_COOLDOWN_MUL,
+	},
+}
 
 var player: PlayerController = null
 var hud: ActionHUD = null
@@ -74,6 +218,7 @@ var _lock_target: Dictionary = {}
 var _lock_ring: MeshInstance3D = null
 var _shoot_target: Dictionary = {}
 var _battle_done := false
+var _bolts: Array = []   # 窥眼光弹等敌方投射物 [{node, vel, life, dmg}]
 
 
 func setup(p_player: PlayerController, p_hud: ActionHUD, p_joystick: TouchJoystick, p_cam: CameraRig, p_bounds: Rect2) -> void:
@@ -172,6 +317,7 @@ func start_battle(teammate_ids: Array = []) -> void:
 	_attack_cd = 0.0
 	_parry_t = -1.0
 	_parry_cd = 0.0
+	_shoot_target = {}
 	_clear_enemies()
 	_clear_teammates()
 	if hud != null:
@@ -199,12 +345,77 @@ func spawn_party(ids: Array) -> void:
 	_update_party_hud()
 
 
+## 生成镜屑（保持旧接口：只生成 mirror_shard）
 func spawn_enemy_at(pos: Vector3) -> void:
-	_spawn_enemy(pos)
+	_spawn_enemy(pos, "mirror_shard")
+
+
+## 生成指定种类的小怪 / 精英：mirror_shard | shadow_hand | watcher_eye | cracked_mask
+## （若传入 Boss 名会自动转给 spawn_boss）
+func spawn_enemy_kind(pos: Vector3, kind: String) -> void:
+	if kind == "shard_guardian" or kind == "reflection_linzhou":
+		spawn_boss(kind, pos)
+		return
+	_spawn_enemy(pos, kind)
+
+
+## 生成剧情 Boss：kind = "shard_guardian"（碎镜守卫）| "reflection_linzhou"（倒影·林昼）
+## 调用前请先 start_battle(...)；Boss 加入 _enemies，清场后由 _kill_enemy 正常发出 battle_cleared
+func spawn_boss(kind: String, pos: Vector3 = Vector3.ZERO) -> void:
+	var k := kind
+	if k != "shard_guardian" and k != "reflection_linzhou":
+		push_warning("ActionCombat.spawn_boss: unknown kind '%s', fallback to shard_guardian" % kind)
+		k = "shard_guardian"
+	_spawn_enemy(pos, k)
+	if k == "reflection_linzhou" and hud != null:
+		hud.toast(_tr("combat.boss.reflection_start"), Color(1.0, 0.62, 0.56))
+
+
+## 战败 / 重开通用清理：HP 回满（含 GameState）、清空敌人 / 队友 / 光弹、重置一次性标记。
+## 随后由调用方重新 start_battle(teammates) + spawn_boss(kind, pos) + spawn_enemy_*；
+## 若此前 mode 已是 battle，也可在这之后直接 spawn_boss / spawn_enemy_kind 重新开打。
+func restart_battle() -> void:
+	_player_hp = PLAYER_MAX_HP
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.stats["hp"] = maxi(1, int(gs.stat("max_hp")))
+		gs.stats_changed.emit()
+	mode = "battle"
+	active = true
+	_attack_t = -1.0
+	_attack_cd = 0.0
+	_parry_t = -1.0
+	_parry_cd = 0.0
+	_shoot_target = {}
+	_battle_done = false
+	_parried_once = false
+	_move_dist = 0.0
+	if joystick != null:
+		joystick.value = Vector2.ZERO
+	if player != null:
+		player.locked = false
+	_clear_enemies()
+	_clear_teammates()
+	if _lock_ring != null:
+		_lock_ring.visible = false
+	if hud != null:
+		hud.set_active(true)
+		hud.set_prompt("")
+		hud.set_enemy_count(0)
+		hud.clear_target()
+	_update_party_hud()
+
+
+## 便捷：清理后直接重开一场 Boss 战（不重新带队友；需要队友请用 restart_battle() 后自行 start_battle + spawn_boss）
+func restart_boss(kind: String, pos: Vector3 = Vector3.ZERO) -> void:
+	restart_battle()
+	start_battle([])
+	spawn_boss(kind, pos)
 
 
 func stop() -> void:
 	active = false
+	_battle_done = true   # 停止后不再发 battle_cleared，直到下一次 start_battle / restart_battle
 	if joystick != null:
 		joystick.value = Vector2.ZERO
 	if player != null:
@@ -213,6 +424,9 @@ func stop() -> void:
 		hud.set_active(false)
 		hud.clear_target()
 	_clear_enemies()
+	_clear_teammates()
+	if _lock_ring != null:
+		_lock_ring.visible = false
 
 
 func _clear_teammates() -> void:
@@ -457,17 +671,21 @@ func _do_player_hit() -> void:
 
 func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3) -> void:
 	var node: Node3D = e.node
-	e.hp = float(e.hp) - dmg
-	# 击退（不推出边界）
-	var np := node.position + dir * 0.42
-	np.x = clampf(np.x, bounds.position.x + 0.5, bounds.position.x + bounds.size.x - 0.5)
-	np.z = clampf(np.z, bounds.position.y + 0.5, bounds.position.y + bounds.size.y - 0.5)
+	e.hp = maxf(0.0, float(e.hp) - dmg)
+	# 击退（不推出边界；Boss 击退减半，见 ENEMY_KINDS.knockback）
+	var margin := float(e.get("clamp_margin", 0.5))
+	var kb := float(e.get("knockback", 0.42))
+	var np := node.position + dir * kb
+	np.x = clampf(np.x, bounds.position.x + margin, bounds.position.x + bounds.size.x - margin)
+	np.z = clampf(np.z, bounds.position.y + margin, bounds.position.y + bounds.size.y - margin)
 	node.position = np
 	_spawn_ring_flash(node.position, Color(0.95, 0.97, 1.0, 0.6), 0.55, 0.2)
 	_sfx("hit_glass.ogg", -6.0, randf_range(0.95, 1.1))
 	_update_enemy_hpbar(e)
 	if float(e.hp) <= 0.0:
 		_kill_enemy(e)
+		return
+	_check_boss_phase(e)
 
 
 func _kill_enemy(e: Dictionary) -> void:
@@ -476,11 +694,23 @@ func _kill_enemy(e: Dictionary) -> void:
 	e.alive = false
 	e.state = "dead"
 	var node: Node3D = e.node
-	_spawn_shard_burst(node.position)
+	var is_boss := bool(e.get("is_boss", false))
+	if is_boss:
+		var bs: Vector3 = e.base_scale
+		_spawn_shard_burst(node.position)
+		_spawn_shard_burst(node.position + Vector3(0.35, 0.0, 0.25) * bs.x)
+		_spawn_ring_flash(node.position, Color(1.0, 0.86, 0.6, 0.75), 2.2, 0.45)
+		if cam != null:
+			cam.add_shake(0.24, 10.0)
+		if hud != null:
+			var down_key := "combat.boss.reflection_down" if str(e.get("kind", "")) == "reflection_linzhou" else "combat.boss.guardian_down"
+			hud.toast(_tr(down_key), Color(1.0, 0.86, 0.74))
+	else:
+		_spawn_shard_burst(node.position)
 	_sfx("glass_break.ogg", -8.0, randf_range(0.95, 1.15))
 	_hide_enemy_decor(e)
 	var tw := create_tween()
-	tw.tween_property(node, "scale", Vector3(0.01, 0.01, 0.01), 0.22)
+	tw.tween_property(node, "scale", Vector3(0.01, 0.01, 0.01), 0.34 if is_boss else 0.22)
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(node):
 			node.queue_free())
@@ -494,6 +724,7 @@ func _kill_enemy(e: Dictionary) -> void:
 				gs.add_item("shard_fragment", 1)
 		if _alive_count() == 0 and not _battle_done:
 			_battle_done = true
+			_clear_bolts()
 			battle_cleared.emit()
 	_check_step_progress()
 
@@ -515,8 +746,9 @@ func _damage_player(dmg: int, dir: Vector3) -> void:
 		np.x = clampf(np.x, bounds.position.x + 0.4, bounds.position.x + bounds.size.x - 0.4)
 		np.z = clampf(np.z, bounds.position.y + 0.4, bounds.position.y + bounds.size.y - 0.4)
 		player.position = np
-	if _player_hp <= 0:
+	if _player_hp <= 0 and active:
 		active = false
+		_battle_done = true   # 已败北：避免同帧后续伤害/击杀再发 battle_cleared
 		if joystick != null:
 			joystick.value = Vector2.ZERO
 		if player != null:
@@ -587,21 +819,40 @@ func _front_point(dist: float, side: float) -> Vector3:
 	return p
 
 
-func _spawn_enemy(pos: Vector3) -> void:
+func _enemy_config(kind: String) -> Dictionary:
+	if ENEMY_KINDS.has(kind):
+		return ENEMY_KINDS[kind]
+	return ENEMY_KINDS["mirror_shard"]
+
+
+func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
+	var known := ENEMY_KINDS.has(kind)
+	if not known:
+		push_warning("ActionCombat._spawn_enemy: unknown kind '%s', fallback to mirror_shard" % kind)
+	var real_kind := kind if known else "mirror_shard"
+	var cfg := _enemy_config(real_kind)
 	_enemy_uid += 1
 	var root := Node3D.new()
-	root.name = "Shard_%d" % _enemy_uid
-	root.position = pos
+	root.name = ("Shard_%d" % _enemy_uid) if real_kind == "mirror_shard" else ("%s_%d" % [real_kind.to_pascal_case(), _enemy_uid])
+	var margin := float(cfg.get("clamp_margin", 0.5))
+	root.position = Vector3(
+		clampf(pos.x, bounds.position.x + margin, bounds.position.x + bounds.size.x - margin),
+		0.0,
+		clampf(pos.z, bounds.position.y + margin, bounds.position.y + bounds.size.y - margin))
+	var base_scale_v := Vector3.ONE * float(cfg.get("scale", 1.0))
+	root.scale = base_scale_v
 	add_child(root)
-	var ps: PackedScene = load(MON_DIR + "mirror_shard.glb")
+	var ps: PackedScene = load(MON_DIR + str(cfg.get("model", "mirror_shard.glb")))
 	var inst: Node3D = ps.instantiate() if ps != null else Node3D.new()
 	root.add_child(inst)
+	var is_boss := bool(cfg.get("is_boss", false))
 
 	# 预警红圈（地面）
 	var ring := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
-	cm.top_radius = 0.62
-	cm.bottom_radius = 0.62
+	var ring_r := float(cfg.get("ring_radius", 0.62))
+	cm.top_radius = ring_r
+	cm.bottom_radius = ring_r
 	cm.height = 0.02
 	ring.mesh = cm
 	var rm := StandardMaterial3D.new()
@@ -620,19 +871,21 @@ func _spawn_enemy(pos: Vector3) -> void:
 	var mark := Label3D.new()
 	mark.text = "!"
 	mark.font = _font
-	mark.font_size = 96
+	mark.font_size = 112 if is_boss else 96
 	mark.pixel_size = 0.0075
 	mark.modulate = Color(1.0, 0.3, 0.22)
 	mark.outline_size = 16
 	mark.outline_modulate = Color(0, 0, 0, 0.9)
 	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	mark.position = Vector3(0.0, 1.55, 0.0)
+	mark.position = Vector3(0.0, float(cfg.get("mark_y", 1.55)), 0.0)
 	mark.visible = false
 	root.add_child(mark)
 
-	# 血条（底条 + 红条）
+	# 血条（底条 + 红条；Boss 加粗 ×1.6 并带头顶名字）
 	var bar := Node3D.new()
-	bar.position = Vector3(0.0, 1.18, 0.0)
+	bar.position = Vector3(0.0, float(cfg.get("bar_y", 1.18)), 0.0)
+	var bar_scale := float(cfg.get("bar_scale", 1.0))
+	bar.scale = Vector3(bar_scale, bar_scale, bar_scale)
 	root.add_child(bar)
 	var bar_bg := MeshInstance3D.new()
 	var bbm := BoxMesh.new()
@@ -644,29 +897,80 @@ func _spawn_enemy(pos: Vector3) -> void:
 	var bfm := BoxMesh.new()
 	bfm.size = Vector3(0.68, 0.048, 0.035)
 	bar_fill.mesh = bfm
-	bar_fill.material_override = _flat_mat(Color(1.0, 0.32, 0.26, 1.0))
+	bar_fill.material_override = _flat_mat(Color(1.0, 0.24, 0.2, 1.0) if is_boss else Color(1.0, 0.32, 0.26, 1.0))
 	bar.add_child(bar_fill)
 
+	var name_label: Label3D = null
+	if bool(cfg.get("overhead_name", false)):
+		name_label = Label3D.new()
+		name_label.name = "BossName"
+		name_label.text = _tr(str(cfg.get("name_key", "combat.boss.guardian")))
+		name_label.font = _font
+		name_label.font_size = 44
+		name_label.pixel_size = 0.007
+		name_label.modulate = Color(1.0, 0.84, 0.74)
+		name_label.outline_size = 14
+		name_label.outline_modulate = Color(0, 0, 0, 0.92)
+		name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		name_label.position = Vector3(0.0, float(cfg.get("bar_y", 1.18)) + 0.28, 0.0)
+		root.add_child(name_label)
+
+	var hp_max := float(cfg.get("hp", ENEMY_HP))
 	var e := {
+		"kind": real_kind,
+		"name_key": str(cfg.get("name_key", "mon.mirror_shard.name")),
+		"is_boss": is_boss,
 		"node": root,
-		"hp": ENEMY_HP,
-		"max_hp": ENEMY_HP,
+		"hp": hp_max,
+		"max_hp": hp_max,
 		"state": "chase",
 		"t": 0.0,
-		"cd": randf_range(0.35, 0.9),
+		"cd": randf_range(0.65, 1.05) if is_boss else randf_range(0.35, 0.9),
 		"dir": Vector3(0, 0, 1),
 		"alive": true,
-		"base_scale": Vector3.ONE,
+		"base_scale": base_scale_v,
 		"seed": randf() * 6.0,
+		"speed": float(cfg.get("speed", ENEMY_SPEED)),
+		"atk": int(cfg.get("atk", ENEMY_ATK)),
+		"range": float(cfg.get("range", ENEMY_RANGE)),
+		"hit_range": float(cfg.get("hit_range", ENEMY_RANGE + 0.45)),
+		"telegraph_time": float(cfg.get("telegraph", ENEMY_TELEGRAPH)),
+		"cooldown_time": float(cfg.get("cooldown", ENEMY_COOLDOWN)),
+		"stagger_time": float(cfg.get("stagger", PARRY_STAGGER)),
+		"stagger_total": float(cfg.get("stagger", PARRY_STAGGER)),
+		"parry_counter": float(cfg.get("counter", PARRY_COUNTER)),
+		"knockback": float(cfg.get("knockback", 0.42)),
+		"dash_speed": float(cfg.get("dash_speed", 4.2)),
+		"dash_time": float(cfg.get("dash_time", 0.20)),
+		"clamp_margin": margin,
+		"bob": float(cfg.get("bob", 0.06)),
+		"ranged": bool(cfg.get("ranged", false)),
+		"ranged_max": float(cfg.get("ranged_max", 0.0)),
+		"overhead_name": bool(cfg.get("overhead_name", false)),
+		"lock_ring_scale": float(cfg.get("lock_ring_scale", 1.0)),
+		"phase": 1,
+		"phase2_ratio": float(cfg.get("phase2_ratio", 0.0)),
+		"phase2_speed_mul": float(cfg.get("phase2_speed_mul", 1.0)),
+		"phase2_telegraph_mul": float(cfg.get("phase2_telegraph_mul", 1.0)),
+		"phase2_cooldown_mul": float(cfg.get("phase2_cooldown_mul", 1.0)),
+		"phase2_done": false,
+		"blink_cd": randf_range(BOSS_REFLECTION_BLINK_MIN, BOSS_REFLECTION_BLINK_MAX) if real_kind == "reflection_linzhou" else 0.0,
+		"far_cd": BOSS_REFLECTION_FAR_CD_INIT if real_kind == "reflection_linzhou" else 0.0,
+		"pending_blink": false,
+		"blink_count": 0,
+		"hint_shown": false,
+		"strike_hit": false,
 		"ring": ring,
 		"mark": mark,
 		"bar": bar,
 		"bar_fill": bar_fill,
+		"name_label": name_label,
 	}
 	_enemies.append(e)
 	_update_enemy_hpbar(e)
 	if hud != null:
 		hud.set_enemy_count(_alive_count())
+	return e
 
 
 func _flat_mat(c: Color) -> StandardMaterial3D:
@@ -692,6 +996,18 @@ func _hide_enemy_decor(e: Dictionary) -> void:
 		e.mark.visible = false
 	if e.bar != null:
 		e.bar.visible = false
+	var nl: Variant = e.get("name_label")
+	if nl != null and is_instance_valid(nl):
+		(nl as Node3D).visible = false
+
+
+func _clear_bolts() -> void:
+	for b_v in _bolts:
+		if b_v is Dictionary:
+			var bn: Variant = (b_v as Dictionary).get("node")
+			if bn != null and is_instance_valid(bn):
+				(bn as Node3D).queue_free()
+	_bolts.clear()
 
 
 func _clear_enemies() -> void:
@@ -699,6 +1015,9 @@ func _clear_enemies() -> void:
 		if e.node != null and is_instance_valid(e.node):
 			e.node.queue_free()
 	_enemies.clear()
+	_lock_target = {}
+	_shoot_target = {}
+	_clear_bolts()
 
 
 func _update_enemy(e: Dictionary, delta: float) -> void:
@@ -708,46 +1027,96 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 	if node == null or not is_instance_valid(node):
 		return
 	var base_scale: Vector3 = e.base_scale
+	var kind := str(e.get("kind", "mirror_shard"))
+	var margin := float(e.get("clamp_margin", 0.5))
+	# 倒影·林昼的瞬移计时按真实时间推进（不局限在 chase 状态）
+	if kind == "reflection_linzhou":
+		e.blink_cd = maxf(0.0, float(e.get("blink_cd", 0.0)) - delta)
+		e.far_cd = float(e.get("far_cd", 0.0)) - delta
 	match str(e.state):
 		"chase":
 			e.cd = maxf(0.0, float(e.cd) - delta)
+			# 倒影·林昼：每 6–8 秒或在玩家离得太远时闪烁到玩家附近；二阶段转场也会换位一次
+			if kind == "reflection_linzhou":
+				if bool(e.get("pending_blink", false)):
+					e.pending_blink = false
+					_boss_blink(e, _nearest_party_target(node.position))
+					return
+				var tp_b := _nearest_party_target(node.position)
+				var to_b: Vector3 = tp_b.pos - node.position
+				to_b.y = 0.0
+				var d_b := to_b.length()
+				var timer_blink := float(e.blink_cd) <= 0.0
+				var far_blink := float(e.far_cd) <= 0.0 and d_b > BOSS_REFLECTION_FAR_DIST
+				if timer_blink or far_blink:
+					_boss_blink(e, tp_b)
+					return
+			if bool(e.get("ranged", false)):
+				# 窥眼：原地悬浮，面向目标，蓄力后发射光弹
+				var tp_r := _nearest_party_target(node.position)
+				var to_r: Vector3 = tp_r.pos - node.position
+				to_r.y = 0.0
+				var d_r := to_r.length()
+				if d_r > 0.01:
+					node.rotation.y = lerp_angle(node.rotation.y, atan2(to_r.x, to_r.z), clampf(delta * 6.0, 0.0, 1.0))
+				var bob_r := float(e.get("bob", 0.06))
+				node.position.y = 0.03 + absf(sin(_t * 2.6 + float(e.seed))) * bob_r
+				node.scale = node.scale.lerp(base_scale, clampf(delta * 10.0, 0.0, 1.0))
+				if d_r <= float(e.get("range", WATCHER_RANGE)) and float(e.cd) <= 0.0:
+					_start_telegraph(e, to_r / d_r if d_r > 0.01 else _forward(0.0))
+				return
 			var tp := _nearest_party_target(node.position)
 			var to: Vector3 = tp.pos - node.position
 			to.y = 0.0
 			var d := to.length()
-			if d < ENEMY_RANGE and float(e.cd) <= 0.0:
-				e.state = "telegraph"
-				e.t = ENEMY_TELEGRAPH
-				e.dir = to / d if d > 0.01 else _forward(0.0)
-				e.ring.visible = true
-				e.mark.visible = true
-				_sfx("ui_tick.ogg", -11.0, 1.5)
+			if d < float(e.get("range", ENEMY_RANGE)) and float(e.cd) <= 0.0:
+				_start_telegraph(e, to / d if d > 0.01 else _forward(0.0))
 			else:
-				if d > 0.85:
-					var step := ENEMY_SPEED * delta
+				var spd := float(e.get("speed", ENEMY_SPEED))
+				if d > 0.85 and spd > 0.0:
+					var step := spd * delta
 					node.position += to / maxf(d, 0.001) * step
-					_clamp_enemy(node)
+					_clamp_enemy(node, margin)
 					node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), clampf(delta * 8.0, 0.0, 1.0))
-					node.position.y = absf(sin(_t * 9.0 + float(e.seed))) * 0.06
+					var bob := float(e.get("bob", 0.06))
+					if bob > 0.0:
+						node.position.y = absf(sin(_t * 9.0 + float(e.seed))) * bob
+					else:
+						node.position.y = 0.0
 				node.scale = node.scale.lerp(base_scale, clampf(delta * 10.0, 0.0, 1.0))
 		"telegraph":
 			e.t = float(e.t) - delta
-			var p := 1.0 - clampf(float(e.t) / ENEMY_TELEGRAPH, 0.0, 1.0)
+			var tele := maxf(float(e.get("telegraph_time", ENEMY_TELEGRAPH)), 0.01)
+			var p := 1.0 - clampf(float(e.t) / tele, 0.0, 1.0)
 			var s := 1.0 + 0.26 * p + 0.05 * sin(_t * 42.0 + float(e.seed))
 			node.scale = base_scale * s
 			if e.ring != null:
 				e.ring.scale = Vector3(1.0 - 0.35 * p, 1.0, 1.0 - 0.35 * p)
 			if float(e.t) <= 0.0:
-				e.state = "strike"
-				e.t = 0.20
-				e.ring.visible = false
-				e.mark.visible = false
-				_sfx("knife_slice_1.ogg", -13.0, 0.75)
-				_enemy_strike_check(e)
+				if e.ring != null:
+					e.ring.visible = false
+				if e.mark != null:
+					e.mark.visible = false
+				if bool(e.get("ranged", false)):
+					e.state = "recover"
+					e.t = 0.30
+					_fire_enemy_bolt(e)
+					_sfx("knife_draw.ogg", -12.0, 1.4)
+				else:
+					e.state = "strike"
+					e.t = float(e.get("dash_time", 0.20))
+					e.strike_hit = false
+					_sfx("knife_slice_1.ogg", -13.0, 0.75)
+					e.strike_hit = _enemy_try_hit(e, float(e.get("hit_range", ENEMY_RANGE + 0.45)))
 		"strike":
+			if kind == "reflection_linzhou" and not bool(e.get("strike_hit", false)):
+				if _enemy_try_hit(e, BOSS_REFLECTION_DASH_HIT):
+					e.strike_hit = true
+				if str(e.state) != "strike" or not e.alive:
+					return
 			e.t = float(e.t) - delta
-			node.position += e.dir * 4.2 * delta
-			_clamp_enemy(node)
+			node.position += e.dir * float(e.get("dash_speed", 4.2)) * delta
+			_clamp_enemy(node, margin)
 			if float(e.t) <= 0.0:
 				e.state = "recover"
 				e.t = 0.42
@@ -756,10 +1125,11 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 			node.scale = node.scale.lerp(base_scale, clampf(delta * 8.0, 0.0, 1.0))
 			if float(e.t) <= 0.0:
 				e.state = "chase"
-				e.cd = ENEMY_COOLDOWN
+				e.cd = float(e.get("cooldown_time", ENEMY_COOLDOWN))
 		"stagger":
 			e.t = float(e.t) - delta
-			var k := clampf(float(e.t) / PARRY_STAGGER, 0.0, 1.0)
+			var st_total := maxf(float(e.get("stagger_total", PARRY_STAGGER)), 0.01)
+			var k := clampf(float(e.t) / st_total, 0.0, 1.0)
 			node.rotation.z = sin(_t * 36.0) * 0.2 * k
 			node.scale = base_scale * (1.0 + 0.08 * k)
 			if float(e.t) <= 0.0:
@@ -767,64 +1137,295 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 				node.scale = base_scale
 				e.state = "chase"
 				e.cd = 0.7
+				if kind == "reflection_linzhou":
+					e.far_cd = maxf(float(e.get("far_cd", 0.0)), 0.8)
 
 
-func _clamp_enemy(node: Node3D) -> void:
-	node.position.x = clampf(node.position.x, bounds.position.x + 0.5, bounds.position.x + bounds.size.x - 0.5)
-	node.position.z = clampf(node.position.z, bounds.position.y + 0.5, bounds.position.y + bounds.size.y - 0.5)
+func _clamp_enemy(node: Node3D, margin := 0.5) -> void:
+	node.position.x = clampf(node.position.x, bounds.position.x + margin, bounds.position.x + bounds.size.x - margin)
+	node.position.z = clampf(node.position.z, bounds.position.y + margin, bounds.position.y + bounds.size.y - margin)
 
 
-func _enemy_strike_check(e: Dictionary) -> void:
+func _start_telegraph(e: Dictionary, dir: Vector3) -> void:
+	e.state = "telegraph"
+	e.t = float(e.get("telegraph_time", ENEMY_TELEGRAPH))
+	e.dir = dir if dir.length() > 0.01 else _forward(0.0)
+	if e.ring != null:
+		e.ring.visible = true
+	if e.mark != null:
+		e.mark.visible = true
+	_sfx("ui_tick.ogg", -11.0, 1.5)
+	if str(e.get("kind", "")) == "shard_guardian" and not bool(e.get("hint_shown", false)):
+		e.hint_shown = true
+		if hud != null:
+			hud.toast(_tr("combat.boss.guardian_wave"), Color(1.0, 0.85, 0.55))
+
+
+## 对最近队伍目标做一次命中判定：在 max_range 内则结算（玩家震刀窗口 → 弹反成功），返回是否已结算
+func _enemy_try_hit(e: Dictionary, max_range: float) -> bool:
 	var node: Node3D = e.node
+	if node == null or not is_instance_valid(node):
+		return false
 	var tp := _nearest_party_target(node.position)
 	var to: Vector3 = tp.pos - node.position
 	to.y = 0.0
 	var d := to.length()
-	if d > ENEMY_RANGE + 0.45:
-		return
+	if d > max_range:
+		return false
+	var atk := int(e.get("atk", ENEMY_ATK))
 	if str(tp.kind) == "player":
-		# 玩家处于震刀窗口 → 弹反成功
+		# 玩家处于震刀窗口 → 弹反成功（Boss 同样适用）
 		if _parry_t > 0.0:
 			_parry_success(e)
-			return
-		_damage_player(ENEMY_ATK, e.dir)
+			return true
+		_damage_player(atk, e.dir)
 	else:
 		var tm: TeammateAI = tp.tm as TeammateAI
 		if tm != null and tm.alive:
-			tm.take_damage(ENEMY_ATK)
+			tm.take_damage(atk)
 			_spawn_ring_flash(tm.position, Color(1.0, 0.42, 0.36, 0.65), 0.6, 0.2)
 			_sfx("hit_heavy.ogg", -12.0, 1.15)
 			_update_party_hud()
+	return true
 
 
 func _parry_success(e: Dictionary) -> void:
 	_parry_t = -1.0
 	var node: Node3D = e.node
+	var is_boss := bool(e.get("is_boss", false))
+	var stagger := float(e.get("stagger_time", PARRY_STAGGER))
 	e.state = "stagger"
-	e.t = PARRY_STAGGER
-	e.ring.visible = false
-	e.mark.visible = false
+	e.t = stagger
+	e.stagger_total = stagger
+	e.strike_hit = true
+	if e.ring != null:
+		e.ring.visible = false
+	if e.mark != null:
+		e.mark.visible = false
 	_spawn_ring_flash(player.position, Color(1.0, 0.88, 0.4, 0.7), 1.5, 0.32)
-	_spawn_ring_flash(node.position, Color(1.0, 0.9, 0.5, 0.7), 0.9, 0.28)
+	_spawn_ring_flash(node.position, Color(1.0, 0.9, 0.5, 0.7), 1.25 if is_boss else 0.9, 0.28)
 	if cam != null:
-		cam.add_shake(0.2, 11.0)
+		cam.add_shake(0.24 if is_boss else 0.2, 11.0)
 	_sfx("hit_metal.ogg", -4.0, 1.05)
 	if hud != null:
 		hud.toast(_tr("combat.toast.parry"), Color(1.0, 0.9, 0.45))
 	_parried_once = true
-	_damage_enemy(e, PARRY_COUNTER, e.dir)
+	_damage_enemy(e, float(e.get("parry_counter", PARRY_COUNTER)), e.dir)
 	# 若这一下把敌人打死了，_damage_enemy → _check_step_progress 会推进；否则手动检查一次
 	_check_step_progress()
 
 
+## Boss 二阶段：生命首次跌破阈值时强化数值并 toast（Guardian 50% / Reflection 60%）
+func _check_boss_phase(e: Dictionary) -> void:
+	if bool(e.get("phase2_done", false)):
+		return
+	var ratio := float(e.get("phase2_ratio", 0.0))
+	if ratio <= 0.0:
+		return
+	if float(e.hp) > float(e.max_hp) * ratio:
+		return
+	e.phase = 2
+	e.phase2_done = true
+	e.speed = float(e.get("speed", ENEMY_SPEED)) * float(e.get("phase2_speed_mul", 1.0))
+	e.telegraph_time = float(e.get("telegraph_time", ENEMY_TELEGRAPH)) * float(e.get("phase2_telegraph_mul", 1.0))
+	e.cooldown_time = float(e.get("cooldown_time", ENEMY_COOLDOWN)) * float(e.get("phase2_cooldown_mul", 1.0))
+	var kind := str(e.get("kind", ""))
+	var node: Node3D = e.node
+	if node == null or not is_instance_valid(node):
+		return
+	if kind == "reflection_linzhou":
+		e.blink_cd = minf(float(e.get("blink_cd", 6.0)), randf_range(4.0, 5.5))
+		e.far_cd = minf(float(e.get("far_cd", 0.0)), 0.6)
+		e.pending_blink = true   # 硬直/收招结束回到 chase 时立刻换位一次
+		if hud != null:
+			hud.toast(_tr("combat.boss.reflection_phase2"), Color(1.0, 0.56, 0.52))
+		_spawn_ring_flash(node.position, Color(1.0, 0.3, 0.35, 0.7), 2.0, 0.4)
+		if cam != null:
+			cam.add_shake(0.2, 10.0)
+		_sfx("hit_heavy.ogg", -6.0, 0.8)
+	elif kind == "shard_guardian":
+		if hud != null:
+			hud.toast(_tr("combat.boss.guardian_shield_break"), Color(1.0, 0.82, 0.5))
+		_spawn_ring_flash(node.position, Color(0.75, 0.92, 1.0, 0.75), 1.8, 0.4)
+		if cam != null:
+			cam.add_shake(0.18, 9.0)
+		_sfx("hit_metal.ogg", -6.0, 0.85)
+
+
+## 倒影·林昼瞬移到目标附近（始终留在 bounds 内，带起落特效）
+func _boss_blink(e: Dictionary, tp: Dictionary) -> void:
+	var node: Node3D = e.node
+	if node == null or not is_instance_valid(node):
+		return
+	var old_pos := node.position
+	var target_pos: Vector3 = tp.pos
+	target_pos.y = 0.0
+	var margin := float(e.get("clamp_margin", 0.68))
+	var min_x := bounds.position.x + margin
+	var max_x := bounds.position.x + bounds.size.x - margin
+	var min_z := bounds.position.y + margin
+	var max_z := bounds.position.y + bounds.size.y - margin
+	var to_p := target_pos - old_pos
+	to_p.y = 0.0
+	var base_ang := atan2(to_p.x, to_p.z) if to_p.length() > 0.05 else 0.0
+	var dest := Vector3.ZERO
+	var found := false
+	for i in 12:
+		var ang := base_ang + float(i) * TAU / 12.0
+		var cand := target_pos + Vector3(sin(ang), 0.0, cos(ang)) * BOSS_REFLECTION_BLINK_DIST
+		if cand.x >= min_x and cand.x <= max_x and cand.z >= min_z and cand.z <= max_z:
+			dest = cand
+			found = true
+			break
+	if not found:
+		dest = target_pos + Vector3(sin(base_ang), 0.0, cos(base_ang)) * BOSS_REFLECTION_BLINK_DIST
+		dest.x = clampf(dest.x, min_x, max_x)
+		dest.z = clampf(dest.z, min_z, max_z)
+	dest.y = 0.0
+	_spawn_ring_flash(old_pos, Color(0.95, 0.25, 0.3, 0.65), 1.0, 0.28)
+	_spawn_shard_burst(old_pos)
+	node.position = dest
+	node.rotation.z = 0.0
+	var bs: Vector3 = e.base_scale
+	node.scale = bs
+	var to_t := target_pos - dest
+	to_t.y = 0.0
+	if to_t.length() > 0.01:
+		node.rotation.y = atan2(to_t.x, to_t.z)
+		e.dir = to_t.normalized()
+	if e.ring != null:
+		e.ring.visible = false
+	if e.mark != null:
+		e.mark.visible = false
+	_spawn_ring_flash(dest, Color(1.0, 0.35, 0.38, 0.75), 1.3, 0.32)
+	_sfx("hit_glass.ogg", -10.0, 1.35)
+	e.cd = maxf(float(e.cd), BOSS_REFLECTION_BLINK_LOCK)
+	if int(e.get("phase", 1)) >= 2:
+		e.blink_cd = randf_range(4.8, 6.4)
+	else:
+		e.blink_cd = randf_range(BOSS_REFLECTION_BLINK_MIN, BOSS_REFLECTION_BLINK_MAX)
+	e.far_cd = BOSS_REFLECTION_FAR_CD
+	e.blink_count = int(e.get("blink_count", 0)) + 1
+
+
+## 窥眼光弹（简单直线弹道，命中玩家/队友；玩家震刀窗口可弹开）
+func _fire_enemy_bolt(e: Dictionary) -> void:
+	var node: Node3D = e.node
+	if node == null or not is_instance_valid(node):
+		return
+	var tp := _nearest_party_target(node.position)
+	var dir_v: Vector3 = tp.pos - node.position
+	dir_v.y = 0.0
+	if dir_v.length() < 0.01:
+		dir_v = e.dir
+	dir_v = dir_v.normalized()
+	var bnode := Node3D.new()
+	bnode.name = "EnemyBolt"
+	add_child(bnode)
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.16
+	sm.height = 0.32
+	sm.radial_segments = 8
+	sm.rings = 4
+	mi.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.55, 0.95, 1.0, 0.95)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.emission_enabled = true
+	mat.emission = Color(0.4, 0.9, 1.0)
+	mat.emission_energy_multiplier = 1.8
+	mi.material_override = mat
+	bnode.add_child(mi)
+	bnode.position = Vector3(node.position.x, 1.05, node.position.z)
+	_bolts.append({
+		"node": bnode,
+		"vel": dir_v * WATCHER_BOLT_SPEED,
+		"life": 2.6,
+		"dmg": int(e.get("atk", ENEMY_ATK)),
+	})
+	_spawn_ring_flash(node.position, Color(0.5, 0.9, 1.0, 0.5), 0.75, 0.25)
+
+
+func _update_bolts(delta: float) -> void:
+	if _bolts.is_empty():
+		return
+	var keep: Array = []
+	for b_v in _bolts:
+		var b: Dictionary = b_v
+		var bn: Node3D = b.node
+		if bn == null or not is_instance_valid(bn):
+			continue
+		b.life = float(b.life) - delta
+		var bvel: Vector3 = b.vel
+		bn.position += bvel * delta
+		var remove := false
+		if float(b.life) <= 0.0:
+			remove = true
+		elif player != null:
+			var pdx := bn.position.x - player.position.x
+			var pdz := bn.position.z - player.position.z
+			if pdx * pdx + pdz * pdz <= 0.58 * 0.58:
+				remove = true
+				if _parry_t > 0.0:
+					_spawn_ring_flash(player.position, Color(1.0, 0.9, 0.5, 0.7), 1.1, 0.25)
+					if cam != null:
+						cam.add_shake(0.12, 8.0)
+					_sfx("hit_metal.ogg", -6.0, 1.3)
+					if hud != null:
+						hud.toast(_tr("combat.toast.parry"), Color(1.0, 0.9, 0.45))
+				else:
+					_damage_player(int(b.get("dmg", ENEMY_ATK)), bvel.normalized())
+		if not remove:
+			for tm_v in _teammates:
+				var tm: TeammateAI = tm_v as TeammateAI
+				if tm == null or not tm.alive:
+					continue
+				var tdx := bn.position.x - tm.position.x
+				var tdz := bn.position.z - tm.position.z
+				if tdx * tdx + tdz * tdz <= 0.6 * 0.6:
+					tm.take_damage(int(b.get("dmg", ENEMY_ATK)))
+					_spawn_ring_flash(tm.position, Color(1.0, 0.42, 0.36, 0.65), 0.6, 0.2)
+					_sfx("hit_heavy.ogg", -12.0, 1.15)
+					_update_party_hud()
+					remove = true
+					break
+		if remove:
+			if is_instance_valid(bn):
+				bn.queue_free()
+		else:
+			keep.append(b)
+	_bolts = keep
+
+
 # ---------------------------------------------------------------- 锁定 / 队友 / 每帧
+
+func _nearest_boss(max_dist := 99.0) -> Dictionary:
+	if player == null:
+		return {}
+	var best := {}
+	var bd := max_dist
+	for e in _enemies:
+		if not e.alive or not bool(e.get("is_boss", false)):
+			continue
+		var node: Node3D = e.node
+		if node == null or not is_instance_valid(node):
+			continue
+		var d: float = player.position.distance_to(node.position)
+		if d < bd:
+			bd = d
+			best = e
+	return best
+
 
 func _update_lock() -> void:
 	if player == null:
 		_set_lock_target({})
 		return
 	var rng := maxf(6.0, w_range)
-	var e := _nearest_enemy(rng)
+	var e := _nearest_boss(rng)
+	if e.is_empty():
+		e = _nearest_enemy(rng)
 	_set_lock_target(e)
 
 
@@ -833,16 +1434,25 @@ func _set_lock_target(e: Dictionary) -> void:
 	if _lock_ring != null:
 		if e.is_empty():
 			_lock_ring.visible = false
+			_lock_ring.scale = Vector3.ONE
 		else:
 			var node: Node3D = e.node
 			if node != null and is_instance_valid(node):
 				_lock_ring.visible = true
 				_lock_ring.position = Vector3(node.position.x, 0.045, node.position.z)
+				var lrs := float(e.get("lock_ring_scale", 1.0))
+				_lock_ring.scale = Vector3(lrs, 1.0, lrs)
 	if hud != null:
 		if e.is_empty():
 			hud.clear_target()
 		else:
-			hud.set_target(_tr("mon.mirror_shard.name"), int(ceil(float(e.hp))), int(e.max_hp))
+			var name_key := str(e.get("name_key", "mon.mirror_shard.name"))
+			var disp := _tr(name_key)
+			hud.set_target(disp, int(ceil(float(e.hp))), int(e.max_hp))
+			var nl: Variant = e.get("name_label")
+			if nl is Label3D and is_instance_valid(nl):
+				if (nl as Label3D).text != disp:
+					(nl as Label3D).text = disp
 
 
 func _update_teammates(delta: float) -> void:
@@ -932,8 +1542,12 @@ func _process(delta: float) -> void:
 	_update_teammates(delta)
 	for e in _enemies:
 		_update_enemy(e, delta)
+	_update_bolts(delta)
 
 
+## 自动游玩：靠近最近敌人 → 蓄力预警（telegraph）临近结束时按震刀 → 否则攻击
+##  - 仅战斗模式，或教学步骤 2（还没成功弹反过）时启用自动震刀
+##  - Boss / 精英同样适用：Red 圈「!」收尾时震刀 → 弹反硬直 + 反击伤害
 func _auto_step(_delta: float) -> void:
 	_auto_t += _delta
 	if joystick == null or player == null:
@@ -946,20 +1560,74 @@ func _auto_step(_delta: float) -> void:
 		joystick.value = Vector2.ZERO
 		return
 	var node: Node3D = e.node
+	if node == null or not is_instance_valid(node):
+		joystick.value = Vector2.ZERO
+		return
 	var to := node.position - player.position
 	to.y = 0.0
 	var d := to.length()
 	var keep_dist := 4.0 if w_type == "ranged" else 1.45
+	var allow_parry := mode == "battle" or (mode == "tutorial" and _step == 2 and not _parried_once)
+	if allow_parry:
+		var threat := _auto_telegraph_threat()
+		if not threat.is_empty():
+			var tn: Node3D = threat.node
+			if tn == null or not is_instance_valid(tn):
+				return
+			var to_t := tn.position - player.position
+			to_t.y = 0.0
+			var td := to_t.length()
+			if td > keep_dist:
+				joystick.value = Vector2(to_t.x, to_t.z).normalized()
+				return
+			joystick.value = Vector2.ZERO
+			var tt := float(threat.t)
+			# 收招需要 w_dur：敌人快出手时不再起手挥刀，留出空档按震刀
+			var wait_t := 0.18
+			if tt <= wait_t:
+				if _attack_t < 0.0 and _parry_cd <= 0.0:
+					try_parry()
+				return
+			if _attack_cd <= 0.0 and _attack_t < 0.0 and tt > wait_t + w_dur + 0.03:
+				try_attack()
+			return
 	if d > keep_dist:
 		joystick.value = Vector2(to.x, to.z).normalized()
 		return
 	joystick.value = Vector2.ZERO
-	if mode == "tutorial" and _step == 2 and not _parried_once:
-		if str(e.state) == "telegraph" and float(e.t) < 0.26 and d <= ENEMY_RANGE + 0.4:
-			try_parry()
-	else:
-		if str(e.state) == "stagger" or _attack_cd <= 0.0:
-			try_attack()
+	if str(e.state) == "stagger" or _attack_cd <= 0.0:
+		try_attack()
+
+
+## 自动游玩用：找出正在蓄力（telegraph）且会打到玩家、玩家来得及震刀的敌人（取最快出手的）
+func _auto_telegraph_threat() -> Dictionary:
+	if player == null:
+		return {}
+	var best := {}
+	var best_t := 999.0
+	for e in _enemies:
+		if not e.alive or str(e.state) != "telegraph":
+			continue
+		if bool(e.get("ranged", false)):
+			continue   # 光弹类攻击不尝试震刀，交给走位 / 硬吃
+		var node: Node3D = e.node
+		if node == null or not is_instance_valid(node):
+			continue
+		var tp := _nearest_party_target(node.position)
+		if str(tp.kind) != "player":
+			continue
+		var to := node.position - player.position
+		to.y = 0.0
+		var reach := float(e.get("hit_range", ENEMY_RANGE + 0.45)) + 0.3
+		if str(e.get("kind", "")) == "reflection_linzhou":
+			reach = maxf(reach, 2.7)   # 突进斩：留出余量，突进途中也能弹反
+		if to.length() > reach:
+			continue
+		var tt := float(e.t)
+		if tt < best_t:
+			best_t = tt
+			best = e
+	return best
 
 
 # ---------------------------------------------------------------- 特效

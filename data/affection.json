@@ -1,16 +1,63 @@
 {
   "version": 1,
   "rank_bonus": [
-    { "atk": 0, "def": 0 },
-    { "atk": 5, "def": 0 },
-    { "atk": 10, "def": 0 },
-    { "atk": 10, "def": 5 },
-    { "atk": 15, "def": 10 }
+    {
+      "atk": 0,
+      "def": 0
+    },
+    {
+      "atk": 5,
+      "def": 0
+    },
+    {
+      "atk": 10,
+      "def": 0
+    },
+    {
+      "atk": 10,
+      "def": 5
+    },
+    {
+      "atk": 15,
+      "def": 10
+    }
   ],
   "targets": [
-    { "id": "lin_yue", "relation": "father", "initial": 40, "teammate": false },
-    { "id": "su_qing", "relation": "mother", "initial": 50, "teammate": false },
-    { "id": "gu_qinglan", "relation": "teammate", "initial": 20, "teammate": true },
-    { "id": "xia_zhi", "relation": "teammate", "initial": 30, "teammate": true }
+    {
+      "id": "lin_yue",
+      "relation": "father",
+      "initial": 40,
+      "teammate": false
+    },
+    {
+      "id": "su_qing",
+      "relation": "mother",
+      "initial": 50,
+      "teammate": false
+    },
+    {
+      "id": "gu_qinglan",
+      "relation": "teammate",
+      "initial": 20,
+      "teammate": true
+    },
+    {
+      "id": "xia_zhi",
+      "relation": "teammate",
+      "initial": 30,
+      "teammate": true
+    },
+    {
+      "id": "zhou_hang",
+      "relation": "teammate",
+      "initial": 20,
+      "teammate": false
+    },
+    {
+      "id": "shen_yan",
+      "relation": "teammate",
+      "initial": 0,
+      "teammate": false
+    }
   ]
 }

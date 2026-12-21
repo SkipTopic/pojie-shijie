@@ -1,0 +1,974 @@
+{
+  "volume": 3,
+  "days": [
+    {
+      "date": "2009-06-06",
+      "id": "c4_01",
+      "steps": [
+        {
+          "id": "c4_01_gate_guard",
+          "map": "school_gate",
+          "slot": "after_school",
+          "title": [
+            "6月6日 · 高考前夜",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "guard_zhou",
+              "type": "npc",
+              "anchor": "guard",
+              "npc": {
+                "id": "guard_zhou",
+                "model": "researcher_a",
+                "yaw": 0
+              },
+              "scene": "c4_01_01"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "门卫老周"
+          }
+        },
+        {
+          "id": "c4_01_gate_gulan",
+          "map": "school_gate",
+          "slot": "after_school",
+          "triggers": [
+            {
+              "id": "gu_qinglan",
+              "type": "npc",
+              "anchor": "line",
+              "npc": {
+                "id": "gu_qinglan",
+                "model": "gu_qinglan",
+                "yaw": 0
+              },
+              "scene": "c4_01_02"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "顾清岚"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-06-07",
+      "id": "c4_01",
+      "steps": [
+        {
+          "id": "c4_01_car",
+          "map": "car",
+          "slot": "morning",
+          "title": [
+            "6月7日 · 高考第一天",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "lin_yue_car",
+              "type": "npc",
+              "anchor": "dad",
+              "npc": {
+                "id": "lin_yue",
+                "model": "lin_yue",
+                "yaw": 0
+              },
+              "scene": "c4_01_03"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "林岳"
+          }
+        },
+        {
+          "id": "c4_01_breakfast",
+          "map": "home",
+          "map_props": {
+            "mode": "morning"
+          },
+          "spawn": "bed_side",
+          "slot": "morning",
+          "triggers": [
+            {
+              "id": "su_qing_breakfast",
+              "type": "npc",
+              "anchor": "kitchen",
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 90
+              },
+              "scene": "c4_01_04"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "苏晴"
+          }
+        },
+        {
+          "id": "c4_01_gate_morning",
+          "map": "school_gate",
+          "slot": "morning",
+          "triggers": [
+            {
+              "id": "gu_qinglan_gate",
+              "type": "npc",
+              "anchor": "line",
+              "npc": {
+                "id": "gu_qinglan",
+                "model": "gu_qinglan",
+                "yaw": 0
+              },
+              "scene": "c4_01_05"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "顾清岚"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-06-08",
+      "id": "c4_01",
+      "steps": [
+        {
+          "id": "c4_01_gate_final",
+          "map": "school_gate",
+          "slot": "afternoon",
+          "title": [
+            "6月8日 · 最后一科",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "gu_qinglan_final",
+              "type": "npc",
+              "anchor": "line",
+              "npc": {
+                "id": "gu_qinglan",
+                "model": "gu_qinglan",
+                "yaw": 0
+              },
+              "scene": "c4_01_06"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "顾清岚"
+          }
+        },
+        {
+          "id": "c4_01_dinner",
+          "map": "home",
+          "map_props": {
+            "mode": "evening"
+          },
+          "spawn": "exit",
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "su_qing_dinner",
+              "type": "npc",
+              "anchor": "living",
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 0
+              },
+              "scene": "c4_01_07"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "苏晴"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-06-21",
+      "id": "c4_02",
+      "steps": [
+        {
+          "id": "c4_02_shop",
+          "map": "street_shop",
+          "slot": "morning",
+          "title": [
+            "6月21日 · 父亲节",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "wang_jie_shop",
+              "type": "npc",
+              "anchor": "wang",
+              "npc": {
+                "id": "wang_jie",
+                "model": "su_qing",
+                "yaw": 0
+              },
+              "scene": "c4_02_01"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "小卖部王姐"
+          }
+        },
+        {
+          "id": "c4_02_home",
+          "map": "home",
+          "map_props": {
+            "mode": "morning"
+          },
+          "spawn": "exit",
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "su_qing_home",
+              "type": "npc",
+              "anchor": "kitchen",
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 90
+              },
+              "scene": "c4_02_02"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "苏晴"
+          }
+        },
+        {
+          "id": "c4_02_heart_full",
+          "map": "home",
+          "map_props": {
+            "mode": "evening"
+          },
+          "spawn": "living",
+          "slot": "night",
+          "scenes_before": [
+            "c4_02_03"
+          ],
+          "triggers": [],
+          "objective": "",
+          "cond": {
+            "aff_gte": {
+              "lin_yue": 80
+            }
+          },
+          "finish_day": true
+        },
+        {
+          "id": "c4_02_heart_short",
+          "map": "home",
+          "map_props": {
+            "mode": "evening"
+          },
+          "spawn": "living",
+          "slot": "night",
+          "scenes_before": [
+            "c4_02_04"
+          ],
+          "triggers": [],
+          "objective": "",
+          "cond": {
+            "aff_lt": {
+              "lin_yue": 80
+            }
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-07-01",
+      "id": "c4_03",
+      "steps": [
+        {
+          "id": "c4_03_morning",
+          "map": "home",
+          "map_props": {
+            "mode": "morning"
+          },
+          "spawn": "bed_side",
+          "slot": "morning",
+          "title": [
+            "7月1日 · 暑假开始",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "su_qing_morning",
+              "type": "npc",
+              "anchor": "kitchen",
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 90
+              },
+              "scene": "c4_03_01"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "苏晴"
+          }
+        },
+        {
+          "id": "c4_03_gate",
+          "map": "school_gate",
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "xia_zhi_gate",
+              "type": "npc",
+              "anchor": "gate",
+              "npc": {
+                "id": "xia_zhi",
+                "model": "xia_zhi",
+                "yaw": 0
+              },
+              "scene": "c4_03_02"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "夏栀"
+          }
+        },
+        {
+          "id": "c4_03_hall",
+          "map": "mirror_hall",
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "zhong_huaiyuan_hall",
+              "type": "npc",
+              "anchor": "doctor",
+              "npc": {
+                "id": "zhong_huaiyuan",
+                "model": "zhong_huaiyuan",
+                "yaw": 0
+              },
+              "scene": "c4_03_03"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "钟怀远"
+          }
+        },
+        {
+          "id": "c4_03_dinner",
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "exit",
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "su_qing_dinner_jul1",
+              "type": "npc",
+              "anchor": "living",
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 0
+              },
+              "scene": "c4_03_04"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "苏晴"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-07-12",
+      "id": "c4_04",
+      "steps": [
+        {
+          "id": "c4_04_hall",
+          "map": "mirror_hall",
+          "slot": "afternoon",
+          "title": [
+            "7月12日 · 第 50 层",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "zhong_huaiyuan_brief",
+              "type": "npc",
+              "anchor": "doctor",
+              "npc": {
+                "id": "zhong_huaiyuan",
+                "model": "zhong_huaiyuan",
+                "yaw": 0
+              },
+              "scene": "c4_04_01"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "钟怀远"
+          }
+        },
+        {
+          "id": "c4_04_floor50",
+          "map": "mirror_floor1",
+          "map_props": {
+            "floor_label": "镜界 · 第 50 层",
+            "tint": [
+              0.55,
+              0.6,
+              0.7,
+              0.2
+            ]
+          },
+          "spawn": "spawn",
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "shen_yan_floor50",
+              "type": "npc",
+              "anchor": "north",
+              "npc": {
+                "id": "shen_yan",
+                "model": "student_a",
+                "yaw": 0
+              },
+              "scene": "c4_04_02"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "沈砚"
+          }
+        },
+        {
+          "id": "c4_04_return",
+          "map": "mirror_hall",
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "zhong_huaiyuan_return",
+              "type": "npc",
+              "anchor": "doctor",
+              "npc": {
+                "id": "zhong_huaiyuan",
+                "model": "zhong_huaiyuan",
+                "yaw": 0
+              },
+              "scene": "c4_04_03"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "钟怀远"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-07-19",
+      "id": "c4_05",
+      "steps": [
+        {
+          "id": "c4_05_clinic",
+          "map": "hospital",
+          "slot": "morning",
+          "title": [
+            "7月19日 · 方岚门诊",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "fang_lan_clinic",
+              "type": "npc",
+              "anchor": "clinic",
+              "npc": {
+                "id": "fang_lan",
+                "model": "fang_lan",
+                "yaw": 0
+              },
+              "scene": "c4_05_01"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "方岚"
+          }
+        },
+        {
+          "id": "c4_05_corridor",
+          "map": "hospital",
+          "slot": "morning",
+          "triggers": [
+            {
+              "id": "gu_qinglan_corridor",
+              "type": "npc",
+              "anchor": "corridor",
+              "npc": {
+                "id": "gu_qinglan",
+                "model": "gu_qinglan",
+                "yaw": 0
+              },
+              "scene": "c4_05_02"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "顾清岚"
+          }
+        },
+        {
+          "id": "c4_05_home",
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "exit",
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "su_qing_home_jul19",
+              "type": "npc",
+              "anchor": "living",
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 0
+              },
+              "scene": "c4_05_03"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "苏晴"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-07-26",
+      "id": "c4_06",
+      "steps": [
+        {
+          "id": "c4_06_qingshi",
+          "map": "qingshi_du",
+          "slot": "morning",
+          "title": [
+            "7月26日 · 青石渡",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "su_qing_qingshi",
+              "type": "npc",
+              "anchor": "river",
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 0
+              },
+              "scene": "c4_06_01"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "苏晴"
+          }
+        },
+        {
+          "id": "c4_06_lunch",
+          "map": "qingshi_du",
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "su_qing_table",
+              "type": "npc",
+              "anchor": "stone_table",
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 0
+              },
+              "scene": "c4_06_02"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "苏晴"
+          }
+        },
+        {
+          "id": "c4_06_desk",
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "living",
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "desk_spot",
+              "type": "spot",
+              "anchor": "desk",
+              "scene": "c4_06_03",
+              "prompt": "书桌"
+            }
+          ],
+          "objective": "obj.story.go",
+          "objective_args": {
+            "place": "书桌"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-08-09",
+      "id": "c4_07",
+      "steps": [
+        {
+          "id": "c4_07_hall",
+          "map": "mirror_hall",
+          "slot": "after_school",
+          "title": [
+            "8月9日 · 倒影初现",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "zhong_huaiyuan_warn",
+              "type": "npc",
+              "anchor": "doctor",
+              "npc": {
+                "id": "zhong_huaiyuan",
+                "model": "zhong_huaiyuan",
+                "yaw": 0
+              },
+              "scene": "c4_07_01"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "钟怀远"
+          }
+        },
+        {
+          "id": "c4_07_floor50",
+          "map": "mirror_floor1",
+          "map_props": {
+            "floor_label": "镜界 · 第 50 层",
+            "tint": [
+              0.62,
+              0.36,
+              0.4,
+              0.22
+            ]
+          },
+          "spawn": "spawn",
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "shen_yan_mirror_room",
+              "type": "npc",
+              "anchor": "north",
+              "npc": {
+                "id": "shen_yan",
+                "model": "student_a",
+                "yaw": 0
+              },
+              "scene": "c4_07_02"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "沈砚"
+          }
+        },
+        {
+          "id": "c4_07_return",
+          "map": "mirror_hall",
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "zhong_huaiyuan_silent",
+              "type": "npc",
+              "anchor": "doctor",
+              "npc": {
+                "id": "zhong_huaiyuan",
+                "model": "zhong_huaiyuan",
+                "yaw": 0
+              },
+              "scene": "c4_07_03"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "钟怀远"
+          }
+        },
+        {
+          "id": "c4_07_home",
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "living",
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "bath_mirror_spot",
+              "type": "spot",
+              "anchor": "mirror",
+              "scene": "c4_07_04",
+              "prompt": "浴室镜子"
+            }
+          ],
+          "objective": "obj.story.go",
+          "objective_args": {
+            "place": "浴室镜子"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-08-16",
+      "id": "c4_08",
+      "steps": [
+        {
+          "id": "c4_08_shop",
+          "map": "repair_shop",
+          "slot": "morning",
+          "title": [
+            "8月16日 · 沈砚结盟",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "shen_yan_shop",
+              "type": "npc",
+              "anchor": "shen",
+              "npc": {
+                "id": "shen_yan",
+                "model": "student_a",
+                "yaw": 0
+              },
+              "scene": "c4_08_01"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "沈砚"
+          }
+        },
+        {
+          "id": "c4_08_hall",
+          "map": "mirror_hall",
+          "slot": "after_school",
+          "triggers": [
+            {
+              "id": "zhong_huaiyuan_hall_aug16",
+              "type": "npc",
+              "anchor": "doctor",
+              "npc": {
+                "id": "zhong_huaiyuan",
+                "model": "zhong_huaiyuan",
+                "yaw": 0
+              },
+              "scene": "c4_08_02"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "钟怀远"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-08-26",
+      "id": "c4_09",
+      "steps": [
+        {
+          "id": "c4_09_festival",
+          "map": "river_park",
+          "slot": "after_school",
+          "title": [
+            "8月26日 · 七夕夏夜祭",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "xia_zhi_stall",
+              "type": "npc",
+              "anchor": "stall",
+              "npc": {
+                "id": "xia_zhi",
+                "model": "xia_zhi",
+                "yaw": 0
+              },
+              "scene": "c4_09_01"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "夏栀"
+          }
+        },
+        {
+          "id": "c4_09_river",
+          "map": "river_park",
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "river_spot",
+              "type": "spot",
+              "anchor": "river",
+              "scene": "c4_09_02",
+              "prompt": "河堤河灯"
+            }
+          ],
+          "objective": "obj.story.go",
+          "objective_args": {
+            "place": "河堤"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-08-30",
+      "id": "c4_10",
+      "steps": [
+        {
+          "id": "c4_10_morning",
+          "map": "home",
+          "map_props": {
+            "mode": "morning"
+          },
+          "spawn": "bed_side",
+          "slot": "morning",
+          "title": [
+            "8月30日 · 第 100 层",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "lin_yue_exit",
+              "type": "npc",
+              "anchor": "exit",
+              "npc": {
+                "id": "lin_yue",
+                "model": "lin_yue",
+                "yaw": 0
+              },
+              "scene": "c4_10_01"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "林岳"
+          }
+        },
+        {
+          "id": "c4_10_hall",
+          "map": "mirror_hall",
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "zhong_huaiyuan_gate100",
+              "type": "npc",
+              "anchor": "doctor",
+              "npc": {
+                "id": "zhong_huaiyuan",
+                "model": "zhong_huaiyuan",
+                "yaw": 0
+              },
+              "scene": "c4_10_02"
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "钟怀远"
+          }
+        },
+        {
+          "id": "c4_10_floor100",
+          "map": "lab_corridor",
+          "map_props": {
+            "floor_label": "镜界 · 第 100 层",
+            "tint": [
+              0.52,
+              0.66,
+              0.84,
+              0.24
+            ]
+          },
+          "spawn": "south",
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "corridor_end_spot",
+              "type": "spot",
+              "anchor": "north",
+              "scene": "c4_10_03",
+              "prompt": "走廊尽头"
+            }
+          ],
+          "objective": "obj.story.go",
+          "objective_args": {
+            "place": "走廊尽头"
+          }
+        },
+        {
+          "id": "c4_10_night",
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "living",
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "desk_spot_night",
+              "type": "spot",
+              "anchor": "desk",
+              "scene": "c4_10_04",
+              "prompt": "书桌"
+            }
+          ],
+          "objective": "obj.story.go",
+          "objective_args": {
+            "place": "书桌"
+          },
+          "finish_day": true
+        }
+      ]
+    }
+  ]
+}

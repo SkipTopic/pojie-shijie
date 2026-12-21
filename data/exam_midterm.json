@@ -1,0 +1,597 @@
+{
+  "version": 1,
+  "title": "2009 年春季期中考试 A 卷",
+  "date": "2009-04-19",
+  "subjects": [
+    {
+      "id": "chinese",
+      "name": "语文",
+      "questions": [
+        {
+          "id": "CH-A01",
+          "question": "下列词语中，加粗字的读音，全都正确的一项是（  ）",
+          "passage": "",
+          "options": [
+            "炽热（chì）　惩罚（chéng）　濒临（bīn）　强词夺理（qiǎng）",
+            "哺育（bǔ）　潜滋暗长（qián）　锲而不舍（qì）　拾级而上（shè）",
+            "拮据（jū）　戛然而止（jiá）　恪尽职守（kè）　鲜为人知（xiān）",
+            "稽首（qǐ）　龟裂（jūn）　模样（mó）　脍炙人口（kuài）"
+          ],
+          "answer": 0,
+          "explain": "A 项“炽热、惩罚、濒临、强词夺理”的读音全部正确。B 项“锲”读 qiè；C 项“鲜”读 xiǎn；D 项“模”读 mú。",
+          "score": 10
+        },
+        {
+          "id": "CH-A02",
+          "question": "下列各句中，加粗成语使用不恰当的一项是（  ）",
+          "passage": "",
+          "options": [
+            "校运会前夕，班长把各项准备工作安排得井井有条，同学们都称赞他考虑周到。",
+            "这篇习作语言流畅，情感真挚，但结尾略显仓促，有虎头蛇尾之嫌。",
+            "面对同学们的误解，他并没有急于辩解，而是付之一笑，继续做自己的事。",
+            "为了让黑板报在评比中获奖，几个同学处心积虑地设计版面，还特意请教了美术老师。"
+          ],
+          "answer": 3,
+          "explain": "“处心积虑”指长期谋划、费尽心机，含贬义，用在同学认真设计黑板报上感情色彩不当；A、B、C 三项使用恰当。",
+          "score": 10
+        },
+        {
+          "id": "CH-A03",
+          "question": "下列各句中，没有语病的一项是（  ）",
+          "passage": "",
+          "options": [
+            "通过这次读书节活动，使同学们感受到了经典作品的魅力。",
+            "能否养成良好的阅读习惯，是提高语文素养的重要途径之一。",
+            "临江二中的春季运动会，不仅锻炼了同学们的体魄，也增强了班级的凝聚力。",
+            "为了防止类似事故不再发生，学校加强了对实验室的安全管理。"
+          ],
+          "answer": 2,
+          "explain": "C 项结构完整、搭配得当。A 项“通过……使……”主语残缺；B 项“能否”是两面，“是……途径之一”是一面，两面对一面；D 项“防止……不再”否定不当。",
+          "score": 10
+        },
+        {
+          "id": "CH-A04",
+          "question": "下面三处名句的默写，全都正确的一项是（  ）\n（1）锲而舍之，朽木不折；锲而不舍，________。（《劝学》）\n（2）无边落木萧萧下，________。（杜甫《登高》）\n（3）同是天涯沦落人，________。（白居易《琵琶行》）",
+          "passage": "",
+          "options": [
+            "①金石可缕　②不尽长江滚滚来　③同是天涯沦落人，相逢何必曾相识",
+            "①金石可镂　②不尽长江滚来　③同是天涯沦落人，相逢何必曾相识",
+            "①金石可镂　②不尽长江滚滚来　③同是天涯伦落人，相逢何必曾相识",
+            "①金石可镂　②不尽长江滚滚来　③同是天涯沦落人，相逢何必曾相识"
+          ],
+          "answer": 3,
+          "explain": "D 项三处全对：“金石可镂”“不尽长江滚滚来”“同是天涯沦落人，相逢何必曾相识”。A 项“缕”是错字；B 项“滚来”漏了“滚”；C 项“伦”是错字。",
+          "score": 10
+        },
+        {
+          "id": "CH-A05",
+          "question": "下列句子中加粗词的解释，不正确的一项是（  ）",
+          "passage": "南山之阴有溪，溪畔有茅亭，赵生读书其中。生少孤，家贫，不能从师，乃负笈入山，就亭而居。亭故简陋，风雨时至，书页尽湿，生不为意。邻人陈翁怜之，为葺其屋，又植竹数竿于亭外。生性嗜读，每得一书，欣然忘食；家无余财，常采蕨而食，衣敝履穿，处之怡然。翁每旬必至，携薪米以给之。生每晨起，汲溪水煮茶，坐竹影下诵读，声琅琅然。有客过而问曰：“子居此荒僻，无师无友，独学能成乎？”生笑曰：“师在书中，友在溪上。松风与之语，山月与之游，何独之有？”客叹服而去。后数年，生学成，将行，翁送之溪上。生曰：“竹已成林，屋亦如旧，小子无以为报。”翁曰：“吾闻君子赠人以言。子他日有得，毋忘此溪足矣。”生再拜，解所佩玉环以赠，曰：“见此环，如见某也。”翁笑而受之。至今乡人过溪亭者，犹指竹间灯火，谓赵生读书处云。",
+          "options": [
+            "生少孤，家贫　孤：幼年丧父",
+            "亭故简陋　故：所以",
+            "翁每旬必至　旬：十天",
+            "携薪米以给之　给：供给，接济"
+          ],
+          "answer": 1,
+          "explain": "“亭故简陋”的“故”是“本来、原来”的意思，不是“所以”。A 项“孤”指幼年丧父，C 项“旬”指十天，D 项“给”是供给、接济，均解释正确。",
+          "score": 10
+        },
+        {
+          "id": "CH-A06",
+          "question": "下列对文中两个句子的翻译，最准确的一项是（  ）\n（1）师在书中，友在溪上。松风与之语，山月与之游，何独之有？\n（2）吾闻君子赠人以言。子他日有得，毋忘此溪足矣。",
+          "passage": "南山之阴有溪，溪畔有茅亭，赵生读书其中。生少孤，家贫，不能从师，乃负笈入山，就亭而居。亭故简陋，风雨时至，书页尽湿，生不为意。邻人陈翁怜之，为葺其屋，又植竹数竿于亭外。生性嗜读，每得一书，欣然忘食；家无余财，常采蕨而食，衣敝履穿，处之怡然。翁每旬必至，携薪米以给之。生每晨起，汲溪水煮茶，坐竹影下诵读，声琅琅然。有客过而问曰：“子居此荒僻，无师无友，独学能成乎？”生笑曰：“师在书中，友在溪上。松风与之语，山月与之游，何独之有？”客叹服而去。后数年，生学成，将行，翁送之溪上。生曰：“竹已成林，屋亦如旧，小子无以为报。”翁曰：“吾闻君子赠人以言。子他日有得，毋忘此溪足矣。”生再拜，解所佩玉环以赠，曰：“见此环，如见某也。”翁笑而受之。至今乡人过溪亭者，犹指竹间灯火，谓赵生读书处云。",
+          "options": [
+            "（1）老师就在书中，朋友就在溪边。松风同我交谈，山月伴我游赏，有什么独特之处呢？（2）我听说君子用言语赠人。你将来有所收获，不要忘记这条溪就足够了。",
+            "（1）老师就在书中，朋友就在溪边。松风同他交谈，山月伴他游赏，有什么孤独的呢？（2）我听说君子用言语赠人。你将来有所收获，不要忘记这条溪就足够了。",
+            "（1）老师就在书中，朋友就在溪边。松风同我交谈，山月伴我游赏，有什么孤独的呢？（2）我听说君子用言语赠人。你将来有所收获，不要忘记这条溪就足够了。",
+            "（1）老师就在书中，朋友就在溪边。松风同我交谈，山月伴我游赏，有什么孤独的呢？（2）我听说君子用言语赠人。你儿子将来有所收获，不要忘记这条溪就足够了。"
+          ],
+          "answer": 2,
+          "explain": "C 项最准确。“之”代赵生，这里是赵生自称，应译“我”；“何独之有”是宾语前置，意为“有什么孤独的呢”；“子”是对对方的尊称，应译“你”。A 项把“何独之有”译成“有什么独特之处”错误，B 项的“他”不合直接引语的人称，D 项把“子”译成“儿子”错误。",
+          "score": 10
+        },
+        {
+          "id": "CH-A07",
+          "question": "文章两次写到父亲白衬衫上的“汗印”。下列对这一细节作用的分析，最恰当的一项是（  ）",
+          "passage": "① 我上初中那年，父亲把那辆二八自行车擦得锃亮，在后座上绑了一块旧棉垫，说：“以后我送你上学。”\n② 从家到学校要经过一段长长的上坡。每天清晨，父亲弓着背，一下一下地蹬着踏板，链条发出细碎的响声。我坐在后面，抱着他的腰，看他的白衬衫被汗浸出深浅不一的印子。有时我喊：“爸，我自己走一段吧。”他头也不回：“坐好，别乱动。”\n③ 后来我长高了，脚能勉强够到地面，便嚷着要自己骑车。父亲拗不过，把车把交给我，在后头扶着。我歪歪扭扭骑出十几米，一回头，发现他早已松了手，正站在路边冲我笑，额头上全是汗。那天，我摔了两次，膝盖破了皮；他一边给我涂药水，一边说：“学会就好，学会就好。”\n④ 再后来，我上了高中，学校离家只有十分钟的路。那辆旧车被靠在墙角，后座上的棉垫被母亲拆下来洗了，又缝好，叠在柜子里。一天放学下雨，我忘了带伞，正站在校门口发愁，忽然看见父亲推着那辆旧车走过来，车铃在雨里响了一声。他拍拍后座：“上来。”\n⑤ 我坐上去，才发现后座比记忆中矮了许多。父亲蹬车的背影也瘦了，白衬衫贴在背上，还是一道一道的汗印。我把头轻轻靠在他背上，像小时候那样。雨点打在脸上，凉凉的，我却觉得心里有什么东西，正一点一点地暖起来。",
+          "options": [
+            "两处“汗印”都只是为了说明父亲骑车时出汗多，表现天气炎热，为后文父亲给“我”涂药水作铺垫，与文章亲情主旨关系不大。",
+            "第一处写父亲弓背蹬车上坡的辛劳，第二处写多年后父亲接送“我”时依然如此；两处前后呼应，既写出父爱的持久不变，也借“我”的观察表现“我”的心疼、感激与依恋，深化了文章主旨。",
+            "两处“汗印”说明父亲为了给“我”买自行车而拼命工作；第二次出现是为了批评“我”长大后仍让父亲接送，表现“我”的愧疚与自责。",
+            "第一处“汗印”是从父亲视角写他的辛劳，第二处是从母亲视角写父亲的疲惫；两处重复是为了强调父亲身体不好，提醒“我”要关心父亲的健康。"
+          ],
+          "answer": 1,
+          "explain": "第②段“汗印”写出父亲弓背蹬坡的辛劳，第⑤段“我”长大后再次看到“汗印”，两处前后呼应，既表现父爱多年不变，也蕴含“我”的心疼、感激与依恋，深化了主旨。A、C、D 三项或无中生有，或把观察视角说反。",
+          "score": 20
+        },
+        {
+          "id": "CH-A08",
+          "question": "某同学围绕命题“看见”构思作文。下列写作方案最恰当的一项是（  ）\n成长路上，总有一些瞬间让人忽然“看见”：看见自己身上的不足，看见他人默默的善意，看见平凡日子里的微光，也看见更辽阔的世界……",
+          "passage": "",
+          "options": [
+            "以“从看不见到看见”为行文线索：先写“我”因一次争执只看见母亲的唠叨，后来看见她深夜为“我”准备药水的疲惫，终于读懂唠叨背后的关心；选材小而有转折，落脚于理解与成长。",
+            "将“看见”理解为“视力好”，以体检时看清视力表上的小字为开头，全文说明怎样保护视力，最后呼吁大家少看电视。",
+            "把“看见”写成“看见别人的不足”，开头列举同学的缺点，结尾劝大家多挑剔别人；选材围绕校园生活，语言生动。",
+            "全文只罗列“我看见蔚蓝的天空、我看见明亮的教室、我看见热闹的操场”，三段排比，不写由“看不见”到“看见”的变化，也不写感悟。"
+          ],
+          "answer": 0,
+          "explain": "A 项紧扣“看见”的比喻义和材料中“成长”“忽然看见”的提示，由“看不见”到“看见”形成转折，选材具体，立意落在理解与成长上。B 项把“看见”仅理解为视力，C 项把立意引向挑剔他人，D 项只罗列景物、缺少变化和感悟，均不恰当。",
+          "score": 20
+        }
+      ]
+    },
+    {
+      "id": "math",
+      "name": "数学",
+      "questions": [
+        {
+          "id": "MA-A01",
+          "question": "已知集合 A={x | x²-3x-4<0}，B={x | |x-1|<2}，则 A∩B=（  ）",
+          "passage": "",
+          "options": [
+            "(-1,3)",
+            "(-1,4)",
+            "(-2,4)",
+            "(1,3)"
+          ],
+          "answer": 0,
+          "explain": "x²-3x-4<0 即 (x-4)(x+1)<0，得 -1<x<4；|x-1|<2 即 -2<x-1<2，得 -1<x<3。两者取交集为 (-1,3)。",
+          "score": 10
+        },
+        {
+          "id": "MA-A02",
+          "question": "圆 x²+y²-4x+2y=0 的圆心坐标与半径分别是（  ）",
+          "passage": "",
+          "options": [
+            "(2,-1)，√5",
+            "(-2,1)，√5",
+            "(2,-1)，5",
+            "(-2,1)，5"
+          ],
+          "answer": 0,
+          "explain": "配方得 (x-2)²+(y+1)²=5，所以圆心为 (2,-1)，半径为 √5。",
+          "score": 10
+        },
+        {
+          "id": "MA-A03",
+          "question": "log₂8 + log₃(1/9) 的值是（  ）",
+          "passage": "",
+          "options": [
+            "0",
+            "1",
+            "2",
+            "5"
+          ],
+          "answer": 1,
+          "explain": "log₂8=3，log₃(1/9)=-2，原式=3-2=1。",
+          "score": 10
+        },
+        {
+          "id": "MA-A04",
+          "question": "不等式 (x-1)/(x+2)≤0 的解集是（  ）",
+          "passage": "",
+          "options": [
+            "(-2,1]",
+            "[-2,1]",
+            "(-2,1)",
+            "(-∞,-2)∪(1,+∞)"
+          ],
+          "answer": 0,
+          "explain": "原不等式等价于 (x-1)(x+2)≤0 且 x+2≠0，解得 -2<x≤1，即 (-2,1]。",
+          "score": 10
+        },
+        {
+          "id": "MA-A05",
+          "question": "已知 x>0，y>0，且 x+y=4，则 xy 的最大值是（  ）",
+          "passage": "",
+          "options": [
+            "2",
+            "8",
+            "4",
+            "16"
+          ],
+          "answer": 2,
+          "explain": "x+y≥2√(xy)，所以 4≥2√(xy)，√(xy)≤2，xy≤4；当且仅当 x=y=2 时取等号，最大值为 4。",
+          "score": 10
+        },
+        {
+          "id": "MA-A06",
+          "question": "等差数列 {a_n} 中，a₁=1，a₃+a₅=14，则公差 d 与前 10 项和 S₁₀ 分别为（  ）",
+          "passage": "",
+          "options": [
+            "d=2，S₁₀=190",
+            "d=2，S₁₀=100",
+            "d=1，S₁₀=55",
+            "d=2，S₁₀=90"
+          ],
+          "answer": 1,
+          "explain": "a₃+a₅=(1+2d)+(1+4d)=2+6d=14，解得 d=2；a₁₀=1+9×2=19，S₁₀=10(1+19)/2=100。",
+          "score": 10
+        },
+        {
+          "id": "MA-A07",
+          "question": "直线 y=x+1 与圆 x²+y²=5 交于 A、B 两点，则弦长 |AB|=（  ）",
+          "passage": "",
+          "options": [
+            "3√2",
+            "2√5",
+            "4",
+            "2√2"
+          ],
+          "answer": 0,
+          "explain": "联立 y=x+1 与 x²+y²=5，得 x²+(x+1)²=5，即 x²+x-2=0，解得 x=1 或 x=-2；交点为 (1,2)、(-2,-1)，|AB|=√[(1+2)²+(2+1)²]=√18=3√2。",
+          "score": 20
+        },
+        {
+          "id": "MA-A08",
+          "question": "椭圆 x²/4+y²/3=1 的左、右焦点分别为 F₁、F₂，点 P 在椭圆上，且 |PF₁|=2，则 |PF₂| 与 △PF₁F₂ 的面积分别为（  ）",
+          "passage": "",
+          "options": [
+            "|PF₂|=2，面积 √3",
+            "|PF₂|=2，面积 2",
+            "|PF₂|=2，面积 2√3",
+            "|PF₂|=4，面积 √3"
+          ],
+          "answer": 0,
+          "explain": "a²=4，a=2；b²=3，c=√(a²-b²)=1，F₁F₂=2c=2。由椭圆定义 |PF₁|+|PF₂|=2a=4，得 |PF₂|=2。△PF₁F₂ 的三边均为 2，是边长为 2 的等边三角形，面积 (√3/4)×2²=√3。",
+          "score": 20
+        }
+      ]
+    },
+    {
+      "id": "english",
+      "name": "英语",
+      "questions": [
+        {
+          "id": "EN-A01",
+          "question": "— Have you finished your homework?　— Not yet. I ______ it after dinner.",
+          "passage": "",
+          "options": [
+            "do",
+            "did",
+            "will do",
+            "have done"
+          ],
+          "answer": 2,
+          "explain": "答语“Not yet”说明还没完成，“after dinner”表示将来，用一般将来时 will do。",
+          "score": 10
+        },
+        {
+          "id": "EN-A02",
+          "question": "If I ______ you, I would accept the invitation.",
+          "passage": "",
+          "options": [
+            "am",
+            "was",
+            "were",
+            "be"
+          ],
+          "answer": 2,
+          "explain": "与现在事实相反的虚拟条件句，be 动词在正式书面语和考试中用 were；主句用 would + 动词原形。",
+          "score": 10
+        },
+        {
+          "id": "EN-A03",
+          "question": "By the end of last term, we ______ over 1,000 English words.",
+          "passage": "",
+          "options": [
+            "learn",
+            "learned",
+            "had learned",
+            "have learned"
+          ],
+          "answer": 2,
+          "explain": "“By the end of last term”表示到过去某时为止已经完成，用过去完成时 had learned。",
+          "score": 10
+        },
+        {
+          "id": "EN-A04",
+          "question": "The sports meeting was ______ because of the heavy rain.",
+          "passage": "",
+          "options": [
+            "put off",
+            "put up",
+            "put on",
+            "put away"
+          ],
+          "answer": 0,
+          "explain": "put off 推迟；put up 搭起、张贴；put on 穿上、上演；put away 收起来。句意为“运动会因大雨推迟”。",
+          "score": 10
+        },
+        {
+          "id": "EN-A05",
+          "question": "阅读下面的句子，选出可以填入空白处的最佳选项。",
+          "passage": "Last spring, our class started a small garden behind the school. At first, we were excited and planted everything quickly. But a week later, most of the seeds didn't ______ up. We were disappointed. Miss Wen told us to wait and watch.",
+          "options": [
+            "come",
+            "go",
+            "get",
+            "take"
+          ],
+          "answer": 0,
+          "explain": "come up 意为“（种子）发芽、长出来”，didn't come up 表示没发芽；go up 上升，get up 起床，take up 占据、开始从事。",
+          "score": 10
+        },
+        {
+          "id": "EN-A06",
+          "question": "Why did Lily use to think the garden was boring?",
+          "passage": "Lily's grandmother had a small garden behind her house. Every summer, Lily spent two weeks there. She used to think the garden was boring—until the year she found a small box of seeds with a note: \"For Lily. Plant them and wait.\" The seeds were tiny and brown. Lily planted them in a corner and watered them every morning. For ten days, nothing happened. She wanted to give up. Her grandmother said, \"A seed does its work in the dark. You cannot see it, but it is happening.\" On the eleventh day, two small green leaves appeared. Lily ran into the house to tell her grandmother. By the end of the summer, the corner was full of yellow flowers. Lily took a photo and put it on her desk. Years later, whenever she felt impatient, she looked at the photo and remembered the seeds.",
+          "options": [
+            "She had no interest in plants.",
+            "The garden was too small.",
+            "Her grandmother didn't let her play.",
+            "She was afraid of insects."
+          ],
+          "answer": 0,
+          "explain": "她以前觉得花园无聊，后来却对种子产生兴趣，可推知她过去对植物不感兴趣；文中没有提到花园太小、祖母不让玩或怕虫。",
+          "score": 10
+        },
+        {
+          "id": "EN-A07",
+          "question": "What did the grandmother mean by \"A seed does its work in the dark\"?",
+          "passage": "Lily's grandmother had a small garden behind her house. Every summer, Lily spent two weeks there. She used to think the garden was boring—until the year she found a small box of seeds with a note: \"For Lily. Plant them and wait.\" The seeds were tiny and brown. Lily planted them in a corner and watered them every morning. For ten days, nothing happened. She wanted to give up. Her grandmother said, \"A seed does its work in the dark. You cannot see it, but it is happening.\" On the eleventh day, two small green leaves appeared. Lily ran into the house to tell her grandmother. By the end of the summer, the corner was full of yellow flowers. Lily took a photo and put it on her desk. Years later, whenever she felt impatient, she looked at the photo and remembered the seeds.",
+          "options": [
+            "Seeds grow only at night.",
+            "We should not water seeds.",
+            "Important changes can happen without our seeing them.",
+            "The garden is too dark."
+          ],
+          "answer": 2,
+          "explain": "祖母用“种子在看不见的地方生长”告诉 Lily 要有耐心，即重要变化可能在看不见时发生；不是字面说种子只在夜里生长或不用浇水。",
+          "score": 20
+        },
+        {
+          "id": "EN-A08",
+          "question": "请以“A Lesson I Learned This Year”为题，写一篇 100–120 词的短文，叙述你今年经历的一件事以及你从中学到的东西。下列写作方案最恰当的一项是（  ）",
+          "passage": "",
+          "options": [
+            "先写事件的起因、经过、结果，再写自己的感受和学到的道理；时态以一般过去时为主，结尾感悟可用一般现在时。",
+            "只写“学习很重要”的观点和三个理由，不叙述具体事件。",
+            "用说明文介绍学校运动会的规则，不需要写个人感受。",
+            "把从幼儿园到高中的十年经历全部写进 100 词，不必写重点。"
+          ],
+          "answer": 0,
+          "explain": "记叙文应围绕一件具体的事，按“起因—经过—结果—感悟”展开；叙事以一般过去时为主，结尾感悟可用一般现在时。B 项缺事件，C 项是说明文，D 项内容过多且无重点。",
+          "score": 20
+        }
+      ]
+    },
+    {
+      "id": "physics",
+      "name": "物理",
+      "questions": [
+        {
+          "id": "PH-A01",
+          "question": "一辆汽车从静止开始以 2 m/s² 的加速度做匀加速直线运动，经过 4 s，它的速度是（  ）",
+          "passage": "",
+          "options": [
+            "2 m/s",
+            "4 m/s",
+            "8 m/s",
+            "16 m/s"
+          ],
+          "answer": 2,
+          "explain": "v=v₀+at=0+2×4=8 m/s。",
+          "score": 10
+        },
+        {
+          "id": "PH-A02",
+          "question": "质量为 2 kg 的物体以 4 m/s 的速度运动，它的动能是（  ）",
+          "passage": "",
+          "options": [
+            "4 J",
+            "8 J",
+            "16 J",
+            "32 J"
+          ],
+          "answer": 2,
+          "explain": "Eₖ=½mv²=½×2×4²=16 J。",
+          "score": 10
+        },
+        {
+          "id": "PH-A03",
+          "question": "一只标有“220 V 1100 W”的电水壶正常工作时，通过它的电流是（  ）",
+          "passage": "",
+          "options": [
+            "0.2 A",
+            "2 A",
+            "5 A",
+            "20 A"
+          ],
+          "answer": 2,
+          "explain": "P=UI，I=P/U=1100/220=5 A。",
+          "score": 10
+        },
+        {
+          "id": "PH-A04",
+          "question": "质量为 2 kg 的水，温度从 20 ℃ 升高到 70 ℃，水的比热容 c=4.2×10³ J/(kg·℃)，水吸收的热量是（  ）",
+          "passage": "",
+          "options": [
+            "4.2×10⁴ J",
+            "2.1×10⁵ J",
+            "4.2×10⁵ J",
+            "8.4×10⁵ J"
+          ],
+          "answer": 2,
+          "explain": "Q=cmΔt=4.2×10³×2×(70-20)=4.2×10⁵ J。",
+          "score": 10
+        },
+        {
+          "id": "PH-A05",
+          "question": "质量为 5 kg 的物体在水平面上做匀速直线运动，受到的水平拉力为 15 N（g 取 10 m/s²）。物体受到的滑动摩擦力 f 与动摩擦因数 μ 分别是（  ）",
+          "passage": "",
+          "options": [
+            "f=15 N，μ=0.15",
+            "f=15 N，μ=0.3",
+            "f=50 N，μ=0.3",
+            "f=15 N，μ=3"
+          ],
+          "answer": 1,
+          "explain": "匀速直线运动，水平方向二力平衡，f=F=15 N；N=mg=5×10=50 N，μ=f/N=15/50=0.3。",
+          "score": 10
+        },
+        {
+          "id": "PH-A06",
+          "question": "一列波的频率是 5 Hz，波长是 0.4 m，则波速是（  ）",
+          "passage": "",
+          "options": [
+            "12.5 m/s",
+            "0.08 m/s",
+            "5.4 m/s",
+            "2 m/s"
+          ],
+          "answer": 3,
+          "explain": "v=λf=0.4×5=2 m/s。",
+          "score": 10
+        },
+        {
+          "id": "PH-A07",
+          "question": "质量为 4 kg 的物体放在水平地面上，物体与地面间的动摩擦因数 μ=0.2。现用 20 N 的水平拉力拉物体，g 取 10 m/s²。物体受到的滑动摩擦力和加速度分别是（  ）",
+          "passage": "",
+          "options": [
+            "8 N，5 m/s²",
+            "8 N，2 m/s²",
+            "8 N，3 m/s²",
+            "0.8 N，4.8 m/s²"
+          ],
+          "answer": 2,
+          "explain": "N=mg=4×10=40 N，f=μN=0.2×40=8 N；F合=20-8=12 N，a=F合/m=12/4=3 m/s²。",
+          "score": 20
+        },
+        {
+          "id": "PH-A08",
+          "question": "凸透镜的焦距为 10 cm，物体位于主光轴上距透镜 15 cm 处。像距、像的放大率（像高与物高之比）以及像的性质分别是（  ）",
+          "passage": "",
+          "options": [
+            "v=15 cm，放大率 1，倒立、等大的实像",
+            "v=30 cm，放大率 0.5，倒立、缩小的实像",
+            "v=30 cm，放大率 2，倒立、放大的实像",
+            "v=−30 cm，放大率 2，正立、放大的虚像"
+          ],
+          "answer": 2,
+          "explain": "由 1/f=1/u+1/v 得 1/10=1/15+1/v，1/v=1/30，v=30 cm；放大率 m=v/u=30/15=2；u=15 cm 在 f 与 2f 之间，成倒立、放大的实像。",
+          "score": 20
+        }
+      ]
+    },
+    {
+      "id": "science",
+      "name": "自然科学",
+      "questions": [
+        {
+          "id": "NS-A01",
+          "question": "下列变化中，属于化学变化的是（  ）",
+          "passage": "",
+          "options": [
+            "冰雪融化",
+            "铁钉生锈",
+            "水沸腾",
+            "蔗糖溶解"
+          ],
+          "answer": 1,
+          "explain": "铁钉生锈生成新物质铁锈，属于化学变化；冰雪融化、水沸腾、蔗糖溶解只是状态或溶解变化，属于物理变化。",
+          "score": 10
+        },
+        {
+          "id": "NS-A02",
+          "question": "下列生活中常见物质的 pH 小于 7 的是（  ）",
+          "passage": "",
+          "options": [
+            "肥皂水",
+            "石灰水",
+            "柠檬汁",
+            "食盐水"
+          ],
+          "answer": 2,
+          "explain": "pH<7 呈酸性，柠檬汁含柠檬酸，呈酸性；肥皂水、石灰水呈碱性，食盐水近中性。",
+          "score": 10
+        },
+        {
+          "id": "NS-A03",
+          "question": "下列关于遗传物质的说法，正确的是（  ）",
+          "passage": "",
+          "options": [
+            "细胞质是遗传信息库",
+            "染色体由蛋白质和 DNA 组成",
+            "所有生物的遗传物质都是 RNA",
+            "基因的数目一定等于染色体的数目"
+          ],
+          "answer": 1,
+          "explain": "染色体主要由 DNA 和蛋白质组成；细胞核是遗传信息库；绝大多数生物的遗传物质是 DNA；一条染色体上有许多个基因，基因数目不等于染色体数目。",
+          "score": 10
+        },
+        {
+          "id": "NS-A04",
+          "question": "人体肺泡内的气体交换中，氧气进入血液、二氧化碳进入肺泡，主要依靠（  ）",
+          "passage": "",
+          "options": [
+            "呼吸运动",
+            "气体扩散作用",
+            "血液循环",
+            "消化作用"
+          ],
+          "answer": 1,
+          "explain": "肺泡内氧的浓度高于血液、二氧化碳的浓度低于血液，气体通过扩散作用交换；呼吸运动完成肺与外界的气体交换，血液循环负责运输。",
+          "score": 10
+        },
+        {
+          "id": "NS-A05",
+          "question": "常温下，某溶液 pH=3，呈（  ）性；pH=9 的溶液呈（  ）性。",
+          "passage": "",
+          "options": [
+            "酸性；酸性",
+            "碱性；碱性",
+            "中性；碱性",
+            "酸性；碱性"
+          ],
+          "answer": 3,
+          "explain": "常温下 pH<7 呈酸性、pH>7 呈碱性，所以 pH=3 的溶液呈酸性，pH=9 的溶液呈碱性。",
+          "score": 10
+        },
+        {
+          "id": "NS-A06",
+          "question": "氢气在氧气中燃烧生成水：2H₂ + O₂ —点燃→ 2H₂O。若 4 g 氢气完全燃烧，下列结果正确的是（  ）",
+          "passage": "",
+          "options": [
+            "需要氧气 32 g，生成水 36 g",
+            "需要氧气 16 g，生成水 18 g",
+            "需要氧气 32 g，生成水 18 g",
+            "需要氧气 8 g，生成水 36 g"
+          ],
+          "answer": 0,
+          "explain": "由 2H₂+O₂—点燃→2H₂O 可知，H₂、O₂、H₂O 的质量比为 (2×2):32:(2×18)=4:32:36=1:8:9。4 g H₂ 需 O₂ 4×8=32 g，生成 H₂O 4×9=36 g；检验 4+32=36，符合质量守恒。",
+          "score": 10
+        },
+        {
+          "id": "NS-A07",
+          "question": "下列有关绿色植物光合作用的文字表达式、场所、原料和产物的表述，正确的是（  ）",
+          "passage": "",
+          "options": [
+            "二氧化碳 + 水 —光能→ 有机物（储存能量） + 氧气（场所：线粒体）",
+            "有机物 + 氧气 —光能→ 二氧化碳 + 水（场所：叶绿体）",
+            "二氧化碳 + 氧气 —光能→ 有机物（储存能量） + 水（场所：叶绿体）",
+            "二氧化碳 + 水 —光能→ 有机物（储存能量） + 氧气（场所：叶绿体）"
+          ],
+          "answer": 3,
+          "explain": "光合作用在叶绿体中进行，利用光能把二氧化碳和水合成有机物（储存能量）并释放氧气；D 的表达式、场所、原料、产物均正确。A 项场所错写为线粒体，B 项反应物、生成物写反，C 项原料、产物写错。",
+          "score": 20
+        },
+        {
+          "id": "NS-A08",
+          "question": "电解水的化学方程式为 2H₂O —通电→ 2H₂↑ + O₂↑。若生成 8 g 氢气，同时生成氧气的质量是（  ）",
+          "passage": "",
+          "options": [
+            "16 g",
+            "32 g",
+            "72 g",
+            "64 g"
+          ],
+          "answer": 3,
+          "explain": "由 2H₂O—通电→2H₂↑+O₂↑ 可知，H₂ 与 O₂ 的质量比为 (2×2):32=1:8；生成 8 g H₂，同时生成 O₂ 8×8=64 g。检验：消耗水 72 g，8 g+64 g=72 g。",
+          "score": 20
+        }
+      ]
+    }
+  ]
+}

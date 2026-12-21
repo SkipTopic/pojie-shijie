@@ -5,7 +5,9 @@
       "id": "bandage",
       "category": "consumable",
       "usable_in": "mirror_only",
-      "effect": { "heal": 40 },
+      "effect": {
+        "heal": 40
+      },
       "price": 30,
       "icon": "bandage"
     },
@@ -13,7 +15,9 @@
       "id": "return_orb",
       "category": "consumable",
       "usable_in": "mirror_only",
-      "effect": { "return_hub": true },
+      "effect": {
+        "return_hub": true
+      },
       "price": 80,
       "icon": "orb"
     },
@@ -21,7 +25,9 @@
       "id": "shard_fragment",
       "category": "material",
       "usable_in": "never",
-      "effect": { "sell": 12 },
+      "effect": {
+        "sell": 12
+      },
       "price": 12,
       "icon": "shard"
     },
@@ -29,9 +35,74 @@
       "id": "coffee",
       "category": "consumable",
       "usable_in": "always",
-      "effect": { "energy": 20 },
+      "effect": {
+        "energy": 20
+      },
       "price": 25,
       "icon": "coffee"
+    },
+    {
+      "id": "charm",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "shard"
+    },
+    {
+      "id": "first_aid_kit",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "bandage"
+    },
+    {
+      "id": "old_watch",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "orb"
+    },
+    {
+      "id": "old_school_blueprint",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "shard"
+    },
+    {
+      "id": "spare_car_key",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "orb"
+    },
+    {
+      "id": "carnation",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "coffee"
+    },
+    {
+      "id": "xia_tang_hairband",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "shard"
+    },
+    {
+      "id": "engraved_shard",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "shard"
+    },
+    {
+      "id": "mirror_core",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "orb"
     }
   ]
 }

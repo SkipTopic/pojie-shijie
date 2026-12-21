@@ -1,0 +1,742 @@
+{
+  "volume": 5,
+  "days": [
+    {
+      "date": "2009-11-01",
+      "id": "fin_01",
+      "steps": [
+        {
+          "id": "fin_01_home",
+          "map": "home",
+          "map_props": {
+            "mode": "morning"
+          },
+          "spawn": "bed_wake",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "ui.title.ch5",
+            "TIME"
+          ],
+          "scenes_before": [
+            "fin_01_01",
+            "fin_01_02"
+          ],
+          "triggers": [
+            {
+              "id": "fin_01_confession",
+              "type": "npc",
+              "anchor": "living",
+              "radius": 1.5,
+              "npc": {
+                "id": "lin_yue",
+                "model": "lin_yue",
+                "yaw": 180
+              },
+              "prompt": "ui.story.talk",
+              "scene": "fin_01_03",
+              "scene_variants": [
+                {
+                  "cond": {
+                    "all": [
+                      {
+                        "aff_gte": {
+                          "lin_yue": 100
+                        }
+                      },
+                      {
+                        "aff_gte": {
+                          "su_qing": 100
+                        }
+                      }
+                    ]
+                  },
+                  "scene": "fin_01_03"
+                },
+                {
+                  "cond": {
+                    "all": [
+                      {
+                        "aff_gte": {
+                          "lin_yue": 100
+                        }
+                      },
+                      {
+                        "aff_lt": {
+                          "su_qing": 100
+                        }
+                      }
+                    ]
+                  },
+                  "scene": "fin_01_04"
+                },
+                {
+                  "cond": {
+                    "all": [
+                      {
+                        "aff_gte": {
+                          "su_qing": 100
+                        }
+                      },
+                      {
+                        "aff_lt": {
+                          "lin_yue": 100
+                        }
+                      }
+                    ]
+                  },
+                  "scene": "fin_01_05"
+                },
+                {
+                  "cond": {
+                    "all": [
+                      {
+                        "aff_lt": {
+                          "lin_yue": 100
+                        }
+                      },
+                      {
+                        "aff_lt": {
+                          "su_qing": 100
+                        }
+                      }
+                    ]
+                  },
+                  "scene": "fin_01_06"
+                }
+              ],
+              "required": true
+            }
+          ],
+          "objective": "走到客厅，和爸妈把话说清楚"
+        },
+        {
+          "id": "fin_02_bad",
+          "cond": {
+            "all": [
+              {
+                "aff_lt": {
+                  "lin_yue": 100
+                }
+              },
+              {
+                "aff_lt": {
+                  "su_qing": 100
+                }
+              }
+            ]
+          },
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "living",
+          "yaw": 180,
+          "slot": "night",
+          "scenes_before": [
+            "fin_02_01"
+          ],
+          "effect": {
+            "flag": "fin_bad_stopped"
+          },
+          "ending": "bad_stopped"
+        },
+        {
+          "id": "fin_03_basement",
+          "cond": {
+            "any": [
+              {
+                "aff_gte": {
+                  "lin_yue": 100
+                }
+              },
+              {
+                "aff_gte": {
+                  "su_qing": 100
+                }
+              }
+            ]
+          },
+          "map": "old_school_basement",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "night",
+          "title": [
+            "11月1日 · 夜 · 旧校舍地下",
+            "TIME"
+          ],
+          "scenes_before": [
+            "fin_03_01"
+          ],
+          "triggers": [
+            {
+              "id": "fin_03_door_spot",
+              "type": "spot",
+              "anchor": "door",
+              "radius": 1.25,
+              "prompt": "推门进入镜中世界",
+              "required": true
+            }
+          ],
+          "objective": "走到图纸上没有的那扇门前",
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-11-02",
+      "id": "fin_03",
+      "steps": [
+        {
+          "id": "fin_03_floor196",
+          "map": "home",
+          "map_props": {
+            "mode": "morning",
+            "tint": [
+              1.0,
+              0.94,
+              0.85,
+              0.2
+            ],
+            "floor_label": "镜界 · 第 196 层"
+          },
+          "spawn": "exit",
+          "yaw": 0,
+          "slot": "night",
+          "title": [
+            "第 196 层 · 镜中的家",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "fin_03_fake_table",
+              "type": "spot",
+              "anchor": "living",
+              "radius": 1.2,
+              "prompt": "看看餐桌上的长寿面",
+              "required": false
+            },
+            {
+              "id": "fin_03_fake_mom",
+              "type": "npc",
+              "anchor": "kitchen",
+              "radius": 1.4,
+              "npc": {
+                "id": "mirror_su_qing",
+                "model": "su_qing",
+                "yaw": 180
+              },
+              "prompt": "ui.story.talk",
+              "scene": "fin_03_02",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "妈妈"
+          },
+          "effect": {
+            "mirror_floor": 196
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-11-03",
+      "id": "fin_04",
+      "steps": [
+        {
+          "id": "fin_04_floor197",
+          "map": "old_school",
+          "map_props": {
+            "floor_label": "镜界 · 第 197 层",
+            "tint": [
+              0.12,
+              0.18,
+              0.17,
+              0.26
+            ]
+          },
+          "spawn": "corridor",
+          "yaw": 180,
+          "slot": "night",
+          "title": [
+            "第 197 层 · 学姐的旧校舍",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "fin_04_old_classroom",
+              "type": "spot",
+              "anchor": "classroom",
+              "radius": 1.2,
+              "prompt": "看看以前的教室",
+              "required": false
+            },
+            {
+              "id": "fin_04_gu_qingyan",
+              "type": "npc",
+              "anchor": "clubroom",
+              "radius": 1.5,
+              "npc": {
+                "id": "gu_qingyan",
+                "model": "gu_qinglan",
+                "yaw": 300
+              },
+              "prompt": "ui.story.talk",
+              "scene": "fin_04_01",
+              "required": true
+            }
+          ],
+          "objective": "去走廊尽头的旧社团活动室",
+          "effect": {
+            "mirror_floor": 197
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-11-04",
+      "id": "fin_05",
+      "steps": [
+        {
+          "id": "fin_05_floor198",
+          "map": "auditorium",
+          "map_props": {
+            "floor_label": "镜界 · 第 198 层",
+            "tint": [
+              0.22,
+              0.1,
+              0.16,
+              0.24
+            ]
+          },
+          "spawn": "door",
+          "yaw": 180,
+          "slot": "night",
+          "title": [
+            "第 198 层 · 夏栀的舞台",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "fin_05_backstage",
+              "type": "spot",
+              "anchor": "backstage",
+              "radius": 1.2,
+              "prompt": "看看舞台后台",
+              "required": false
+            },
+            {
+              "id": "fin_05_stage_mirror",
+              "type": "spot",
+              "anchor": "stage",
+              "radius": 1.4,
+              "prompt": "走近舞台中央的穿衣镜",
+              "scene": "fin_05_01",
+              "required": true
+            }
+          ],
+          "objective": "走近舞台中央的穿衣镜",
+          "effect": {
+            "mirror_floor": 198
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-11-05",
+      "id": "fin_06",
+      "steps": [
+        {
+          "id": "fin_06_corridor",
+          "map": "lab_corridor",
+          "map_props": {
+            "floor_label": "镜界 · 第 199 层",
+            "tint": [
+              0.05,
+              0.08,
+              0.18,
+              0.34
+            ]
+          },
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "night",
+          "title": [
+            "第 199 层 · 七年前的实验室",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "fin_06_corridor_spot",
+              "type": "spot",
+              "anchor": "center",
+              "radius": 1.4,
+              "prompt": "沿通道走向三号镜室",
+              "required": true
+            }
+          ],
+          "objective": "沿通道走向三号镜室"
+        },
+        {
+          "id": "fin_06_lab",
+          "map": "lab_room",
+          "map_props": {
+            "floor_label": "镜界 · 第 199 层",
+            "tint": [
+              0.05,
+              0.08,
+              0.18,
+              0.34
+            ]
+          },
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "fin_06_xu_wen",
+              "type": "npc",
+              "anchor": "mirror",
+              "radius": 1.5,
+              "npc": {
+                "id": "xu_wen",
+                "model": "xu_wen",
+                "yaw": 0
+              },
+              "prompt": "ui.story.talk",
+              "scene": "fin_06_01",
+              "required": true
+            }
+          ],
+          "objective": "走近坐在镜前的那个人",
+          "effect": {
+            "mirror_floor": 199
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-11-06",
+      "id": "fin_07",
+      "steps": [
+        {
+          "id": "fin_07_lake",
+          "map": "mirror_lake",
+          "map_props": {
+            "floor_label": "镜界 · 第 200 层",
+            "tint": [
+              0.03,
+              0.05,
+              0.14,
+              0.42
+            ]
+          },
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "night",
+          "title": [
+            "第 200 层 · 倒影",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "fin_07_lake_edge",
+              "type": "spot",
+              "anchor": "east",
+              "radius": 1.2,
+              "prompt": "走近镜湖边缘",
+              "required": false
+            },
+            {
+              "id": "fin_07_reflection",
+              "type": "spot",
+              "anchor": "center",
+              "radius": 1.5,
+              "prompt": "走向镜湖中央的倒影",
+              "scene": "fin_07_01a",
+              "required": true
+            }
+          ],
+          "objective": "走向镜湖中央的倒影"
+        },
+        {
+          "id": "fin_07_bad",
+          "cond": {
+            "flag": "fin_choose_reflection_bad"
+          },
+          "map": "mirror_lake",
+          "map_props": {
+            "floor_label": "镜界 · 第 200 层",
+            "tint": [
+              0.03,
+              0.05,
+              0.14,
+              0.42
+            ]
+          },
+          "spawn": "center",
+          "yaw": 180,
+          "slot": "night",
+          "scenes_before": [
+            "fin_10_01"
+          ],
+          "ending": "bad_reflection"
+        },
+        {
+          "id": "fin_07_final",
+          "cond": {
+            "not_flag": "fin_choose_reflection_bad"
+          },
+          "map": "mirror_lake",
+          "map_props": {
+            "floor_label": "镜界 · 第 200 层",
+            "tint": [
+              0.03,
+              0.05,
+              0.14,
+              0.42
+            ]
+          },
+          "spawn": "center",
+          "yaw": 180,
+          "slot": "night",
+          "kind": "battle",
+          "scenes_before": [
+            "fin_07_01b"
+          ],
+          "battle": {
+            "boss": "reflection_linzhou",
+            "boss_anchor": "north",
+            "teammates": [
+              "gu_qinglan",
+              "xia_zhi"
+            ],
+            "post_scenes": [],
+            "start_delay": 0.6
+          },
+          "effect": {
+            "mirror_floor": 200
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-11-07",
+      "id": "fin_08",
+      "steps": [
+        {
+          "id": "fin_08_lab",
+          "map": "lab_room",
+          "map_props": {
+            "floor_label": "镜界 · 第 199 层",
+            "tint": [
+              0.05,
+              0.08,
+              0.18,
+              0.34
+            ]
+          },
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "night",
+          "title": [
+            "11月7日 · 闭镜",
+            "TIME"
+          ],
+          "scenes_before": [
+            "fin_08_01"
+          ],
+          "triggers": [
+            {
+              "id": "fin_08_mirror",
+              "type": "spot",
+              "anchor": "mirror",
+              "radius": 1.35,
+              "prompt": "闭镜之后，离开第 199 层",
+              "required": true
+            }
+          ],
+          "objective": "闭镜之后，离开第 199 层"
+        },
+        {
+          "id": "fin_08_gate",
+          "map": "old_school",
+          "spawn": "corridor",
+          "yaw": 0,
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "fin_08_home",
+              "type": "spot",
+              "anchor": "gate",
+              "radius": 1.35,
+              "prompt": "回家",
+              "required": true
+            }
+          ],
+          "objective": "回家",
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-11-08",
+      "id": "fin_09",
+      "steps": [
+        {
+          "id": "fin_09_hospital",
+          "map": "hospital",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "11月8日 · 后日谈",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "fin_09_fang_lan",
+              "type": "npc",
+              "anchor": "corridor",
+              "radius": 1.5,
+              "npc": {
+                "id": "fang_lan",
+                "model": "fang_lan",
+                "yaw": 300
+              },
+              "prompt": "ui.story.talk",
+              "scene": "fin_09_01",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "方岚"
+          }
+        },
+        {
+          "id": "fin_09_oldschool",
+          "map": "old_school",
+          "spawn": "corridor",
+          "yaw": 0,
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "fin_09_yard",
+              "type": "spot",
+              "anchor": "yard",
+              "radius": 1.25,
+              "prompt": "去旧校舍操场边看看",
+              "required": true
+            }
+          ],
+          "objective": "去旧校舍操场边看看"
+        },
+        {
+          "id": "fin_09_home",
+          "map": "home",
+          "map_props": {
+            "mode": "evening"
+          },
+          "spawn": "exit",
+          "yaw": 0,
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "fin_09_dumplings",
+              "type": "spot",
+              "anchor": "living",
+              "radius": 1.4,
+              "prompt": "和家人一起吃饺子",
+              "required": true
+            }
+          ],
+          "objective": "回家，和大家一起吃饺子",
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-11-09",
+      "id": "fin_09",
+      "steps": [
+        {
+          "id": "fin_09_morning",
+          "map": "home",
+          "map_props": {
+            "mode": "morning"
+          },
+          "spawn": "bed_wake",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "11月9日 · 新的一天",
+            "TIME"
+          ],
+          "scenes_before": [
+            "fin_09_02"
+          ],
+          "triggers": [
+            {
+              "id": "fin_09_exit",
+              "type": "spot",
+              "anchor": "exit",
+              "radius": 1.25,
+              "prompt": "出门上学",
+              "required": true
+            }
+          ],
+          "objective": "出门上学"
+        },
+        {
+          "id": "fin_09_gate",
+          "map": "school_gate",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "morning",
+          "triggers": [
+            {
+              "id": "fin_09_gate_walk",
+              "type": "spot",
+              "anchor": "gate",
+              "radius": 1.3,
+              "prompt": "走进校门",
+              "required": true
+            }
+          ],
+          "objective": "走进校门，去教室"
+        },
+        {
+          "id": "fin_09_classroom",
+          "map": "classroom",
+          "map_props": {
+            "phase": "class"
+          },
+          "clear_npcs": false,
+          "spawn": "door",
+          "yaw": 180,
+          "slot": "morning",
+          "triggers": [
+            {
+              "id": "fin_09_seat",
+              "type": "spot",
+              "anchor": "seat",
+              "radius": 1.3,
+              "prompt": "坐到靠窗第三排",
+              "required": true
+            }
+          ],
+          "objective": "回到教室，坐到自己座位",
+          "ending": "auto_true"
+        }
+      ]
+    }
+  ]
+}

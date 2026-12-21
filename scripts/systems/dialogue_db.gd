@@ -11,6 +11,12 @@ const DLG_PATHS := [
 	"res://data/dialogues/chapter0.json",
 	"res://data/dialogues/chapter1.json",
 	"res://data/dialogues/chapter2.json",
+	# 五卷正式主线（3/2–11/9）：第二章 正式生活 / 第三章 妈妈我没事 / 第四章 高考与暑假 / 第五章 倒计时 / 终章
+	"res://data/dialogues/chapter_vol1.json",
+	"res://data/dialogues/chapter_vol2.json",
+	"res://data/dialogues/chapter_vol3.json",
+	"res://data/dialogues/chapter_vol4.json",
+	"res://data/dialogues/chapter_vol5.json",
 ]
 
 static var _chars: Dictionary = {}

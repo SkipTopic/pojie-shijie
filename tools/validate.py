@@ -174,9 +174,11 @@ def step_i18n(errors: list[str]) -> None:
         for k in tr.keys():
             if k not in zh:
                 errors.append(f"i18n: {loc}.json 多出 key {k}")
-    # 对白 key：dlg.<scene>.<index>[.c0/.r0]
+    # 对白 key：dlg.<scene>.<index>[.c0/.r0]（chapter0/1/2 + chapter_vol1..5；归档 chapter_day2/3 不检查）
     need: list[str] = []
-    for p in sorted((ROOT / "data" / "dialogues").glob("chapter[012].json")):
+    dlg_files = [p for p in sorted((ROOT / "data" / "dialogues").glob("chapter*.json"))
+                 if p.name not in ("chapter_day2.json", "chapter_day3.json")]
+    for p in dlg_files:
         obj = load_json(p, errors)
         if not isinstance(obj, dict):
             continue
@@ -185,11 +187,12 @@ def step_i18n(errors: list[str]) -> None:
             for i, ln in enumerate(sc.get("lines", [])):
                 if not isinstance(ln, dict):
                     continue
-                base = f"dlg.{sid}.{i:03d}"
+                base = str(ln.get("key", "")) or f"dlg.{sid}.{i:03d}"
                 if "choice" in ln:
                     for j, ch in enumerate(ln.get("choice", [])):
                         need.append(f"{base}.c{j}")
-                        need.append(f"{base}.r{j}")
+                        if str(ch.get("reply", "")) != "":
+                            need.append(f"{base}.r{j}")
                 else:
                     need.append(base)
     for loc in translated:

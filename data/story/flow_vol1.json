@@ -1,0 +1,935 @@
+{
+  "volume": 1,
+  "days": [
+    {
+      "date": "2009-03-02",
+      "id": "c2_01",
+      "steps": [
+        {
+          "id": "c2_01_home",
+          "map": "home",
+          "map_props": {
+            "mode": "morning"
+          },
+          "spawn": "bed_wake",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "第二章 · 正式生活",
+            "TIME"
+          ],
+          "scenes_before": [
+            "c2_01_02"
+          ],
+          "triggers": [
+            {
+              "id": "home_exit",
+              "type": "spot",
+              "anchor": "exit",
+              "radius": 1.2,
+              "prompt": "从玄关出门，去坐车",
+              "required": true
+            }
+          ],
+          "objective": "出门，去坐爸爸的车"
+        },
+        {
+          "id": "c2_01_car",
+          "map": "car",
+          "spawn": "curb",
+          "yaw": 180,
+          "slot": "morning",
+          "triggers": [
+            {
+              "id": "car_dad",
+              "type": "npc",
+              "anchor": "dad",
+              "radius": 1.4,
+              "npc": {
+                "id": "lin_yue",
+                "model": "lin_yue",
+                "yaw": 0
+              },
+              "scene": "c2_01_03",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "爸爸"
+          }
+        },
+        {
+          "id": "c2_01_classroom",
+          "map": "classroom",
+          "map_props": {
+            "phase": "class"
+          },
+          "clear_npcs": false,
+          "spawn": "seat",
+          "yaw": 180,
+          "slot": "morning",
+          "triggers": [
+            {
+              "id": "class_xiazhi",
+              "type": "npc",
+              "anchor": "aisle_e",
+              "radius": 1.35,
+              "npc": {
+                "id": "xia_zhi",
+                "model": "xia_zhi",
+                "yaw": 270
+              },
+              "scene": "c2_01_04",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "夏栀"
+          }
+        },
+        {
+          "id": "c2_01_clubroom",
+          "map": "clubroom",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "after_school",
+          "scenes_before": [
+            "c2_01_05"
+          ],
+          "triggers": [
+            {
+              "id": "club_mirror",
+              "type": "spot",
+              "anchor": "mirror",
+              "radius": 1.2,
+              "prompt": "走进那面穿衣镜",
+              "required": true
+            }
+          ],
+          "objective": "obj.clubroom"
+        },
+        {
+          "id": "c2_01_hall",
+          "map": "mirror_hall",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "after_school",
+          "triggers": [
+            {
+              "id": "hall_zhong",
+              "type": "npc",
+              "anchor": "doctor",
+              "radius": 1.4,
+              "npc": {
+                "id": "zhong_huaiyuan",
+                "model": "zhong_huaiyuan",
+                "yaw": 0
+              },
+              "scene": "c2_01_05b",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "钟博士"
+          }
+        },
+        {
+          "id": "c2_01_floor2",
+          "map": "mirror_floor1",
+          "map_props": {
+            "floor_label": "镜界 · 第 2 层",
+            "tint": [0.05, 0.08, 0.18, 0.32]
+          },
+          "spawn": "south",
+          "yaw": 180,
+          "slot": "after_school",
+          "kind": "battle",
+          "scenes_before": [
+            "c2_01_06"
+          ],
+          "battle": {
+            "enemies": [
+              {"kind": "mirror_shard", "anchor": "north"},
+              {"kind": "mirror_shard", "anchor": "east"},
+              {"kind": "mirror_shard", "anchor": "west"}
+            ],
+            "teammates": ["gu_qinglan", "xia_zhi"],
+            "post_scenes": ["c2_01_06b"]
+          },
+          "effect": {
+            "mirror_floor": 2
+          },
+          "objective": "清完第 2 层，去开宝箱"
+        },
+        {
+          "id": "c2_01_evening",
+          "map": "classroom_clean",
+          "spawn": "seat",
+          "yaw": 180,
+          "slot": "evening_study",
+          "triggers": [
+            {
+              "id": "evening_chen",
+              "type": "npc",
+              "anchor": "podium",
+              "radius": 1.4,
+              "npc": {
+                "id": "chen_li",
+                "model": "chen_li",
+                "yaw": 0
+              },
+              "scene": "c2_01_07",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "陈老师"
+          }
+        },
+        {
+          "id": "c2_01_home_night",
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "exit",
+          "yaw": 180,
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "night_mom",
+              "type": "npc",
+              "anchor": "living",
+              "radius": 1.4,
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 90
+              },
+              "scene": "c2_01_07b",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "妈妈"
+          }
+        },
+        {
+          "id": "c2_01_late_night",
+          "map": "home",
+          "map_props": {
+            "mode": "late_night"
+          },
+          "spawn": "bed_side",
+          "yaw": 180,
+          "slot": "late_night",
+          "kind": "stealth",
+          "scenes_before": [
+            "c2_01_08"
+          ],
+          "stealth": {
+            "tutorial": true,
+            "success_scenes": ["c2_01_08b"]
+          },
+          "objective": "stealth.objective",
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-03-06",
+      "id": "c2_02",
+      "steps": [
+        {
+          "id": "c2_02_exam_classroom",
+          "map": "classroom",
+          "map_props": {
+            "phase": "explore"
+          },
+          "spawn": "seat",
+          "yaw": 180,
+          "slot": "afternoon",
+          "title": [
+            "摸底考",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "exam_chen",
+              "type": "npc",
+              "anchor": "podium",
+              "radius": 1.4,
+              "npc": {
+                "id": "chen_li",
+                "model": "chen_li",
+                "yaw": 0
+              },
+              "scene": "c2_02_02",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "陈老师"
+          }
+        },
+        {
+          "id": "c2_02_after_school_car",
+          "map": "car",
+          "spawn": "curb",
+          "yaw": 180,
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "car_dad_exam",
+              "type": "npc",
+              "anchor": "dad",
+              "radius": 1.4,
+              "npc": {
+                "id": "lin_yue",
+                "model": "lin_yue",
+                "yaw": 0
+              },
+              "scene": "c2_02_02b",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "爸爸"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-03-08",
+      "id": "c2_02",
+      "steps": [
+        {
+          "id": "c2_02_scores",
+          "map": "classroom",
+          "map_props": {
+            "phase": "explore"
+          },
+          "spawn": "seat",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "摸底考成绩 · 妇女节",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "scores_chen",
+              "type": "npc",
+              "anchor": "podium",
+              "radius": 1.4,
+              "npc": {
+                "id": "chen_li",
+                "model": "chen_li",
+                "yaw": 0
+              },
+              "scene": "c2_02_03",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "陈老师"
+          }
+        },
+        {
+          "id": "c2_02_flower_shop",
+          "map": "street_shop",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "shop_carnation",
+              "type": "spot",
+              "anchor": "counter",
+              "radius": 1.2,
+              "prompt": "买一支康乃馨",
+              "scene": "c2_02_03b",
+              "required": true
+            }
+          ],
+          "objective": "在校门口花店买一支康乃馨"
+        },
+        {
+          "id": "c2_02_home_dinner",
+          "map": "home",
+          "map_props": {
+            "mode": "evening"
+          },
+          "spawn": "exit",
+          "yaw": 180,
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "home_mom_womensday",
+              "type": "npc",
+              "anchor": "living",
+              "radius": 1.4,
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 90
+              },
+              "scene": "c2_02_04",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "妈妈"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-03-22",
+      "id": "c2_03",
+      "steps": [
+        {
+          "id": "c2_03_home_meeting",
+          "map": "home",
+          "map_props": {
+            "mode": "evening"
+          },
+          "spawn": "exit",
+          "yaw": 180,
+          "slot": "afternoon",
+          "title": [
+            "第一次家长会",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "meeting_mom",
+              "type": "npc",
+              "anchor": "living",
+              "radius": 1.4,
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 90
+              },
+              "scene": "c2_03_01",
+              "required": true
+            },
+            {
+              "id": "meeting_room",
+              "type": "spot",
+              "anchor": "bed_side",
+              "radius": 1.1,
+              "prompt": "回房间",
+              "required": true
+            }
+          ],
+          "objective": "和爸妈谈谈家长会的事，然后回房间",
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-03-29",
+      "id": "c2_04",
+      "steps": [
+        {
+          "id": "c2_04_gate",
+          "map": "old_school",
+          "spawn": "center",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "旧校舍 · 第一次探索",
+            "TIME"
+          ],
+          "scenes_before": [
+            "c2_04_01"
+          ],
+          "triggers": [
+            {
+              "id": "gate_xiazhi",
+              "type": "npc",
+              "anchor": "gate",
+              "radius": 1.35,
+              "npc": {
+                "id": "xia_zhi",
+                "model": "xia_zhi",
+                "yaw": 180
+              },
+              "scene": "c2_04_01b",
+              "required": true
+            }
+          ],
+          "objective": "去旧校舍门口找夏栀和顾清岚"
+        },
+        {
+          "id": "c2_04_guard",
+          "map": "old_school",
+          "spawn": "center",
+          "yaw": 180,
+          "slot": "morning",
+          "triggers": [
+            {
+              "id": "gate_guard",
+              "type": "npc",
+              "anchor": "guard",
+              "radius": 1.35,
+              "npc": {
+                "id": "guard_zhou",
+                "model": "researcher_a",
+                "yaw": 0
+              },
+              "scene": "c2_04_01c",
+              "required": true
+            },
+            {
+              "id": "old_school_gate",
+              "type": "spot",
+              "anchor": "gate",
+              "radius": 1.2,
+              "prompt": "推开旧校舍的门",
+              "required": true
+            }
+          ],
+          "objective": "和门卫老周交涉，然后走进旧校舍"
+        },
+        {
+          "id": "c2_04_corridor",
+          "map": "old_school",
+          "spawn": "gate",
+          "yaw": 180,
+          "slot": "morning",
+          "triggers": [
+            {
+              "id": "corridor_gu",
+              "type": "npc",
+              "anchor": "corridor",
+              "radius": 1.4,
+              "npc": {
+                "id": "gu_qinglan",
+                "model": "gu_qinglan",
+                "yaw": 0
+              },
+              "scene": "c2_04_01d",
+              "required": true
+            }
+          ],
+          "objective": "跟着顾清岚走进旧校舍"
+        },
+        {
+          "id": "c2_04_clubroom",
+          "map": "old_school",
+          "spawn": "corridor",
+          "yaw": 180,
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "clubroom_zhou",
+              "type": "npc",
+              "anchor": "clubroom",
+              "radius": 1.4,
+              "npc": {
+                "id": "zhou_hang",
+                "model": "student_c",
+                "yaw": 0
+              },
+              "scene": "c2_04_01e",
+              "required": true
+            }
+          ],
+          "objective": "去旧社团活动室看看",
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-04-04",
+      "id": "c2_05",
+      "steps": [
+        {
+          "id": "c2_05_graveyard",
+          "map": "graveyard",
+          "spawn": "steps",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "清明",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "grave_dad",
+              "type": "npc",
+              "anchor": "grave",
+              "radius": 1.4,
+              "npc": {
+                "id": "lin_yue",
+                "model": "lin_yue",
+                "yaw": 0
+              },
+              "scene": "c2_05_01",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "爸爸"
+          }
+        },
+        {
+          "id": "c2_05_car",
+          "map": "car",
+          "spawn": "curb",
+          "yaw": 180,
+          "slot": "morning",
+          "triggers": [
+            {
+              "id": "car_dad_qingming",
+              "type": "npc",
+              "anchor": "dad",
+              "radius": 1.4,
+              "npc": {
+                "id": "lin_yue",
+                "model": "lin_yue",
+                "yaw": 0
+              },
+              "scene": "c2_05_02",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "爸爸"
+          }
+        },
+        {
+          "id": "c2_05_home",
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "exit",
+          "yaw": 180,
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "home_mom_qingming",
+              "type": "npc",
+              "anchor": "kitchen",
+              "radius": 1.35,
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 315
+              },
+              "scene": "c2_05_03",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "妈妈"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-04-12",
+      "id": "c2_06",
+      "steps": [
+        {
+          "id": "c2_06_oldschool",
+          "map": "old_school",
+          "spawn": "center",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "周航入队 · 裂镜觉醒",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "oldschool_zhou",
+              "type": "npc",
+              "anchor": "gate",
+              "radius": 1.4,
+              "npc": {
+                "id": "zhou_hang",
+                "model": "student_c",
+                "yaw": 180
+              },
+              "scene": "c2_06_01",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "周航"
+          }
+        },
+        {
+          "id": "c2_06_mirror",
+          "map": "mirror_floor1",
+          "map_props": {
+            "floor_label": "镜界 · 旧校舍镜像",
+            "tint": [0.08, 0.07, 0.16, 0.34]
+          },
+          "spawn": "south",
+          "yaw": 180,
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "mirror_enter",
+              "type": "spot",
+              "anchor": "center",
+              "radius": 1.2,
+              "prompt": "走进旧校舍的镜像",
+              "scene": "c2_06_02",
+              "required": true
+            }
+          ],
+          "objective": "走进旧校舍的镜像",
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-04-19",
+      "id": "c2_07",
+      "steps": [
+        {
+          "id": "c2_07_exam",
+          "map": "classroom",
+          "map_props": {
+            "phase": "explore"
+          },
+          "spawn": "seat",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "期中考试",
+            "TIME"
+          ],
+          "kind": "exam",
+          "scenes_before": [
+            "c2_07_01"
+          ],
+          "exam": {
+            "paper": "midterm"
+          },
+          "scenes_after": [
+            "c2_07_01b"
+          ],
+          "objective": "完成期中考试"
+        },
+        {
+          "id": "c2_07_home",
+          "map": "home",
+          "map_props": {
+            "mode": "evening"
+          },
+          "spawn": "exit",
+          "yaw": 180,
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "home_mom_noodles",
+              "type": "npc",
+              "anchor": "living",
+              "radius": 1.4,
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 90
+              },
+              "scene": "c2_07_02",
+              "required": true
+            },
+            {
+              "id": "home_room",
+              "type": "spot",
+              "anchor": "bed_side",
+              "radius": 1.1,
+              "prompt": "回房间",
+              "required": true
+            }
+          ],
+          "objective": "回家吃妈妈煮的面，然后回房间",
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-04-26",
+      "id": "c2_08",
+      "steps": [
+        {
+          "id": "c2_08_classroom",
+          "map": "classroom",
+          "map_props": {
+            "phase": "explore"
+          },
+          "spawn": "seat",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "家长会 · 顾清岚的休学秘密",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "class_gu",
+              "type": "npc",
+              "anchor": "back_door",
+              "radius": 1.4,
+              "npc": {
+                "id": "gu_qinglan",
+                "model": "gu_qinglan",
+                "yaw": 270
+              },
+              "scene": "c2_08_01",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "顾清岚"
+          }
+        },
+        {
+          "id": "c2_08_office",
+          "map": "school_office",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "morning",
+          "triggers": [
+            {
+              "id": "office_dean",
+              "type": "npc",
+              "anchor": "dean",
+              "radius": 1.4,
+              "npc": {
+                "id": "dean",
+                "model": "chen_li",
+                "yaw": 90
+              },
+              "scene": "c2_08_01b",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "教导主任"
+          }
+        },
+        {
+          "id": "c2_08_corridor",
+          "map": "old_school",
+          "spawn": "gate",
+          "yaw": 180,
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "corridor_gu_secret",
+              "type": "npc",
+              "anchor": "corridor",
+              "radius": 1.4,
+              "npc": {
+                "id": "gu_qinglan",
+                "model": "gu_qinglan",
+                "yaw": 0
+              },
+              "scene": "c2_08_02",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "顾清岚"
+          },
+          "finish_day": true
+        }
+      ]
+    },
+    {
+      "date": "2009-04-30",
+      "id": "c2_09",
+      "steps": [
+        {
+          "id": "c2_09_floor10_arrive",
+          "map": "mirror_floor1",
+          "map_props": {
+            "floor_label": "镜界 · 第 10 层",
+            "tint": [0.06, 0.07, 0.16, 0.34]
+          },
+          "spawn": "south",
+          "yaw": 180,
+          "slot": "after_school",
+          "title": [
+            "第 10 层",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "floor10_zhou",
+              "type": "npc",
+              "anchor": "center",
+              "radius": 1.4,
+              "npc": {
+                "id": "zhou_hang",
+                "model": "student_c",
+                "yaw": 180
+              },
+              "scene": "c2_09_01",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "周航"
+          }
+        },
+        {
+          "id": "c2_09_floor10_encounter",
+          "map": "mirror_floor1",
+          "map_props": {
+            "floor_label": "镜界 · 第 10 层",
+            "tint": [0.06, 0.07, 0.16, 0.34]
+          },
+          "spawn": "south",
+          "yaw": 180,
+          "slot": "after_school",
+          "triggers": [
+            {
+              "id": "floor10_watcher",
+              "type": "spot",
+              "anchor": "north",
+              "radius": 1.2,
+              "prompt": "迎战窥眼",
+              "scene": "c2_09_01b",
+              "required": true
+            }
+          ],
+          "effect": {
+            "mirror_floor": 10
+          },
+          "objective": "走到石台深处，面对窥眼",
+          "finish_day": true
+        }
+      ]
+    }
+  ]
+}

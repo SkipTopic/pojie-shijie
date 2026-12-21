@@ -231,14 +231,20 @@ func _build_debug_panel() -> void:
 		["ui.title.ch1", 1],
 		["ui.title.ch2", 2],
 		["ui.title.ch3", 3],
+		["ui.title.ch4", 4],
+		["ui.title.ch5", 5],
 	]
+	panel.size = Vector2(640.0, 470.0)
 	for i in chapters.size():
-		var b := _menu_button_in(panel, Loc.t(str(chapters[i][0])), Vector2(20.0, 50.0 + i * 62.0), Vector2(600.0, 54.0), 21)
+		var col := i % 2
+		var row := i / 2
+		var b := _menu_button_in(panel, Loc.t(str(chapters[i][0])), Vector2(20.0 + col * 306.0, 50.0 + row * 62.0), Vector2(296.0, 54.0), 18)
+		b.clip_text = true
 		b.pressed.connect(func() -> void:
 			AudioManager.play_sfx("ui_confirm.ogg", -8.0)
 			_debug_open = false
 			chapter_requested.emit(int(chapters[i][1])))
-	var close_b := _menu_button_in(panel, Loc.t("ui.common.close"), Vector2(480.0, 314.0), Vector2(140.0, 46.0), 21, false)
+	var close_b := _menu_button_in(panel, Loc.t("ui.common.close"), Vector2(480.0, 404.0), Vector2(140.0, 46.0), 21, false)
 	close_b.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -12.0)
 		_debug_open = false

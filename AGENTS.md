@@ -137,3 +137,33 @@
 - 手绘歧义处：`1楼北部` 走廊底部按手绘是「离开学校」地垫，另在底部左侧加「↓ 1楼中部」出口保证互通；`中间花园` 手绘未画，自拟为连接最南部 ↔ 中部的小庭院。
 - 调试：`--title-debug`、`--title-panel=settings|load`、`--panel=hub|settings|backpack|status|weapons|social|teammates|skills`（`--tab=` 对 social/teammates 指定人物，teammates `list` 看选择页）、`--stage=zone_<zone> [--tab=center|class109_back|shot_108|shot_magic|shot_locked_club|…]`、`--stage=class_explore|club_explore`、`--ui-test=hubflow|zoneflow`。
 - 本轮未做：剧本/对白（等作者）、APK/Windows 重新导出、push GitHub。
+
+## 移动版 v1.0 约定（2026-12-21 · 五卷主线全量接入；未 push GitHub）
+
+- 作者 12-21 指示：**把游戏制作完毕（至少 80%）**；剧情来源 `C:/Users/admin/Desktop/剧情问题/03-AI意见-写这里/`（五卷完整剧情文案 + 题库 + 城市呼吸/校历，作者已确认"全都可以用"）。作者拍板：**关键日全部做成可走 3D 场景**、**课堂抽问/期中卷与 254 天城市气息+闲聊全部接入**、**5/24 碎镜守卫与 11/6 倒影·林昼做真实动作战斗**。
+- **五卷主线**（3/2–11/9，51 个关键日）：
+  - 关键日流程数据 `data/story/flow_vol1..5.json`（字段规范 `docs/design/story_flow_schema.md`），由 `StoryDirector`（`scripts/story/story_director.gd`）执行：每 step 加载一张 `.tscn` 地图，支持 `scenes_before/scenes_after`、`triggers`（`npc`/`spot`，走近触发或 `auto`）、`scene_variants`+`cond`、`effect`、`kind:"battle"`（`ActionCombat` + `battle.boss` / `teammates` / `post_scenes`）、`kind:"exam"`（`ExamPanel` + `data/exam_midterm.json`）、`kind:"stealth"`（`StealthGame`）、`title`、`ending`、`finish_day`、`next`。
+  - 对白 `data/dialogues/chapter_vol1..5.json`（35/30/36/22/18 个子场景，3239 行；`DialogueDB.DLG_PATHS` 加载 `chapter0/1/2` + `chapter_vol1..5`）。对白支持行级 `if`（`StoryCond`：flag/not_flag/aff_gte/aff_lt/aff_eq/heart_unlocked/has_item/all/any/not）、行级 `effect`、选项 `prefer`（自动游玩优先选项，终章第 200 层选「你闭嘴……」避免误入 Bad End）。
+  - **`GameState.apply_effect(eff)`** 统一效果：`flag/flags/affection/parent_aff/parent_aff_short/set_affection/unlock_heart/stat/items/weapon(s)/equip/currency/mirror_floor/counter`；父母好感 `add_parent_affection(id, delta, cap=80)`（未解锁心结封顶 80；`parent_aff_short` 苏晴 89/林岳 99）、`heart_unlocked(id)`（`mom_heart_unlocked`/`dad_heart_unlocked`）、`unlock_heart(id)`（好感 100 + 锁定）；`mirror_floor` 入存档。
+  - **日常循环** `DailyLoopUI`（`scripts/ui/daily_loop_ui.gd`，layer 34）：非关键日由 `_enter_day(date)` 打开；清晨车聊/课堂（可选 `QuizPanel` 抽问）/放学后/晚自习/晚饭/夜晚活动/凌晨镜界（自动清层）/快进到下一个关键日/夜晚书桌存档/假日打开城镇地图；展示 254 天城市气息 + 校园 + 闲聊。
+  - **结局**：`_show_story_ending(mode)` → `_show_end_screen`；`true_plus` / `true_dad` / `true_mom` / `bad_stopped`（11/1 双 <100，`fin_02`）/ `bad_reflection`（11/6 选「我确实累了」，`fin_10`）；`auto_true` 按父母好感判定。终章 flow 关键 flag：`fin_bad_stopped`（D 分支后 `fin_02`）、`fin_choose_reflection_bad`（fin_07 选 1）。
+  - **新地图（13 张，`StoryLocationStage`）**：`car/old_school/old_school_basement/hospital/river_park/graveyard/qingshi_du/repair_shop/auditorium/school_gate/school_office/street_shop/mirror_lake` → `scenes/maps/<key>.tscn`，`tools/bake_story_maps.gd` 烘焙（不动现有 21 张）；锚点表在 `story_location_stage.gd` 的 `ANCHORS`，`anchor_pos(name)` 回退 default→center。
+  - **Boss**：`ActionCombat.spawn_boss("shard_guardian"|"reflection_linzhou", pos)`（HP 260/320、二阶段、瞬移、弹反硬直 1.6s/1.5s 反击 30、更粗血条/名字）；`spawn_enemy_kind(pos, "mirror_shard"|"shadow_hand"|"watcher_eye"|"cracked_mask")`；`restart_battle()/restart_boss()`；`auto=true` 会自动震刀。详见 `docs/reports/action_combat_boss.md`。
+  - **题库/考试**：`data/quiz_bank.json`（170 题）、`data/exam_midterm.json`（40 题）、`data/i18n/quiz_en.json`（1300 key）；`QuizPanel`（`open_question(q, subject, teacher)`；`answered(qid,chosen,correct)`、`closed`、`auto`）；`ExamPanel`（`open_paper(paper)`；`finished(result)`、`closed`、`auto`、`auto_wrong_ratio`）。main：`_on_daily_quiz_requested/_on_quiz_answered/_on_quiz_closed` 结算 IQ/`skill_<科>`/`teacher_<科>`/连对 3 次；期中奖励按平均分（`_apply_exam_rewards`）。
+  - **城市/校历**：`data/daily/city_2009.json`（254 天 orig/city）、`data/daily/chatter_2009.json`（254 天 1087 条）、`data/calendar/2009_events.json`（节假日/调休/暑假/考试/节日/节气/key_days）；`TimeSystem` 新增 `day_kind()/is_holiday()/is_summer()/exam_kind()/key_day_id()/event_name()/days_between()/add_days()/set_date()`；`Loc` 额外加载 `quiz_<loc>.json`、`daily_<loc>.json`、`chatter_<loc>.json`（仅非 zh_CN）。
+  - **i18n**：`zh_CN.json`/`en.json`（679 key，合并脚本 `tools/merge_i18n.py` + `tools/i18n_src/ui_additions.json`）；`dialogue_en.json`（3654 key，`tools/merge_dialogue_i18n.py` 合并 `tools/i18n_src/dialogue_en_*.json`）；`flow_en.json`（163 条流程中文文本→英文，StoryDirector 在非 zh_CN 时映射）；`data/i18n/{quiz_en,daily_en,chatter_en}.json`。`validate.py` 的 `[i18n]` 检查 UI key 与全部 `chapter*.json`（除归档 day2/3）；选项无 `reply` 时不要求 `.r` key。
+  - **调试/回归**：`--story-test=vol1|vol2|vol3|vol4|vol5|all|bad|dad_only|mom_only|<日期>`（自动剧情+自动战斗+自动考试+日常自动安排；输出 `STORY_TEST OK ending=… elapsed=…`）；`--day=YYYY-MM-DD`；`--ending=<mode>`；`--story-auto`；`--ui-test=dailyflow`（3/3 日常 + 抽问 + 进 3/4）；`--flow` 已更新为第 1 层结束后进入 3/2（`FLOW_OK stage=story`）。`tools/check_story_data.py` 检查对白/flow 引用、锚点、speaker、effect。
+  - **新增/更新数据**：`characters.json` 43 角色（沈砚/夏棠/沈遥/顾清晏/高小满/镜中父母与夏栀/舞台夏栀/老周/王姐/教导主任/科任老师等）；`weapons.json` 新增 `cracked_mirror/frost_line/orange_flame/raven`；`items.json` 新增 `charm/first_aid_kit/old_watch/old_school_blueprint/spare_car_key/carnation/xia_tang_hairband/engraved_shard/mirror_core`；`affection.json` 新增 `zhou_hang/shen_yan`。
+  - **验证（本轮）**：`validate.py` PASS；`--story-test=vol1` 77.3s、`vol2` 78.6s、`vol3` 93.6s、`vol4` 85.3s、`vol5` 63.0s（true_plus）、`bad` 8.5s、`dad_only` 62.6s、`mom_only` 62.4s、`all` 363.1s（true_plus）；`--flow` 80.3s；`--ui-test=titleflow/hubflow/zoneflow/dailyflow` OK；截图 `docs/reports/v10_*.png`。
+  - 未做：APK/Windows 重新导出（v1.0 APK 见 `build/android/pojie_shijie_v1.0.apk`）、push GitHub（作者要求先不要推）。
+
+## 制作流水线（2026-12-21 新增 · 所有改动必须走）
+
+- 单一入口 **`tools/pipeline.py`**（调研/规范/简化路线见 `docs/design/制作流水线.md`）：
+  - L0 `zcode-python tools/pipeline.py fast`（秒级）：仓库卫生 + JSON/i18n + `check_story_data.py`；
+  - L1 `... check`（提交前**必跑**）：L0 + `validate.py` 全量（导入/语法/冒烟/数据/i18n/包体）；
+  - L2 `... ui titleflow|hubflow|zoneflow|dailyflow` / `story vol1..vol5|bad|dad_only|mom_only|all|日期` / `flow`（按改动范围定向自测）；
+  - L3 `... full`（作者全量回归，约 15–17 分钟）；L4 `... apk`（APK 校验）；`... status`（刷新看板 `docs/reports/pipeline_status.md`，不要手改）。
+- 一条改动生命周期：改源 → 重新合并/烘焙 → `pipeline.py check` PASS → 按改动类型跑 L2 → 视觉改动截图复核 → 更新 `docs/design/游戏完整流程.md` / 交接文档 → 本地 commit（不 push）。
+- 全流程/真机测试仍由作者负责（L3）；开发侧只保证 L1 + 定向 L2。
+- `可能对你有帮助的资料/`、`tools/_downloads/`、`build/`、密钥不得入库（`.gitignore` 已覆盖大参考视频）。

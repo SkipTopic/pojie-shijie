@@ -1,0 +1,689 @@
+{
+  "volume": 2,
+  "days": [
+    {
+      "date": "2009-05-01",
+      "id": "c3_01",
+      "steps": [
+        {
+          "id": "c3_01_home",
+          "map": "home",
+          "map_props": {
+            "mode": "morning"
+          },
+          "spawn": "living",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "第三章 · 妈妈，我没事",
+            "TIME"
+          ],
+          "scenes_before": [
+            "c3_01_01"
+          ],
+          "triggers": [
+            {
+              "id": "mom_balcony",
+              "type": "npc",
+              "anchor": "balcony",
+              "radius": 1.4,
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 180
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c3_01_02",
+              "required": true
+            }
+          ],
+          "objective": "去阳台擦窗户，和妈妈说话"
+        },
+        {
+          "id": "c3_01_kitchen",
+          "map": "home",
+          "map_props": {
+            "mode": "evening"
+          },
+          "spawn": "exit",
+          "yaw": 180,
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "mom_kitchen",
+              "type": "npc",
+              "anchor": "kitchen",
+              "radius": 1.35,
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 180
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c3_01_03",
+              "required": true
+            }
+          ],
+          "objective": "去厨房帮妈妈"
+        },
+        {
+          "id": "c3_01_night",
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "bed_side",
+          "yaw": 180,
+          "slot": "night",
+          "scenes_before": [
+            "c3_01_04"
+          ],
+          "objective": ""
+        }
+      ]
+    },
+    {
+      "date": "2009-05-10",
+      "id": "c3_02",
+      "steps": [
+        {
+          "id": "c3_02_shop",
+          "map": "street_shop",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "母亲节",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "shop_wang",
+              "type": "npc",
+              "anchor": "wang",
+              "radius": 1.35,
+              "npc": {
+                "id": "wang_jie",
+                "model": "su_qing",
+                "yaw": 0
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c3_02_01",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "王姐"
+          }
+        },
+        {
+          "id": "c3_02_home",
+          "map": "home",
+          "map_props": {
+            "mode": "morning"
+          },
+          "spawn": "exit",
+          "yaw": 180,
+          "slot": "morning",
+          "scenes_before": [
+            "c3_02_06"
+          ],
+          "triggers": [
+            {
+              "id": "home_mom_day",
+              "type": "npc",
+              "anchor": "living",
+              "radius": 1.4,
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 180
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c3_02_02",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "妈妈"
+          }
+        },
+        {
+          "id": "c3_02_night",
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "desk",
+          "yaw": 180,
+          "slot": "night",
+          "scenes_before": [
+            "c3_02_03"
+          ],
+          "triggers": [
+            {
+              "id": "home_mom_night",
+              "type": "npc",
+              "anchor": "bed_side",
+              "radius": 0.9,
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 90
+              },
+              "prompt": "ui.story.talk",
+              "scene_variants": [
+                {
+                  "cond": {
+                    "aff_gte": {
+                      "su_qing": 80
+                    }
+                  },
+                  "scene": "c3_02_04"
+                },
+                {
+                  "cond": {
+                    "aff_lt": {
+                      "su_qing": 80
+                    }
+                  },
+                  "scene": "c3_02_05"
+                }
+              ],
+              "scene": "c3_02_05",
+              "required": true
+            }
+          ],
+          "objective": "去床边和妈妈说话"
+        }
+      ]
+    },
+    {
+      "date": "2009-05-17",
+      "id": "c3_03",
+      "steps": [
+        {
+          "id": "c3_03_home_morning",
+          "map": "home",
+          "map_props": {
+            "mode": "morning"
+          },
+          "spawn": "bed_side",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "顾清岚的“暴露”危机",
+            "TIME"
+          ],
+          "scenes_before": [
+            "c3_03_01"
+          ],
+          "triggers": [
+            {
+              "id": "c3_03_home_exit",
+              "type": "spot",
+              "anchor": "exit",
+              "prompt": "出门去学校",
+              "required": true
+            }
+          ],
+          "objective": "赶去学校"
+        },
+        {
+          "id": "c3_03_office",
+          "map": "school_office",
+          "spawn": "door",
+          "yaw": 180,
+          "slot": "morning",
+          "scenes_before": [
+            "c3_03_02"
+          ],
+          "triggers": [
+            {
+              "id": "c3_03_office_dean",
+              "type": "npc",
+              "anchor": "dean",
+              "radius": 1.4,
+              "npc": {
+                "id": "dean",
+                "model": "chen_li",
+                "yaw": 0
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c3_03_03",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "教导主任"
+          }
+        },
+        {
+          "id": "c3_03_corridor",
+          "map": "school_office",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "morning",
+          "triggers": [
+            {
+              "id": "c3_03_corridor_gu",
+              "type": "npc",
+              "anchor": "center",
+              "radius": 1.35,
+              "npc": {
+                "id": "gu_qinglan",
+                "model": "gu_qinglan",
+                "yaw": 180
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c3_03_04",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "顾清岚"
+          }
+        },
+        {
+          "id": "c3_03_old_school",
+          "map": "old_school",
+          "spawn": "corridor",
+          "yaw": 0,
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "c3_03_old_school_gu",
+              "type": "npc",
+              "anchor": "yard",
+              "radius": 1.4,
+              "npc": {
+                "id": "gu_qinglan",
+                "model": "gu_qinglan",
+                "yaw": 180
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c3_03_05",
+              "required": true
+            }
+          ],
+          "objective": "去梧桐树下找顾学姐"
+        },
+        {
+          "id": "c3_03_home_night",
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "living",
+          "yaw": 180,
+          "slot": "night",
+          "scenes_before": [
+            "c3_03_06"
+          ],
+          "triggers": [
+            {
+              "id": "c3_03_home_bed",
+              "type": "spot",
+              "anchor": "bed_side",
+              "prompt": "回房间休息",
+              "required": true
+            }
+          ],
+          "objective": "回房间休息"
+        }
+      ]
+    },
+    {
+      "date": "2009-05-24",
+      "id": "c3_04",
+      "steps": [
+        {
+          "id": "c3_04_home_morning",
+          "map": "home",
+          "map_props": {
+            "mode": "morning"
+          },
+          "spawn": "bed_side",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "第 20 层 · 碎镜守卫",
+            "TIME"
+          ],
+          "scenes_before": [
+            "c3_04_01"
+          ],
+          "triggers": [
+            {
+              "id": "c3_04_home_exit",
+              "type": "spot",
+              "anchor": "exit",
+              "prompt": "赶去旧校舍",
+              "required": true
+            }
+          ],
+          "objective": "赶去旧校舍地下"
+        },
+        {
+          "id": "c3_04_hall",
+          "map": "mirror_hall",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "morning",
+          "scenes_before": [
+            "c3_04_02"
+          ],
+          "triggers": [
+            {
+              "id": "c3_04_hall_zhong",
+              "type": "npc",
+              "anchor": "doctor",
+              "radius": 1.4,
+              "npc": {
+                "id": "zhong_huaiyuan",
+                "model": "zhong_huaiyuan",
+                "yaw": 0
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c3_04_03",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "钟博士"
+          }
+        },
+        {
+          "id": "c3_04_floor20",
+          "map": "mirror_floor1",
+          "map_props": {
+            "floor_label": "镜界 · 第 20 层",
+            "tint": [
+              0.05,
+              0.08,
+              0.18,
+              0.32
+            ]
+          },
+          "spawn": "south",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "第 20 层 · 守门厅",
+            "TIME"
+          ],
+          "scenes_before": [
+            "c3_04_04"
+          ],
+          "kind": "battle",
+          "battle": {
+            "boss": "shard_guardian",
+            "boss_anchor": "north",
+            "teammates": [
+              "gu_qinglan"
+            ],
+            "post_scenes": [
+              "c3_04_05",
+              "c3_04_06"
+            ],
+            "start_delay": 0.6
+          },
+          "effect": {
+            "mirror_floor": 20
+          },
+          "objective": "击败碎镜守卫，救出夏栀"
+        },
+        {
+          "id": "c3_04_hall_return",
+          "map": "mirror_hall",
+          "spawn": "center",
+          "yaw": 0,
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "c3_04_hall_exit",
+              "type": "spot",
+              "anchor": "exit",
+              "prompt": "离开镜中大厅",
+              "required": true
+            }
+          ],
+          "objective": "离开镜中大厅，回家"
+        },
+        {
+          "id": "c3_04_home_night",
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "living",
+          "yaw": 180,
+          "slot": "night",
+          "scenes_before": [
+            "c3_04_07"
+          ],
+          "triggers": [
+            {
+              "id": "c3_04_home_bed",
+              "type": "spot",
+              "anchor": "bed_side",
+              "prompt": "回房间休息",
+              "required": true
+            }
+          ],
+          "objective": "回房间休息"
+        }
+      ]
+    },
+    {
+      "date": "2009-05-27",
+      "id": "c3_05",
+      "steps": [
+        {
+          "id": "c3_05_canteen",
+          "map": "school_corridor",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "afternoon",
+          "title": [
+            "豆沙粽与空位",
+            "TIME"
+          ],
+          "scenes_before": [
+            "c3_05_01"
+          ],
+          "triggers": [
+            {
+              "id": "c3_05_canteen_exit",
+              "type": "spot",
+              "anchor": "end",
+              "prompt": "去高三（1）班",
+              "required": true
+            }
+          ],
+          "objective": "去高三（1）班找夏栀"
+        },
+        {
+          "id": "c3_05_classroom",
+          "map": "classroom",
+          "map_props": {
+            "phase": "explore"
+          },
+          "spawn": "back_door",
+          "yaw": 180,
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "c3_05_class_xiazhi",
+              "type": "npc",
+              "anchor": "window",
+              "radius": 1.35,
+              "npc": {
+                "id": "xia_zhi",
+                "model": "xia_zhi",
+                "yaw": 90
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c3_05_04",
+              "required": true
+            }
+          ],
+          "objective": "去窗边空桌看看"
+        },
+        {
+          "id": "c3_05_downstairs",
+          "map": "school_corridor",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "after_school",
+          "scenes_before": [
+            "c3_05_05"
+          ],
+          "triggers": [
+            {
+              "id": "c3_05_downstairs_exit",
+              "type": "spot",
+              "anchor": "end",
+              "prompt": "离开教学楼，放学回家",
+              "required": true
+            }
+          ],
+          "objective": "离开教学楼，放学回家"
+        }
+      ]
+    },
+    {
+      "date": "2009-05-28",
+      "id": "c3_05",
+      "steps": [
+        {
+          "id": "c3_05_park",
+          "map": "river_park",
+          "spawn": "center",
+          "yaw": 180,
+          "slot": "morning",
+          "title": [
+            "端午",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "park_xiazhi",
+              "type": "npc",
+              "anchor": "bench",
+              "radius": 1.4,
+              "npc": {
+                "id": "xia_zhi",
+                "model": "xia_zhi",
+                "yaw": 0
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c3_05_02",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "夏栀"
+          }
+        },
+        {
+          "id": "c3_05_dinner",
+          "map": "home",
+          "map_props": {
+            "mode": "evening"
+          },
+          "spawn": "exit",
+          "yaw": 180,
+          "slot": "night",
+          "triggers": [
+            {
+              "id": "dinner_mom",
+              "type": "npc",
+              "anchor": "living",
+              "radius": 1.4,
+              "npc": {
+                "id": "su_qing",
+                "model": "su_qing",
+                "yaw": 180
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c3_05_06",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "妈妈"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2009-05-31",
+      "id": "c3_05",
+      "steps": [
+        {
+          "id": "c3_05_hall",
+          "map": "mirror_hall",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "after_school",
+          "title": [
+            "五月的最后一天",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "c3_05_hall_zhong",
+              "type": "npc",
+              "anchor": "doctor",
+              "radius": 1.4,
+              "npc": {
+                "id": "zhong_huaiyuan",
+                "model": "zhong_huaiyuan",
+                "yaw": 0
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c3_05_03",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "钟博士"
+          }
+        },
+        {
+          "id": "c3_05_room",
+          "map": "home",
+          "map_props": {
+            "mode": "night"
+          },
+          "spawn": "desk",
+          "yaw": 180,
+          "slot": "night",
+          "scenes_before": [
+            "c3_05_07"
+          ],
+          "triggers": [
+            {
+              "id": "room_bed",
+              "type": "spot",
+              "anchor": "bed_side",
+              "radius": 0.8,
+              "prompt": "睡觉",
+              "required": true
+            }
+          ],
+          "objective": "回房间休息"
+        }
+      ]
+    }
+  ]
+}

@@ -47,6 +47,7 @@ var weapons: Array = []             # 已拥有武器 id
 var equipped_weapon := "iron_pipe"
 var currency := 0                   # 镜币
 var in_mirror_world := false        # 当前是否在镜世界（背包道具使用限制）
+var mirror_floor := 1               # 镜界已清理到第几层（第 1 层 = 第一天 3/1 已清）
 
 # ---- 数据表缓存 ----
 static var _items: Dictionary = {}
@@ -119,6 +120,7 @@ func _init_defaults() -> void:
 	equipped_weapon = str(weapons[0])
 	currency = 0
 	in_mirror_world = false
+	mirror_floor = 1
 
 
 func reset() -> void:
@@ -335,8 +337,133 @@ func aff_rank(id: String) -> int:
 func add_affection(id: String, delta: int) -> void:
 	if not affection.has(id):
 		return
+	if heart_unlocked(id):
+		affection[id] = 100
+		affection_changed.emit()
+		return
 	affection[id] = clampi(int(affection[id]) + delta, 0, 100)
 	affection_changed.emit()
+
+
+## 父母心结是否已解锁（100% 锁定）：su_qing -> mom_heart_unlocked；lin_yue -> dad_heart_unlocked
+func heart_unlocked(id: String) -> bool:
+	if id == "su_qing":
+		return bool(get_flag("mom_heart_unlocked", false))
+	if id == "lin_yue":
+		return bool(get_flag("dad_heart_unlocked", false))
+	return false
+
+
+## 父母好感日常增长：未解锁心结时封顶 cap（默认 80）；已解锁则保持 100 不变
+func add_parent_affection(id: String, delta: int, cap: int = 80) -> void:
+	if not affection.has(id):
+		return
+	if heart_unlocked(id):
+		affection[id] = 100
+		affection_changed.emit()
+		return
+	var cur := int(affection[id])
+	if cur >= 100:
+		return
+	# 日常只增不减；上限为 max(当前值, cap)，避免已超过 80 时被日常互动拉回 80
+	var limit := maxi(cur, mini(cap, 99))
+	if delta <= 0:
+		return
+	affection[id] = clampi(cur + delta, 0, limit)
+	affection_changed.emit()
+
+
+## 直接设定好感值（用于心结 → 100 锁定等剧情效果）
+func set_affection(id: String, value: int) -> void:
+	if not affection.has(id):
+		return
+	affection[id] = clampi(value, 0, 100)
+	affection_changed.emit()
+
+
+## 解锁心结：好感置 100 并锁定（flag 由效果表另行设置或此处补上）
+func unlock_heart(id: String) -> void:
+	var flag := ""
+	if id == "su_qing" or id == "mom":
+		id = "su_qing"
+		flag = "mom_heart_unlocked"
+	elif id == "lin_yue" or id == "dad":
+		id = "lin_yue"
+		flag = "dad_heart_unlocked"
+	if flag != "":
+		flags[flag] = true
+	if affection.has(id):
+		affection[id] = 100
+		affection_changed.emit()
+
+
+## 统一应用剧情效果（对白选项 / 台词行 / 日常循环 / 剧情导演共用）
+## 支持：flag、flags、affection、parent_aff、parent_aff_short、set_affection、unlock_heart、
+##       stat、items、weapon、weapons、equip、currency、mirror_floor、counter；未知 key 当作 flag 写入
+func apply_effect(eff: Dictionary) -> void:
+	if eff.is_empty():
+		return
+	for k in eff.keys():
+		var ks := str(k)
+		var v: Variant = eff[k]
+		match ks:
+			"flag":
+				if v is String and str(v) != "":
+					flags[str(v)] = true
+			"flags":
+				if v is Array:
+					for f in v:
+						flags[str(f)] = true
+			"affection":
+				if v is Dictionary:
+					for aid in (v as Dictionary).keys():
+						add_affection(str(aid), int((v as Dictionary)[aid]))
+			"parent_aff":
+				if v is Dictionary:
+					for aid in (v as Dictionary).keys():
+						add_parent_affection(str(aid), int((v as Dictionary)[aid]), 80)
+			"parent_aff_short":
+				if v is Dictionary:
+					for aid in (v as Dictionary).keys():
+						var cap := 89 if str(aid) == "su_qing" else 99
+						add_parent_affection(str(aid), int((v as Dictionary)[aid]), cap)
+			"set_affection":
+				if v is Dictionary:
+					for aid in (v as Dictionary).keys():
+						set_affection(str(aid), int((v as Dictionary)[aid]))
+			"unlock_heart":
+				if v is Array:
+					for aid in v:
+						unlock_heart(str(aid))
+				elif v is String:
+					unlock_heart(str(v))
+			"stat":
+				if v is Dictionary:
+					for sk in (v as Dictionary).keys():
+						add_stat(str(sk), int((v as Dictionary)[sk]))
+			"items":
+				if v is Dictionary:
+					for iid in (v as Dictionary).keys():
+						add_item(str(iid), int((v as Dictionary)[iid]))
+			"weapon":
+				add_weapon(str(v))
+			"weapons":
+				if v is Array:
+					for wid in v:
+						add_weapon(str(wid))
+			"equip":
+				equip_weapon(str(v))
+			"currency":
+				add_currency(int(v))
+			"mirror_floor":
+				mirror_floor = maxi(mirror_floor, int(v))
+			"counter":
+				if v is Dictionary:
+					for ck in (v as Dictionary).keys():
+						var meta_key := "counter_" + str(ck)
+						set_meta(meta_key, int(get_meta(meta_key, 0)) + int((v as Dictionary)[ck]))
+			_:
+				flags[ks] = v
 
 
 ## 某好感对象当前等级的战斗加成（百分比） {atk, def}
@@ -504,6 +631,7 @@ func to_dict() -> Dictionary:
 		"weapons": weapons.duplicate(),
 		"equipped_weapon": equipped_weapon,
 		"currency": currency,
+		"mirror_floor": mirror_floor,
 	}
 
 
@@ -521,6 +649,7 @@ func from_dict(d: Dictionary) -> void:
 	weapons = (d.get("weapons", weapons) as Array).duplicate()
 	equipped_weapon = str(d.get("equipped_weapon", "iron_pipe"))
 	currency = int(d.get("currency", 0))
+	mirror_floor = maxi(1, int(d.get("mirror_floor", 1)))
 	objective_changed.emit(objective_text())
 	stats_changed.emit()
 	grades_changed.emit()

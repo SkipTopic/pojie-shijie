@@ -29,6 +29,8 @@ var _hint_label: Label
 var _choices_box: VBoxContainer
 var _cur_line: Dictionary = {}
 var _cur_choices: Array = []
+var _shown_choice_idx: Array = []   # 当前显示的选项在 _cur_choices 中的原始下标（用于 i18n key / reply key）
+var _line_effects_done: Dictionary = {}  # 已应用 effect 的行下标（防语言切换时重复结算）
 
 
 func _ready() -> void:
@@ -136,6 +138,7 @@ func play_lines(lines: Array, scene_id: String = "") -> void:
 	visible = true
 	_choices_visible = false
 	_choices_box.visible = false
+	_line_effects_done.clear()
 	_clear_choices()
 	_next_line()
 
@@ -146,20 +149,31 @@ func _clear_choices() -> void:
 
 
 func _next_line() -> void:
-	_index += 1
-	if _index >= _lines.size():
-		_end()
+	while true:
+		_index += 1
+		if _index >= _lines.size():
+			_end()
+			return
+		var ln: Dictionary = _lines[_index]
+		if ln.has("if") and not StoryCond.check(ln.get("if")):
+			continue
+		if ln.has("choice"):
+			if _show_choices(ln.get("choice", [])):
+				return
+			continue
+		_show_line(ln)
 		return
-	var ln: Dictionary = _lines[_index]
-	if ln.has("choice"):
-		_show_choices(ln.get("choice", []))
-		return
-	_show_line(ln)
 
 
 func _show_line(ln: Dictionary) -> void:
 	_cur_line = ln
 	_cur_choices = []
+	# 台词行自带 effect（道具/武器/flag 等）：每行只结算一次
+	if ln.has("effect") and not _line_effects_done.has(_index):
+		_line_effects_done[_index] = true
+		var leff: Variant = ln.get("effect")
+		if leff is Dictionary:
+			GameState.apply_effect(leff)
 	var speaker := str(ln.get("speaker", "narration"))
 	var text := DialogueDB.text_for(_scene_id, _index, ln)
 	var is_think := bool(ln.get("think", false))
@@ -185,19 +199,27 @@ func _show_line(ln: Dictionary) -> void:
 	line_started.emit(speaker)
 
 
-func _show_choices(choices: Array) -> void:
+func _show_choices(choices: Array) -> bool:
 	_cur_line = {}
 	_cur_choices = choices
-	line_started.emit("__choice__")
 	_choices_visible = true
 	_clear_choices()
+	_shown_choice_idx.clear()
 	for j in choices.size():
 		var ch: Variant = choices[j]
 		if not (ch is Dictionary):
 			continue
+		if (ch as Dictionary).has("if") and not StoryCond.check((ch as Dictionary).get("if")):
+			continue
+		_shown_choice_idx.append(j)
 		var b := _make_choice_button(DialogueDB.choice_text(_scene_id, _index, j, ch))
 		b.pressed.connect(_on_choice_pressed.bind(ch, j))
 		_choices_box.add_child(b)
+	if _choices_box.get_child_count() == 0:
+		_choices_visible = false
+		_choices_box.visible = false
+		return false
+	line_started.emit("__choice__")
 	_choices_box.visible = true
 	_hint_label.visible = false
 	# 面板上显示提示语
@@ -205,6 +227,7 @@ func _show_choices(choices: Array) -> void:
 	_text_label.text = Loc.t("ui.dialogue.ellipsis")
 	_text_label.visible_characters = -1
 	_text_label.add_theme_color_override("font_color", Color(0.84, 0.88, 0.96))
+	return true
 
 
 func _on_choice_pressed(ch: Dictionary, j: int = 0) -> void:
@@ -216,17 +239,7 @@ func _on_choice_pressed(ch: Dictionary, j: int = 0) -> void:
 	_clear_choices()
 	var eff: Variant = ch.get("effect", {})
 	if eff is Dictionary:
-		for k in eff.keys():
-			var ks := str(k)
-			var v: Variant = eff[k]
-			if ks == "affection" and v is Dictionary:
-				for aid in (v as Dictionary).keys():
-					GameState.add_affection(str(aid), int((v as Dictionary)[aid]))
-			elif ks == "stat" and v is Dictionary:
-				for sk in (v as Dictionary).keys():
-					GameState.add_stat(str(sk), int((v as Dictionary)[sk]))
-			else:
-				GameState.set_flag(ks, v)
+		GameState.apply_effect(eff)
 	var reply := str(ch.get("reply", ""))
 	if reply != "":
 		_lines.insert(_index + 1, {"speaker": "narration", "text": reply, "key": DialogueDB.reply_key(_scene_id, _index, j)})
@@ -300,7 +313,15 @@ func _on_locale_changed(_loc: String) -> void:
 
 func choose_first() -> void:
 	if _choices_visible and _choices_box.get_child_count() > 0:
-		var b := _choices_box.get_child(0) as Button
+		# 自动播放时优先选带 "prefer": true 的选项（例如终章第 200 层避免误入 Bad End）
+		var pick := 0
+		for idx in _shown_choice_idx.size():
+			var j := int(_shown_choice_idx[idx])
+			if j >= 0 and j < _cur_choices.size() and _cur_choices[j] is Dictionary:
+				if bool((_cur_choices[j] as Dictionary).get("prefer", false)):
+					pick = idx
+					break
+		var b := _choices_box.get_child(pick) as Button
 		if b != null:
 			b.emit_signal("pressed")
 
