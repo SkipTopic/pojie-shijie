@@ -10,6 +10,9 @@
 > ③ **版本规则不变**：导出文件带 `format` / `save_version` / `game_version`（当前游戏 1.8.1，存档结构 version=2）；高版本游戏兼容低版本存档（1.8.1 可读 v1.7/v1.8 version=1/2 存档），低版本游戏拒绝高版本存档（`save.err_newer_version` / `save.err_newer_game`，列表禁用读取并提示，导入拒绝）；v1.8 的剪贴板导入文本仍可通过 `SaveSystem.parse_export_text` 兼容，但界面改为文件列表。
 > ④ 其余保持：大厅镜门离开确认取消修复（取消后离开 2m 再回来才会重新弹出）；学校中间花园小猫存档点（交互先显示「喵～」气泡 0.55s 再弹出存档菜单）。
 >
+> **Windows 64 位测试版（v1.8.1）**：`build/windows/pojie_shijie_v1.8.1_windows_x64.zip`（**48,766,797 字节**；解压后单文件 `pojie_shijie_v1.8.1.exe` 125,007,000 字节，内嵌 pck，SHA-256 `b258165681483b6b8ddecdfa3c15b87169a2628e3971d6707a429036752ba414`；zip SHA-256 `06a344783e08c3f48dadb425fe26b555894eea20a10953d4cbe0d9a68dcea1fe`；`--headless --quit-after 60` 冒烟退出码 0）。
+> **GitHub 测试版 Release**：https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.8.1-beta （tag `v1.8.1-beta`，Pre-release，附件：`pojie_shijie_v1.8.1.apk` + `pojie_shijie_v1.8.1_windows_x64.zip`；来自预览分支 `v1.0-preview`，`main` 仍为 v0.8 备用）。
+>
 > **v1.7 相对 v1.6 的变化（按作者反馈：凌晨先入大厅 + 明文可读存档）**：
 > ① **3/3 及以后凌晨 2:47「去打怪」摸到浴室镜后，先进入镜中大厅**（不再直接丢进地牢）：大厅里可看见 **存档点**、**商店**、**队伍编成**、西北角 **镜界阶梯** 与南侧 **入口镜门**；先整备，再从镜界阶梯进入今晚的地牢（第 n 层）。
 > ② **队伍编成**：大厅「队伍编成」终端打开面板，可从 **顾清岚 / 夏栀 / 周航** 中选最多 2 名上阵队友（默认顾清岚 + 夏栀）；选择会存档，并在镜界战斗中生效。
