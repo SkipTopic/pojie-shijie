@@ -1,14 +1,14 @@
 # 制作流水线状态看板（自动生成）
 
-> 生成时间：2026-12-22 11:48　命令：`zcode-python tools/pipeline.py status`
+> 生成时间：2026-12-22 14:20　命令：`zcode-python tools/pipeline.py status`
 > 说明：本文件由 `tools/pipeline.py` 生成，数据来自仓库文件统计；不要手工编辑。
 
 ## 1. 仓库与基线
 
-- HEAD：`947a328`；未提交变更：**28** 项（建议先本地提交再继续）
-- 脚本：**61** 个 / **23841** 行 GDScript；场景 **40** 个（地图 **39** 张）；数据 JSON **53** 个
-- 文档：docs 下 **58** 篇 md；工具：tools 下 **21** 个脚本
-- 包体统计：assets **9.8MB** + build **824.5MB**（硬上限 1024MB）
+- HEAD：`7cd6a95`；未提交变更：**0** 项
+- 脚本：**65** 个 / **26936** 行 GDScript；场景 **41** 个（地图 **40** 张）；数据 JSON **65** 个
+- 文档：docs 下 **61** 篇 md；工具：tools 下 **24** 个脚本
+- 包体统计：assets **10.0MB** + build **905.9MB**（硬上限 1024MB）
 
 ## 2. 内容规模
 
@@ -36,24 +36,24 @@
 | **合计** | | **3756** | |
 
 - 角色 **43**；题库 **170** 题；期中卷 **5** 科
-- 双语：UI 729 key ×2；对白 3667；流程 163；题库 1300；日常 508；闲聊 1087
+- 双语：UI 911 key ×2；对白 3667；流程 163；题库 1300；日常 508；闲聊 1087
 
 ## 3. 代码热点（行数 Top 10）
 
 | 文件 | 行数 |
 |---|---:|
-| `scripts/boot/main.gd` | 5628 |
-| `scripts/systems/action_combat.gd` | 1765 |
+| `scripts/boot/main.gd` | 7130 |
+| `scripts/systems/action_combat.gd` | 2031 |
 | `scripts/stages/story_location_stage.gd` | 1731 |
-| `scripts/story/story_director.gd` | 990 |
-| `scripts/stages/school_zone_stage.gd` | 726 |
-| `scripts/ui/daily_loop_ui.gd` | 714 |
+| `scripts/story/story_director.gd` | 995 |
+| `scripts/stages/school_zone_stage.gd` | 794 |
+| `scripts/stages/mirror_dungeon_stage.gd` | 784 |
+| `scripts/ui/daily_loop_ui.gd` | 723 |
 | `scripts/ui/exam_panel.gd` | 691 |
 | `scripts/autoload/game_state.gd` | 677 |
 | `scripts/stages/town_life_stage.gd` | 553 |
-| `scripts/ui/quiz_panel.gd` | 528 |
 
-- `scripts/boot/main.gd` 中与 debug/test/flow 相关的行约 **349** 行（重构时优先拆出调试/测试壳）
+- `scripts/boot/main.gd` 中与 debug/test/flow 相关的行约 **415** 行（重构时优先拆出调试/测试壳）
 
 ## 4. 流水线门禁（单一入口 `tools/pipeline.py`）
 
