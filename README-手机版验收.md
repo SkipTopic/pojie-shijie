@@ -10,6 +10,9 @@
 > ③ **3/3 及之后日常凌晨不再直接跳到第二天**：选「去打怪」→ 家内潜行摸到浴室镜 → 真正进入镜界对应层数的 3D 地牢（先看层名标题卡与目标提示）→ 清镜室打怪 / 开箱 / 事件 / 打 Boss → 走到下一层镜梯（或从返回镜门/裂隙离开）→ 黑屏「天快亮了……」回到床上 → 第二天清晨。3/2（第二章开头）凌晨潜入同样接第 2 层地牢，打完才到 3/3。
 > ④ **大厅西北角镜界阶梯**改成进入同一个 200 层地牢（按当前层数，可连续爬塔，返回镜门回大厅）；`--stage=dungeon_15` 等调试入口可直接看各层。
 >
+> **Windows 64 位测试版（v1.6）**：`build/windows/pojie_shijie_v1.6_windows_x64.zip`（**48,730,798 字节**；解压后单文件 `pojie_shijie_v1.6.exe` 124,966,760 字节，内嵌 pck，SHA-256 `3e1e92ec7414af6af8bc63fa3bf6d02fcbbe60b85bfe418441703b7e988d9a6b`；zip SHA-256 `7ee0e3c92efcca514d746a74f8e2cd33799f393f257a4542e84065a185efc6ad`；`--headless --quit-after 60` 冒烟退出码 0）。
+> **GitHub 测试版 Release**：https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.6-beta （tag `v1.6-beta`，Pre-release，附件：`pojie_shijie_v1.6.apk` + `pojie_shijie_v1.6_windows_x64.zip`；来自预览分支 `v1.0-preview`，`main` 仍为 v0.8 备用）。
+>
 > 验收重点：主菜单 debug「第二章 3/2」→ 过完当天到凌晨潜入 → 摸浴室镜 → **应进入第 2 层 3D 地牢**（有房间/走廊/怪物/目标提示「找到通往第 3 层的镜梯」）→ 清房/打怪/开箱 → 走到发光镜梯或返回镜门 → 第二天 3/4（不是黑屏直接跳）；debug「第三章 5/1」或任意日常（如 3/3）走到凌晨选「去打怪」→ 潜行摸镜 → **同样进入 3D 地牢** → 打完回到第二天。检查：每层都能找到 返回镜门 + 镜界裂隙 + 下一层镜梯；第 5/10/15… 层有守卫镜室（Boss），未击败前镜梯被封印；第 200 层是倒影·林昼。完整流程见 `docs/design/游戏完整流程.md`，交接见 `交接文档.md` 与 `docs/handoff/2026-12-22-step35-v1.6-mirror-dungeon.md`。
 >
 > **v1.5（上一版本）**：`build/android/pojie_shijie_v1.5.apk`（**42,273,105 字节 / 约 40.3 MB**；包名 `com.pojieshijie.mobile`，版本 `1.5`（versionCode 15）；arm64-v8a；SHA-256 `75a314adf53055c61348cb6d207223d63e1d7d929394212cbc31660d39578a8a`；v2+v3 debug 签名；zipalign 通过）。
