@@ -15,6 +15,11 @@ var target := Vector3.ZERO
 var _pause := 0.0
 var _rng := RandomNumberGenerator.new()
 var _active := true
+# 可对话游走 NPC（学校 1 楼分区）：talk_npc 指向 StageBase.npcs 里的字典，每帧同步位置；
+# 玩家靠近到 talk_radius 时停下并面向玩家，方便点「对话」；普通背景游走者保持 talkable=false
+var talkable := false
+var talk_radius := 2.0
+var talk_npc: Dictionary = {}
 
 
 func setup(id: String, model_id: String, pos: Vector3, walk_bounds: Rect2, walk_speed := 0.85) -> void:
@@ -63,6 +68,16 @@ func _spot_blocked(p: Vector3) -> bool:
 func _process(delta: float) -> void:
 	if not _active or rig == null:
 		return
+	if not talk_npc.is_empty():
+		talk_npc["pos"] = position
+	if talkable and player != null and is_instance_valid(player):
+		var px := player.position.x - position.x
+		var pz := player.position.z - position.z
+		if px * px + pz * pz < talk_radius * talk_radius:
+			rig.moving = false
+			var yaw := atan2(px, pz)
+			rig.rotation.y = lerp_angle(rig.rotation.y, yaw, clampf(delta * 6.0, 0.0, 1.0))
+			return
 	if _pause > 0.0:
 		_pause -= delta
 		rig.moving = false

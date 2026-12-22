@@ -10,6 +10,7 @@ var _root: Control = null
 var _open := false
 var _mode := "save"    # save / load
 var _msg := ""
+var escape_blocked := false
 
 
 func _ready() -> void:
@@ -98,7 +99,7 @@ func _rebuild() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _open:
+	if not _open or escape_blocked:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		close()

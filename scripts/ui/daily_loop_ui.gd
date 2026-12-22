@@ -166,6 +166,36 @@ func _is_sunday(ds: String) -> bool:
 
 # ---------------------------------------------------------------- 当日日程
 
+## 供 3D 日常流程读取某天的时段/选项定义（不改变面板自身状态）
+func slots_for_date(date_str: String) -> Array:
+	_ensure_data()
+	return _build_slots(date_str)
+
+
+## 供 3D 日常流程读取某天的「今日校园 / 城市气息 / 今日闲聊」三行（已按当前语言取好）
+func day_intro_lines(date_str: String) -> Array:
+	_ensure_data()
+	var out: Array = []
+	var info: Dictionary = _city_days.get(date_str, {})
+	var orig: Dictionary = info.get("orig", {})
+	var city: Dictionary = info.get("city", {})
+	if not orig.is_empty():
+		out.append({"speaker": "narration", "text": Loc.t("ui.daily.school") + "：" + _daily_line_at(date_str, "orig", orig), "key": "__raw"})
+	if not city.is_empty():
+		out.append({"speaker": "narration", "text": Loc.t("ui.daily.city") + "：" + _daily_line_at(date_str, "city", city), "key": "__raw"})
+	var chatter_line := _pick_chatter(date_str)
+	if chatter_line != "":
+		out.append({"speaker": "narration", "text": Loc.t("ui.daily.chatter") + "：" + chatter_line, "key": "__raw"})
+	return out
+
+
+func _daily_line_at(ds: String, field: String, info: Dictionary) -> String:
+	var key := "daily." + ds + "." + field
+	if Loc.has_key(key):
+		return Loc.t(key)
+	return _daily_speaker(str(info.get("speaker", "")), str(info.get("place", ""))) + "：" + str(info.get("text", ""))
+
+
 func _build_slots(ds: String) -> Array:
 	var kind := TimeSystem.day_kind(ds)
 	var exam := TimeSystem.exam_kind(ds)
@@ -312,6 +342,15 @@ func _build_slots(ds: String) -> Array:
 				"effect": {"stat": {"energy": 10}}},
 		],
 	})
+	# v1.5 每日变化：按日期追加一个「今日特殊选项」（上学日清晨车聊 / 周末自由活动），每天不同
+	for sv in slots:
+		if not (sv is Dictionary):
+			continue
+		var sid := str((sv as Dictionary).get("id", ""))
+		if kind == "school" and sid == "morning":
+			((sv as Dictionary).get("choices", []) as Array).append(DailyVariation.school_morning_extra(ds))
+		elif kind != "school" and sid == "after_school":
+			((sv as Dictionary).get("choices", []) as Array).append(DailyVariation.weekend_extra(ds))
 	return slots
 
 

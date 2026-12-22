@@ -1,0 +1,73 @@
+{
+  "id": "npc_school_club",
+  "name": "何乐",
+  "name_en": "He Le",
+  "model": "student_c",
+  "place": "school_1f",
+  "role": "高二（2）班 · 社团积极分子",
+  "role_en": "Class 2-2 · Club enthusiast",
+  "entries": [],
+  "default": [],
+  "pools": [
+    {
+      "id": "p0",
+      "lines": [
+        {
+          "speaker": "npc_school_club",
+          "text": "魔术部最近好像在准备新节目，门口总是有人探头探脑。",
+          "key": "npc.npc_school_club.p0.0"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "lines": [
+        {
+          "speaker": "npc_school_club",
+          "text": "你加了哪个社团？我还在纠结，感觉每个都挺有意思的。",
+          "key": "npc.npc_school_club.p1.0"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "lines": [
+        {
+          "speaker": "npc_school_club",
+          "text": "电脑室的机子好老，开个网页都要等半天。",
+          "key": "npc.npc_school_club.p2.0"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "lines": [
+        {
+          "speaker": "npc_school_club",
+          "text": "昨天路过社团部门，听见里面在排练，声音还挺大。",
+          "key": "npc.npc_school_club.p3.0"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "lines": [
+        {
+          "speaker": "npc_school_club",
+          "text": "招募海报贴出来好几天了，报名表却没几个人拿。",
+          "key": "npc.npc_school_club.p4.0"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "lines": [
+        {
+          "speaker": "npc_school_club",
+          "text": "要不我们一起报个社团？总比放学直接回家有意思。",
+          "key": "npc.npc_school_club.p5.0"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "npc_school_anime",
+  "name": "阿哲",
+  "name_en": "A Zhe",
+  "model": "student_a",
+  "place": "school_1f",
+  "role": "高二（3）班 · 漫画迷",
+  "role_en": "Class 2-3 · Manga fan",
+  "entries": [],
+  "default": [],
+  "pools": [
+    {
+      "id": "p0",
+      "lines": [
+        {
+          "speaker": "npc_school_anime",
+          "text": "这周的《少年冒险王》出了新一话，主角居然学会新招式了。",
+          "key": "npc.npc_school_anime.p0.0"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "lines": [
+        {
+          "speaker": "npc_school_anime",
+          "text": "昨晚的动画片更新了！可惜我家电视信号不好，卡了三次。",
+          "key": "npc.npc_school_anime.p1.0"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "lines": [
+        {
+          "speaker": "npc_school_anime",
+          "text": "我画了个自己的原创角色，虽然比例有点歪。",
+          "key": "npc.npc_school_anime.p2.0"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "lines": [
+        {
+          "speaker": "npc_school_anime",
+          "text": "你说漫画里那种会发光的剑，现实里真的有人能造出来吗？",
+          "key": "npc.npc_school_anime.p3.0"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "lines": [
+        {
+          "speaker": "npc_school_anime",
+          "text": "放学别急着走，我想跟你讨论下最新一话的剧情。",
+          "key": "npc.npc_school_anime.p4.0"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "lines": [
+        {
+          "speaker": "npc_school_anime",
+          "text": "小卖部有卖那种一块钱一包的卡牌，我抽到了隐藏款！",
+          "key": "npc.npc_school_anime.p5.0"
+        }
+      ]
+    }
+  ]
+}

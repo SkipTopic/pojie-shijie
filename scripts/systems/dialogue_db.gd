@@ -113,7 +113,10 @@ static func text_by_key(key: String, zh: String) -> String:
 
 static func choice_text(scene_id: String, index: int, j: int, ch: Dictionary) -> String:
 	var zh := str(ch.get("text", "…"))
-	return text_by_key("dlg.%s.%03d.c%d" % [scene_id, index, j], zh)
+	var key := str(ch.get("key", ""))
+	if key == "":
+		key = "dlg.%s.%03d.c%d" % [scene_id, index, j]
+	return text_by_key(key, zh)
 
 
 static func reply_key(scene_id: String, index: int, j: int) -> String:

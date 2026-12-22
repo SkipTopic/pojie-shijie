@@ -6,6 +6,9 @@ extends StageBase
 
 const MIRROR_POS := Vector3(0.0, 0.0, -1.55)   # 镜子正前方地面位置
 const TOUCH_DIST := 1.55
+const EXIT_Z := 2.05          # 南侧门口（离开社团教室触发线）
+const EXIT_HALF_X := 0.95
+const WALK_BOUNDS := Rect2(-3.25, -2.2, 6.5, 4.7)   # z 最大 2.5m：留出走到南门离开的空间
 
 var _mirror_mat: StandardMaterial3D = null
 var _device_light: MeshInstance3D = null
@@ -19,7 +22,7 @@ func _ready() -> void:
 	player_model = "res://assets/models/characters/lin_zhou.glb"
 	bgm = "bgm_town.mp3"
 	spawn_point = Vector3(0.0, 0.0, 1.9)
-	walk_bounds = Rect2(-3.25, -2.2, 6.5, 4.6)
+	walk_bounds = WALK_BOUNDS
 
 	add_env(Color(0.035, 0.04, 0.075), Color(0.72, 0.76, 0.9), 0.5)
 
@@ -136,9 +139,10 @@ func _process(delta: float) -> void:
 		_device_light.visible = sin(_t * 6.0) > -0.3
 
 
-## 烘焙场景加载后：重新绑定镜面材质与镜钥指示灯
+## 烘焙场景加载后：重新绑定镜面材质与镜钥指示灯（并修正南门可走范围）
 func bind_baked() -> void:
 	super.bind_baked()
+	walk_bounds = WALK_BOUNDS
 	var ms := get_node_or_null("MirrorSurface") as MeshInstance3D
 	if ms != null:
 		_mirror_mat = ms.material_override as StandardMaterial3D

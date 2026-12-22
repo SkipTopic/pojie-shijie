@@ -1,0 +1,73 @@
+{
+  "id": "npc_school_sports",
+  "name": "刘强",
+  "name_en": "Liu Qiang",
+  "model": "student_c",
+  "place": "school_1f",
+  "role": "高二（4）班 · 篮球队",
+  "role_en": "Class 2-4 · Basketball team",
+  "entries": [],
+  "default": [],
+  "pools": [
+    {
+      "id": "p0",
+      "lines": [
+        {
+          "speaker": "npc_school_sports",
+          "text": "体育课今天测一百米，我差点跑岔气。",
+          "key": "npc.npc_school_sports.p0.0"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "lines": [
+        {
+          "speaker": "npc_school_sports",
+          "text": "放学去操场打两场篮球？人不够我再叫几个。",
+          "key": "npc.npc_school_sports.p1.0"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "lines": [
+        {
+          "speaker": "npc_school_sports",
+          "text": "小卖部的冰棍涨价了，不过打完球来一根还是爽。",
+          "key": "npc.npc_school_sports.p2.0"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "lines": [
+        {
+          "speaker": "npc_school_sports",
+          "text": "昨天看了一场球赛重播，最后那球进得我都跳起来了。",
+          "key": "npc.npc_school_sports.p3.0"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "lines": [
+        {
+          "speaker": "npc_school_sports",
+          "text": "运动鞋鞋带又断了，我妈说再断就不给我买了。",
+          "key": "npc.npc_school_sports.p4.0"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "lines": [
+        {
+          "speaker": "npc_school_sports",
+          "text": "体育老师今天心情好，放我们打了半节课自由活动。",
+          "key": "npc.npc_school_sports.p5.0"
+        }
+      ]
+    }
+  ]
+}

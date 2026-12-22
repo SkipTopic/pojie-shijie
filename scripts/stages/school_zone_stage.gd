@@ -20,6 +20,44 @@ const DOOR_T := 0.06           # 门板厚 0.06m
 const MAGIC_DOOR_POINT := Vector3(-0.65, 0.0, 5.4)   # 社团部门走廊 · 魔术部门口（第一章剧情模式触发点）
 const CAM_OFFSET := Vector3(0.0, 12.8, 6.1)
 const CAM_LOOK_OFFSET := Vector3(0.0, 0.7, -0.5)
+## 门牌 Label 高度：墙高 2.8m，挂在墙顶上方一点，避免卡进墙体（作者 2026-12-22 反馈）
+const LABEL_Y := 3.12
+
+## 学校 1 楼分区游走 NPC（v1.5）：每个场景 1–2 个，有碰撞、可对话（data/npc_dialogues/ 日期轮换台词池）
+## office 区域为老师；其余为学生（聊吃的 / 吐槽作业 / 游戏 / 小说漫画等）
+const ROAMERS := {
+	"southmost": [
+		{"id": "npc_school_food", "model": "student_a", "pos": Vector2(0.3, -7.2), "bounds": Rect2(-0.75, -10.2, 2.1, 4.6), "speed": 0.80},
+		{"id": "npc_school_gamer", "model": "student_b", "pos": Vector2(-4.5, 2.5), "bounds": Rect2(-8.0, 1.4, 8.8, 2.0), "speed": 0.85},
+	],
+	"south": [
+		{"id": "npc_school_complainer", "model": "student_c", "pos": Vector2(1.7, -2.0), "bounds": Rect2(0.5, -7.8, 2.0, 10.8), "speed": 0.80},
+	],
+	"mid": [
+		{"id": "npc_school_reader", "model": "student_a", "pos": Vector2(1.7, -4.5), "bounds": Rect2(0.5, -8.5, 2.0, 10.2), "speed": 0.75},
+		{"id": "npc_school_art", "model": "student_b", "pos": Vector2(6.5, -0.9), "bounds": Rect2(4.0, -2.0, 6.2, 2.2), "speed": 0.80},
+	],
+	"office": [
+		{"id": "npc_teacher_zhou", "model": "town_walk_aunt", "pos": Vector2(-5.5, 0.0), "bounds": Rect2(-10.6, -0.95, 20.6, 1.9), "speed": 0.70},
+		{"id": "npc_teacher_he", "model": "town_xu_clerk", "pos": Vector2(4.0, 0.0), "bounds": Rect2(-10.6, -0.95, 20.6, 1.9), "speed": 0.72},
+	],
+	"north": [
+		{"id": "npc_school_sports", "model": "student_c", "pos": Vector2(1.8, -4.0), "bounds": Rect2(0.5, -8.0, 2.0, 9.0), "speed": 0.82},
+	],
+	"east_upper": [
+		{"id": "npc_school_music", "model": "student_b", "pos": Vector2(2.3, -4.0), "bounds": Rect2(1.4, -8.0, 2.2, 11.2), "speed": 0.80},
+	],
+	"east_lower": [
+		{"id": "npc_school_anime", "model": "student_a", "pos": Vector2(2.5, -5.0), "bounds": Rect2(1.4, -8.5, 2.2, 5.0), "speed": 0.80},
+	],
+	"clubs": [
+		{"id": "npc_school_club", "model": "student_c", "pos": Vector2(0.55, 2.2), "bounds": Rect2(-1.05, -8.0, 2.1, 14.8), "speed": 0.78},
+		{"id": "npc_school_reader", "model": "student_a", "pos": Vector2(-0.5, -3.5), "bounds": Rect2(-1.05, -8.0, 2.1, 14.8), "speed": 0.72},
+	],
+	"garden": [
+		{"id": "npc_school_art", "model": "student_b", "pos": Vector2(-2.6, -2.6), "bounds": Rect2(-4.0, -3.6, 8.0, 1.9), "speed": 0.70},
+	],
+}
 
 const C_CORRIDOR := Color(0.58, 0.61, 0.66)
 const C_WALL := Color(0.86, 0.82, 0.73)
@@ -42,6 +80,7 @@ var exits: Array = []          # [{id, to, spawn, rect: Rect2(x, z, w, d)}]
 var doors: Array = []          # [{kind, pos: Vector3, axis, locked, face, no, side, name, prompt_key, radius}]
 var spawn_points: Dictionary = {}   # id -> {pos: Vector3, yaw: float}
 var _data_only := false
+var _runtime_done := false
 
 
 func _ready() -> void:
@@ -59,6 +98,8 @@ func _ready() -> void:
 	sun.light_color = Color(1.0, 0.95, 0.84)
 	add_child(sun)
 	_build_zone()
+	if not bake_skip_runtime:
+		_setup_runtime()
 
 
 ## 烘焙场景加载后：只重建运行期数据（出口/门/出生点），不再生成几何
@@ -70,6 +111,33 @@ func bind_baked() -> void:
 	spawn_points.clear()
 	_build_zone()
 	_data_only = false
+	_setup_runtime()
+
+
+## 运行期对象：分区里来回走动的可对话 NPC（有碰撞；位置同步到 npcs 字典供 main 交互判定）
+func _setup_runtime() -> void:
+	if _runtime_done:
+		return
+	_runtime_done = true
+	var defs_v: Variant = ROAMERS.get(zone, [])
+	if not (defs_v is Array):
+		return
+	for def_v in defs_v:
+		if not (def_v is Dictionary):
+			continue
+		var def: Dictionary = def_v
+		var wid := str(def.get("id", ""))
+		var pos2: Vector2 = def.get("pos", Vector2.ZERO)
+		var bounds: Rect2 = def.get("bounds", Rect2(-1, -1, 2, 2))
+		var w := add_wanderer(wid, str(def.get("model", "student_a")), Vector3(pos2.x, 0.0, pos2.y), bounds, float(def.get("speed", 0.8)))
+		w.talkable = true
+		w.talk_radius = 2.0
+		var npc := {
+			"id": wid, "name": DialogueDB.char_name(wid), "node": w, "rig": w.rig,
+			"pos": w.position, "radius": 2.0, "prompt": Loc.t("ui.hud.talk"), "wanderer": w,
+		}
+		w.talk_npc = npc
+		npcs.append(npc)
 
 
 func _build_zone() -> void:
@@ -263,14 +331,14 @@ func _door_frame(pos: Vector3, axis: String, face: float, label: String) -> void
 		_box(Vector3(fx, FRAME_H * 0.5, pos.z + half + post_w * 0.5), Vector3(0.12, FRAME_H, post_w), C_FRAME)
 		_box(Vector3(fx, DOOR_H + lintel_h * 0.5, pos.z), Vector3(0.12, lintel_h, DOOR_W + post_w * 2.0), C_FRAME)
 		if label != "":
-			_label(Vector3(fx + face * 0.06, 2.48, pos.z), label, 34, Color(0.96, 0.97, 1.0), 0.008)
+			_label(Vector3(fx + face * 0.06, LABEL_Y, pos.z), label, 34, Color(0.96, 0.97, 1.0), 0.008)
 	else:
 		var fz := pos.z + face * frame_off
 		_box(Vector3(pos.x - half - post_w * 0.5, FRAME_H * 0.5, fz), Vector3(post_w, FRAME_H, 0.12), C_FRAME)
 		_box(Vector3(pos.x + half + post_w * 0.5, FRAME_H * 0.5, fz), Vector3(post_w, FRAME_H, 0.12), C_FRAME)
 		_box(Vector3(pos.x, DOOR_H + lintel_h * 0.5, fz), Vector3(DOOR_W + post_w * 2.0, lintel_h, 0.12), C_FRAME)
 		if label != "":
-			_label(Vector3(pos.x, 2.48, fz + face * 0.06), label, 34, Color(0.96, 0.97, 1.0), 0.008)
+			_label(Vector3(pos.x, LABEL_Y, fz + face * 0.06), label, 34, Color(0.96, 0.97, 1.0), 0.008)
 
 
 ## 普通门：门框 + 门板（0.96×2.10×0.06）+ 把手 + 门锁/主角教室小牌

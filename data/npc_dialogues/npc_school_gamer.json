@@ -1,0 +1,73 @@
+{
+  "id": "npc_school_gamer",
+  "name": "周凯",
+  "name_en": "Zhou Kai",
+  "model": "student_b",
+  "place": "school_1f",
+  "role": "高二（4）班 · 游戏迷",
+  "role_en": "Class 2-4 · Gamer",
+  "entries": [],
+  "default": [],
+  "pools": [
+    {
+      "id": "p0",
+      "lines": [
+        {
+          "speaker": "npc_school_gamer",
+          "text": "昨晚我玩《天穹战线》玩到十二点，今天早读差点睡过去。",
+          "key": "npc.npc_school_gamer.p0.0"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "lines": [
+        {
+          "speaker": "npc_school_gamer",
+          "text": "新出的《幻境冒险》你玩了没？听说通关能拿到隐藏翅膀。",
+          "key": "npc.npc_school_gamer.p1.0"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "lines": [
+        {
+          "speaker": "npc_school_gamer",
+          "text": "我最近在《指尖农场》里种了一整片向日葵，就等成熟了。",
+          "key": "npc.npc_school_gamer.p2.0"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "lines": [
+        {
+          "speaker": "npc_school_gamer",
+          "text": "网吧老板说新装了款赛车游戏，周末要不要去看看？",
+          "key": "npc.npc_school_gamer.p3.0"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "lines": [
+        {
+          "speaker": "npc_school_gamer",
+          "text": "《星海战线》更新了新地图，我昨晚连输三把。",
+          "key": "npc.npc_school_gamer.p4.0"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "lines": [
+        {
+          "speaker": "npc_school_gamer",
+          "text": "你平时玩什么游戏？借我参考参考，最近实在没什么新游戏玩。",
+          "key": "npc.npc_school_gamer.p5.0"
+        }
+      ]
+    }
+  ]
+}

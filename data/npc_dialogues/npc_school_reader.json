@@ -1,0 +1,73 @@
+{
+  "id": "npc_school_reader",
+  "name": "许知微",
+  "name_en": "Xu Zhiwei",
+  "model": "student_a",
+  "place": "school_1f",
+  "role": "高二（1）班 · 小说迷",
+  "role_en": "Class 2-1 · Novel lover",
+  "entries": [],
+  "default": [],
+  "pools": [
+    {
+      "id": "p0",
+      "lines": [
+        {
+          "speaker": "npc_school_reader",
+          "text": "我最近在看一本《镜城纪事》，里面的城市每天夜里都会换一条街。",
+          "key": "npc.npc_school_reader.p0.0"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "lines": [
+        {
+          "speaker": "npc_school_reader",
+          "text": "《长夜行舟》里那个船夫太帅了，我昨天看到半夜三点。",
+          "key": "npc.npc_school_reader.p1.0"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "lines": [
+        {
+          "speaker": "npc_school_reader",
+          "text": "图书馆新进了几本奇幻小说，借书卡都快被我刷烂了。",
+          "key": "npc.npc_school_reader.p2.0"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "lines": [
+        {
+          "speaker": "npc_school_reader",
+          "text": "你说《云上书院》的结局到底什么意思？我想了整整一晚上。",
+          "key": "npc.npc_school_reader.p3.0"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "lines": [
+        {
+          "speaker": "npc_school_reader",
+          "text": "要是有本小说写我们学校就好了，肯定比课本有意思。",
+          "key": "npc.npc_school_reader.p4.0"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "lines": [
+        {
+          "speaker": "npc_school_reader",
+          "text": "别告诉老师，我抽屉里藏着一本小说，下课才敢翻两页。",
+          "key": "npc.npc_school_reader.p5.0"
+        }
+      ]
+    }
+  ]
+}

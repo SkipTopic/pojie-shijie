@@ -83,12 +83,13 @@ def main():
     flow_days = 0
     flow_scenes = set()
     maps_ok = {"home", "classroom", "classroom_clean", "clubroom", "school_corridor", "mirror_hall", "mirror_floor1",
-               "lab_corridor", "lab_room", "mirror_arena", "car", "old_school", "old_school_basement", "hospital",
+               "lab_corridor", "lab_room", "mirror_arena", "car", "school_ride", "old_school", "old_school_basement", "hospital",
                "river_park", "graveyard", "qingshi_du", "repair_shop", "auditorium", "school_gate", "school_office",
                "street_shop", "mirror_lake"}
     anchors = {
         "home": {"default", "bed_side", "bed_wake", "living", "kitchen", "mirror", "exit", "desk", "center", "balcony"},
-        "classroom": {"default", "seat", "front", "door", "back_door", "podium", "center", "aisle_w", "aisle_e", "window"},
+        "classroom": {"default", "seat", "front", "door", "back_door", "podium", "center", "aisle_w", "aisle_e", "window",
+                      "seat_sit", "xia_zhi_seat", "zhou_seat"},
         "classroom_clean": {"default", "seat", "front", "door", "back_door", "podium", "center", "aisle_w", "aisle_e", "window"},
         "clubroom": {"default", "door", "mirror", "center", "desk", "window"},
         "school_corridor": {"default", "start", "center", "door", "listen", "end"},

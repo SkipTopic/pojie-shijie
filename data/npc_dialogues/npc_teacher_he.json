@@ -1,0 +1,73 @@
+{
+  "id": "npc_teacher_he",
+  "name": "何老师",
+  "name_en": "Mr. He",
+  "model": "town_xu_clerk",
+  "place": "school_1f_office",
+  "role": "物理老师",
+  "role_en": "Physics teacher",
+  "entries": [],
+  "default": [],
+  "pools": [
+    {
+      "id": "p0",
+      "lines": [
+        {
+          "speaker": "npc_teacher_he",
+          "text": "作业交齐了吗？没交的课代表记名字。",
+          "key": "npc.npc_teacher_he.p0.0"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "lines": [
+        {
+          "speaker": "npc_teacher_he",
+          "text": "上课铃都响了，还在走廊里晃什么？快回教室。",
+          "key": "npc.npc_teacher_he.p1.0"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "lines": [
+        {
+          "speaker": "npc_teacher_he",
+          "text": "这次小测平均分不太理想，回头我要好好讲讲错题。",
+          "key": "npc.npc_teacher_he.p2.0"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "lines": [
+        {
+          "speaker": "npc_teacher_he",
+          "text": "办公室的门轻点推，粉笔灰都飞起来了。",
+          "key": "npc.npc_teacher_he.p3.0"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "lines": [
+        {
+          "speaker": "npc_teacher_he",
+          "text": "你们班最近挺活跃啊，课间声音整层楼都听得见。",
+          "key": "npc.npc_teacher_he.p4.0"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "lines": [
+        {
+          "speaker": "npc_teacher_he",
+          "text": "别总想着玩，先把今天的错题订正了。",
+          "key": "npc.npc_teacher_he.p5.0"
+        }
+      ]
+    }
+  ]
+}

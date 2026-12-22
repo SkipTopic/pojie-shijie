@@ -112,6 +112,16 @@ func _process(delta: float) -> void:
 		hud.set_values(noise, alert_filled)
 
 
+## 外部触发警觉（巡逻父母看见玩家时调用）：每调用一次填一格警觉条
+func add_alert(n: int = 1) -> void:
+	if not active:
+		return
+	for i in maxi(1, n):
+		if not active:
+			break
+		_activate_segment()
+
+
 func _activate_segment() -> void:
 	noise = 0.0
 	_move_noise = 0.0

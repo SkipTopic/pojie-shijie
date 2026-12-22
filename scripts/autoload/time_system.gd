@@ -276,5 +276,8 @@ func to_dict() -> Dictionary:
 func from_dict(d: Dictionary) -> void:
 	index = clampi(int(d.get("index", 0)), 0, maxi(0, days.size() - 1))
 	slot = str(d.get("slot", "morning"))
+	if not SLOTS.has(slot):
+		slot = "morning"
 	active = bool(d.get("active", true))
 	time_changed.emit()
+	day_changed.emit()

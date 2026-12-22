@@ -1,0 +1,73 @@
+{
+  "id": "npc_school_art",
+  "name": "苏小雅",
+  "name_en": "Su Xiaoya",
+  "model": "student_b",
+  "place": "school_1f",
+  "role": "高二（1）班 · 美术社",
+  "role_en": "Class 2-1 · Art club",
+  "entries": [],
+  "default": [],
+  "pools": [
+    {
+      "id": "p0",
+      "lines": [
+        {
+          "speaker": "npc_school_art",
+          "text": "新买的贴纸好看吧？我贴在笔记本最后面了。",
+          "key": "npc.npc_school_art.p0.0"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "lines": [
+        {
+          "speaker": "npc_school_art",
+          "text": "美术课画的素描被老师贴在走廊上了，我有点不好意思。",
+          "key": "npc.npc_school_art.p1.0"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "lines": [
+        {
+          "speaker": "npc_school_art",
+          "text": "你看过《风与纸飞机》那本漫画吗？画风我特别喜欢。",
+          "key": "npc.npc_school_art.p2.0"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "lines": [
+        {
+          "speaker": "npc_school_art",
+          "text": "我攒了两个星期的零花钱，买了一盒三十六色的彩铅。",
+          "key": "npc.npc_school_art.p3.0"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "lines": [
+        {
+          "speaker": "npc_school_art",
+          "text": "手抄报还差一块没画完，放学后得留下来补。",
+          "key": "npc.npc_school_art.p4.0"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "lines": [
+        {
+          "speaker": "npc_school_art",
+          "text": "听说明天要检查教室布置，我们班的墙报可不能输。",
+          "key": "npc.npc_school_art.p5.0"
+        }
+      ]
+    }
+  ]
+}

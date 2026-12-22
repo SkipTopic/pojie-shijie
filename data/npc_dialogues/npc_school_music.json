@@ -1,0 +1,73 @@
+{
+  "id": "npc_school_music",
+  "name": "沈北",
+  "name_en": "Shen Bei",
+  "model": "student_b",
+  "place": "school_1f",
+  "role": "高二（2）班 · 音乐迷",
+  "role_en": "Class 2-2 · Music lover",
+  "entries": [],
+  "default": [],
+  "pools": [
+    {
+      "id": "p0",
+      "lines": [
+        {
+          "speaker": "npc_school_music",
+          "text": "昨晚电台放了首新歌，我拿复读机录下来了，音质还行。",
+          "key": "npc.npc_school_music.p0.0"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "lines": [
+        {
+          "speaker": "npc_school_music",
+          "text": "我新买了一盘磁带，A 面第一首特别适合晚自习听。",
+          "key": "npc.npc_school_music.p1.0"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "lines": [
+        {
+          "speaker": "npc_school_music",
+          "text": "音乐课要交合唱练习，我五音不全可怎么办。",
+          "key": "npc.npc_school_music.p2.0"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "lines": [
+        {
+          "speaker": "npc_school_music",
+          "text": "学校广播站好像在招播音员，你要不要去试试？",
+          "key": "npc.npc_school_music.p3.0"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "lines": [
+        {
+          "speaker": "npc_school_music",
+          "text": "你听过《风铃与旧车站》那张专辑吗？整张都很好听。",
+          "key": "npc.npc_school_music.p4.0"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "lines": [
+        {
+          "speaker": "npc_school_music",
+          "text": "我最近在练吉他，手指头按弦按得全是印子。",
+          "key": "npc.npc_school_music.p5.0"
+        }
+      ]
+    }
+  ]
+}

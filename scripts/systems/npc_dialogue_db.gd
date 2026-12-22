@@ -83,12 +83,30 @@ static func resolve(id: String, date_str: String) -> Dictionary:
 		var lines: Array = e.get("lines", [])
 		if not lines.is_empty():
 			return {"id": id, "entry": str(e.get("id", "")), "from": f, "to": t, "lines": lines}
+	# 轮换台词池（pools：按 id + 日期确定性地挑一条，每天/每次不同；学校游走 NPC 用）
+	var pools_v: Variant = d.get("pools", [])
+	if pools_v is Array and not (pools_v as Array).is_empty():
+		var pools: Array = pools_v
+		var idx := _hash(id + "|" + date_str) % pools.size()
+		var pv: Variant = pools[idx]
+		if pv is Dictionary:
+			var plines: Array = (pv as Dictionary).get("lines", [])
+			if not plines.is_empty():
+				return {"id": id, "entry": "pool_%d" % idx, "from": "", "to": "", "lines": plines}
 	var dlines: Array = d.get("default", [])
 	return {"id": id, "entry": "default", "from": "", "to": "", "lines": dlines}
+
+
+static func _hash(s: String) -> int:
+	var v := 2166136261
+	for i in s.length():
+		v = (v ^ s.unicode_at(i)) & 0x7fffffff
+		v = (v * 16777619) & 0x7fffffff
+	return v
 
 
 ## 某 NPC 的条目总数（自测/调试用）
 static func entry_count(id: String) -> int:
 	_ensure_loaded()
 	var d: Dictionary = _defs.get(id, {})
-	return (d.get("entries", []) as Array).size() + 1
+	return (d.get("entries", []) as Array).size() + (d.get("pools", []) as Array).size() + 1

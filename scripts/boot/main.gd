@@ -156,6 +156,13 @@ var _daily_town_active := false
 # ---- v1.3 日常循环 3D：放学后校园自由探索 / 晚自习教室闲聊 ----
 var _daily_campus_active := false    # true = 当前在 1 楼分区里进行「放学后自由探索」
 var _evening_study_active := false   # true = 当前在教室里进行「晚自习闲聊」
+# ---- v1.4 非关键日 3D 日常流程：家 → 上学路途 → 教室 → 校园 → 晚自习 → 夜晚的家 ----
+var _daily3d_active := false
+var _daily3d_date := ""
+var _daily3d_phase := ""             # home_morning / ride / class_am / class_pm / class_exam / after_school / evening_study / night_home / weekend_*
+var _daily3d_awaiting_quiz := false
+var _daily3d_home_armed := false     # 周末/清晨家里「进入客厅」触发防抖（离开再进入才触发下一次）
+var _daily3d_pending_line := ""      # 进入下一个 3D 场景后要补播的一句旁白（如从临江逛街回家）
 var _story_test_stop := ""
 var _story_test_t0 := 0
 var _near_save := ""
@@ -176,6 +183,12 @@ var _near_door: Dictionary = {} # 当前靠近的门（提示/进入）
 var _school_explore := false    # 当前教室场景是否为「探索模式」（无剧情 NPC，前后门通往 1 楼分区）
 var _school_story_exit := ""    # 从剧情教室后门走出时的剧情出口："day1"（放学）/ "clean"（值日→走廊）
 var _club_explore := false      # 当前社团教室是否为「探索模式」（魔术部，不触发镜门吸入）
+var _club_story := false        # 当前社团教室是否为第一章剧情模式（触碰镜子被吸入）
+var _club_mirror_told := false  # 探索模式靠近镜子的一次性提示
+# ---- v1.5 凌晨 2:47 选项 + 家内潜行（噪音/警觉 + 巡逻父母）----
+var _daily3d_night_mode := ""   # "" / choosing / go / rest
+var _night_patrols: Array = []
+var _weather_overlay: WeatherOverlay = null
 # ---- 第一章 · 社团部门走廊（剧情模式：v1.1 起正常流程不再允许自由探索学校）----
 var _zone_story := false            # true = 社团部门走廊剧情模式（只走魔术部门口，不走分区出口）
 var _club_corridor_listened := false  # 是否已在社团部门走廊触发偷听（p_corridor）
@@ -427,6 +440,9 @@ func _build_ui() -> void:
 	_night_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_night_tint.visible = false
 	_night_layer.add_child(_night_tint)
+	_weather_overlay = WeatherOverlay.new()
+	_weather_overlay.name = "WeatherOverlay"
+	_night_layer.add_child(_weather_overlay)
 
 	ui_world = CanvasLayer.new()
 	ui_world.name = "WorldUI"
@@ -565,6 +581,7 @@ func _on_chapter_selected(idx: int) -> void:
 	await hud.fade_to(1.0, 0.35)
 	busy = false
 	GameState.reset()
+	TimeSystem.reset()
 	match idx:
 		0:
 			day = 1
@@ -644,8 +661,18 @@ func show_title() -> void:
 		story.stop()
 	if daily_loop != null and daily_loop.is_open():
 		daily_loop.close()
+	TimeSystem.reset()
 	_daily_town_active = false
+	_daily3d_active = false
+	_daily3d_date = ""
+	_daily3d_phase = ""
+	_daily3d_night_mode = ""
+	_daily3d_awaiting_quiz = false
+	_daily3d_home_armed = false
+	_daily_campus_active = false
+	_evening_study_active = false
 	_story_test_stop = ""
+	_clear_night_patrols()
 	current_stage = STAGE_TITLE
 	day = 1
 	busy = false
@@ -692,7 +719,7 @@ func _on_start_pressed() -> void:
 
 
 func _on_continue_pressed() -> void:
-	if busy or current_stage != STAGE_TITLE:
+	if busy or current_stage != STAGE_TITLE or title_menu == null:
 		return
 	var slot := SaveSystem.latest_slot()
 	if slot <= 0:
@@ -721,6 +748,9 @@ func _on_restart_pressed() -> void:
 
 func _on_menu_panel_requested(panel_name: String) -> void:
 	if busy or dialogue.active or _active_panel != "" or confirm.is_open():
+		return
+	if panel_name == "skip":
+		_on_daily_skip_pressed()
 		return
 	_active_panel = panel_name
 	top_menu.set_panel_open(true)
@@ -842,7 +872,12 @@ func _update_top_menu() -> void:
 	if top_menu == null:
 		return
 	var allowed := _menu_allowed()
-	top_menu.set_mode("settings" if current_stage in [STAGE_LAB_CORRIDOR, STAGE_LAB_ROOM] else "all")
+	var tmode := "all"
+	if current_stage in [STAGE_LAB_CORRIDOR, STAGE_LAB_ROOM]:
+		tmode = "settings"
+	elif _daily3d_active:
+		tmode = "daily"
+	top_menu.set_mode(tmode)
 	top_menu.set_available(allowed)
 
 
@@ -910,8 +945,12 @@ func _clear_world() -> void:
 	_near_door = {}
 	_school_explore = false
 	_club_explore = false
+	_club_story = false
+	_club_mirror_told = false
 	_zone_story = false
 	_club_corridor_listened = false
+	_daily3d_night_mode = ""
+	_clear_night_patrols()
 	_town_loc = ""
 	GameState.set_objective("")
 	hud.set_alarm(false)
@@ -1357,7 +1396,37 @@ func _goto_clubroom() -> void:
 	player.locked = true
 	AudioManager.play_bgm(st.bgm, true, -12.0)
 	await hud.fade_to(0.0, 0.45)
+	_club_story = true
+	_club_explore = false
+	_club_mirror_told = false
 	GameState.set_objective_key("obj.clubroom")
+	_unlock_player()
+
+
+## 第一章剧情：还没碰镜子就从南门出去 → 回到社团部门走廊（门已推开，可再进）
+func _on_clubroom_story_exit() -> void:
+	if busy:
+		return
+	_lock_player()
+	AudioManager.play_sfx("door_open.ogg", -10.0)
+	await hud.fade_to(1.0, 0.26)
+	_clear_world()
+	current_stage = STAGE_SCHOOL_ZONE
+	_zone_story = true
+	_club_corridor_listened = true
+	_zone_guard = 0.9
+	var st := _load_map("school_1f_clubs") as SchoolZoneStage
+	stage_obj = st
+	add_child(st)
+	st.open_club_door()
+	var sp := st.spawn_pos("from_magic")
+	_setup_player(st, sp.pos, st.player_model)
+	if player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, float(sp.yaw), 0.0)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	await hud.fade_to(0.0, 0.32)
+	GameState.set_objective_key("obj.club_corridor_enter")
 	_unlock_player()
 
 
@@ -1601,7 +1670,16 @@ func _on_stealth_caught() -> void:
 		return
 	_stealth_active = false
 	stealth.stop()
+	_clear_night_patrols()
 	_lock_player()
+	if _daily3d_active and _daily3d_phase == "night_home":
+		# v1.5 日常凌晨潜入失败：被发现 → 今晚只能老实睡觉 → 第二天
+		_daily3d_night_mode = ""
+		await hud.black_text(Loc.t("stealth.caught"), 0.8)
+		await _play_dialogue("p_stealth_caught")
+		await _wait(0.2)
+		_daily3d_finish_day()
+		return
 	await hud.black_text(Loc.t("stealth.caught"), 0.8)
 	await _play_dialogue("p_stealth_caught")
 	await hud.fade_to(1.0, 0.5)
@@ -1731,7 +1809,8 @@ func _on_floor_return_portal() -> void:
 
 
 ## 安静进入镜中大厅（读档 / 从镜界返回）：不播到达对白
-func _enter_hall_quiet(from_floor := false) -> void:
+## hall_state: doctor / tower / exit / none（读档时按存档恢复可推进的交互；空串为旧档/从镜界返回）
+func _enter_hall_quiet(from_floor := false, hall_state := "") -> void:
 	_clear_world()
 	GameState.in_mirror_world = true
 	current_stage = STAGE_HALL
@@ -1742,9 +1821,22 @@ func _enter_hall_quiet(from_floor := false) -> void:
 	_setup_player(st, st.spawn_point, st.player_model)
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -12.0)
+	var state := hall_state
+	if state == "":
+		if from_floor:
+			state = "exit"
+		elif not bool(GameState.get_flag("stealth_tutorial_done", false)):
+			state = "doctor"
+		else:
+			state = "tower"
 	GameState.set_objective("")
-	_hall_exit_armed = from_floor
-	_hall_tower_armed = false
+	_hall_doctor_armed = state == "doctor"
+	_hall_tower_armed = state == "tower"
+	_hall_exit_armed = state == "exit"
+	if state == "doctor":
+		GameState.set_objective_key("obj.hall.doctor")
+	elif state == "tower":
+		GameState.set_objective_key("obj.hall.tower")
 	hud.fade_to(0.0, 0.4)
 	busy = false
 	_unlock_player()
@@ -1804,6 +1896,8 @@ func _near_action_key() -> String:
 		if player.position.distance_to(MirrorHallStage.SHOP_POS) < MirrorHallStage.SHOP_DIST:
 			return "shop"
 	if current_stage == STAGE_HOME:
+		if _daily3d_active and _daily3d_phase == "night_home":
+			return ""   # 凌晨 2:47 由选项弹窗接管（睡觉 / 潜入镜界），不再直接点床/镜子
 		var home := stage_obj as HomeStage
 		if home != null and home.mode != "late_night" and not _stealth_active and player.position.distance_to(HomeStage.DESK_POS) < 0.95:
 			return "save_home"
@@ -1850,7 +1944,7 @@ func _on_shop_panel_closed() -> void:
 
 
 func _save_place_key() -> String:
-	if current_stage == STAGE_DAILY or current_stage == STAGE_STORY:
+	if _daily3d_active or current_stage == STAGE_DAILY or current_stage == STAGE_STORY:
 		return "save.place.day"
 	if current_stage == STAGE_HOME:
 		return "save.place.home"
@@ -1859,18 +1953,54 @@ func _save_place_key() -> String:
 	return "save.place.hall"
 
 
+## 存档里的家流程子状态（第一天清晨 / 夜晚装装置 / 等待睡觉 / 夜晚书桌菜单）
+func _save_home_flow_state() -> String:
+	if _home_install_armed:
+		return "install"
+	if _home_sleep_armed:
+		return "sleep"
+	if _home_night_menu_armed:
+		return "night_menu"
+	if _home_living_armed:
+		return "living"
+	if _home_exit_armed:
+		return "exit"
+	return ""
+
+
+## 镜中大厅当前可推进的交互状态（博士 / 镜界阶梯 / 出口 / 无）
+func _save_hall_state() -> String:
+	if _hall_doctor_armed:
+		return "doctor"
+	if _hall_tower_armed:
+		return "tower"
+	if _hall_exit_armed:
+		return "exit"
+	return "none"
+
+
 func _on_save_requested(slot: int) -> void:
-	var is_story_save := current_stage == STAGE_DAILY or current_stage == STAGE_STORY or (daily_loop != null and daily_loop.is_open())
+	if SaveSystem.has_slot(slot):
+		save_panel.escape_blocked = true
+		var yes_o: bool = await confirm.ask(Loc.t("save.confirm_overwrite"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+		save_panel.escape_blocked = false
+		if not yes_o:
+			return
+	var is_story_save := _daily3d_active or current_stage == STAGE_DAILY or current_stage == STAGE_STORY or (daily_loop != null and daily_loop.is_open())
 	var data := {
 		"game": GameState.to_dict(),
 		"time": TimeSystem.to_dict(),
-		"date_text": TimeSystem.date_str() if TimeSystem.active else "",
+		"date_text": TimeSystem.date_str(),
 		"place_key": _save_place_key(),
 		"hp": GameState.stat("hp"),
 		"stage": ("daily" if is_story_save else current_stage),
 		"home_mode": (stage_obj as HomeStage).mode if stage_obj is HomeStage else "",
+		"home_flow": _save_home_flow_state(),
+		"hall_state": _save_hall_state(),
 		"story_mode": is_story_save,
 		"story_date": TimeSystem.date_str(),
+		"daily3d_active": _daily3d_active,
+		"daily3d_phase": _daily3d_phase,
 	}
 	var ok := SaveSystem.write_slot(slot, data)
 	save_panel.open("save", Loc.tf("save.saved_fmt", {"n": slot}) if ok else Loc.t("ui.common.error"))
@@ -1881,7 +2011,9 @@ func _on_load_requested(slot: int) -> void:
 	if d.is_empty():
 		save_panel.open("load", Loc.t("save.no_save"))
 		return
+	save_panel.escape_blocked = true
 	var yes: bool = await confirm.ask(Loc.t("save.confirm_load"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+	save_panel.escape_blocked = false
 	if not yes:
 		return
 	save_panel.close()
@@ -1892,6 +2024,28 @@ func _do_load_slot(slot: int) -> void:
 	var d := SaveSystem.read_slot(slot)
 	if d.is_empty():
 		return
+	# 读档淡出期间锁住输入，避免标题键盘在 0.2s 内并发触发新游戏
+	busy = true
+	# 从主菜单「读取」读档时标题层（layer 33 的 3D 背景）必须释放，否则会一直挡在游戏画面上
+	_free_title_screen()
+	if story != null:
+		story.stop()
+	if daily_loop != null and daily_loop.is_open():
+		daily_loop.close()
+	_daily3d_active = false
+	_daily3d_date = ""
+	_daily3d_phase = ""
+	_daily3d_night_mode = ""
+	_daily3d_awaiting_quiz = false
+	_clear_night_patrols()
+	_daily_campus_active = false
+	_evening_study_active = false
+	_daily_town_active = false
+	_town_from_daily = false
+	_daily_quiz_date = ""
+	_daily_quiz_subject = ""
+	_daily_quiz_q = {}
+	_daily_quiz_slot = "am"
 	GameState.from_dict(d.get("game", {}))
 	TimeSystem.from_dict(d.get("time", {}))
 	await hud.fade_to(1.0, 0.2)
@@ -1901,29 +2055,54 @@ func _do_load_slot(slot: int) -> void:
 			sdate = TimeSystem.date_str()
 		if sdate < "2009-03-02":
 			sdate = "2009-03-02"
+		var dphase := str(d.get("daily3d_phase", ""))
+		if bool(d.get("daily3d_active", false)) and dphase != "":
+			_resume_daily3d(sdate, dphase)
+			return
 		_enter_day(sdate)
+		# 关键日剧情地图会自行淡出；旧版日常存档若直接落到日常面板，这里补一次淡出避免停在黑屏
+		if current_stage == STAGE_DAILY:
+			_show_gameplay_ui()
+			hud.fade_to(0.0, 0.35)
 		return
 	var sid := str(d.get("stage", ""))
 	if sid == STAGE_HOME:
 		_clear_world()
 		var hm := str(d.get("home_mode", "morning"))
-		if hm == "night":
+		var hf := str(d.get("home_flow", ""))
+		if hm == "night" or hm == "late_night":
 			_build_home("night", HomeStage.BED_SIDE_POINT, -13.0)
 			_show_gameplay_ui()
 			hud.fade_to(0.0, 0.4)
-			_home_night_menu_armed = true
-			GameState.set_objective_key("home.night.menu_hint")
+			# 按存档子状态恢复可推进的交互：装镜界装置 / 等待睡觉 / 夜晚书桌菜单
+			if hf == "install" or (hf == "" and not bool(GameState.get_flag("home_mirror_device_installed", false)) and TimeSystem.date_str() == "2009-03-01"):
+				_home_install_armed = true
+				GameState.set_objective_key("stealth.install")
+			elif hf == "sleep" or (hf == "" and bool(GameState.get_flag("home_mirror_device_installed", false))):
+				_home_sleep_armed = true
+				GameState.set_objective_key("stealth.sleep_objective")
+			else:
+				_home_night_menu_armed = true
+				GameState.set_objective_key("home.night.menu_hint")
 			_unlock_player()
 		else:
-			_build_home("morning", HomeStage.BED_SIDE_POINT, -12.0)
+			var mode := hm if hm == "evening" else "morning"
+			_build_home(mode, HomeStage.BED_SIDE_POINT, -12.0)
 			_show_gameplay_ui()
 			hud.fade_to(0.0, 0.4)
+			# 第一天清晨：按已完成进度恢复客厅对话 / 玄关出门的触发
+			if hf == "exit" or (hf == "" and bool(GameState.get_flag("home_livingroom_done", false))):
+				_home_exit_armed = true
+				GameState.set_objective_key("obj.home.exit")
+			elif hf == "living" or hf == "" or hf == "morning":
+				_home_living_armed = true
+				GameState.set_objective_key("obj.home.living")
 			_unlock_player()
 		_update_time_hud()
 	elif sid == STAGE_FLOOR1:
 		_enter_mirror_floor1(false)
 	else:
-		_enter_hall_quiet(false)
+		_enter_hall_quiet(false, str(d.get("hall_state", "")))
 
 
 func _on_town_closed() -> void:
@@ -1934,6 +2113,19 @@ func _on_town_closed() -> void:
 		_town_from_daily = false
 		daily_loop.visible = true
 		daily_loop._rebuild()
+		return
+	if _daily3d_active:
+		var was_phase := _daily3d_phase
+		var entering := _town_from_daily
+		busy = false
+		_daily_town_active = false
+		if not entering:
+			_town_from_daily = false
+			if was_phase == "weekend_town":
+				# 从临江地图按返回：回到周末自由活动的 3D 家里重新选择
+				_daily3d_enter_weekend_home(_daily3d_date, "afternoon")
+				return
+		_unlock_player()
 		return
 	_unlock_player()
 
@@ -1953,6 +2145,18 @@ func _on_town_return_home() -> void:
 		if not yes2:
 			return
 		_daily_town_active = false
+		if _daily3d_active:
+			# v1.4：周末 3D 日常从临江地图回家 → 进入 3D 的傍晚/晚饭
+			GameState.apply_effect({"parent_aff": {"lin_yue": 1, "su_qing": 1}, "stat": {"energy": -5}})
+			GameState.set_flag(_daily3d_slot_flag_key("after_school"), "town")
+			TimeSystem.set_slot("morning")
+			_daily3d_pending_line = Loc.t("ui.daily.after.reply_town")
+			_daily3d_phase = "weekend_evening"
+			town_map.close()
+			top_menu.set_panel_open(false)
+			_town_from_daily = false
+			_daily3d_enter_weekend_home(_daily3d_date, "evening")
+			return
 		_town_from_daily = false
 		town_map.close()
 		top_menu.set_panel_open(false)
@@ -2036,6 +2240,17 @@ func _leave_town_life() -> void:
 	await hud.fade_to(1.0, 0.26)
 	var was_loc := _town_loc
 	_clear_world()
+	if _daily3d_active:
+		# v1.4：周末从城镇 3D 地点出来 → 回到临江地图继续逛或回家
+		_town_from_daily = false
+		_daily_town_active = true
+		current_stage = STAGE_DAILY
+		busy = false
+		if player != null:
+			player.locked = true
+		_open_town_map()
+		hud.fade_to(0.0, 0.26)
+		return
 	if _town_from_daily:
 		current_stage = STAGE_DAILY
 		if daily_loop != null and daily_loop.is_open():
@@ -2146,6 +2361,9 @@ func _leave_campus_to_evening_study() -> void:
 	_daily_campus_active = false
 	_school_explore = false
 	_club_explore = false
+	if _daily3d_active:
+		_daily3d_phase = "evening_study"
+		GameState.set_flag(_daily3d_slot_flag_key("after_school"), "campus")
 	if daily_loop != null and daily_loop.is_open():
 		daily_loop.mark_slot_done("after_school", "campus")
 		daily_loop.jump_to_slot("evening_study")
@@ -2154,6 +2372,8 @@ func _leave_campus_to_evening_study() -> void:
 
 ## v1.3：晚自习 3D 教室（phase="evening_study"：陈立不在，夏栀/顾清岚/周航坐座位可对话）
 func _enter_evening_study_3d() -> void:
+	if _daily3d_active:
+		_daily3d_phase = "evening_study"
 	_lock_player()
 	AudioManager.play_sfx("door_open.ogg", -10.0)
 	await hud.fade_to(1.0, 0.32)
@@ -2176,7 +2396,9 @@ func _enter_evening_study_3d() -> void:
 	AudioManager.play_bgm(st.bgm, true, -12.0)
 	_update_evening_objective()
 	await hud.fade_to(0.0, 0.42)
-	await hud.title_card(Loc.t("title.evening_study"), TimeSystem.time_text(), 1.2)
+	await hud.title_card(Loc.t("title.evening_study"), _daily3d_title_sub(), 1.2)
+	if _daily3d_active:
+		await _daily3d_play_var_line("evening", _daily3d_date)
 	busy = false
 	_unlock_player()
 
@@ -2209,8 +2431,13 @@ func _on_evening_study_leave() -> void:
 	await hud.fade_to(1.0, 0.35)
 	_clear_world()
 	_evening_study_active = false
-	current_stage = STAGE_DAILY
 	TimeSystem.set_slot("late_night")
+	if _daily3d_active:
+		# v1.4：晚自习结束 → 直接回 3D 的家（凌晨：书桌存档 / 上床休息 / 镜子潜入镜界）
+		GameState.set_flag(_daily3d_slot_flag_key("evening_study"), "leave")
+		_daily3d_enter_night_home()
+		return
+	current_stage = STAGE_DAILY
 	if daily_loop != null and daily_loop.is_open():
 		daily_loop.mark_slot_done("evening_study", "leave")
 		daily_loop.jump_to_slot("late")
@@ -2354,6 +2581,8 @@ func _enter_clubroom_explore() -> void:
 	_clear_world()
 	current_stage = STAGE_CLUBROOM
 	_club_explore = true
+	_club_story = false
+	_club_mirror_told = false
 	_zone_guard = 0.7
 	var st := _load_map("clubroom") as ClubroomStage
 	stage_obj = st
@@ -2446,6 +2675,12 @@ func _on_interact_pressed() -> void:
 		if _near_save.begins_with("town:"):
 			_do_town_action(_near_save.substr(5))
 			return
+		if _near_save == "daily_bed":
+			_daily3d_rest()
+			return
+		if _near_save == "daily_mirror":
+			_daily3d_mirror_go()
+			return
 		if _near_save == "shop":
 			_open_shop_panel()
 		else:
@@ -2486,6 +2721,18 @@ func _talk_to(npc: Dictionary) -> void:
 			_unlock_player()
 			return
 	AudioManager.play_sfx("ui_click.ogg", -10.0)
+	# 晚自习闲聊（v1.5 起按日期轮换台词：每天聊的内容不一样）
+	if current_stage == STAGE_SCHOOL and _evening_study_active and ["xia_zhi", "gu_qinglan", "zhou_hang"].has(id):
+		var elines := DailyVariation.evening_lines(id, TimeSystem.date_str())
+		if not elines.is_empty():
+			dialogue.play_lines(elines, "evening_talk_" + id)
+			if dialogue.active:
+				await dialogue.finished
+			_clear_dialogue_focus()
+		GameState.add_talk(id)
+		_after_talk(id)
+		_unlock_player()
+		return
 	var scene_id := _dialogue_for_npc(id)
 	if scene_id != "":
 		await _play_dialogue(scene_id)
@@ -2568,6 +2815,10 @@ func _update_near_npc() -> void:
 		if d < float(npc.radius) and d < best_d:
 			best = npc
 			best_d = d
+	# 学校分区：站在门前时门优先于游走 NPC 的「对话」（避免游走同学走到门口挡住进出口/门牌提示）
+	var door_now := {} if _zone_story else _near_school_door()
+	if not door_now.is_empty():
+		best = {}
 	_near_npc = best
 	if best.is_empty():
 		_near_save = _near_action_key()
@@ -2575,6 +2826,12 @@ func _update_near_npc() -> void:
 			if _near_save.begins_with("town:"):
 				var kind := _near_save.substr(5)
 				hud.set_prompt(Loc.t("town.action." + kind))
+				interact_btn.text = Loc.t("ui.hud.enter")
+			elif _near_save == "daily_bed":
+				hud.set_prompt(Loc.t("ui.daily.late.rest"))
+				interact_btn.text = Loc.t("ui.hud.enter")
+			elif _near_save == "daily_mirror":
+				hud.set_prompt(Loc.t("ui.daily.late.go"))
 				interact_btn.text = Loc.t("ui.hud.enter")
 			elif _near_save == "shop":
 				hud.set_prompt(Loc.t("shop.title"))
@@ -2584,7 +2841,7 @@ func _update_near_npc() -> void:
 				interact_btn.text = Loc.t("save.tab_save")
 			interact_btn.visible = true
 		else:
-			_near_door = {} if _zone_story else _near_school_door()
+			_near_door = door_now
 			if not _near_door.is_empty():
 				if bool(_near_door.get("locked", true)):
 					# 不能进的门（别人的教室 / 别的社团 / 办公室 / 社团总部 / 厕所 / 楼梯）：走到门口直接提示
@@ -2596,7 +2853,10 @@ func _update_near_npc() -> void:
 					interact_btn.text = Loc.t("ui.hud.enter")
 					interact_btn.visible = true
 			else:
-				hud.set_prompt("")
+				if current_stage == STAGE_CLUBROOM and _club_explore and player.position.distance_to(ClubroomStage.MIRROR_POS) < ClubroomStage.TOUCH_DIST:
+					hud.set_prompt(Loc.t("ui.school.mirror_hint"))
+				else:
+					hud.set_prompt("")
 				interact_btn.text = Loc.t("ui.hud.talk")
 				interact_btn.visible = false
 	else:
@@ -2652,7 +2912,7 @@ func _prep_story_state(date_str: String) -> void:
 	TimeSystem.begin(date_str, "morning")
 
 
-## 进入某一天：关键日 → StoryDirector 走图剧情；非关键日 → 日常循环面板
+## 进入某一天：关键日 → StoryDirector 走图剧情；非关键日 → 3D 日常流程（家/路途/教室/校园/晚自习/夜晚）
 func _enter_day(date_str: String) -> void:
 	if _story_test_stop != "" and date_str > _story_test_stop:
 		print("STORY_TEST OK stop_date=%s elapsed=%.1fs" % [date_str, (Time.get_ticks_msec() - _story_test_t0) / 1000.0])
@@ -2661,6 +2921,13 @@ func _enter_day(date_str: String) -> void:
 	_daily_town_active = false
 	_daily_campus_active = false
 	_evening_study_active = false
+	_daily3d_active = false
+	_daily3d_date = ""
+	_daily3d_phase = ""
+	_daily3d_night_mode = ""
+	_daily3d_awaiting_quiz = false
+	_daily3d_home_armed = false
+	_clear_night_patrols()
 	_daily_quiz_date = ""
 	_daily_quiz_subject = ""
 	_daily_quiz_q = {}
@@ -2679,19 +2946,766 @@ func _enter_day(date_str: String) -> void:
 		story.auto = _auto_story
 		story.start_day(date_str)
 		return
-	current_stage = STAGE_DAILY
-	busy = false
-	joystick.visible = false
+	if _story_test != "" and _auto_story:
+		# 自动剧情回归：非关键日仍按旧逻辑自动安排并跳到下一天
+		_auto_finish_daily_day(date_str)
+		return
+	_daily3d_begin(date_str)
+
+
+## 自动回归：跳过非关键日（数值照常增长）
+func _auto_finish_daily_day(date_str: String) -> void:
+	if daily_loop != null:
+		daily_loop.main = self
+		daily_loop._auto_day(date_str)
+	GameState.set_flag("daily_done_" + date_str, true)
+	TimeSystem.next_day()
+	_enter_day(TimeSystem.date_str())
+
+
+## 开始某天的 3D 日常：上学日 → 清晨的家；周末/假日 → 自由日流程
+func _daily3d_begin(date_str: String) -> void:
+	_daily3d_active = true
+	_daily3d_date = date_str
+	_daily3d_phase = ""
+	_daily3d_awaiting_quiz = false
+	_daily3d_home_armed = false
+	_daily_campus_active = false
+	_evening_study_active = false
+	_daily_town_active = false
+	_daily3d_pending_line = ""
+	if TimeSystem.day_kind(date_str) == "school":
+		_daily3d_enter_home_morning(date_str)
+	else:
+		_daily3d_enter_weekend_home(date_str, "morning")
+
+
+## 从存档恢复 3D 日常的某个阶段
+func _resume_daily3d(date_str: String, phase: String) -> void:
+	_daily3d_active = true
+	_daily3d_date = date_str
+	_daily3d_phase = phase
+	_daily3d_awaiting_quiz = false
+	_daily3d_home_armed = false
+	_daily3d_pending_line = ""
+	match phase:
+		"home_morning":
+			_daily3d_enter_home_morning(date_str)
+		"ride":
+			_daily3d_enter_ride()
+		"class_am":
+			_daily3d_enter_classroom("am")
+		"class_pm":
+			_daily3d_enter_classroom("pm")
+		"class_exam":
+			_daily3d_enter_classroom("exam")
+		"after_school":
+			_daily3d_goto_after_school()
+		"evening_study":
+			_enter_evening_study_3d()
+		"night_home":
+			_daily3d_enter_night_home()
+		"weekend_morning":
+			_daily3d_enter_weekend_home(date_str, "morning")
+		"weekend_afternoon":
+			_daily3d_enter_weekend_home(date_str, "afternoon")
+		"weekend_evening":
+			_daily3d_enter_weekend_home(date_str, "evening")
+		"weekend_night":
+			_daily3d_enter_weekend_home(date_str, "night")
+		_:
+			_daily3d_begin(date_str)
+
+
+# ================================================================ v1.4 非关键日 3D 日常流程
+
+func _daily3d_slots() -> Array:
+	if daily_loop == null:
+		return []
+	daily_loop.main = self
+	return daily_loop.slots_for_date(_daily3d_date)
+
+
+func _daily3d_slot(slot_id: String) -> Dictionary:
+	for s in _daily3d_slots():
+		if s is Dictionary and str((s as Dictionary).get("id", "")) == slot_id:
+			return s
+	return {}
+
+
+func _daily3d_choices(slot_id: String) -> Array:
+	return _daily3d_slot(slot_id).get("choices", [])
+
+
+func _daily3d_choice(slot_id: String, choice_id: String) -> Dictionary:
+	for ch in _daily3d_choices(slot_id):
+		if ch is Dictionary and str((ch as Dictionary).get("id", "")) == choice_id:
+			return ch
+	return {}
+
+
+func _daily3d_slot_flag_key(slot_id: String) -> String:
+	return "daily_slot_%s_%s" % [_daily3d_date, slot_id]
+
+
+func _daily3d_quiz_subject(slot: String) -> String:
+	var idx := TimeSystem.date_index() * 2 + (1 if slot == "pm" else 0)
+	var subs := DailyLoopUI.SUBJECTS
+	return str(subs[idx % subs.size()])
+
+
+## 日常 3D 标题副标题：日期时间 · 今日天气（按日期确定性变化）
+func _daily3d_title_sub() -> String:
+	var base := TimeSystem.time_text()
+	if not _daily3d_active or _daily3d_date == "":
+		return base
+	return base + " · " + DailyVariation.weather_name(_daily3d_date)
+
+
+## 播放当日某时段的小变化（旁白一句；效果每天只结算一次，重复进入同一天不重复加属性）
+func _daily3d_play_var_line(phase: String, date_str: String) -> void:
+	if date_str == "":
+		return
+	var ev := {}
+	match phase:
+		"home":
+			ev = DailyVariation.home_event(date_str)
+		"ride":
+			ev = DailyVariation.ride_event(date_str)
+		"class_am":
+			ev = DailyVariation.class_am_event(date_str)
+		"class_pm":
+			ev = DailyVariation.class_pm_event(date_str)
+		"campus":
+			ev = DailyVariation.campus_event(date_str)
+		"evening":
+			ev = DailyVariation.evening_event(date_str)
+		"weekend":
+			ev = DailyVariation.weekend_event(date_str)
+	if ev.is_empty():
+		return
+	var fkey := "daily_var_%s_%s" % [phase, date_str]
+	if not bool(GameState.get_flag(fkey, false)):
+		GameState.set_flag(fkey, true)
+		if ev.get("effect") is Dictionary and not (ev.get("effect") as Dictionary).is_empty():
+			GameState.apply_effect(ev.get("effect"))
+	var txt := str(ev.get("text", ""))
+	if txt == "":
+		return
+	var was_locked := busy or (player != null and player.locked)
+	if not was_locked:
+		_lock_player()
+	dialogue.play_lines([{"speaker": "narration", "text": txt, "key": "__raw"}], "__var_" + phase)
+	if dialogue.active:
+		await dialogue.finished
+	_clear_dialogue_focus()
+	if not was_locked and _daily3d_active and not dialogue.active:
+		_unlock_player()
+
+
+## 天气叠加层：日常 3D 生效；室外场景（1 楼分区 / 城镇 / 上学路途）才画雨丝
+func _update_weather_overlay() -> void:
+	if _weather_overlay == null:
+		return
+	var wid := "sunny"
+	if _daily3d_active and _daily3d_date != "":
+		wid = DailyVariation.weather_id(_daily3d_date)
+	var outdoor := current_stage == STAGE_SCHOOL_ZONE or current_stage == STAGE_TOWN_LIFE or (current_stage == STAGE_STORY and stage_obj is SchoolRideStage)
+	_weather_overlay.set_weather(wid, outdoor)
+
+
+func _clear_night_patrols() -> void:
+	for p in _night_patrols:
+		if p != null and is_instance_valid(p):
+			if p.has_method("stop"):
+				p.call("stop")
+			p.queue_free()
+	_night_patrols.clear()
+
+
+## 在 3D 场景上弹出某时段的选择（复用 DailyLoopUI 的文案与数值效果）
+func _daily3d_play_slot_choice(slot_id: String, prompt_lines: Array = []) -> String:
+	var slot := _daily3d_slot(slot_id)
+	var raw_choices: Array = slot.get("choices", [])
+	var dchoices: Array = []
+	var pick_key := "daily3d_pick_%s_%s" % [_daily3d_date, slot_id]
+	GameState.flags.erase(pick_key)
+	for ch_v in raw_choices:
+		if not (ch_v is Dictionary):
+			continue
+		var ch: Dictionary = ch_v
+		var cid := str(ch.get("id", ""))
+		if str(ch.get("explore", "")) != "":
+			continue
+		var lk := str(ch.get("label_key", ""))
+		var rk := str(ch.get("result_key", ""))
+		var eff: Dictionary = {}
+		if ch.get("effect") is Dictionary:
+			eff = (ch.get("effect") as Dictionary).duplicate(true)
+		eff[pick_key] = cid
+		var dc := {
+			"text": Loc.t(lk) if Loc.has_key(lk) else lk,
+			"key": lk,
+			"effect": eff,
+			"id": cid,
+		}
+		if cid != "town":
+			dc["reply"] = Loc.t(rk) if Loc.has_key(rk) else rk
+			dc["reply_key"] = rk
+		dchoices.append(dc)
+	var lines: Array = []
+	for pl in prompt_lines:
+		if pl is Dictionary:
+			lines.append(pl)
+	lines.append({"choice": dchoices})
+	if not busy:
+		_lock_player()
+	dialogue.play_lines(lines, "__daily_" + slot_id)
+	if dialogue.active:
+		await dialogue.finished
+	_clear_dialogue_focus()
+	var picked := str(GameState.get_flag(pick_key, ""))
+	GameState.flags.erase(pick_key)
+	GameState.set_flag(_daily3d_slot_flag_key(slot_id), picked)
+	return picked
+
+
+func _daily3d_play_intro(date_str: String) -> void:
+	if daily_loop == null:
+		return
+	daily_loop.main = self
+	var lines: Array = daily_loop.day_intro_lines(date_str)
+	if lines.is_empty():
+		return
+	if not busy:
+		_lock_player()
+	dialogue.play_lines(lines, "__daily_intro")
+	if dialogue.active:
+		await dialogue.finished
+	_clear_dialogue_focus()
+
+
+## ---- 上学日：清晨的家 → 上学路途（车聊）→ 上午/下午课堂 → 放学后校园 → 晚自习 → 夜晚的家
+
+func _daily3d_enter_home_morning(date_str: String) -> void:
+	_daily3d_phase = "home_morning"
+	_daily3d_home_armed = false
+	_daily_campus_active = false
+	_evening_study_active = false
+	_lock_player()
+	await hud.fade_to(1.0, 0.3)
+	_clear_world()
+	current_stage = STAGE_HOME
+	TimeSystem.set_slot("morning")
+	var st := _load_map("home") as HomeStage
+	if st == null:
+		_unlock_player()
+		return
+	st.mode = "morning"
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, HomeStage.BED_SIDE_POINT, st.player_model)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	GameState.set_objective_key("obj.daily.home_morning")
+	await hud.fade_to(0.0, 0.4)
+	await hud.title_card(Loc.t("ui.daily.morning"), _daily3d_title_sub(), 1.0)
+	await _daily3d_play_var_line("home", date_str)
+	_unlock_player()
+
+
+func _daily3d_on_home_exit() -> void:
+	if busy or dialogue.active or not _daily3d_active:
+		return
+	if _daily3d_phase == "home_morning":
+		_lock_player()
+		_daily3d_enter_ride()
+
+
+func _daily3d_enter_ride() -> void:
+	_daily3d_phase = "ride"
+	TimeSystem.set_slot("morning")
+	_lock_player()
+	await hud.fade_to(1.0, 0.3)
+	_clear_world()
+	current_stage = STAGE_STORY
+	var st := _load_map("school_ride") as SchoolRideStage
+	if st == null:
+		_unlock_player()
+		return
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, Vector3.ZERO, st.player_model)
+	if player != null and player.model != null:
+		player.model.visible = false
+	_show_gameplay_ui()
+	if player != null:
+		player.locked = true
+	joystick.enabled = false
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	GameState.set_objective("")
+	await hud.fade_to(0.0, 0.42)
+	await hud.title_card(Loc.t("title.ride"), _daily3d_title_sub(), 1.1)
+	await _daily3d_play_intro(_daily3d_date)
+	await _daily3d_play_var_line("ride", _daily3d_date)
+	if not bool(GameState.get_flag(_daily3d_slot_flag_key("morning"), false)):
+		await _daily3d_play_slot_choice("morning")
+	if not _daily3d_active:
+		return
+	await _wait(0.2 if _auto_story else 1.2)
+	if TimeSystem.exam_kind(_daily3d_date) != "":
+		_daily3d_enter_classroom("exam")
+	else:
+		_daily3d_enter_classroom("am")
+
+
+func _daily3d_enter_classroom(slot: String) -> void:
+	_daily3d_phase = "class_am" if slot == "am" else ("class_pm" if slot == "pm" else "class_exam")
+	_daily_campus_active = false
+	_evening_study_active = false
+	_lock_player()
+	await hud.fade_to(1.0, 0.3)
+	_clear_world()
+	current_stage = STAGE_SCHOOL
+	TimeSystem.set_slot("afternoon" if slot == "pm" else "morning")
+	var st := _load_map("classroom") as ClassroomStage
+	if st == null:
+		_unlock_player()
+		return
+	st.phase = "class_sit"
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, Vector3(-3.3, 0.0, 1.68), st.player_model)
+	if player != null and player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+	if player != null and player.rig != null:
+		player.rig.sitting = true
+		player.rig.moving = false
+	_show_gameplay_ui()
 	joystick.enabled = false
 	if player != null:
 		player.locked = true
-	if daily_loop != null:
-		daily_loop.main = self
-		daily_loop.open_day(date_str)
-	hud.set_time_text(TimeSystem.time_text())
-	if _story_test != "" and _auto_story:
-		# 自动回归：日常日自动安排并跳到下一天
-		_auto_story = true
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	GameState.set_objective_key("obj.daily.exam" if slot == "exam" else "obj.daily.class_quiz")
+	await hud.fade_to(0.0, 0.4)
+	var tkey := "ui.daily.class"
+	if slot == "pm":
+		tkey = "ui.daily.afternoon"
+	var sub_j := ""
+	if slot != "exam":
+		var subj := _daily3d_quiz_subject(slot)
+		if Loc.has_key("quiz.subject." + subj):
+			sub_j = Loc.t("quiz.subject." + subj) + " · "
+	await hud.title_card(Loc.t(tkey), sub_j + _daily3d_title_sub(), 1.0)
+	if slot == "exam":
+		await _daily3d_run_exam()
+		return
+	await _daily3d_play_var_line("class_am" if slot == "am" else "class_pm", _daily3d_date)
+	var flag_quiz := ("daily_quiz_pm_" if slot == "pm" else "daily_quiz_") + _daily3d_date
+	if not bool(GameState.get_flag(flag_quiz, false)):
+		_daily3d_awaiting_quiz = true
+		_on_daily_quiz_requested(_daily3d_quiz_subject(slot))
+	else:
+		await _daily3d_after_quiz()
+
+
+func _daily3d_run_exam() -> void:
+	var slot := _daily3d_slot("class")
+	var ek := str(slot.get("exam", ""))
+	var ek_name := ek
+	if Loc.has_key("exam.kind." + ek):
+		ek_name = Loc.t("exam.kind." + ek)
+	var prompt: Array = [{"speaker": "narration", "text": Loc.tf("ui.daily.exam_fmt", {"kind": ek_name}), "key": "__raw"}]
+	if not bool(GameState.get_flag(_daily3d_slot_flag_key("class"), false)):
+		await _daily3d_play_slot_choice("class", prompt)
+	if not _daily3d_active:
+		return
+	_daily3d_goto_after_school()
+
+
+func _daily3d_after_quiz() -> void:
+	if not _daily3d_active:
+		return
+	var phase := _daily3d_phase
+	var slot_id := "class" if phase == "class_am" else "afternoon_class"
+	if not bool(GameState.get_flag(_daily3d_slot_flag_key(slot_id), false)):
+		if not busy:
+			_lock_player()
+		await _daily3d_play_slot_choice(slot_id)
+	if not _daily3d_active:
+		return
+	if phase == "class_am":
+		_daily3d_enter_classroom("pm")
+	elif phase == "class_pm":
+		_daily3d_goto_after_school()
+	else:
+		_daily3d_goto_after_school()
+
+
+func _daily3d_goto_after_school() -> void:
+	if not _daily3d_active:
+		return
+	_daily3d_phase = "after_school"
+	_evening_study_active = false
+	_daily_campus_active = true
+	_school_explore = false
+	_club_explore = false
+	TimeSystem.set_slot("after_school")
+	GameState.set_flag(_daily3d_slot_flag_key("after_school"), "campus")
+	busy = false
+	await _goto_school_zone("southmost", "class109_front")
+	if not _daily3d_active or current_stage != STAGE_SCHOOL_ZONE:
+		return
+	await _daily3d_play_var_line("campus", _daily3d_date)
+
+
+func _daily3d_enter_night_home() -> void:
+	_daily3d_phase = "night_home"
+	_daily_campus_active = false
+	_evening_study_active = false
+	_lock_player()
+	await hud.fade_to(1.0, 0.0)
+	_clear_world()
+	current_stage = STAGE_HOME
+	TimeSystem.set_slot("late_night")
+	var st := _load_map("home") as HomeStage
+	if st == null:
+		_unlock_player()
+		return
+	st.mode = "night"
+	stage_obj = st
+	add_child(st)
+	if _night_tint != null:
+		_night_tint.color = Color(0.03, 0.05, 0.14, 0.5)
+		_night_tint.visible = true
+	_setup_player(st, HomeStage.LIVING_POINT, st.player_model)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -14.0)
+	GameState.set_objective_key("obj.daily.night_home")
+	await hud.fade_to(0.0, 0.38)
+	await hud.title_card(Loc.t("ui.daily.late"), _daily3d_title_sub(), 1.0)
+	if _daily3d_active and _daily3d_phase == "night_home":
+		_daily3d_night_choice()
+
+
+func _daily3d_rest() -> void:
+	if busy or dialogue.active or not _daily3d_active:
+		return
+	_lock_player()
+	var ch := _daily3d_choice("late", "rest")
+	if ch.get("effect") is Dictionary and not (ch.get("effect") as Dictionary).is_empty():
+		GameState.apply_effect(ch.get("effect"))
+	GameState.set_flag(_daily3d_slot_flag_key("late"), "rest")
+	dialogue.play_lines([{"speaker": "narration", "text": Loc.t("ui.daily.late.reply_rest"), "key": "ui.daily.late.reply_rest"}], "__daily_late_rest")
+	if dialogue.active:
+		await dialogue.finished
+	_clear_dialogue_focus()
+	_daily3d_finish_day()
+
+
+func _daily3d_mirror_go() -> void:
+	if busy or dialogue.active or not _daily3d_active:
+		return
+	_lock_player()
+	var ch := _daily3d_choice("late", "go")
+	if ch.get("effect") is Dictionary and not (ch.get("effect") as Dictionary).is_empty():
+		GameState.apply_effect(ch.get("effect"))
+	var nf := mini(195, GameState.mirror_floor + 1)
+	GameState.mirror_floor = maxi(GameState.mirror_floor, nf)
+	GameState.set_flag("daily_mirror_" + _daily3d_date, true)
+	GameState.add_currency(randi_range(12, 24))
+	GameState.add_stat("energy", -8)
+	GameState.set_flag(_daily3d_slot_flag_key("late"), "go")
+	var txt := Loc.tf("ui.daily.late.reply_floor_fmt", {"n": GameState.mirror_floor})
+	dialogue.play_lines([{"speaker": "narration", "text": txt, "key": "__raw"}], "__daily_late_go")
+	if dialogue.active:
+		await dialogue.finished
+	_clear_dialogue_focus()
+	_daily3d_finish_day()
+
+
+## ---- v1.5 凌晨 2:47：弹窗二选一（去打怪 / 老老实实睡觉）
+func _daily3d_night_choice() -> void:
+	if dialogue.active or not _daily3d_active or _daily3d_phase != "night_home":
+		return
+	_lock_player()
+	_daily3d_night_mode = "choosing"
+	GameState.flags.erase("daily3d_night_pick")
+	GameState.flags.erase(_daily3d_slot_flag_key("late"))
+	var lines: Array = [
+		{"speaker": "narration", "text": Loc.t("ui.daily.night.choice_prompt"), "key": "__raw"},
+		{"choice": [
+			{"id": "go", "text": Loc.t("ui.daily.night.choice_go"), "key": "ui.daily.night.choice_go",
+				"effect": {"daily3d_night_pick": "go"}},
+			{"id": "rest", "text": Loc.t("ui.daily.night.choice_rest"), "key": "ui.daily.night.choice_rest",
+				"effect": {"daily3d_night_pick": "rest", "stat": {"energy": 10}}},
+		]},
+	]
+	dialogue.play_lines(lines, "__daily_night_choice")
+	if dialogue.active:
+		await dialogue.finished
+	_clear_dialogue_focus()
+	if not _daily3d_active or _daily3d_phase != "night_home":
+		return
+	var picked := str(GameState.get_flag("daily3d_night_pick", ""))
+	GameState.flags.erase("daily3d_night_pick")
+	if picked != "go" and picked != "rest":
+		picked = "rest"
+	GameState.set_flag(_daily3d_slot_flag_key("late"), picked)
+	if picked == "go":
+		_daily3d_start_night_stealth()
+	else:
+		_daily3d_night_rest()
+
+
+func _daily3d_night_rest() -> void:
+	if not _daily3d_active:
+		return
+	_lock_player()
+	_daily3d_night_mode = ""
+	dialogue.play_lines([{"speaker": "narration", "text": Loc.t("ui.daily.night.reply_rest"), "key": "ui.daily.night.reply_rest"}], "__daily_night_rest")
+	if dialogue.active:
+		await dialogue.finished
+	_clear_dialogue_focus()
+	_daily3d_finish_day()
+
+
+## 选择「去打怪」：开始家内潜行（噪音/警觉条 + 两盏巡逻父母视野锥），摸到浴室镜 → 进入镜界
+func _daily3d_start_night_stealth() -> void:
+	if not _daily3d_active or _daily3d_phase != "night_home" or player == null:
+		return
+	_daily3d_night_mode = "go"
+	_lock_player()
+	dialogue.play_lines([{"speaker": "narration", "text": Loc.t("ui.daily.night.stealth_hint"), "key": "__raw"}], "__daily_night_stealth_intro")
+	if dialogue.active:
+		await dialogue.finished
+	_clear_dialogue_focus()
+	if not _daily3d_active or _daily3d_phase != "night_home":
+		return
+	_stealth_active = true
+	stealth.start(player, stealth_hud, false)
+	_spawn_night_patrols()
+	GameState.set_objective_key("obj.daily.night_stealth")
+	_unlock_player()
+
+
+func _spawn_night_patrols() -> void:
+	_clear_night_patrols()
+	if player == null or stealth == null:
+		return
+	var defs: Array = [
+		{"id": "lin_yue", "model": "lin_yue", "pos": Vector3(-2.3, 0.0, 3.4), "yaw": 180.0,
+			"wps": [Vector3(-2.3, 0.0, 3.4), Vector3(-2.35, 0.0, 0.6), Vector3(-0.65, 0.0, 0.6), Vector3(-0.65, 0.0, 3.4)]},
+		{"id": "su_qing", "model": "su_qing", "pos": Vector3(-3.45, 0.0, -2.2), "yaw": 90.0,
+			"wps": [Vector3(-3.45, 0.0, -2.2), Vector3(-0.75, 0.0, -2.2), Vector3(-0.75, 0.0, -0.2), Vector3(-3.45, 0.0, -0.2)]},
+	]
+	for d_v in defs:
+		var d: Dictionary = d_v
+		var p := StealthPatrol.new()
+		add_child(p)
+		p.setup(str(d.get("id", "")), str(d.get("model", "lin_yue")), d.get("pos", Vector3.ZERO), d.get("wps", []), player, stealth, float(d.get("yaw", 0.0)), 0.85)
+		p.spotted.connect(_on_night_patrol_spotted)
+		_night_patrols.append(p)
+
+
+func _on_night_patrol_spotted() -> void:
+	if _stealth_active and stealth_hud != null:
+		stealth_hud.toast(Loc.t("ui.daily.night.spotted"), Color(1.0, 0.6, 0.5))
+
+
+## 潜行成功摸到浴室镜：进入镜界（每日自动清层结算：层数 +1、镜币、精力 -8）→ 第二天
+func _daily3d_on_mirror_reached() -> void:
+	if busy or dialogue.active or not _daily3d_active or not _stealth_active:
+		return
+	_stealth_active = false
+	stealth.stop()
+	_clear_night_patrols()
+	_lock_player()
+	_daily3d_night_mode = ""
+	AudioManager.play_sfx("mirror_open.ogg", -4.0)
+	AudioManager.play_sfx("mirror_portal.ogg", -6.0)
+	hud.flash(Color(0.8, 0.92, 1.0), 0.4)
+	await _wait(0.25)
+	GameState.set_flag("stealth_tutorial_done", true)
+	var nf := mini(195, GameState.mirror_floor + 1)
+	GameState.mirror_floor = maxi(GameState.mirror_floor, nf)
+	GameState.set_flag("daily_mirror_" + _daily3d_date, true)
+	GameState.set_flag(_daily3d_slot_flag_key("late"), "go")
+	GameState.add_currency(randi_range(12, 24))
+	GameState.add_stat("energy", -8)
+	await hud.black_text(Loc.t("stealth.success"), 0.6)
+	var txt := Loc.tf("ui.daily.late.reply_floor_fmt", {"n": GameState.mirror_floor})
+	await hud.black_text(txt, 1.0)
+	_daily3d_finish_day()
+
+
+func _daily3d_finish_day() -> void:
+	if not _daily3d_active:
+		return
+	var date_str := _daily3d_date
+	GameState.set_flag("daily_done_" + date_str, true)
+	_lock_player()
+	_daily3d_night_mode = ""
+	_clear_night_patrols()
+	_daily3d_active = false
+	_daily3d_date = ""
+	_daily3d_phase = ""
+	_daily3d_awaiting_quiz = false
+	await hud.fade_to(1.0, 0.35)
+	_clear_world()
+	TimeSystem.next_day()
+	_enter_day(TimeSystem.date_str())
+
+
+## ---- 周末/假日：清晨家 → 自由活动（周日可去临江）→ 晚饭 → 夜晚活动 → 凌晨（可休息/潜入镜界）
+
+func _daily3d_enter_weekend_home(date_str: String, part: String) -> void:
+	_lock_player()
+	await hud.fade_to(1.0, 0.3)
+	_clear_world()
+	current_stage = STAGE_HOME
+	_daily_campus_active = false
+	_evening_study_active = false
+	_daily_town_active = false
+	_daily3d_home_armed = false
+	var mode := "morning"
+	var tkey := "ui.daily.morning"
+	var obj_key := "obj.daily.weekend_morning"
+	match part:
+		"morning":
+			_daily3d_phase = "weekend_morning"
+			mode = "morning"
+			tkey = "ui.daily.morning"
+			obj_key = "obj.daily.weekend_morning"
+			TimeSystem.set_slot("morning")
+			_daily3d_home_armed = true
+		"afternoon":
+			_daily3d_phase = "weekend_afternoon"
+			mode = "morning"
+			tkey = "ui.daily.free_time"
+			obj_key = "obj.daily.weekend_free"
+			TimeSystem.set_slot("afternoon")
+			_daily3d_home_armed = true
+		"evening":
+			_daily3d_phase = "weekend_evening"
+			mode = "evening"
+			tkey = "ui.daily.night_dinner"
+			obj_key = ""
+			TimeSystem.set_slot("night")
+		"night":
+			_daily3d_phase = "weekend_night"
+			mode = "night"
+			tkey = "ui.daily.night_activity"
+			obj_key = ""
+			TimeSystem.set_slot("night")
+	var st := _load_map("home") as HomeStage
+	if st == null:
+		_unlock_player()
+		return
+	st.mode = mode
+	stage_obj = st
+	add_child(st)
+	if part == "night" and _night_tint != null:
+		_night_tint.color = Color(0.03, 0.05, 0.14, 0.5)
+		_night_tint.visible = true
+	var sp := HomeStage.BED_SIDE_POINT
+	if part == "evening" or part == "night":
+		sp = HomeStage.LIVING_POINT
+	_setup_player(st, sp, st.player_model)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	if obj_key != "":
+		GameState.set_objective_key(obj_key)
+	else:
+		GameState.set_objective("")
+	await hud.fade_to(0.0, 0.38)
+	await hud.title_card(Loc.t(tkey), _daily3d_title_sub(), 1.0)
+	if part == "evening":
+		_unlock_player()
+		if _daily3d_pending_line != "":
+			var pl := _daily3d_pending_line
+			_daily3d_pending_line = ""
+			await _toast_line(pl)
+		if _daily3d_active:
+			await _daily3d_weekend_dinner_choice()
+	elif part == "night":
+		_unlock_player()
+		await _daily3d_weekend_night_choice()
+	else:
+		if part == "morning":
+			await _daily3d_play_var_line("weekend", _daily3d_date)
+		_unlock_player()
+
+
+func _daily3d_check_home_trigger(home: HomeStage) -> void:
+	if not _daily3d_active or player == null or home == null:
+		return
+	match _daily3d_phase:
+		"home_morning":
+			if player.position.distance_to(HomeStage.EXIT_POS) < 1.0:
+				_daily3d_on_home_exit()
+		"night_home":
+			if _stealth_active and _daily3d_night_mode == "go" and player.position.distance_to(HomeStage.MIRROR_FRONT_POINT) < 0.95:
+				_daily3d_on_mirror_reached()
+		"weekend_morning", "weekend_afternoon":
+			var inside := home.living_trigger_rect.has_point(Vector2(player.position.x, player.position.z))
+			if not inside:
+				_daily3d_home_armed = true
+			elif _daily3d_home_armed:
+				_daily3d_home_armed = false
+				if _daily3d_phase == "weekend_morning":
+					_daily3d_weekend_morning_choice()
+				else:
+					_daily3d_weekend_afternoon_choice()
+
+
+func _daily3d_weekend_morning_choice() -> void:
+	if busy or dialogue.active or not _daily3d_active:
+		return
+	_lock_player()
+	await _daily3d_play_slot_choice("morning")
+	if not _daily3d_active:
+		return
+	_daily3d_enter_weekend_home(_daily3d_date, "afternoon")
+
+
+func _daily3d_weekend_afternoon_choice() -> void:
+	if busy or dialogue.active or not _daily3d_active:
+		return
+	_lock_player()
+	var picked := await _daily3d_play_slot_choice("after_school")
+	if not _daily3d_active:
+		return
+	if picked == "town":
+		_daily3d_phase = "weekend_town"
+		busy = false
+		_on_daily_town_requested()
+		return
+	_daily3d_enter_weekend_home(_daily3d_date, "evening")
+
+
+func _daily3d_weekend_dinner_choice() -> void:
+	if busy or dialogue.active or not _daily3d_active:
+		return
+	_lock_player()
+	await _daily3d_play_slot_choice("night_mom")
+	if not _daily3d_active:
+		return
+	_daily3d_enter_weekend_home(_daily3d_date, "night")
+
+
+func _daily3d_weekend_night_choice() -> void:
+	if busy or dialogue.active or not _daily3d_active:
+		return
+	_lock_player()
+	await _daily3d_play_slot_choice("night_activity")
+	if not _daily3d_active:
+		return
+	TimeSystem.set_slot("late_night")
+	_daily3d_phase = "night_home"
+	_daily3d_home_armed = false
+	GameState.set_objective_key("obj.daily.night_home")
+	_daily3d_night_choice()
 
 
 ## StoryDirector 完成某关键日流程后回调：推进到下一天
@@ -2713,6 +3727,59 @@ func _on_daily_skip_done(target_date: String) -> void:
 	_enter_day(target_date)
 
 
+## 3D 日常右上角「快进」：自动安排中间的非关键日，直接跳到下一个关键日（等价旧面板的快进功能）
+func _on_daily_skip_pressed() -> void:
+	if not _daily3d_active or busy or dialogue.active:
+		return
+	_lock_player()
+	var yes: bool = await confirm.ask(Loc.t("ui.daily.skip_confirm"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+	if not yes:
+		_unlock_player()
+		return
+	var from_date := _daily3d_date
+	var idx := TimeSystem.date_index()
+	var cand := idx + 1
+	var days := 0
+	var guard := 0
+	while cand < TimeSystem.days.size() and guard < 400:
+		guard += 1
+		var ds := str((TimeSystem.days[cand] as Dictionary).get("date", ""))
+		if ds > "2009-11-09":
+			break
+		if story != null and story.has_day(ds):
+			break
+		if daily_loop != null:
+			daily_loop.main = self
+			daily_loop._auto_day(ds)
+		GameState.set_flag("daily_done_" + ds, true)
+		days += 1
+		cand += 1
+	var target := from_date
+	if cand < TimeSystem.days.size():
+		target = str((TimeSystem.days[cand] as Dictionary).get("date", from_date))
+	else:
+		target = "2009-11-09"
+	GameState.set_flag("daily_done_" + from_date, true)
+	var txt := ""
+	if days > 0:
+		txt = Loc.tf("ui.daily.summary_fmt", {"from": from_date, "to": target, "days": days}) + "\n" + Loc.tf("ui.daily.summary_stats", {
+			"dad": GameState.aff_value("lin_yue"),
+			"mom": GameState.aff_value("su_qing"),
+			"floor": GameState.mirror_floor,
+			"iq": GameState.stat("iq"),
+		}) + "\n"
+	txt += Loc.tf("ui.daily.skip_done", {"date": target})
+	_daily3d_active = false
+	_daily3d_date = ""
+	_daily3d_phase = ""
+	_daily3d_awaiting_quiz = false
+	await hud.fade_to(1.0, 0.35)
+	_clear_world()
+	await hud.black_text(txt, 1.6)
+	TimeSystem.begin(target, "morning")
+	_enter_day(target)
+
+
 func _on_daily_quiz_requested(subject: String) -> void:
 	if quiz_panel == null:
 		return
@@ -2727,13 +3794,15 @@ func _on_daily_quiz_requested(subject: String) -> void:
 	if qs.is_empty():
 		return
 	_daily_quiz_slot = "am"
-	if daily_loop != null and daily_loop._date != "":
+	_daily_quiz_date = TimeSystem.date_str()
+	if _daily3d_active:
+		_daily_quiz_slot = "pm" if _daily3d_phase == "class_pm" else "am"
+		_daily_quiz_date = _daily3d_date
+	elif daily_loop != null and daily_loop._date != "":
 		_daily_quiz_slot = daily_loop.current_quiz_slot()
+		_daily_quiz_date = daily_loop._date
 	var idx := TimeSystem.date_index() * 2 + (1 if _daily_quiz_slot == "pm" else 0)
 	var q: Dictionary = qs[idx % qs.size()]
-	_daily_quiz_date = TimeSystem.date_str()
-	if daily_loop != null and daily_loop._date != "":
-		_daily_quiz_date = daily_loop._date
 	_daily_quiz_subject = subject
 	_daily_quiz_q = q
 	var subject_name := subject
@@ -2793,6 +3862,9 @@ func _on_quiz_answered(qid: String, chosen: int, correct: bool) -> void:
 func _on_quiz_closed() -> void:
 	if daily_loop != null and daily_loop.is_open():
 		daily_loop.on_quiz_closed()
+	if _daily3d_active and _daily3d_awaiting_quiz:
+		_daily3d_awaiting_quiz = false
+		_daily3d_after_quiz()
 
 
 func _on_daily_save_requested() -> void:
@@ -2988,6 +4060,9 @@ func _check_triggers() -> void:
 			var home := stage_obj as HomeStage
 			if home == null:
 				return
+			if _daily3d_active:
+				_daily3d_check_home_trigger(home)
+				return
 			if _stealth_active:
 				if player.position.distance_to(HomeStage.MIRROR_FRONT_POINT) < 0.85:
 					_on_stealth_success()
@@ -3065,11 +4140,22 @@ func _check_triggers() -> void:
 			elif _corridor_listened and player.position.z < SchoolCorridorStage.ENTER_Z:
 				_goto_clubroom()
 		STAGE_CLUBROOM:
+			var cr_exit := player.position.z > ClubroomStage.EXIT_Z and absf(player.position.x) < ClubroomStage.EXIT_HALF_X
+			var cr_mirror := player.position.distance_to(ClubroomStage.MIRROR_POS) < ClubroomStage.TOUCH_DIST
 			if _club_explore:
-				# 探索模式（魔术部）：走到南侧门口 → 回到社团部门走廊
-				if player.position.z > 2.12 and absf(player.position.x) < 0.8:
+				# 探索模式（魔术部）：走到南侧门口 → 回到社团部门走廊；镜子白天不能进，只给提示
+				if cr_exit:
 					_goto_school_zone("clubs", "from_magic")
-			elif player.position.distance_to(ClubroomStage.MIRROR_POS) < ClubroomStage.TOUCH_DIST:
+				elif cr_mirror and not _club_mirror_told:
+					_club_mirror_told = true
+					_toast_line(Loc.t("ui.school.mirror_toast"))
+			elif _club_story:
+				# 第一章剧情：还没碰镜子也可以从南门回走廊；碰镜子 → 被吸入镜中世界
+				if cr_mirror:
+					_on_mirror_touch()
+				elif cr_exit:
+					_on_clubroom_story_exit()
+			elif cr_mirror:
 				_on_mirror_touch()
 		STAGE_HALL:
 			if _hall_doctor_armed and player.position.distance_to(MirrorHallStage.DOCTOR_POS) < MirrorHallStage.DOCTOR_TALK_DIST:
@@ -3129,6 +4215,7 @@ func _process(_delta: float) -> void:
 		_check_triggers()
 	_update_top_menu()
 	_update_time_hud()
+	_update_weather_overlay()
 	if hud != null:
 		hud.objective_label.visible = not (action_hud != null and action_hud.visible) and current_stage != STAGE_DAILY
 	# 对话/过场期间隐藏摇杆
@@ -3147,7 +4234,7 @@ func _input(event: InputEvent) -> void:
 				return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if current_stage == STAGE_TITLE:
-			if _active_panel != "":
+			if _active_panel != "" or busy or title_menu == null:
 				return
 			if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
 				_on_start_pressed()
@@ -3407,12 +4494,16 @@ func _debug_run_ui_test(name: String) -> void:
 		await _debug_title_flow_test()
 		get_tree().quit()
 		return
-	if name == "dailyflow":
-		await _debug_daily_flow_test()
+	if name == "dailyflow" or name == "daily3dflow":
+		await _debug_daily3d_flow_test()
 		get_tree().quit()
 		return
-	if name == "townflow":
-		await _debug_town_flow_test()
+	if name == "townflow" or name == "town3dflow":
+		await _debug_town3d_flow_test()
+		get_tree().quit()
+		return
+	if name == "saveflow":
+		await _debug_save_flow_test()
 		get_tree().quit()
 		return
 	if name == "npctest":
@@ -3420,6 +4511,14 @@ func _debug_run_ui_test(name: String) -> void:
 		return
 	if name == "stealthtest":
 		_debug_stealth_test()
+		return
+	if name == "nighttest":
+		await _debug_night_stealth_test()
+		get_tree().quit()
+		return
+	if name == "schooltest":
+		await _debug_school_roamers_test()
+		get_tree().quit()
 		return
 	if name != "hubflow":
 		print("UI_TEST unknown ", name)
@@ -3759,6 +4858,662 @@ func _debug_town_flow_test() -> void:
 	get_tree().quit()
 
 
+## 调试自测（v1.4）：非关键日 3D 日常流程（--ui-test=daily3dflow）：2009-03-03（周二）
+## 家清晨 → 上学路途车聊 → 上午上课(抽问) → 下午上课(抽问) → 校园 1 楼 → 晚自习 → 3D 的凌晨家 → 书桌存档/读档 → 休息 → 3/4
+func _debug_daily3d_flow_test() -> void:
+	var ok := true
+	dialogue.auto_play = true
+	_auto_story = true
+	_prep_story_state("2009-03-03")
+	_enter_day("2009-03-03")
+	var reached := await _wait_until(func() -> bool: return _daily3d_active and _daily3d_phase == "home_morning" and current_stage == STAGE_HOME and not busy and player != null and not player.locked, 30.0)
+	if not reached:
+		print("UI_TEST fail daily3d home_morning stage=", current_stage, " phase=", _daily3d_phase, " busy=", busy)
+		ok = false
+	else:
+		var ids: Array = []
+		for s in _daily3d_slots():
+			ids.append(str((s as Dictionary).get("id", "")))
+		print("DAILY3D slots=", ids)
+		if ids != ["morning", "class", "afternoon_class", "after_school", "evening_study", "late"]:
+			print("UI_TEST fail daily3d slots=", ids)
+			ok = false
+		# 1) 走到玄关 → 上学路途（3 行今日气息 + 车聊）→ 上午课堂抽问
+		player.position = HomeStage.EXIT_POS
+		await _wait(0.3)
+		var am_ok := await _wait_until(func() -> bool: return GameState.get_flag("daily_quiz_2009-03-03", false) == true and str(GameState.get_flag("daily_slot_2009-03-03_class", "")) != "", 60.0)
+		if not am_ok:
+			print("UI_TEST fail daily3d am quiz/class phase=", _daily3d_phase, " quiz=", GameState.get_flag("daily_quiz_2009-03-03", false), " open=", quiz_panel.is_open())
+			ok = false
+		var iq1 := GameState.stat("iq")
+		var pm_ok := await _wait_until(func() -> bool: return GameState.get_flag("daily_quiz_pm_2009-03-03", false) == true and str(GameState.get_flag("daily_slot_2009-03-03_afternoon_class", "")) != "", 60.0)
+		if not pm_ok:
+			print("UI_TEST fail daily3d pm quiz/class phase=", _daily3d_phase, " pm_quiz=", GameState.get_flag("daily_quiz_pm_2009-03-03", false))
+			ok = false
+		if GameState.stat("iq") <= iq1:
+			print("UI_TEST fail daily3d pm quiz iq not increased")
+			ok = false
+		# 2) 放学后：3D 校园 1 楼
+		var campus_ok := await _wait_until(func() -> bool: return current_stage == STAGE_SCHOOL_ZONE and _daily_campus_active and not busy and player != null and not player.locked, 60.0)
+		var zst := stage_obj as SchoolZoneStage
+		if not campus_ok or zst == null or zst.zone != "southmost":
+			print("UI_TEST fail daily3d campus ok=", campus_ok, " stage=", current_stage, " zone=", (zst.zone if zst != null else "?"))
+			ok = false
+		else:
+			_goto_school_zone("north", "from_mid")
+			await _wait_until(func() -> bool: return current_stage == STAGE_SCHOOL_ZONE and not busy and player != null and not player.locked and stage_obj is SchoolZoneStage and (stage_obj as SchoolZoneStage).zone == "north", 25.0)
+			_on_leave_school()
+			await _wait(0.35)
+			if confirm.is_open():
+				confirm._on_answer(true)
+			var ev_ok := await _wait_until(func() -> bool: return _evening_study_active and current_stage == STAGE_SCHOOL and not busy and player != null and not player.locked, 30.0)
+			var est := stage_obj as ClassroomStage
+			if not ev_ok or est == null or est.phase != "evening_study":
+				print("UI_TEST fail daily3d evening ok=", ev_ok, " stage=", current_stage, " phase=", (est.phase if est != null else "?"))
+				ok = false
+			else:
+				var has_teacher := false
+				var all_sit := true
+				var xz := {}
+				for n in est.npcs:
+					if str(n.id) == "chen_li":
+						has_teacher = true
+					var rr := n.get("rig") as CharacterRig
+					if rr == null or not rr.sitting:
+						all_sit = false
+					if str(n.id) == "xia_zhi":
+						xz = n
+				if has_teacher or not all_sit or xz.is_empty() or est.npcs.size() != 3:
+					print("UI_TEST fail daily3d evening teacher=", has_teacher, " sit=", all_sit, " xz=", not xz.is_empty(), " n=", est.npcs.size())
+					ok = false
+				else:
+					var aff0 := GameState.aff_value("xia_zhi")
+					_talk_to(xz)
+					await _wait_until(func() -> bool: return not busy and not dialogue.active, 30.0)
+					if GameState.aff_value("xia_zhi") != aff0 + 1 or not bool(GameState.get_flag("evening_talk_2009-03-03_xia_zhi", false)) or est.has_npc_marker("xia_zhi"):
+						print("UI_TEST fail daily3d evening talk aff=", aff0, "->", GameState.aff_value("xia_zhi"))
+						ok = false
+				# 3) 离开教室 → 3D 的凌晨家：2:47 弹窗二选一（去打怪 / 老老实实睡觉）
+				dialogue.auto_play = false
+				player.position = ClassroomStage.DOOR_POINT
+				await _wait(0.35)
+				if confirm.is_open():
+					confirm._on_answer(true)
+				var nh_ok := await _wait_until(func() -> bool: return _daily3d_active and _daily3d_phase == "night_home" and current_stage == STAGE_HOME and dialogue.active, 40.0)
+				for _k in 8:
+					if dialogue.is_choices_visible():
+						break
+					dialogue.advance()
+					await _wait(0.06)
+				if not nh_ok or not dialogue.is_choices_visible() or TimeSystem.slot != "late_night":
+					print("UI_TEST fail daily3d night choice ok=", nh_ok, " stage=", current_stage, " phase=", _daily3d_phase, " slot=", TimeSystem.slot)
+					ok = false
+				if str(GameState.get_flag("daily_slot_2009-03-03_after_school", "")) != "campus" or str(GameState.get_flag("daily_slot_2009-03-03_evening_study", "")) != "leave":
+					print("UI_TEST fail daily3d slot flags after=", GameState.get_flag("daily_slot_2009-03-03_after_school", ""), " evening=", GameState.get_flag("daily_slot_2009-03-03_evening_study", ""))
+					ok = false
+				# 选项校验 + 存档字段校验（3 号槽，先备份真实槽位）
+				var has_go := false
+				var has_rest := false
+				var rest_idx := -1
+				for j in dialogue._cur_choices.size():
+					var cj: Variant = dialogue._cur_choices[j]
+					if cj is Dictionary:
+						var cid := str((cj as Dictionary).get("id", ""))
+						if cid == "go":
+							has_go = true
+						elif cid == "rest":
+							has_rest = true
+							rest_idx = j
+				if not has_go or not has_rest:
+					print("UI_TEST fail daily3d night choices go=", has_go, " rest=", has_rest)
+					ok = false
+				var slot3_path := SaveSystem.slot_path(3)
+				var had3 := FileAccess.file_exists(slot3_path)
+				var bak3 := FileAccess.get_file_as_string(slot3_path) if had3 else ""
+				if had3:
+					SaveSystem.delete_slot(3)
+				_on_save_requested(3)
+				await _wait(0.2)
+				var d3 := SaveSystem.read_slot(3)
+				if not SaveSystem.has_slot(3) or not bool(d3.get("daily3d_active", false)) or str(d3.get("daily3d_phase", "")) != "night_home":
+					print("UI_TEST fail daily3d save data=", d3.get("daily3d_active", "?"), "/", d3.get("daily3d_phase", "?"))
+					ok = false
+				save_panel.close()
+				await _wait(0.25)
+				if dialogue.active:
+					_lock_player()
+				SaveSystem.delete_slot(3)
+				if had3:
+					var fbak := FileAccess.open(slot3_path, FileAccess.WRITE)
+					if fbak != null:
+						fbak.store_string(bak3)
+						fbak.close()
+				# 4) 选「老老实实睡觉」→ 3/4 清晨
+				if rest_idx >= 0:
+					var rbtn := dialogue._choices_box.get_child(rest_idx) as Button
+					if rbtn != null:
+						dialogue.auto_play = true
+						rbtn.emit_signal("pressed")
+				var nd_ok := await _wait_until(func() -> bool: return TimeSystem.date_str() == "2009-03-04" and _daily3d_active and _daily3d_phase == "home_morning" and current_stage == STAGE_HOME and not busy and player != null and not player.locked, 45.0)
+				if not nd_ok or str(GameState.get_flag("daily_slot_2009-03-03_late", "")) != "rest":
+					print("UI_TEST fail daily3d rest next ok=", nd_ok, " date=", TimeSystem.date_str(), " phase=", _daily3d_phase, " late=", GameState.get_flag("daily_slot_2009-03-03_late", ""))
+					ok = false
+	# 6) 考试日（非关键日 6/29）：家 → 路途 → 教室考试（单选项）→ 校园
+	_prep_story_state("2009-06-29")
+	_enter_day("2009-06-29")
+	var ex0 := await _wait_until(func() -> bool: return _daily3d_active and _daily3d_phase == "home_morning" and current_stage == STAGE_HOME and not busy and player != null and not player.locked, 30.0)
+	if not ex0:
+		print("UI_TEST fail daily3d exam home morning")
+		ok = false
+	else:
+		player.position = HomeStage.EXIT_POS
+		await _wait(0.3)
+		var ex1 := await _wait_until(func() -> bool: return str(GameState.get_flag("daily_slot_2009-06-29_class", "")) == "exam" and current_stage == STAGE_SCHOOL_ZONE and _daily_campus_active and not busy and player != null and not player.locked, 50.0)
+		if not ex1:
+			print("UI_TEST fail daily3d exam flow phase=", _daily3d_phase, " stage=", current_stage, " cls=", GameState.get_flag("daily_slot_2009-06-29_class", ""))
+			ok = false
+	# 7) 右上角「快进」：6/29 → 7/1（自动跳过 6/30 非关键日）
+	_on_daily_skip_pressed()
+	await _wait(0.3)
+	if not confirm.is_open():
+		print("UI_TEST fail daily3d skip confirm not open")
+		ok = false
+	else:
+		confirm._on_answer(true)
+		var sk_ok := await _wait_until(func() -> bool: return TimeSystem.date_str() == "2009-07-01" and current_stage == STAGE_STORY and story != null and story.active, 30.0)
+		if not sk_ok:
+			print("UI_TEST fail daily3d skip date=", TimeSystem.date_str(), " stage=", current_stage)
+			ok = false
+	dialogue.auto_play = false
+	_auto_story = false
+	print("UI_TEST dailyflow ", "OK" if ok else "FAIL", " date=", TimeSystem.date_str())
+	get_tree().quit()
+
+
+## 调试自测（v1.5）：凌晨 2:47 选项 → 家内潜行（警觉/巡逻/镜子）→ 3/4；再测被父母发现 → 3/5
+func _debug_night_stealth_test() -> void:
+	var ok := true
+	dialogue.auto_play = false
+	_auto_story = true
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	_daily3d_active = true
+	_daily3d_date = "2009-03-03"
+	_daily3d_phase = "night_home"
+	_daily3d_enter_night_home()
+	var ch_ok := await _wait_until(func() -> bool: return dialogue.active, 30.0)
+	for _k in 8:
+		if dialogue.is_choices_visible():
+			break
+		dialogue.advance()
+		await _wait(0.06)
+	if not ch_ok or not dialogue.is_choices_visible():
+		print("UI_TEST fail nighttest choice not shown")
+		ok = false
+	else:
+		var go_idx := -1
+		for j in dialogue._cur_choices.size():
+			var cj: Variant = dialogue._cur_choices[j]
+			if cj is Dictionary and str((cj as Dictionary).get("id", "")) == "go":
+				go_idx = j
+		if go_idx < 0:
+			print("UI_TEST fail nighttest go choice missing")
+			ok = false
+		else:
+			var gbtn := dialogue._choices_box.get_child(go_idx) as Button
+			dialogue.auto_play = true
+			if gbtn != null:
+				gbtn.emit_signal("pressed")
+			var st_ok := await _wait_until(func() -> bool: return _stealth_active and stealth.active and _night_patrols.size() == 2 and not busy and player != null and not player.locked, 20.0)
+			if not st_ok:
+				print("UI_TEST fail nighttest stealth start active=", _stealth_active, " patrols=", _night_patrols.size(), " busy=", busy)
+				ok = false
+			else:
+				if stealth.alert_max < 2 or stealth.alert_max > 5 or stealth_hud == null or not stealth_hud.visible:
+					print("UI_TEST fail nighttest stealth hud/alert max=", stealth.alert_max)
+					ok = false
+				# 巡逻父母视野检测：把玩家放到第一个巡逻正前方 1.0m，等警觉 +1
+				var p0 := _night_patrols[0] as StealthPatrol
+				var fwd := Vector3(sin(p0.rotation.y), 0.0, cos(p0.rotation.y))
+				player.position = p0.position + fwd * 1.0
+				var det_ok := await _wait_until(func() -> bool: return stealth.alert_filled >= 1 or not _stealth_active, 8.0)
+				if not det_ok or stealth.alert_filled < 1:
+					print("UI_TEST fail nighttest patrol detect filled=", stealth.alert_filled, " active=", _stealth_active)
+					ok = false
+				if not _stealth_active:
+					print("UI_TEST fail nighttest caught during single detection")
+					ok = false
+				# 摸到浴室镜 → 进入镜界 → 3/4 清晨
+				var floor0 := GameState.mirror_floor
+				var cur0 := GameState.currency
+				if player != null:
+					player.position = HomeStage.MIRROR_FRONT_POINT
+				var nd_ok := await _wait_until(func() -> bool: return TimeSystem.date_str() == "2009-03-04" and _daily3d_active and _daily3d_phase == "home_morning" and current_stage == STAGE_HOME and not busy and player != null and not player.locked, 45.0)
+				if not nd_ok:
+					print("UI_TEST fail nighttest mirror success next date=", TimeSystem.date_str(), " phase=", _daily3d_phase, " active=", _daily3d_active)
+					ok = false
+				else:
+					if bool(GameState.get_flag("daily_mirror_2009-03-03", false)) != true or GameState.mirror_floor != floor0 + 1 or GameState.currency <= cur0:
+						print("UI_TEST fail nighttest rewards mirror=", GameState.get_flag("daily_mirror_2009-03-03", false), " floor=", floor0, "->", GameState.mirror_floor, " cur=", cur0, "->", GameState.currency)
+						ok = false
+					if str(GameState.get_flag("daily_slot_2009-03-03_late", "")) != "go" or not _night_patrols.is_empty() or _stealth_active:
+						print("UI_TEST fail nighttest cleanup late=", GameState.get_flag("daily_slot_2009-03-03_late", ""), " patrols=", _night_patrols.size(), " stealth=", _stealth_active)
+						ok = false
+	# 第二段：被发现（警觉满格）→ 只能睡觉 → 3/5 清晨
+	_prep_story_state("2009-03-04")
+	TimeSystem.begin("2009-03-04", "late_night")
+	_daily3d_active = true
+	_daily3d_date = "2009-03-04"
+	_daily3d_phase = "night_home"
+	dialogue.auto_play = false
+	_daily3d_enter_night_home()
+	var ch2 := await _wait_until(func() -> bool: return dialogue.active, 30.0)
+	for _k in 8:
+		if dialogue.is_choices_visible():
+			break
+		dialogue.advance()
+		await _wait(0.06)
+	if not ch2 or not dialogue.is_choices_visible():
+		print("UI_TEST fail nighttest caught choice not shown")
+		ok = false
+	else:
+		var go_idx2 := -1
+		for j in dialogue._cur_choices.size():
+			var cj2: Variant = dialogue._cur_choices[j]
+			if cj2 is Dictionary and str((cj2 as Dictionary).get("id", "")) == "go":
+				go_idx2 = j
+		if go_idx2 >= 0:
+			var gbtn2 := dialogue._choices_box.get_child(go_idx2) as Button
+			dialogue.auto_play = true
+			if gbtn2 != null:
+				gbtn2.emit_signal("pressed")
+		var st2 := await _wait_until(func() -> bool: return _stealth_active and stealth.active and not busy, 20.0)
+		if not st2:
+			print("UI_TEST fail nighttest caught stealth start")
+			ok = false
+		else:
+			stealth.add_alert(10)
+			var cd_ok := await _wait_until(func() -> bool: return TimeSystem.date_str() == "2009-03-05" and _daily3d_active and _daily3d_phase == "home_morning" and current_stage == STAGE_HOME and not busy, 45.0)
+			if not cd_ok or bool(GameState.get_flag("daily_mirror_2009-03-04", false)) or not _night_patrols.is_empty():
+				print("UI_TEST fail nighttest caught next ok=", cd_ok, " date=", TimeSystem.date_str(), " mirror=", GameState.get_flag("daily_mirror_2009-03-04", false), " patrols=", _night_patrols.size())
+				ok = false
+	dialogue.auto_play = false
+	_auto_story = false
+	print("UI_TEST nighttest ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
+## 调试自测（v1.5）：学校 1 楼分区游走 NPC（每区 1-2 个 / 碰撞 / 走动 / 可对话）+ 社团教室可出门与镜子提示
+func _debug_school_roamers_test() -> void:
+	var ok := true
+	dialogue.auto_play = true
+	_auto_story = true
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "after_school")
+	_daily_campus_active = false
+	var zones := ["southmost", "south", "mid", "office", "north", "east_upper", "east_lower", "clubs", "garden"]
+	for zone in zones:
+		_debug_enter_school_zone(zone, "center")
+		await _wait(0.2)
+		var zst := stage_obj as SchoolZoneStage
+		if zst == null or zst.zone != zone:
+			print("UI_TEST fail schooltest zone load ", zone)
+			ok = false
+			continue
+		var n := zst.npcs.size()
+		if n < 1 or n > 2 or zst.wanderers.size() != n:
+			print("UI_TEST fail schooltest zone=", zone, " npcs=", n, " wanderers=", zst.wanderers.size())
+			ok = false
+			continue
+		if player == null or player.dynamic_blockers.size() < zst.wanderers.size():
+			print("UI_TEST fail schooltest collision zone=", zone, " blockers=", (player.dynamic_blockers.size() if player != null else -1))
+			ok = false
+		var ids: Array = []
+		for npc in zst.npcs:
+			ids.append(str(npc.id))
+			if not NpcDialogueDB.has_npc(str(npc.id)):
+				print("UI_TEST fail schooltest npc dialogue missing zone=", zone, " id=", npc.id)
+				ok = false
+		if zone == "office":
+			for id_v in ids:
+				if not str(id_v).begins_with("npc_teacher_"):
+					print("UI_TEST fail schooltest office non-teacher ", id_v)
+					ok = false
+		else:
+			var has_student := false
+			for id_v in ids:
+				if str(id_v).begins_with("npc_school_"):
+					has_student = true
+			if not has_student:
+				print("UI_TEST fail schooltest zone no student ", zone)
+				ok = false
+	# 走动 + 对话（southmost 第一个游走 NPC）
+	_debug_enter_school_zone("southmost", "center")
+	await _wait(0.25)
+	var zs := stage_obj as SchoolZoneStage
+	if zs == null or zs.npcs.is_empty():
+		print("UI_TEST fail schooltest southmost empty")
+		ok = false
+	else:
+		var npc0: Dictionary = zs.npcs[0]
+		var wid := str(npc0.id)
+		var w := npc0.get("wanderer") as WandererNpc
+		if w == null:
+			print("UI_TEST fail schooltest wanderer missing")
+			ok = false
+		else:
+			var pos0 := w.position
+			await _wait(3.0)
+			if w.position.distance_to(pos0) < 0.08:
+				print("UI_TEST fail schooltest roamer did not move id=", wid, " pos=", w.position)
+				ok = false
+		# 靠近后搭话（自动推进对白）→ 日期台词池 + 每日首次搭话情商 +1
+		if player != null:
+			player.position = Vector3(w.position.x + 0.9, 0.0, w.position.z + 0.9)
+		await _wait(0.25)
+		var eq0 := GameState.stat("eq")
+		_talk_to(npc0)
+		await _wait_until(func() -> bool: return not busy and not dialogue.active, 25.0)
+		if not GameState.talked(wid) or not bool(GameState.get_flag("npc_talk_%s_2009-03-03" % wid, false)) or GameState.stat("eq") != eq0 + 1:
+			print("UI_TEST fail schooltest talk id=", wid, " talked=", GameState.talked(wid), " eq=", eq0, "->", GameState.stat("eq"))
+			ok = false
+		var res := NpcDialogueDB.resolve(wid, "2009-03-03")
+		if (res.get("lines", []) as Array).is_empty() or not str(res.get("entry", "")).begins_with("pool_"):
+			print("UI_TEST fail schooltest pool resolve id=", wid, " entry=", res.get("entry", ""))
+			ok = false
+	# 社团教室（探索模式）：镜子只提示不吸入；走到南门能回社团部门走廊
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "after_school")
+	busy = false
+	_enter_clubroom_explore()
+	var cb_ok := await _wait_until(func() -> bool: return current_stage == STAGE_CLUBROOM and _club_explore and not busy and player != null and not player.locked, 25.0)
+	var cst := stage_obj as ClubroomStage
+	if not cb_ok or cst == null:
+		print("UI_TEST fail schooltest clubroom enter stage=", current_stage)
+		ok = false
+	else:
+		if cst.walk_bounds.position.y + cst.walk_bounds.size.y < 2.45:
+			print("UI_TEST fail schooltest clubroom bounds maxz=", cst.walk_bounds.position.y + cst.walk_bounds.size.y)
+			ok = false
+		player.position = Vector3(0.0, 0.0, -0.7)   # 镜子前（dist < TOUCH_DIST）
+		await _wait(0.4)
+		var hint_ok := await _wait_until(func() -> bool: return _club_mirror_told and not dialogue.active and not busy, 12.0)
+		if not hint_ok or current_stage != STAGE_CLUBROOM:
+			print("UI_TEST fail schooltest clubroom mirror hint told=", _club_mirror_told, " stage=", current_stage, " busy=", busy)
+			ok = false
+		# 走到南门离开 → 社团部门走廊
+		if player != null:
+			player.position = Vector3(0.0, 0.0, 2.2)
+		var out_ok := await _wait_until(func() -> bool: return current_stage == STAGE_SCHOOL_ZONE and stage_obj is SchoolZoneStage and (stage_obj as SchoolZoneStage).zone == "clubs" and not busy and player != null and not player.locked, 25.0)
+		if not out_ok:
+			print("UI_TEST fail schooltest clubroom exit stage=", current_stage, " busy=", busy)
+			ok = false
+	dialogue.auto_play = false
+	_auto_story = false
+	print("UI_TEST schooltest ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
+## 调试自测（v1.4）：周末 3D 日常 + 城镇（--ui-test=town3dflow）
+func _debug_town3d_flow_test() -> void:
+	var ok := true
+	dialogue.auto_play = true
+	_auto_story = true
+	_prep_story_state("2009-03-15")
+	_enter_day("2009-03-15")
+	var w0 := await _wait_until(func() -> bool: return _daily3d_active and _daily3d_phase == "weekend_morning" and current_stage == STAGE_HOME and not busy and player != null and not player.locked, 30.0)
+	if not w0:
+		print("UI_TEST fail town3d weekend morning phase=", _daily3d_phase, " stage=", current_stage)
+		ok = false
+	else:
+		player.position = HomeStage.LIVING_POINT
+		await _wait(0.2)
+		var w1 := await _wait_until(func() -> bool: return _daily3d_active and _daily3d_phase == "weekend_afternoon" and current_stage == STAGE_HOME and not busy and player != null and not player.locked, 30.0)
+		if not w1:
+			print("UI_TEST fail town3d weekend afternoon phase=", _daily3d_phase)
+			ok = false
+		else:
+			# 自由活动：手动选「去临江街上逛逛」
+			dialogue.auto_play = false
+			player.position = HomeStage.LIVING_POINT
+			await _wait(0.3)
+			var ch_ok := await _wait_until(func() -> bool: return dialogue.is_choices_visible(), 10.0)
+			var town_idx := -1
+			if ch_ok:
+				for j in dialogue._cur_choices.size():
+					var c: Variant = dialogue._cur_choices[j]
+					if c is Dictionary and str((c as Dictionary).get("id", "")) == "town":
+						town_idx = j
+			if not ch_ok or town_idx < 0:
+				print("UI_TEST fail town3d town choice ch_ok=", ch_ok, " idx=", town_idx)
+				ok = false
+			else:
+				var btn := dialogue._choices_box.get_child(town_idx) as Button
+				if btn != null:
+					btn.emit_signal("pressed")
+				await _wait(0.5)
+				if town_map == null or not town_map.is_open() or _daily3d_phase != "weekend_town":
+					print("UI_TEST fail town3d map open=", (town_map.is_open() if town_map != null else false), " phase=", _daily3d_phase)
+					ok = false
+				else:
+					_on_town_enter_location("market")
+					var t_ok := await _wait_until(func() -> bool: return current_stage == STAGE_TOWN_LIFE and _town_loc == "supermarket" and not busy and player != null and not player.locked, 30.0)
+					var tl := stage_obj as TownLifeStage
+					if not t_ok or tl == null or tl.npcs.size() != 3:
+						print("UI_TEST fail town3d enter stage=", current_stage, " loc=", _town_loc)
+						ok = false
+					else:
+						dialogue.auto_play = true
+						_talk_to(tl.npcs[0])
+						await _wait_until(func() -> bool: return not busy and not dialogue.active, 30.0)
+						if not bool(GameState.get_flag("npc_talk_npc_wang_jie_2009-03-15", false)):
+							print("UI_TEST fail town3d npc talk flag")
+							ok = false
+						GameState.add_currency(50)
+						var cur0 := GameState.currency
+						var coffee0 := GameState.item_count("coffee")
+						_do_town_action("buy_coffee")
+						await _wait_until(func() -> bool: return not busy and not dialogue.active, 20.0)
+						if GameState.item_count("coffee") != coffee0 + 1 or GameState.currency != cur0 - 20:
+							print("UI_TEST fail town3d buy coffee")
+							ok = false
+						player.position = Vector3(0.0, 0.0, 3.7)
+						var back_map := await _wait_until(func() -> bool: return current_stage == STAGE_DAILY and town_map != null and town_map.is_open(), 25.0)
+						if not back_map:
+							print("UI_TEST fail town3d exit reopen map stage=", current_stage)
+							ok = false
+						else:
+							_on_town_return_home()
+							await _wait(0.4)
+							if confirm.is_open():
+								confirm._on_answer(true)
+							var ev_ok := await _wait_until(func() -> bool: return _daily3d_active and _daily3d_phase == "weekend_evening" and current_stage == STAGE_HOME, 30.0)
+							if not ev_ok or str(GameState.get_flag("daily_slot_2009-03-15_after_school", "")) != "town":
+								print("UI_TEST fail town3d return home ev=", ev_ok, " phase=", _daily3d_phase, " flag=", GameState.get_flag("daily_slot_2009-03-15_after_school", ""))
+								ok = false
+							var nh_ok := await _wait_until(func() -> bool: return _daily3d_active and _daily3d_phase == "night_home" and current_stage == STAGE_HOME and not busy and player != null and not player.locked, 45.0)
+							if not nh_ok or str(GameState.get_flag("daily_slot_2009-03-15_night_activity", "")) == "":
+								print("UI_TEST fail town3d weekend night ok=", nh_ok, " phase=", _daily3d_phase)
+								ok = false
+	# 非周日：上学日放学后没有 town 选项、有校园探索
+	_prep_story_state("2009-03-10")
+	_enter_day("2009-03-10")
+	await _wait(0.4)
+	var has_town := false
+	var has_campus := false
+	for ch2 in _daily3d_choices("after_school"):
+		if ch2 is Dictionary:
+			if bool((ch2 as Dictionary).get("town", false)):
+				has_town = true
+			if str((ch2 as Dictionary).get("explore", "")) == "campus":
+				has_campus = true
+	if has_town or not has_campus:
+		print("UI_TEST fail town3d weekday has_town=", has_town, " campus=", has_campus)
+		ok = false
+	dialogue.auto_play = false
+	_auto_story = false
+	print("UI_TEST townflow ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
+## 调试自测（v1.4）：存档/读档关键状态（--ui-test=saveflow）
+## 覆盖：第一天家（客厅待触发 / 玄关待出门）、镜中大厅（塔入口 / 博士）、3/1 夜晚家（装装置 / 等睡觉）、覆盖确认、标题读取、TimeSystem 重置
+func _debug_save_flow_test() -> void:
+	var ok := true
+	dialogue.auto_play = true
+	_auto_story = true
+	var slot_path := SaveSystem.slot_path(2)
+	var had2 := FileAccess.file_exists(slot_path)
+	var bak2 := FileAccess.get_file_as_string(slot_path) if had2 else ""
+	if had2:
+		SaveSystem.delete_slot(2)
+	# A. 第一天家：起床后（客厅对话待触发）
+	show_title()
+	await _wait(0.4)
+	_on_chapter_selected(1)
+	var d1_ok := await _wait_until(func() -> bool: return current_stage == STAGE_HOME and not busy and player != null and not player.locked and bool(GameState.get_flag("home_morning_done", false)), 45.0)
+	if not d1_ok or not _home_living_armed:
+		print("UI_TEST fail saveflow day1 wake ok=", d1_ok, " living=", _home_living_armed, " stage=", current_stage)
+		ok = false
+	else:
+		_on_save_requested(2)
+		await _wait(0.3)
+		var sum2 := SaveSystem.slot_summary(2)
+		if bool(sum2.get("empty", true)) or str(sum2.get("date", "")) == "":
+			print("UI_TEST fail saveflow day1 summary=", sum2)
+			ok = false
+		save_panel.close()
+		await _wait(0.25)
+		show_title()
+		await _wait(0.4)
+		if TimeSystem.active or TimeSystem.slot != "morning":
+			print("UI_TEST fail saveflow time reset active=", TimeSystem.active, " slot=", TimeSystem.slot)
+			ok = false
+		_do_load_slot(2)
+		var d2_ok := await _wait_until(func() -> bool: return current_stage == STAGE_HOME and not busy and player != null and not player.locked and _home_living_armed, 25.0)
+		if not d2_ok:
+			print("UI_TEST fail saveflow day1 living load ok=", d2_ok, " stage=", current_stage, " living=", _home_living_armed, " exit=", _home_exit_armed)
+			ok = false
+		else:
+			# 客厅对话后存档（玄关待触发）+ 覆盖确认
+			_play_home_livingroom()
+			await _wait_until(func() -> bool: return not busy and not dialogue.active and _home_exit_armed, 25.0)
+			_on_save_requested(2)
+			await _wait(0.3)
+			if not confirm.is_open():
+				print("UI_TEST fail saveflow overwrite confirm not open")
+				ok = false
+			else:
+				confirm._on_answer(true)
+				await _wait(0.3)
+			var dd := SaveSystem.read_slot(2)
+			if str(dd.get("home_flow", "")) != "exit":
+				print("UI_TEST fail saveflow home_flow=", dd.get("home_flow", ""))
+				ok = false
+			save_panel.close()
+			await _wait(0.25)
+			show_title()
+			await _wait(0.4)
+			_do_load_slot(2)
+			var d3_ok := await _wait_until(func() -> bool: return current_stage == STAGE_HOME and not busy and player != null and not player.locked and _home_exit_armed and not _home_living_armed, 25.0)
+			if not d3_ok:
+				print("UI_TEST fail saveflow day1 exit load exit=", _home_exit_armed, " living=", _home_living_armed)
+				ok = false
+	# B. 镜中大厅（塔入口 / 博士）
+	_prep_story_state("2009-03-02")
+	_enter_hall_from_home()
+	var h1 := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and player != null and not player.locked and _hall_tower_armed, 25.0)
+	if not h1:
+		print("UI_TEST fail saveflow hall tower entry")
+		ok = false
+	else:
+		SaveSystem.delete_slot(2)
+		_on_save_requested(2)
+		await _wait(0.3)
+		if str(SaveSystem.read_slot(2).get("hall_state", "")) != "tower":
+			print("UI_TEST fail saveflow hall_state tower=", SaveSystem.read_slot(2).get("hall_state", ""))
+			ok = false
+		save_panel.close()
+		await _wait(0.25)
+		show_title()
+		await _wait(0.4)
+		_do_load_slot(2)
+		var h2 := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and player != null and not player.locked and _hall_tower_armed, 25.0)
+		if not h2:
+			print("UI_TEST fail saveflow hall tower load tower=", _hall_tower_armed, " doctor=", _hall_doctor_armed, " exit=", _hall_exit_armed)
+			ok = false
+	_prep_story_state("2009-03-01")
+	_goto_hall()
+	var hd1 := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and player != null and not player.locked and _hall_doctor_armed, 40.0)
+	if not hd1:
+		print("UI_TEST fail saveflow hall doctor entry")
+		ok = false
+	else:
+		SaveSystem.delete_slot(2)
+		_on_save_requested(2)
+		await _wait(0.3)
+		save_panel.close()
+		await _wait(0.25)
+		show_title()
+		await _wait(0.4)
+		_do_load_slot(2)
+		var hd2 := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and player != null and not player.locked and _hall_doctor_armed, 25.0)
+		if not hd2:
+			print("UI_TEST fail saveflow hall doctor load doctor=", _hall_doctor_armed, " tower=", _hall_tower_armed)
+			ok = false
+	# C. 3/1 夜晚家：装镜界装置 → 等待睡觉
+	_prep_story_state("2009-03-01")
+	_enter_home_night_install()
+	var n1 := await _wait_until(func() -> bool: return current_stage == STAGE_HOME and not busy and player != null and not player.locked and _home_install_armed, 25.0)
+	if not n1:
+		print("UI_TEST fail saveflow install entry")
+		ok = false
+	else:
+		SaveSystem.delete_slot(2)
+		_on_save_requested(2)
+		await _wait(0.3)
+		if str(SaveSystem.read_slot(2).get("home_flow", "")) != "install":
+			print("UI_TEST fail saveflow home_flow install=", SaveSystem.read_slot(2).get("home_flow", ""))
+			ok = false
+		save_panel.close()
+		await _wait(0.25)
+		show_title()
+		await _wait(0.4)
+		_do_load_slot(2)
+		var n2 := await _wait_until(func() -> bool: return current_stage == STAGE_HOME and not busy and player != null and not player.locked and _home_install_armed and not _home_night_menu_armed, 25.0)
+		if not n2:
+			print("UI_TEST fail saveflow install load install=", _home_install_armed, " menu=", _home_night_menu_armed)
+			ok = false
+		else:
+			_on_home_mirror_install()
+			await _wait_until(func() -> bool: return not busy and not dialogue.active and bool(GameState.get_flag("home_mirror_device_installed", false)) and _home_sleep_armed, 30.0)
+			SaveSystem.delete_slot(2)
+			_on_save_requested(2)
+			await _wait(0.3)
+			if str(SaveSystem.read_slot(2).get("home_flow", "")) != "sleep":
+				print("UI_TEST fail saveflow home_flow sleep=", SaveSystem.read_slot(2).get("home_flow", ""))
+				ok = false
+			save_panel.close()
+			await _wait(0.25)
+			show_title()
+			await _wait(0.4)
+			_do_load_slot(2)
+			var n3 := await _wait_until(func() -> bool: return current_stage == STAGE_HOME and not busy and player != null and not player.locked and _home_sleep_armed and not _home_night_menu_armed, 25.0)
+			if not n3:
+				print("UI_TEST fail saveflow sleep load sleep=", _home_sleep_armed, " menu=", _home_night_menu_armed)
+				ok = false
+	SaveSystem.delete_slot(2)
+	if had2:
+		var fbak := FileAccess.open(slot_path, FileAccess.WRITE)
+		if fbak != null:
+			fbak.store_string(bak2)
+			fbak.close()
+	dialogue.auto_play = false
+	_auto_story = false
+	print("UI_TEST saveflow ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
 ## 调试：NPC 日期对话档案自检（--ui-test=npctest）：每个 NPC 在多日期都能取到台词、中英 key 齐全、精确日期条目生效
 func _debug_npc_test() -> void:
 	var ok := true
@@ -3983,6 +5738,60 @@ func _debug_jump(stage_id: String) -> void:
 		"evening_study":
 			TimeSystem.begin("2009-03-03", "evening_study")
 			_debug_enter_evening_study()
+		"daily_class":
+			_prep_story_state("2009-03-03")
+			_daily3d_active = true
+			_daily3d_date = "2009-03-03"
+			_daily3d_phase = "class_am"
+			_daily3d_enter_classroom("am")
+		"daily_ride":
+			_prep_story_state("2009-03-03")
+			_daily3d_active = true
+			_daily3d_date = "2009-03-03"
+			_daily3d_phase = "ride"
+			_daily3d_enter_ride()
+		"daily_night":
+			_prep_story_state("2009-03-03")
+			_daily3d_active = true
+			_daily3d_date = "2009-03-03"
+			_daily3d_phase = "night_home"
+			_daily3d_enter_night_home()
+		"daily_stealth":
+			_debug_enter_daily_stealth()
+
+
+## 调试/截图：直接进入 3/3 凌晨家内潜行（跳过 2:47 选项，直接显示警觉条 + 巡逻父母视野锥）
+func _debug_enter_daily_stealth() -> void:
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	_daily3d_active = true
+	_daily3d_date = "2009-03-03"
+	_daily3d_phase = "night_home"
+	_lock_player()
+	await hud.fade_to(1.0, 0.0)
+	_clear_world()
+	current_stage = STAGE_HOME
+	TimeSystem.set_slot("late_night")
+	var st := _load_map("home") as HomeStage
+	st.mode = "night"
+	stage_obj = st
+	add_child(st)
+	if _night_tint != null:
+		_night_tint.color = Color(0.03, 0.05, 0.14, 0.5)
+		_night_tint.visible = true
+	_setup_player(st, HomeStage.LIVING_POINT, st.player_model)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -14.0)
+	GameState.set_objective_key("obj.daily.night_stealth")
+	await hud.fade_to(0.0, 0.2)
+	_daily3d_night_mode = "go"
+	_stealth_active = true
+	stealth.start(player, stealth_hud, false)
+	_spawn_night_patrols()
+	for p in _night_patrols:
+		if p is StealthPatrol:
+			(p as StealthPatrol).detect_grace = 30.0   # 调试/截图：不被巡逻立刻发现
+	_unlock_player()
 
 
 func _debug_enter_lab_room(accident: bool) -> void:
@@ -4246,14 +6055,26 @@ func _debug_enter_stealth() -> void:
 
 func _debug_save_test_run() -> void:
 	await get_tree().create_timer(0.5).timeout
+	# 不破坏玩家真实存档：先备份 1 号槽，测完还原
+	var p1 := SaveSystem.slot_path(1)
+	var had1 := FileAccess.file_exists(p1)
+	var bak1 := FileAccess.get_file_as_string(p1) if had1 else ""
+	if had1:
+		SaveSystem.delete_slot(1)
 	GameState.add_currency(123)
 	_on_save_requested(1)
+	await get_tree().create_timer(0.2).timeout
 	print("SAVE_TEST written=", SaveSystem.has_slot(1), " summary=", SaveSystem.slot_summary(1))
 	GameState.add_currency(999)
 	GameState.add_item("bandage", 5)
 	GameState.from_dict(SaveSystem.read_slot(1).get("game", {}))
 	print("SAVE_TEST restored currency=", GameState.currency, " bandage=", GameState.item_count("bandage"))
 	SaveSystem.delete_slot(1)
+	if had1:
+		var f1 := FileAccess.open(p1, FileAccess.WRITE)
+		if f1 != null:
+			f1.store_string(bak1)
+			f1.close()
 	get_tree().quit()
 
 

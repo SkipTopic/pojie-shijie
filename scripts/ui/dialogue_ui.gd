@@ -242,7 +242,10 @@ func _on_choice_pressed(ch: Dictionary, j: int = 0) -> void:
 		GameState.apply_effect(eff)
 	var reply := str(ch.get("reply", ""))
 	if reply != "":
-		_lines.insert(_index + 1, {"speaker": "narration", "text": reply, "key": DialogueDB.reply_key(_scene_id, _index, j)})
+		var rkey := str(ch.get("reply_key", ""))
+		if rkey == "":
+			rkey = DialogueDB.reply_key(_scene_id, _index, j)
+		_lines.insert(_index + 1, {"speaker": "narration", "text": reply, "key": rkey})
 	_next_line()
 
 

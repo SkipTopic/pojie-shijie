@@ -632,24 +632,43 @@ func to_dict() -> Dictionary:
 		"equipped_weapon": equipped_weapon,
 		"currency": currency,
 		"mirror_floor": mirror_floor,
+		"in_mirror_world": in_mirror_world,
 	}
 
 
 func from_dict(d: Dictionary) -> void:
 	_init_defaults()
 	flags = (d.get("flags", {}) as Dictionary).duplicate(true)
+	# JSON 读回的数字全是 float：整数值统一还原成 int，避免存档后显示/比较出现 12.0 之类的值
+	for fk in flags.keys():
+		var fv: Variant = flags[fk]
+		if fv is float and float(fv) == float(int(fv)):
+			flags[fk] = int(fv)
 	talk_count = (d.get("talk_count", {}) as Dictionary).duplicate(true)
+	for tk in talk_count.keys():
+		talk_count[tk] = int(talk_count[tk])
 	_obj_key = str(d.get("obj_key", ""))
 	_obj_args = (d.get("obj_args", {}) as Dictionary).duplicate(true)
+	for ok in _obj_args.keys():
+		var ov: Variant = _obj_args[ok]
+		if ov is float and float(ov) == float(int(ov)):
+			_obj_args[ok] = int(ov)
 	objective = str(d.get("objective", ""))
 	stats = (d.get("stats", stats) as Dictionary).duplicate(true)
+	for sk in stats.keys():
+		stats[sk] = int(stats[sk])
 	grades = (d.get("grades", GRADE_DEFAULTS) as Dictionary).duplicate(true)
 	affection = (d.get("affection", affection) as Dictionary).duplicate(true)
+	for ak in affection.keys():
+		affection[ak] = int(affection[ak])
 	items = (d.get("items", items) as Dictionary).duplicate(true)
+	for ik in items.keys():
+		items[ik] = int(items[ik])
 	weapons = (d.get("weapons", weapons) as Array).duplicate()
 	equipped_weapon = str(d.get("equipped_weapon", "iron_pipe"))
 	currency = int(d.get("currency", 0))
 	mirror_floor = maxi(1, int(d.get("mirror_floor", 1)))
+	in_mirror_world = bool(d.get("in_mirror_world", false))
 	objective_changed.emit(objective_text())
 	stats_changed.emit()
 	grades_changed.emit()

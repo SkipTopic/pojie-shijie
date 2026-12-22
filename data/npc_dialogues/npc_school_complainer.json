@@ -1,0 +1,73 @@
+{
+  "id": "npc_school_complainer",
+  "name": "吴磊",
+  "name_en": "Wu Lei",
+  "model": "student_c",
+  "place": "school_1f",
+  "role": "高二（3）班 · 爱吐槽",
+  "role_en": "Class 2-3 · Complainer",
+  "entries": [],
+  "default": [],
+  "pools": [
+    {
+      "id": "p0",
+      "lines": [
+        {
+          "speaker": "npc_school_complainer",
+          "text": "陈老师今天又拖堂了五分钟，我的课间全泡汤了。",
+          "key": "npc.npc_school_complainer.p0.0"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "lines": [
+        {
+          "speaker": "npc_school_complainer",
+          "text": "这周的卷子怎么又加了一张？出题老师不睡觉的吗？",
+          "key": "npc.npc_school_complainer.p1.0"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "lines": [
+        {
+          "speaker": "npc_school_complainer",
+          "text": "作业堆得比我的课本还高，我不想活了……开玩笑的。",
+          "key": "npc.npc_school_complainer.p2.0"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "lines": [
+        {
+          "speaker": "npc_school_complainer",
+          "text": "食堂的队排得跟不要钱似的，等轮到我菜都凉了。",
+          "key": "npc.npc_school_complainer.p3.0"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "lines": [
+        {
+          "speaker": "npc_school_complainer",
+          "text": "早读为什么要站着？我站着也能睡着。",
+          "key": "npc.npc_school_complainer.p4.0"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "lines": [
+        {
+          "speaker": "npc_school_complainer",
+          "text": "学校这破广播天天放同一首歌，耳朵都要起茧了。",
+          "key": "npc.npc_school_complainer.p5.0"
+        }
+      ]
+    }
+  ]
+}

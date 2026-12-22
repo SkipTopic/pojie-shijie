@@ -1,0 +1,73 @@
+{
+  "id": "npc_teacher_zhou",
+  "name": "周老师",
+  "name_en": "Ms. Zhou",
+  "model": "town_walk_aunt",
+  "place": "school_1f_office",
+  "role": "语文老师",
+  "role_en": "Chinese teacher",
+  "entries": [],
+  "default": [],
+  "pools": [
+    {
+      "id": "p0",
+      "lines": [
+        {
+          "speaker": "npc_teacher_zhou",
+          "text": "作文本收上来了，有几个人的字我得凑近了才认得出来。",
+          "key": "npc.npc_teacher_zhou.p0.0"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "lines": [
+        {
+          "speaker": "npc_teacher_zhou",
+          "text": "走廊里别跑，慢点走，上课铃还没响呢。",
+          "key": "npc.npc_teacher_zhou.p1.0"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "lines": [
+        {
+          "speaker": "npc_teacher_zhou",
+          "text": "昨天那篇阅读理解，全班有一半人没看懂作者想说什么。",
+          "key": "npc.npc_teacher_zhou.p2.0"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "lines": [
+        {
+          "speaker": "npc_teacher_zhou",
+          "text": "办公室里刚泡了茶，你们这些孩子跑来跑去小心烫着。",
+          "key": "npc.npc_teacher_zhou.p3.0"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "lines": [
+        {
+          "speaker": "npc_teacher_zhou",
+          "text": "古诗背不下来，就多念几遍，别光盯着表等下课。",
+          "key": "npc.npc_teacher_zhou.p4.0"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "lines": [
+        {
+          "speaker": "npc_teacher_zhou",
+          "text": "你最近状态还可以，继续保持，别偏科。",
+          "key": "npc.npc_teacher_zhou.p5.0"
+        }
+      ]
+    }
+  ]
+}

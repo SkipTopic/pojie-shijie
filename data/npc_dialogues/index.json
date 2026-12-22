@@ -15,6 +15,17 @@
     "npc_grandpa_kid.json",
     "npc_fishing_grandpa.json",
     "npc_kite_aunt.json",
-    "npc_jog_uncle.json"
+    "npc_jog_uncle.json",
+    "npc_school_food.json",
+    "npc_school_gamer.json",
+    "npc_school_complainer.json",
+    "npc_school_reader.json",
+    "npc_school_art.json",
+    "npc_school_sports.json",
+    "npc_school_music.json",
+    "npc_school_anime.json",
+    "npc_school_club.json",
+    "npc_teacher_zhou.json",
+    "npc_teacher_he.json"
   ]
 }

@@ -1,0 +1,73 @@
+{
+  "id": "npc_school_food",
+  "name": "陈昊",
+  "name_en": "Chen Hao",
+  "model": "student_a",
+  "place": "school_1f",
+  "role": "高二（3）班 · 吃货",
+  "role_en": "Class 2-3 · Food lover",
+  "entries": [],
+  "default": [],
+  "pools": [
+    {
+      "id": "p0",
+      "lines": [
+        {
+          "speaker": "npc_school_food",
+          "text": "今天食堂的红烧肉颜色特别亮，我一口气加了两份饭。",
+          "key": "npc.npc_school_food.p0.0"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "lines": [
+        {
+          "speaker": "npc_school_food",
+          "text": "校门口新摆了个炸串摊，放学去晚了可就没位置了。",
+          "key": "npc.npc_school_food.p1.0"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "lines": [
+        {
+          "speaker": "npc_school_food",
+          "text": "你说食堂的番茄炒蛋，到底是番茄多还是蛋多？我每次都要跟打饭阿姨理论。",
+          "key": "npc.npc_school_food.p2.0"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "lines": [
+        {
+          "speaker": "npc_school_food",
+          "text": "我妈昨天做了可乐鸡翅，我连汁都拌饭吃了。",
+          "key": "npc.npc_school_food.p3.0"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "lines": [
+        {
+          "speaker": "npc_school_food",
+          "text": "小卖部新进了一种辣条，辣得我下午上课一直在灌水。",
+          "key": "npc.npc_school_food.p4.0"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "lines": [
+        {
+          "speaker": "npc_school_food",
+          "text": "等会儿去食堂不？听说今天有糖醋里脊。",
+          "key": "npc.npc_school_food.p5.0"
+        }
+      ]
+    }
+  ]
+}
