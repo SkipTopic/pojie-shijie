@@ -258,4 +258,5 @@
 - **验证（v1.7）**：`pipeline.py check` 脚本/数据/i18n 通过（64 脚本 / 65 JSON / UI 922×2 / 对白 3667×1）；size FAIL 仅因 build/ 历史 1071.6MB 超过 1GB（未删 build/）；`--ui-test=saveflow` zh_CN/en OK；`--ui-test=nighttest` OK；`--ui-test=daily3dflow` OK；截图 `docs/reports/v17_daily_hall.png`、`docs/reports/v17_daily_party.png`；`--locale=en` 测试后已把 `settings.cfg` locale 复位 `zh_CN`。未导出 APK/Windows、未 push。
 
 ## 当前进度（2026-12-22 · v1.7）
-- 移动版 v1.7：日常凌晨摸镜后先进入镜中大厅（存档点/商店/队伍编成/镜界阶梯/入口镜门），再从镜界阶梯进地牢；返回大厅可继续整备/存读档；存档为明文 2 空格缩进 UTF-8 JSON；修复读档「等待睡觉」立刻触发睡觉。交接 `docs/handoff/2026-12-22-step37-v1.7-daily-hall-save-plaintext.md`；流程 `docs/design/游戏完整流程.md`；待作者真机验收 v1.7 并决定是否发版/push。
+- 移动版 v1.7：日常凌晨摸镜后先进入镜中大厅（存档点/商店/队伍编成/镜界阶梯/入口镜门），再从镜界阶梯进地牢；返回大厅可继续整备/存读档；存档为明文 2 空格缩进 UTF-8 JSON；修复读档「等待睡觉」立刻触发睡觉。交接 `docs/handoff/2026-12-22-step37-v1.7-daily-hall-save-plaintext.md`；流程 `docs/design/游戏完整流程.md`。
+- **Android APK v1.7 已导出校验**：`build/android/pojie_shijie_v1.7.apk`（v1.7(17)，42,455,744 字节 / 约 40.5MB，SHA-256 `1bf2420872e4fa6725c658f4880ba9783f37cb021b8bca4fe67b98e94397efbc`，arm64-v8a，screenOrientation=11，v2+v3 debug 签名，zipalign 通过）；`export_presets.cfg` 已升级 v1.7(17) 且 Android `export_path` 指向 `build/android/pojie_shijie_v1.7.apk`；验收说明 `README-手机版验收.md` 已更新。**未 push、未发 GitHub Release、未导出 Windows**（等作者验收/指令）。
