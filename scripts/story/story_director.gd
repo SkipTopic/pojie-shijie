@@ -265,6 +265,11 @@ func _run_step(step: Dictionary, token: int) -> String:
 		await _run_triggers(step, token)
 		if token != _run_token:
 			return "next"
+	# v1.6：凌晨潜入摸到镜子后进入镜界 200 层地牢（真正刷怪/清房/找下一层出口），打完再结束当天
+	if bool(step.get("dungeon_after", false)) and main != null and main.has_method("_run_story_dungeon"):
+		await main._run_story_dungeon(int(step.get("dungeon_floor", -1)))
+		if token != _run_token:
+			return "next"
 	await _play_scene_list(step.get("scenes_after", []), token)
 	if token != _run_token:
 		return "next"

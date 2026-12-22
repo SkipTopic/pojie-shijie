@@ -4,8 +4,11 @@ extends Node3D
 ##  - 玩家：摇杆/WASD 移动；「挥刀」前方扇形范围判定（半径 1.75m、±68°）；「震刀」短窗口弹反
 ##  - 敌人：追击 → 蓄力预警（红圈 + 「!」+ 变红膨胀）→ 攻击；被震刀弹开后硬直并受到反击伤害
 ##  - 教学步骤：0 移动 → 1 挥刀（1 只）→ 2 震刀（2 只，至少成功弹反 1 次）→ 3 清场（追加 2 只）→ 完成
-##  - 精英 / Boss：spawn_enemy_kind(pos, "mirror_shard"|"shadow_hand"|"watcher_eye"|"cracked_mask")
+##  - 精英 / Boss：spawn_enemy_kind(pos, kind)（kind 见 ENEMY_KINDS：mirror_shard/shadow_hand/watcher_eye/cracked_mask/
+##    mirror_wisp/glass_spider/echo_bat/reflect_mage/shard_knight/mirror_priest/mimic_chest/crystal_golem）
 ##    spawn_boss("shard_guardian"|"reflection_linzhou", pos)（见文件顶部 ENEMY_KINDS 与 docs/reports/action_combat_boss.md）
+##  - 扩展机制：armor 减伤 / 难度倍率 set_difficulty / 远程 kite 走位 / 多发光弹 bolt_count+bolt_spread /
+##    召唤 summon_kind+summon_max+summon_cd+summon_total / 伏击 sleep+ambush_dist
 ##  - auto=true 时自动游玩（靠近 → 攻击 / 敌人蓄力预警时震刀；用于开发侧 --flow / --auto-combat 关键流程自测）
 
 signal tutorial_finished
@@ -176,6 +179,103 @@ const ENEMY_KINDS := {
 		"phase2_ratio": BOSS_REFLECTION_PHASE2_RATIO, "phase2_speed_mul": BOSS_REFLECTION_PHASE2_SPEED_MUL,
 		"phase2_telegraph_mul": BOSS_REFLECTION_PHASE2_TELEGRAPH_MUL, "phase2_cooldown_mul": BOSS_REFLECTION_PHASE2_COOLDOWN_MUL,
 	},
+	# ---- 扩展怪物（多怪物种类；新字段：armor / kite / bolt_* / summon_* / ambush_*）
+	"mirror_wisp": {
+		"model": "mirror_wisp.glb", "name_key": "mon.mirror_wisp.name",
+		"hp": 24.0, "speed": 2.2, "atk": 7,
+		"range": 1.2, "hit_range": 1.55, "telegraph": 0.42, "cooldown": 0.85,
+		"stagger": PARRY_STAGGER, "counter": PARRY_COUNTER,
+		"scale": 0.72, "ring_radius": 0.45, "bar_scale": 1.0, "bar_y": 0.95, "mark_y": 1.25,
+		"knockback": 0.55, "dash_speed": 4.8, "dash_time": 0.14, "clamp_margin": 0.5,
+		"bob": 0.10, "is_boss": false, "ranged": false, "ranged_max": 0.0,
+		"overhead_name": false, "lock_ring_scale": 1.0,
+		"phase2_ratio": 0.0, "phase2_speed_mul": 1.0, "phase2_telegraph_mul": 1.0, "phase2_cooldown_mul": 1.0,
+	},
+	"glass_spider": {
+		"model": "glass_spider.glb", "name_key": "mon.glass_spider.name",
+		"hp": 36.0, "speed": 1.75, "atk": 11,
+		"range": 1.35, "hit_range": 1.70, "telegraph": 0.52, "cooldown": 0.95,
+		"stagger": PARRY_STAGGER, "counter": PARRY_COUNTER,
+		"scale": 0.90, "ring_radius": 0.55, "bar_scale": 1.0, "bar_y": 1.0, "mark_y": 1.35,
+		"knockback": 0.42, "dash_speed": 6.4, "dash_time": 0.28, "clamp_margin": 0.5,
+		"bob": 0.04, "is_boss": false, "ranged": false, "ranged_max": 0.0,
+		"overhead_name": false, "lock_ring_scale": 1.0,
+		"phase2_ratio": 0.0, "phase2_speed_mul": 1.0, "phase2_telegraph_mul": 1.0, "phase2_cooldown_mul": 1.0,
+	},
+	"echo_bat": {
+		"model": "echo_bat.glb", "name_key": "mon.echo_bat.name",
+		"hp": 32.0, "speed": 1.7, "atk": 9,
+		"range": 5.8, "hit_range": 1.6, "telegraph": 0.60, "cooldown": 1.45,
+		"stagger": PARRY_STAGGER, "counter": PARRY_COUNTER,
+		"scale": 0.85, "ring_radius": 0.5, "bar_scale": 1.0, "bar_y": 1.5, "mark_y": 1.85,
+		"knockback": 0.42, "dash_speed": 0.0, "dash_time": 0.20, "clamp_margin": 0.5,
+		"bob": 0.12, "is_boss": false, "ranged": true, "ranged_max": 5.8,
+		"overhead_name": false, "lock_ring_scale": 1.0,
+		"phase2_ratio": 0.0, "phase2_speed_mul": 1.0, "phase2_telegraph_mul": 1.0, "phase2_cooldown_mul": 1.0,
+		"kite": true, "kite_min": 2.6, "kite_max": 4.6,
+		"bolt_count": 1, "bolt_spread": 0.0,
+	},
+	"reflect_mage": {
+		"model": "reflect_mage.glb", "name_key": "mon.reflect_mage.name",
+		"hp": 58.0, "speed": 0.95, "atk": 12,
+		"range": 6.5, "hit_range": 1.6, "telegraph": 0.82, "cooldown": 1.9,
+		"stagger": PARRY_STAGGER, "counter": PARRY_COUNTER,
+		"scale": 1.0, "ring_radius": 0.66, "bar_scale": 1.0, "bar_y": 1.85, "mark_y": 2.2,
+		"knockback": 0.42, "dash_speed": 0.0, "dash_time": 0.20, "clamp_margin": 0.5,
+		"bob": 0.0, "is_boss": false, "ranged": true, "ranged_max": 6.5,
+		"overhead_name": false, "lock_ring_scale": 1.0,
+		"phase2_ratio": 0.0, "phase2_speed_mul": 1.0, "phase2_telegraph_mul": 1.0, "phase2_cooldown_mul": 1.0,
+		"kite": true, "kite_min": 3.0, "kite_max": 5.2,
+		"bolt_count": 3, "bolt_spread": 0.30,
+	},
+	"shard_knight": {
+		"model": "shard_knight.glb", "name_key": "mon.shard_knight.name",
+		"hp": 96.0, "speed": 1.05, "atk": 15,
+		"range": 1.65, "hit_range": 2.05, "telegraph": 0.78, "cooldown": 1.25,
+		"stagger": 1.45, "counter": 24.0,
+		"scale": 1.18, "ring_radius": 0.75, "bar_scale": 1.0, "bar_y": 1.85, "mark_y": 2.2,
+		"knockback": 0.2, "dash_speed": 3.8, "dash_time": 0.22, "clamp_margin": 0.65,
+		"bob": 0.0, "is_boss": false, "ranged": false, "ranged_max": 0.0,
+		"overhead_name": false, "lock_ring_scale": 1.2,
+		"phase2_ratio": 0.0, "phase2_speed_mul": 1.0, "phase2_telegraph_mul": 1.0, "phase2_cooldown_mul": 1.0,
+		"armor": 0.82,
+	},
+	"mirror_priest": {
+		"model": "mirror_priest.glb", "name_key": "mon.mirror_priest.name",
+		"hp": 62.0, "speed": 1.0, "atk": 10,
+		"range": 1.45, "hit_range": 1.85, "telegraph": 0.70, "cooldown": 1.2,
+		"stagger": PARRY_STAGGER, "counter": PARRY_COUNTER,
+		"scale": 1.0, "ring_radius": 0.66, "bar_scale": 1.0, "bar_y": 1.8, "mark_y": 2.15,
+		"knockback": 0.42, "dash_speed": 3.6, "dash_time": 0.20, "clamp_margin": 0.5,
+		"bob": 0.0, "is_boss": false, "ranged": false, "ranged_max": 0.0,
+		"overhead_name": false, "lock_ring_scale": 1.0,
+		"phase2_ratio": 0.0, "phase2_speed_mul": 1.0, "phase2_telegraph_mul": 1.0, "phase2_cooldown_mul": 1.0,
+		"summon_kind": "mirror_wisp", "summon_max": 2, "summon_cd": 4.5, "summon_total": 3,
+	},
+	"mimic_chest": {
+		"model": "mimic_chest.glb", "name_key": "mon.mimic_chest.name",
+		"hp": 50.0, "speed": 1.85, "atk": 13,
+		"range": 1.35, "hit_range": 1.78, "telegraph": 0.50, "cooldown": 0.95,
+		"stagger": PARRY_STAGGER, "counter": PARRY_COUNTER,
+		"scale": 1.05, "ring_radius": 0.6, "bar_scale": 1.0, "bar_y": 0.95, "mark_y": 1.3,
+		"knockback": 0.35, "dash_speed": 5.4, "dash_time": 0.24, "clamp_margin": 0.5,
+		"bob": 0.0, "is_boss": false, "ranged": false, "ranged_max": 0.0,
+		"overhead_name": false, "lock_ring_scale": 1.0,
+		"phase2_ratio": 0.0, "phase2_speed_mul": 1.0, "phase2_telegraph_mul": 1.0, "phase2_cooldown_mul": 1.0,
+		"ambush": true, "ambush_dist": 3.0,
+	},
+	"crystal_golem": {
+		"model": "crystal_golem.glb", "name_key": "mon.crystal_golem.name",
+		"hp": 150.0, "speed": 0.68, "atk": 19,
+		"range": 1.7, "hit_range": 2.15, "telegraph": 1.0, "cooldown": 1.55,
+		"stagger": 1.35, "counter": 26.0,
+		"scale": 1.4, "ring_radius": 0.95, "bar_scale": 1.25, "bar_y": 2.3, "mark_y": 2.95,
+		"knockback": 0.12, "dash_speed": 2.2, "dash_time": 0.22, "clamp_margin": 0.95,
+		"bob": 0.0, "is_boss": false, "ranged": false, "ranged_max": 0.0,
+		"overhead_name": true, "lock_ring_scale": 1.35,
+		"phase2_ratio": 0.0, "phase2_speed_mul": 1.0, "phase2_telegraph_mul": 1.0, "phase2_cooldown_mul": 1.0,
+		"armor": 0.70,
+	},
 }
 
 var player: PlayerController = null
@@ -185,6 +285,10 @@ var cam: CameraRig = null
 var bounds := Rect2(-5.2, -4.0, 10.4, 8.2)
 var active := false
 var auto := false
+# 难度倍率（按层数/章节缩放；默认 1.0，不影响现有玩法与测试）
+var hp_scale := 1.0
+var atk_scale := 1.0
+var speed_scale := 1.0
 
 var _font: Font = null
 var _player_hp := PLAYER_MAX_HP
@@ -219,6 +323,13 @@ var _lock_ring: MeshInstance3D = null
 var _shoot_target: Dictionary = {}
 var _battle_done := false
 var _bolts: Array = []   # 窥眼光弹等敌方投射物 [{node, vel, life, dmg}]
+
+
+## 设置难度倍率（只影响之后生成的敌人；默认 1.0）
+func set_difficulty(hp_mul: float, atk_mul: float, speed_mul: float = 1.0) -> void:
+	hp_scale = maxf(0.05, hp_mul)
+	atk_scale = maxf(0.05, atk_mul)
+	speed_scale = maxf(0.0, speed_mul)
 
 
 func setup(p_player: PlayerController, p_hud: ActionHUD, p_joystick: TouchJoystick, p_cam: CameraRig, p_bounds: Rect2) -> void:
@@ -350,13 +461,60 @@ func spawn_enemy_at(pos: Vector3) -> void:
 	_spawn_enemy(pos, "mirror_shard")
 
 
-## 生成指定种类的小怪 / 精英：mirror_shard | shadow_hand | watcher_eye | cracked_mask
+## 生成指定种类的小怪 / 精英：mirror_shard | shadow_hand | watcher_eye | cracked_mask |
+## mirror_wisp | glass_spider | echo_bat | reflect_mage | shard_knight | mirror_priest | mimic_chest | crystal_golem
 ## （若传入 Boss 名会自动转给 spawn_boss）
 func spawn_enemy_kind(pos: Vector3, kind: String) -> void:
 	if kind == "shard_guardian" or kind == "reflection_linzhou":
 		spawn_boss(kind, pos)
 		return
 	_spawn_enemy(pos, kind)
+
+
+## 当前存活敌人数量（含睡眠中的伏击怪）
+func get_alive_count() -> int:
+	return _alive_count()
+
+
+## 更新战斗边界（供外部切图 / 调整竞技场用）
+func set_bounds(r: Rect2) -> void:
+	bounds = r
+
+
+## 回复玩家生命（不超过 PLAYER_MAX_HP；同步 GameState.stats["hp"] 与队伍 HUD）
+func heal_player(amount: int) -> void:
+	if amount <= 0:
+		return
+	_player_hp = mini(PLAYER_MAX_HP, _player_hp + amount)
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.stats["hp"] = _player_hp
+		gs.stats_changed.emit()
+	_update_party_hud()
+
+
+## 把离 pos 超过 radius 的存活队友挪到 pos 周围环形位置（并 clamp 进 bounds）
+func snap_teammates_near(pos: Vector3, radius := 2.2) -> void:
+	var alive_list: Array = []
+	for tm_v in _teammates:
+		var tm: TeammateAI = tm_v as TeammateAI
+		if tm != null and tm.alive:
+			alive_list.append(tm)
+	if alive_list.is_empty():
+		return
+	var count := alive_list.size()
+	for i in count:
+		var tm: TeammateAI = alive_list[i] as TeammateAI
+		var dx := tm.position.x - pos.x
+		var dz := tm.position.z - pos.z
+		if dx * dx + dz * dz <= radius * radius:
+			continue
+		var ang := TAU * float(i) / float(count) + PI * 0.35
+		var ring_r := radius * 0.8
+		var np := Vector3(pos.x + sin(ang) * ring_r, 0.0, pos.z + cos(ang) * ring_r)
+		np.x = clampf(np.x, bounds.position.x + 0.5, bounds.position.x + bounds.size.x - 0.5)
+		np.z = clampf(np.z, bounds.position.y + 0.5, bounds.position.y + bounds.size.y - 0.5)
+		tm.position = np
 
 
 ## 生成剧情 Boss：kind = "shard_guardian"（碎镜守卫）| "reflection_linzhou"（倒影·林昼）
@@ -671,6 +829,11 @@ func _do_player_hit() -> void:
 
 func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3) -> void:
 	var node: Node3D = e.node
+	# 睡眠中的伏击怪被命中立刻醒来
+	if str(e.get("state", "")) == "sleep":
+		_wake_ambush(e)
+	# 护甲减伤（默认 1.0；见 ENEMY_KINDS.armor）
+	dmg *= float(e.get("armor", 1.0))
 	e.hp = maxf(0.0, float(e.hp) - dmg)
 	# 击退（不推出边界；Boss 击退减半，见 ENEMY_KINDS.knockback）
 	var margin := float(e.get("clamp_margin", 0.5))
@@ -831,6 +994,7 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 		push_warning("ActionCombat._spawn_enemy: unknown kind '%s', fallback to mirror_shard" % kind)
 	var real_kind := kind if known else "mirror_shard"
 	var cfg := _enemy_config(real_kind)
+	var ambush := bool(cfg.get("ambush", false))
 	_enemy_uid += 1
 	var root := Node3D.new()
 	root.name = ("Shard_%d" % _enemy_uid) if real_kind == "mirror_shard" else ("%s_%d" % [real_kind.to_pascal_case(), _enemy_uid])
@@ -915,7 +1079,7 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 		name_label.position = Vector3(0.0, float(cfg.get("bar_y", 1.18)) + 0.28, 0.0)
 		root.add_child(name_label)
 
-	var hp_max := float(cfg.get("hp", ENEMY_HP))
+	var hp_max := float(cfg.get("hp", ENEMY_HP)) * hp_scale
 	var e := {
 		"kind": real_kind,
 		"name_key": str(cfg.get("name_key", "mon.mirror_shard.name")),
@@ -923,15 +1087,15 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 		"node": root,
 		"hp": hp_max,
 		"max_hp": hp_max,
-		"state": "chase",
+		"state": "sleep" if ambush else "chase",
 		"t": 0.0,
 		"cd": randf_range(0.65, 1.05) if is_boss else randf_range(0.35, 0.9),
 		"dir": Vector3(0, 0, 1),
 		"alive": true,
 		"base_scale": base_scale_v,
 		"seed": randf() * 6.0,
-		"speed": float(cfg.get("speed", ENEMY_SPEED)),
-		"atk": int(cfg.get("atk", ENEMY_ATK)),
+		"speed": float(cfg.get("speed", ENEMY_SPEED)) * speed_scale,
+		"atk": maxi(1, int(round(float(cfg.get("atk", ENEMY_ATK)) * atk_scale))),
 		"range": float(cfg.get("range", ENEMY_RANGE)),
 		"hit_range": float(cfg.get("hit_range", ENEMY_RANGE + 0.45)),
 		"telegraph_time": float(cfg.get("telegraph", ENEMY_TELEGRAPH)),
@@ -965,6 +1129,21 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 		"bar": bar,
 		"bar_fill": bar_fill,
 		"name_label": name_label,
+		# 扩展机制字段（默认值保持旧怪物行为不变）
+		"armor": float(cfg.get("armor", 1.0)),
+		"kite": bool(cfg.get("kite", false)),
+		"kite_min": float(cfg.get("kite_min", 0.0)),
+		"kite_max": float(cfg.get("kite_max", 0.0)),
+		"bolt_count": int(cfg.get("bolt_count", 1)),
+		"bolt_spread": float(cfg.get("bolt_spread", 0.0)),
+		"bolt_speed": float(cfg.get("bolt_speed", WATCHER_BOLT_SPEED)),
+		"summon_kind": str(cfg.get("summon_kind", "")),
+		"summon_max": int(cfg.get("summon_max", 0)),
+		"summon_cd": float(cfg.get("summon_cd", 0.0)),
+		"summon_cd_time": float(cfg.get("summon_cd", 0.0)),
+		"summon_total": int(cfg.get("summon_total", 0)),
+		"ambush": ambush,
+		"ambush_dist": float(cfg.get("ambush_dist", 3.0)),
 	}
 	_enemies.append(e)
 	_update_enemy_hpbar(e)
@@ -1034,8 +1213,22 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 		e.blink_cd = maxf(0.0, float(e.get("blink_cd", 0.0)) - delta)
 		e.far_cd = float(e.get("far_cd", 0.0)) - delta
 	match str(e.state):
+		"sleep":
+			# 伏击型（伪镜匣）：休眠不动；最近队伍目标进入 ambush_dist 时醒来
+			node.position.y = 0.0
+			node.scale = node.scale.lerp(base_scale, clampf(delta * 10.0, 0.0, 1.0))
+			var tp_a := _nearest_party_target(node.position)
+			var to_a: Vector3 = tp_a.pos - node.position
+			to_a.y = 0.0
+			if to_a.length() <= float(e.get("ambush_dist", 3.0)):
+				_wake_ambush(e)
 		"chase":
 			e.cd = maxf(0.0, float(e.cd) - delta)
+			# 召唤型（镜祷者）：chase 状态下按 cd 召唤随从（不打断自身其它状态）
+			if str(e.get("summon_kind", "")) != "" and int(e.get("summon_total", 0)) > 0:
+				e.summon_cd = maxf(0.0, float(e.get("summon_cd", 0.0)) - delta)
+				if float(e.summon_cd) <= 0.0 and _count_alive_kind(str(e.get("summon_kind", ""))) < int(e.get("summon_max", 0)):
+					_summon_minion(e)
 			# 倒影·林昼：每 6–8 秒或在玩家离得太远时闪烁到玩家附近；二阶段转场也会换位一次
 			if kind == "reflection_linzhou":
 				if bool(e.get("pending_blink", false)):
@@ -1052,7 +1245,7 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 					_boss_blink(e, tp_b)
 					return
 			if bool(e.get("ranged", false)):
-				# 窥眼：原地悬浮，面向目标，蓄力后发射光弹
+				# 远程怪：悬浮，面向目标；kite=true 时保持与目标的距离（过近远离 / 过远靠近），否则原地不动
 				var tp_r := _nearest_party_target(node.position)
 				var to_r: Vector3 = tp_r.pos - node.position
 				to_r.y = 0.0
@@ -1062,6 +1255,23 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 				var bob_r := float(e.get("bob", 0.06))
 				node.position.y = 0.03 + absf(sin(_t * 2.6 + float(e.seed))) * bob_r
 				node.scale = node.scale.lerp(base_scale, clampf(delta * 10.0, 0.0, 1.0))
+				if bool(e.get("kite", false)) and d_r > 0.01:
+					var spd_k := float(e.get("speed", ENEMY_SPEED))
+					if spd_k > 0.0:
+						var kite_dir := 0.0
+						if d_r < float(e.get("kite_min", 0.0)):
+							kite_dir = -1.0
+						elif d_r > float(e.get("kite_max", 0.0)):
+							kite_dir = 1.0
+						if kite_dir != 0.0:
+							node.position += to_r / d_r * spd_k * kite_dir * delta
+							_clamp_enemy(node, margin)
+							node.position.y = 0.03 + absf(sin(_t * 2.6 + float(e.seed))) * bob_r
+							to_r = tp_r.pos - node.position
+							to_r.y = 0.0
+							d_r = to_r.length()
+							if d_r > 0.01:
+								node.rotation.y = lerp_angle(node.rotation.y, atan2(to_r.x, to_r.z), clampf(delta * 6.0, 0.0, 1.0))
 				if d_r <= float(e.get("range", WATCHER_RANGE)) and float(e.cd) <= 0.0:
 					_start_telegraph(e, to_r / d_r if d_r > 0.01 else _forward(0.0))
 				return
@@ -1139,6 +1349,49 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 				e.cd = 0.7
 				if kind == "reflection_linzhou":
 					e.far_cd = maxf(float(e.get("far_cd", 0.0)), 0.8)
+
+
+func _count_alive_kind(kind: String) -> int:
+	var n := 0
+	for e in _enemies:
+		if e.alive and str(e.get("kind", "")) == kind:
+			n += 1
+	return n
+
+
+## 伏击怪醒来（睡眠 → 追击；ring flash + 短 cd）
+func _wake_ambush(e: Dictionary) -> void:
+	if str(e.get("state", "")) != "sleep" or not bool(e.get("alive", false)):
+		return
+	e.state = "chase"
+	e.t = 0.0
+	e.cd = 0.4
+	var node: Node3D = e.node
+	if node == null or not is_instance_valid(node):
+		return
+	_spawn_ring_flash(node.position, Color(1.0, 0.84, 0.45, 0.72), 1.0, 0.3)
+	_sfx("hit_glass.ogg", -11.0, 1.2)
+
+
+## 召唤随从：在自身周围 1.2–1.8m 生成 1 只 summon_kind，扣减 summon_total 并重置 cd（不改变自身状态）
+func _summon_minion(e: Dictionary) -> void:
+	var sk := str(e.get("summon_kind", ""))
+	if sk == "":
+		return
+	var node: Node3D = e.node
+	if node == null or not is_instance_valid(node):
+		return
+	var ang := randf() * TAU
+	var rad := randf_range(1.2, 1.8)
+	var pos := Vector3(node.position.x + sin(ang) * rad, 0.0, node.position.z + cos(ang) * rad)
+	var child := _spawn_enemy(pos, sk)
+	e.summon_total = maxi(0, int(e.get("summon_total", 0)) - 1)
+	e.summon_cd = maxf(0.01, float(e.get("summon_cd_time", 0.0)))
+	_spawn_ring_flash(node.position, Color(0.72, 0.9, 1.0, 0.72), 1.45, 0.34)
+	var cn: Node3D = child.get("node") as Node3D
+	if cn != null and is_instance_valid(cn):
+		_spawn_ring_flash(cn.position, Color(0.82, 0.95, 1.0, 0.7), 0.7, 0.28)
+	_sfx("ui_tick.ogg", -9.0, 0.7)
 
 
 func _clamp_enemy(node: Node3D, margin := 0.5) -> void:
@@ -1308,7 +1561,9 @@ func _boss_blink(e: Dictionary, tp: Dictionary) -> void:
 	e.blink_count = int(e.get("blink_count", 0)) + 1
 
 
-## 窥眼光弹（简单直线弹道，命中玩家/队友；玩家震刀窗口可弹开）
+## 敌方光弹（简单直线弹道，命中玩家/队友；玩家震刀窗口可弹开）
+## 支持多发：cfg.bolt_count（默认 1）在基准方向左右按 bolt_spread（默认 0，弧度）均匀展开；
+## 弹速可用 cfg.bolt_speed（默认 WATCHER_BOLT_SPEED）。单发时与旧逻辑完全一致。
 func _fire_enemy_bolt(e: Dictionary) -> void:
 	var node: Node3D = e.node
 	if node == null or not is_instance_valid(node):
@@ -1319,32 +1574,41 @@ func _fire_enemy_bolt(e: Dictionary) -> void:
 	if dir_v.length() < 0.01:
 		dir_v = e.dir
 	dir_v = dir_v.normalized()
-	var bnode := Node3D.new()
-	bnode.name = "EnemyBolt"
-	add_child(bnode)
-	var mi := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.16
-	sm.height = 0.32
-	sm.radial_segments = 8
-	sm.rings = 4
-	mi.mesh = sm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.55, 0.95, 1.0, 0.95)
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.emission_enabled = true
-	mat.emission = Color(0.4, 0.9, 1.0)
-	mat.emission_energy_multiplier = 1.8
-	mi.material_override = mat
-	bnode.add_child(mi)
-	bnode.position = Vector3(node.position.x, 1.05, node.position.z)
-	_bolts.append({
-		"node": bnode,
-		"vel": dir_v * WATCHER_BOLT_SPEED,
-		"life": 2.6,
-		"dmg": int(e.get("atk", ENEMY_ATK)),
-	})
-	_spawn_ring_flash(node.position, Color(0.5, 0.9, 1.0, 0.5), 0.75, 0.25)
+	var count := maxi(1, int(e.get("bolt_count", 1)))
+	var spread := maxf(0.0, float(e.get("bolt_spread", 0.0)))
+	var bspeed := float(e.get("bolt_speed", WATCHER_BOLT_SPEED))
+	var dmg := int(e.get("atk", ENEMY_ATK))
+	for i in count:
+		var bdir := dir_v
+		if count > 1 and spread > 0.0:
+			var ang := -spread + 2.0 * spread * float(i) / float(count - 1)
+			bdir = dir_v.rotated(Vector3.UP, ang)
+		var bnode := Node3D.new()
+		bnode.name = "EnemyBolt"
+		add_child(bnode)
+		var mi := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.16
+		sm.height = 0.32
+		sm.radial_segments = 8
+		sm.rings = 4
+		mi.mesh = sm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.55, 0.95, 1.0, 0.95)
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.emission_enabled = true
+		mat.emission = Color(0.4, 0.9, 1.0)
+		mat.emission_energy_multiplier = 1.8
+		mi.material_override = mat
+		bnode.add_child(mi)
+		bnode.position = Vector3(node.position.x, 1.05, node.position.z)
+		_bolts.append({
+			"node": bnode,
+			"vel": bdir * bspeed,
+			"life": 2.6,
+			"dmg": dmg,
+		})
+	_spawn_ring_flash(node.position, Color(0.5, 0.9, 1.0, 0.5), 0.75 + 0.15 * float(count - 1), 0.25)
 
 
 func _update_bolts(delta: float) -> void:
@@ -1540,8 +1804,10 @@ func _process(delta: float) -> void:
 			_enter_step(1)
 	_update_lock()
 	_update_teammates(delta)
-	for e in _enemies:
-		_update_enemy(e, delta)
+	# 快照长度：召唤可能在本帧向 _enemies 追加新敌人，新随从下一帧再更新
+	var enemy_count := _enemies.size()
+	for i in enemy_count:
+		_update_enemy(_enemies[i], delta)
 	_update_bolts(delta)
 
 

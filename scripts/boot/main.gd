@@ -18,6 +18,7 @@ const STAGE_CLUBROOM := "clubroom"
 const STAGE_ARENA := "arena"
 const STAGE_HALL := "hall"
 const STAGE_FLOOR1 := "floor1"
+const STAGE_DUNGEON := "dungeon"
 const STAGE_STORY := "story"
 const STAGE_DAILY := "daily"
 const STAGE_TOWN_LIFE := "town_life"
@@ -38,6 +39,7 @@ const MAP_SCENES := {
 	"mirror_arena": "res://scenes/maps/mirror_arena.tscn",
 	"mirror_hall": "res://scenes/maps/mirror_hall.tscn",
 	"mirror_floor1": "res://scenes/maps/mirror_floor1.tscn",
+	"mirror_dungeon": "res://scenes/maps/mirror_dungeon.tscn",
 	# 学校 1 楼分区（手绘 8 分区 + 中间花园，一个分区一个场景）
 	"school_1f_southmost": "res://scenes/maps/school_1f_southmost.tscn",
 	"school_1f_south": "res://scenes/maps/school_1f_south.tscn",
@@ -177,6 +179,19 @@ var _home_night_menu_armed := false
 var _floor_return_confirm := false
 var _floor_chest_done := false
 var _floor_stairs_told := false
+# ---- v1.6 镜界 200 层地牢（元气骑士式：5×5 房间/走廊、多出口、下一层镜梯、多怪物）----
+signal dungeon_run_finished(reason: String)
+var _dungeon_active := false
+var _dungeon_floor := 1
+var _dungeon_context := ""       # daily / hall / story / debug / test
+var _dungeon_room_id := ""
+var _dungeon_portal_cd := 0.0
+var _dungeon_locked_toast_cd := 0.0
+var _dungeon_return_confirming := false
+var _dungeon_auto_t := 0.0
+var _dungeon_auto_leg_to := ""
+var _dungeon_auto_leg_phase := 0
+var _dungeon_finish_notified := false
 # ---- 学校 1 楼探索（新分区地图：最南部/南部/中部/办公室/北部/东部上/东下/社团部门/中间花园）----
 var _zone_guard := 0.0          # 切换分区后的短暂保护时间（避免出生点立刻再次触发出口）
 var _near_door: Dictionary = {} # 当前靠近的门（提示/进入）
@@ -849,6 +864,14 @@ func _back_to_title_from_game() -> void:
 func _on_return_hub_requested() -> void:
 	if current_stage == STAGE_HALL or current_stage == STAGE_TITLE or current_stage == STAGE_END:
 		return
+	if current_stage == STAGE_DUNGEON and _dungeon_active:
+		if _dungeon_context == "daily":
+			_finish_dungeon_daily("return")
+		elif _dungeon_context == "hall":
+			_leave_dungeon_to_hall()
+		else:
+			_finish_dungeon_story("return")
+		return
 	if GameState.in_mirror_world:
 		await hud.fade_to(1.0, 0.25)
 		_goto_hall()
@@ -952,6 +975,16 @@ func _clear_world() -> void:
 	_daily3d_night_mode = ""
 	_clear_night_patrols()
 	_town_loc = ""
+	_dungeon_active = false
+	_dungeon_context = ""
+	_dungeon_room_id = ""
+	_dungeon_portal_cd = 0.0
+	_dungeon_locked_toast_cd = 0.0
+	_dungeon_return_confirming = false
+	_dungeon_auto_t = 0.0
+	_dungeon_auto_leg_to = ""
+	_dungeon_auto_leg_phase = 0
+	_dungeon_finish_notified = false
 	GameState.set_objective("")
 	hud.set_alarm(false)
 	hud.set_prompt("")
@@ -1734,7 +1767,9 @@ func _on_hall_tower_enter() -> void:
 	if busy or not _hall_tower_armed:
 		return
 	_hall_tower_armed = false
-	_enter_mirror_floor1(true)
+	# v1.6：从大厅镜界阶梯进入 200 层地牢（元气骑士式随机房间/走廊），默认从当前层数开始
+	var f := clampi(GameState.mirror_floor, 1, 200)
+	_enter_mirror_dungeon(f, "hall")
 
 
 ## 结束今晚（回家睡觉 / 被父母抓到 / 大厅「今晚休息」）→ 第二天清晨 → 进入五卷主线或日常循环
@@ -1806,6 +1841,707 @@ func _on_floor_return_portal() -> void:
 	action_hud.set_active(false)
 	await hud.fade_to(1.0, 0.3)
 	_enter_hall_quiet(true)
+
+
+# ---------------------------------------------------------------- v1.6 镜界 200 层地牢（元气骑士式）
+
+func _dungeon_auto_enabled() -> bool:
+	if _auto_combat or _auto_story or _debug_flow:
+		return true
+	return dialogue != null and dialogue.auto_play
+
+
+func _dungeon_apply_difficulty(combat: ActionCombat) -> void:
+	if combat == null:
+		return
+	var tier := float(maxi(0, _dungeon_floor - 1))
+	var hp_mul := 1.0 + minf(2.2, tier * 0.024)
+	var atk_mul := 1.0 + minf(1.2, tier * 0.011)
+	var spd_mul := 1.0 + minf(0.30, tier * 0.0020)
+	combat.set_difficulty(hp_mul, atk_mul, spd_mul)
+
+
+## 进入镜界第 floor_no 层（context：daily=日常凌晨 / hall=大厅镜梯 / story=关键日剧情 / debug / test）
+func _enter_mirror_dungeon(floor_no: int, context: String) -> void:
+	_lock_player()
+	await hud.fade_to(1.0, 0.3)
+	_clear_world()
+	_dungeon_active = true
+	_dungeon_context = context
+	_dungeon_floor = clampi(floor_no, 1, 200)
+	_dungeon_room_id = ""
+	_dungeon_portal_cd = 1.0
+	_dungeon_locked_toast_cd = 0.0
+	_dungeon_return_confirming = false
+	_dungeon_auto_t = 0.0
+	_dungeon_auto_leg_to = ""
+	_dungeon_auto_leg_phase = 0
+	_dungeon_finish_notified = false
+	GameState.in_mirror_world = true
+	current_stage = STAGE_DUNGEON
+	if _night_tint != null:
+		_night_tint.visible = false
+	if context == "daily" or context == "hall" or context == "debug" or context == "test":
+		GameState.mirror_floor = maxi(GameState.mirror_floor, _dungeon_floor)
+	GameState.stats["hp"] = GameState.stat("max_hp")
+	GameState.stats_changed.emit()
+	var st := _load_map("mirror_dungeon") as MirrorDungeonStage
+	if st == null:
+		_unlock_player()
+		return
+	st.floor_num = _dungeon_floor
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, st.spawn_point, st.player_model)
+	if player != null and player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, st.spawn_yaw, 0.0)
+	_show_gameplay_ui()
+	_lock_player()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	await hud.fade_to(0.0, 0.4)
+	var theme_name := Loc.t("dungeon.theme." + st.theme_id)
+	await hud.title_card(Loc.tf("dungeon.title_fmt", {"n": _dungeon_floor}), Loc.tf("dungeon.subtitle_fmt", {"theme": theme_name, "n": _dungeon_floor}), 1.15)
+	if not _dungeon_active or current_stage != STAGE_DUNGEON:
+		return
+	_setup_dungeon_combat(st)
+	_dungeon_room_id = st.spawn_room_id
+	var er: Dictionary = st.get_room(_dungeon_room_id)
+	if not er.is_empty():
+		er["visited"] = true
+	_dungeon_update_objective(st)
+	if action_hud != null:
+		action_hud.toast(Loc.tf("dungeon.toast.enter_fmt", {"n": _dungeon_floor, "theme": theme_name}), Color(0.82, 0.94, 1.0))
+	_unlock_player()
+	_update_time_hud()
+
+
+func _setup_dungeon_combat(st: MirrorDungeonStage) -> void:
+	if st == null or st.combat == null or player == null:
+		return
+	var combat := st.combat
+	combat.setup(player, action_hud, joystick, cam, st.walk_bounds)
+	_dungeon_apply_difficulty(combat)
+	combat.auto = _dungeon_auto_enabled()
+	if not combat.player_died.is_connected(_on_dungeon_player_died):
+		combat.player_died.connect(_on_dungeon_player_died)
+	if not combat.battle_cleared.is_connected(_on_dungeon_room_cleared):
+		combat.battle_cleared.connect(_on_dungeon_room_cleared)
+	combat.start_battle(["gu_qinglan", "xia_zhi"])
+	if player != null:
+		player.bounds = st.walk_bounds
+
+
+func _dungeon_on_room_entered(rid: String) -> void:
+	if not _dungeon_active:
+		return
+	var st := stage_obj as MirrorDungeonStage
+	if st == null or st.combat == null:
+		return
+	var room: Dictionary = st.get_room(rid)
+	if room.is_empty():
+		return
+	_dungeon_room_id = rid
+	var rtype := str(room.get("type", "combat"))
+	if not bool(room.get("visited", false)):
+		room["visited"] = true
+		if action_hud != null:
+			var tkey := "dungeon.room." + rtype
+			action_hud.toast(Loc.t(tkey), Color(0.84, 0.94, 1.0))
+	if rtype in ["combat", "elite", "boss"] and not bool(room.get("cleared", false)):
+		if not bool(room.get("spawned", false)):
+			_dungeon_start_room_combat(rid)
+		elif player != null:
+			player.bounds = st.room_combat_rect(rid)
+	else:
+		if player != null:
+			player.bounds = st.walk_bounds
+		st.combat.set_bounds(st.walk_bounds)
+		if player != null:
+			st.combat.snap_teammates_near(player.position, 3.2)
+	_dungeon_update_objective(st)
+
+
+func _dungeon_start_room_combat(rid: String) -> void:
+	if not _dungeon_active or player == null:
+		return
+	var st := stage_obj as MirrorDungeonStage
+	if st == null or st.combat == null:
+		return
+	var room: Dictionary = st.get_room(rid)
+	if room.is_empty():
+		return
+	var combat := st.combat
+	_dungeon_apply_difficulty(combat)
+	combat.auto = _dungeon_auto_enabled()
+	var crect := st.room_combat_rect(rid)
+	combat.set_bounds(crect)
+	combat.start_battle(["gu_qinglan", "xia_zhi"])
+	player.bounds = crect
+	player.position = Vector3(
+		clampf(player.position.x, crect.position.x + 0.5, crect.end.x - 0.5),
+		0.0,
+		clampf(player.position.z, crect.position.y + 0.5, crect.end.y - 0.5))
+	combat.snap_teammates_near(player.position, 2.6)
+	room["spawned"] = true
+	room["cleared"] = false
+	var rtype := str(room.get("type", "combat"))
+	if rtype == "boss":
+		var bk := str(st.boss_kind)
+		if bk == "":
+			bk = "shard_guardian"
+		combat.spawn_boss(bk, st.boss_spawn_pos(rid))
+		if action_hud != null:
+			action_hud.toast(Loc.tf("dungeon.toast.enter_boss_fmt", {"n": _dungeon_floor}), Color(1.0, 0.68, 0.55))
+	else:
+		var mons: Array = room.get("monsters", [])
+		var spawns: Array = st.monster_spawns(rid, mons.size())
+		for i in mons.size():
+			if i >= spawns.size():
+				break
+			combat.spawn_enemy_kind(spawns[i], str(mons[i]))
+		if bool(room.get("elite", false)) and action_hud != null:
+			action_hud.toast(Loc.t("dungeon.room.elite"), Color(1.0, 0.74, 0.42))
+
+
+func _on_dungeon_player_died() -> void:
+	if not _dungeon_active:
+		return
+	_lock_player()
+	action_hud.set_active(false)
+	await hud.black_text(Loc.t("black.defeated1"), 0.8)
+	await hud.black_text(Loc.t("black.defeated2"), 0.5)
+	if not _dungeon_active:
+		return
+	GameState.stats["hp"] = GameState.stat("max_hp")
+	GameState.stats_changed.emit()
+	var st := stage_obj as MirrorDungeonStage
+	if st == null or player == null:
+		return
+	var rid := _dungeon_room_id
+	var room: Dictionary = st.get_room(rid)
+	if room.is_empty():
+		rid = st.spawn_room_id
+		_dungeon_room_id = rid
+		room = st.get_room(rid)
+	if not room.is_empty():
+		player.position = st.room_entry_pos(rid, "")
+		if player.model != null:
+			player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+		_dungeon_start_room_combat(rid)
+	_unlock_player()
+
+
+func _on_dungeon_room_cleared() -> void:
+	if not _dungeon_active:
+		return
+	var st := stage_obj as MirrorDungeonStage
+	if st == null or st.combat == null:
+		return
+	var rid := _dungeon_room_id
+	var room: Dictionary = st.get_room(rid)
+	if room.is_empty():
+		return
+	if bool(room.get("cleared", false)):
+		return
+	room["cleared"] = true
+	room["spawned"] = false
+	if player != null:
+		player.bounds = st.walk_bounds
+	st.combat.set_bounds(st.walk_bounds)
+	if player != null:
+		st.combat.snap_teammates_near(player.position, 3.2)
+	var rtype := str(room.get("type", "combat"))
+	var reward := 8 + _dungeon_floor / 2 + int(room.get("depth", 0)) * 2
+	if rtype == "elite":
+		reward += 20
+	elif rtype == "boss":
+		reward += 60
+	GameState.add_currency(reward)
+	if rtype == "boss":
+		st.set_next_portal_unlocked(true)
+		if action_hud != null:
+			action_hud.toast(Loc.t("dungeon.toast.boss_down"), Color(1.0, 0.86, 0.55))
+	elif rtype == "elite":
+		if action_hud != null:
+			action_hud.toast(Loc.t("dungeon.toast.elite_cleared"), Color(1.0, 0.82, 0.55))
+	else:
+		if action_hud != null:
+			action_hud.toast(Loc.t("dungeon.toast.room_cleared"), Color(0.86, 0.95, 1.0))
+	_dungeon_delayed_toast(Loc.tf("dungeon.toast.coins_fmt", {"n": reward}), Color(0.95, 0.86, 0.52), 0.75)
+	_dungeon_update_objective(st)
+
+
+func _dungeon_delayed_toast(text: String, color: Color, delay: float) -> void:
+	await get_tree().create_timer(delay).timeout
+	if _dungeon_active and current_stage == STAGE_DUNGEON and action_hud != null and action_hud.visible:
+		action_hud.toast(text, color)
+
+
+func _dungeon_update_objective(st: MirrorDungeonStage) -> void:
+	if st == null:
+		return
+	var key := ""
+	var args := {}
+	if _dungeon_context == "daily":
+		key = "obj.daily.night_dungeon_fmt"
+		args = {"n": _dungeon_floor}
+	elif st.is_boss_floor and not st.is_next_portal_unlocked():
+		key = "dungeon.obj.boss"
+		args = {"n": _dungeon_floor}
+	else:
+		key = "dungeon.obj.exit"
+		args = {"n": mini(200, _dungeon_floor + 1)}
+	GameState.set_objective_key(key, args)
+	if action_hud != null:
+		action_hud.set_prompt(Loc.tf(key, args))
+
+
+func _dungeon_process(delta: float) -> void:
+	if not _dungeon_active or current_stage != STAGE_DUNGEON:
+		return
+	if busy or dialogue.active or player == null or stage_obj == null:
+		return
+	var st := stage_obj as MirrorDungeonStage
+	if st == null or st.combat == null:
+		return
+	_dungeon_portal_cd = maxf(0.0, _dungeon_portal_cd - delta)
+	_dungeon_locked_toast_cd = maxf(0.0, _dungeon_locked_toast_cd - delta)
+	var rid := st.room_at(player.position)
+	if rid != "" and rid != _dungeon_room_id:
+		_dungeon_on_room_entered(rid)
+	if _dungeon_auto_enabled():
+		st.combat.auto = true
+		_dungeon_auto_t += delta
+		_dungeon_auto_step(delta)
+		return
+	st.combat.auto = false
+	_dungeon_manual_interactions(st)
+
+
+func _dungeon_manual_interactions(st: MirrorDungeonStage) -> void:
+	if player == null or dialogue.active or busy:
+		return
+	var room: Dictionary = st.get_room(_dungeon_room_id)
+	if room.is_empty():
+		return
+	# 返回镜门（出口 1）
+	if str(room.get("portal", "")) == "return":
+		var rpos := st.portal_pos("return")
+		if rpos != Vector3.ZERO and player.position.distance_to(rpos) < 1.25 and _dungeon_portal_cd <= 0.0 and not _dungeon_return_confirming:
+			_dungeon_confirm_return()
+			return
+	# 下一层镜梯
+	if str(room.get("portal", "")) == "next":
+		var npos := st.portal_pos("next")
+		if npos != Vector3.ZERO and player.position.distance_to(npos) < 1.35 and _dungeon_portal_cd <= 0.0:
+			if _dungeon_floor >= 200:
+				_dungeon_portal_cd = 1.5
+				if action_hud != null:
+					action_hud.toast(Loc.t("dungeon.portal.floor_max"), Color(0.95, 0.85, 0.55))
+				return
+			if not st.is_next_portal_unlocked():
+				if _dungeon_locked_toast_cd <= 0.0 and action_hud != null:
+					_dungeon_locked_toast_cd = 1.6
+					action_hud.toast(Loc.t("dungeon.portal.next_locked_boss"), Color(1.0, 0.68, 0.52))
+				return
+			_dungeon_portal_cd = 1.5
+			_dungeon_use_next_portal()
+			return
+	# 镜界裂隙（出口 2 / 隐藏出口）
+	if str(room.get("portal", "")) == "rift" and not bool(room.get("event_done", false)):
+		var fpos := st.portal_pos("rift")
+		if fpos != Vector3.ZERO and player.position.distance_to(fpos) < 1.35 and _dungeon_portal_cd <= 0.0:
+			_dungeon_portal_cd = 1.5
+			_dungeon_rift_choice(room)
+			return
+	# 宝箱房
+	if bool(room.get("chest", false)) and not bool(room.get("chest_opened", false)):
+		var cpos: Vector3 = room.get("chest_pos", room["center"])
+		if player.position.distance_to(cpos) < 1.5:
+			_dungeon_open_chest(room)
+			return
+	# 镜中商店 / 镜泉
+	if str(room.get("event", "")) != "" and not bool(room.get("event_done", false)):
+		var epos: Vector3 = room.get("event_pos", room["center"])
+		if player.position.distance_to(epos) < 1.55:
+			if str(room["event"]) == "shop":
+				_dungeon_shop_choice(room)
+			else:
+				_dungeon_rest_choice(room)
+
+
+func _dungeon_confirm_return() -> void:
+	if _dungeon_return_confirming or busy or dialogue.active:
+		return
+	_dungeon_return_confirming = true
+	_lock_player()
+	var key := "dungeon.portal.return_confirm_daily" if _dungeon_context == "daily" else ("dungeon.portal.return_confirm_hall" if _dungeon_context == "hall" else "dungeon.portal.return_confirm_debug")
+	var yes: bool = await confirm.ask(Loc.t(key), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+	_dungeon_return_confirming = false
+	if not yes:
+		_dungeon_portal_cd = 0.8
+		_unlock_player()
+		return
+	if _dungeon_context == "daily":
+		_finish_dungeon_daily("return")
+	elif _dungeon_context == "hall":
+		_leave_dungeon_to_hall()
+	else:
+		_finish_dungeon_story("return")
+
+
+func _dungeon_use_next_portal() -> void:
+	if not _dungeon_active:
+		return
+	match _dungeon_context:
+		"daily":
+			GameState.set_flag("daily_mirror_" + _daily3d_date, true)
+			GameState.mirror_floor = maxi(GameState.mirror_floor, _dungeon_floor)
+			_finish_dungeon_daily("next")
+		"story", "test":
+			GameState.mirror_floor = maxi(GameState.mirror_floor, _dungeon_floor)
+			_finish_dungeon_story("next")
+		_:
+			if _dungeon_floor >= 200:
+				if action_hud != null:
+					action_hud.toast(Loc.t("dungeon.portal.floor_max"), Color(0.95, 0.85, 0.55))
+				_dungeon_portal_cd = 1.5
+				return
+			await _enter_mirror_dungeon(_dungeon_floor + 1, _dungeon_context)
+
+
+func _dungeon_advance_floor_same_context() -> void:
+	if not _dungeon_active:
+		return
+	if _dungeon_floor >= 200:
+		if action_hud != null:
+			action_hud.toast(Loc.t("dungeon.portal.floor_max"), Color(0.95, 0.85, 0.55))
+		return
+	await _enter_mirror_dungeon(_dungeon_floor + 1, _dungeon_context)
+
+
+func _finish_dungeon_daily(reason: String) -> void:
+	if not _dungeon_active or _dungeon_context != "daily":
+		return
+	_dungeon_active = false
+	_lock_player()
+	await _wait(0.36)
+	var st := stage_obj as MirrorDungeonStage
+	if st != null and st.combat != null:
+		st.combat.stop()
+	action_hud.set_active(false)
+	GameState.stats["hp"] = GameState.stat("max_hp")
+	GameState.stats_changed.emit()
+	var f := maxi(1, _dungeon_floor)
+	GameState.mirror_floor = maxi(GameState.mirror_floor, f)
+	GameState.set_flag("daily_mirror_" + _daily3d_date, true)
+	await hud.fade_to(1.0, 0.35)
+	var txt := ""
+	if reason == "return":
+		txt = Loc.tf("dungeon.toast.daily_return_fmt", {"n": f})
+	else:
+		txt = Loc.tf("dungeon.toast.daily_done_fmt", {"n": f})
+	await hud.black_text(txt, 1.0)
+	_daily3d_finish_day()
+
+
+func _finish_dungeon_story(reason: String) -> void:
+	if not _dungeon_active:
+		return
+	if _dungeon_finish_notified:
+		return
+	_dungeon_finish_notified = true
+	_dungeon_active = false
+	_lock_player()
+	await _wait(0.36)
+	var st := stage_obj as MirrorDungeonStage
+	if st != null and st.combat != null:
+		st.combat.stop()
+	action_hud.set_active(false)
+	GameState.stats["hp"] = GameState.stat("max_hp")
+	GameState.stats_changed.emit()
+	var f := _dungeon_floor
+	if _dungeon_context == "story":
+		GameState.mirror_floor = maxi(GameState.mirror_floor, f)
+	await hud.fade_to(1.0, 0.35)
+	await hud.black_text(Loc.tf("dungeon.toast.daily_done_fmt", {"n": f}), 0.95)
+	dungeon_run_finished.emit(reason)
+
+
+func _leave_dungeon_to_hall() -> void:
+	if not _dungeon_active:
+		return
+	_dungeon_active = false
+	_lock_player()
+	await _wait(0.36)
+	var st := stage_obj as MirrorDungeonStage
+	if st != null and st.combat != null:
+		st.combat.stop()
+	action_hud.set_active(false)
+	GameState.stats["hp"] = GameState.stat("max_hp")
+	GameState.stats_changed.emit()
+	GameState.mirror_floor = maxi(GameState.mirror_floor, _dungeon_floor)
+	await hud.fade_to(1.0, 0.3)
+	_enter_hall_quiet(true)
+
+
+## 关键日夜晚潜入后进入镜界：StoryDirector 用 await main._run_story_dungeon(...)
+func _run_story_dungeon(floor_no := -1) -> void:
+	var f := floor_no
+	if f <= 0:
+		f = clampi(GameState.mirror_floor, 1, 200)
+	await _enter_mirror_dungeon(f, "story")
+	if current_stage != STAGE_DUNGEON or not _dungeon_active:
+		return
+	await dungeon_run_finished
+
+
+func _dungeon_open_chest(room: Dictionary) -> void:
+	var st := stage_obj as MirrorDungeonStage
+	if st == null or room.is_empty():
+		return
+	var rid := str(room.get("id", ""))
+	if not st.open_chest(rid):
+		return
+	var coins := 18 + _dungeon_floor * 2 + int(room.get("depth", 0)) * 4
+	GameState.add_currency(coins)
+	GameState.add_item("bandage", 1)
+	if action_hud != null:
+		action_hud.toast(Loc.tf("dungeon.toast.chest_fmt", {"name": Loc.t("item.bandage.name"), "n": 1}), Color(1.0, 0.9, 0.58))
+	_dungeon_delayed_toast(Loc.tf("dungeon.toast.chest_coins_fmt", {"n": coins}), Color(0.95, 0.86, 0.52), 0.75)
+
+
+func _dungeon_play_choice(prompt_key: String, choices: Array) -> String:
+	if not busy:
+		_lock_player()
+	GameState.flags.erase("dungeon_choice_pick")
+	var lines: Array = [
+		{"speaker": "narration", "text": Loc.t(prompt_key), "key": prompt_key},
+		{"choice": choices},
+	]
+	dialogue.play_lines(lines, "__dungeon_choice")
+	if dialogue.active:
+		await dialogue.finished
+	_clear_dialogue_focus()
+	var picked := str(GameState.get_flag("dungeon_choice_pick", ""))
+	GameState.flags.erase("dungeon_choice_pick")
+	_unlock_player()
+	return picked
+
+
+func _dungeon_shop_choice(room: Dictionary) -> void:
+	if busy or dialogue.active:
+		return
+	var choices: Array = [
+		{"id": "buy", "text": Loc.t("dungeon.shop.buy_bandage"), "key": "dungeon.shop.buy_bandage",
+			"effect": {"dungeon_choice_pick": "buy"}},
+		{"id": "leave", "text": Loc.t("dungeon.shop.leave"), "key": "dungeon.shop.leave",
+			"effect": {"dungeon_choice_pick": "leave"}},
+	]
+	var picked := await _dungeon_play_choice("dungeon.shop.prompt", choices)
+	room["event_done"] = true
+	if not _dungeon_active:
+		return
+	if picked == "buy":
+		if GameState.currency >= 30:
+			GameState.add_currency(-30)
+			GameState.add_item("bandage", 1)
+			if action_hud != null:
+				action_hud.toast(Loc.t("dungeon.toast.shop_bought"), Color(0.95, 0.88, 0.58))
+		else:
+			if action_hud != null:
+				action_hud.toast(Loc.tf("dungeon.toast.shop_poor_fmt", {"n": 30}), Color(1.0, 0.68, 0.52))
+
+
+func _dungeon_rest_choice(room: Dictionary) -> void:
+	if busy or dialogue.active:
+		return
+	var choices: Array = [
+		{"id": "drink", "text": Loc.t("dungeon.rest.drink"), "key": "dungeon.rest.drink",
+			"effect": {"dungeon_choice_pick": "drink"}},
+		{"id": "leave", "text": Loc.t("dungeon.rest.leave"), "key": "dungeon.rest.leave",
+			"effect": {"dungeon_choice_pick": "leave"}},
+	]
+	var picked := await _dungeon_play_choice("dungeon.rest.prompt", choices)
+	room["event_done"] = true
+	if not _dungeon_active:
+		return
+	if picked == "drink":
+		var st := stage_obj as MirrorDungeonStage
+		if st != null and st.combat != null:
+			st.combat.heal_player(999)
+		GameState.stats["hp"] = GameState.stat("max_hp")
+		GameState.stats_changed.emit()
+		if action_hud != null:
+			action_hud.toast(Loc.t("dungeon.toast.rest_fmt"), Color(0.68, 0.94, 1.0))
+
+
+func _dungeon_rift_choice(room: Dictionary) -> void:
+	if busy or dialogue.active:
+		return
+	var nf := mini(200, _dungeon_floor + 1)
+	var reward := 30 + _dungeon_floor * 3
+	var choices: Array = [
+		{"id": "reward", "text": Loc.tf("dungeon.rift.take_reward", {"n": reward}),
+			"effect": {"dungeon_choice_pick": "reward"}},
+		{"id": "next", "text": Loc.tf("dungeon.rift.to_next", {"n": nf}),
+			"effect": {"dungeon_choice_pick": "next"}},
+		{"id": "leave", "text": Loc.t("dungeon.rift.leave"), "key": "dungeon.rift.leave",
+			"effect": {"dungeon_choice_pick": "leave"}},
+	]
+	var picked := await _dungeon_play_choice("dungeon.rift.prompt", choices)
+	if not _dungeon_active:
+		return
+	room["event_done"] = true
+	match picked:
+		"reward":
+			GameState.add_currency(reward)
+			if action_hud != null:
+				action_hud.toast(Loc.tf("dungeon.toast.rift_reward_fmt", {"n": reward}), Color(0.88, 0.72, 1.0))
+			if _dungeon_context == "daily":
+				_finish_dungeon_daily("return")
+			elif _dungeon_context == "hall":
+				_leave_dungeon_to_hall()
+			else:
+				_finish_dungeon_story("return")
+		"next":
+			if _dungeon_context == "story" or _dungeon_context == "test":
+				_finish_dungeon_story("return")
+			elif _dungeon_floor >= 200:
+				if action_hud != null:
+					action_hud.toast(Loc.t("dungeon.portal.floor_max"), Color(0.95, 0.85, 0.55))
+			else:
+				if action_hud != null:
+					action_hud.toast(Loc.t("dungeon.toast.rift_bypass"), Color(0.88, 0.72, 1.0))
+				_dungeon_advance_floor_same_context()
+		_:
+			pass
+
+
+func _dungeon_auto_events(room: Dictionary) -> void:
+	var rtype := str(room.get("type", ""))
+	if rtype == "treasure" and not bool(room.get("chest_opened", false)):
+		_dungeon_open_chest(room)
+	elif rtype == "rest" and not bool(room.get("event_done", false)):
+		room["event_done"] = true
+		var st := stage_obj as MirrorDungeonStage
+		if st != null and st.combat != null:
+			st.combat.heal_player(999)
+		GameState.stats["hp"] = GameState.stat("max_hp")
+		GameState.stats_changed.emit()
+		if action_hud != null:
+			action_hud.toast(Loc.t("dungeon.toast.rest_fmt"), Color(0.68, 0.94, 1.0))
+	elif rtype in ["shop", "rift"] and not bool(room.get("event_done", false)):
+		room["event_done"] = true
+
+
+func _dungeon_auto_target(st: MirrorDungeonStage) -> String:
+	var rid := _dungeon_room_id
+	var pending: Array = st.uncleared_combat_rooms()
+	if not pending.is_empty():
+		var best := ""
+		var best_len := 999
+		for pid_v in pending:
+			var pid := str(pid_v)
+			if pid == rid and not bool(st.get_room(pid).get("cleared", false)):
+				return pid
+			var path := st.find_path(rid, pid)
+			if path.is_empty():
+				continue
+			if path.size() < best_len:
+				best_len = path.size()
+				best = pid
+		if best != "":
+			return best
+	if st.exit_room_id != "":
+		return st.exit_room_id
+	return ""
+
+
+func _dungeon_auto_move_to(dest: Vector3, delta: float, speed := 4.4) -> void:
+	if player == null:
+		return
+	var target := Vector3(dest.x, 0.0, dest.z)
+	var to := target - player.position
+	to.y = 0.0
+	var d := to.length()
+	if d < 0.04:
+		if player.rig != null:
+			player.rig.moving = false
+		return
+	var step := minf(d, speed * delta)
+	player.position = Vector3(player.position.x + to.x / d * step, 0.0, player.position.z + to.z / d * step)
+	if player.model != null:
+		player.model.rotation.y = lerp_angle(player.model.rotation.y, atan2(to.x, to.z), clampf(delta * 10.0, 0.0, 1.0))
+	if player.rig != null:
+		player.rig.moving = true
+		player.rig.move_speed = 1.0
+
+
+func _dungeon_auto_step(delta: float) -> void:
+	if not _dungeon_active or player == null:
+		return
+	var st := stage_obj as MirrorDungeonStage
+	if st == null or st.combat == null:
+		return
+	st.combat.auto = true
+	var rid := _dungeon_room_id
+	if rid == "":
+		rid = st.spawn_room_id
+		_dungeon_room_id = rid
+	var room: Dictionary = st.get_room(rid)
+	if room.is_empty():
+		return
+	_dungeon_auto_events(room)
+	var rtype := str(room.get("type", "combat"))
+	if rtype in ["combat", "elite", "boss"] and not bool(room.get("cleared", false)):
+		if not bool(room.get("spawned", false)):
+			_dungeon_start_room_combat(rid)
+		return
+	var target := _dungeon_auto_target(st)
+	if target == "":
+		return
+	if target == rid:
+		if target == st.exit_room_id:
+			var npos := st.portal_pos("next")
+			if npos == Vector3.ZERO or not st.is_next_portal_unlocked():
+				return
+			_dungeon_auto_move_to(npos, delta, 4.6)
+			if player.position.distance_to(npos) < 0.8:
+				if _dungeon_floor >= 200:
+					match _dungeon_context:
+						"daily":
+							_finish_dungeon_daily("next")
+						"hall":
+							_leave_dungeon_to_hall()
+						_:
+							_finish_dungeon_story("next")
+				elif _dungeon_context == "hall" and _debug_flow:
+					_dungeon_portal_cd = 1.5
+					_leave_dungeon_to_hall()
+				else:
+					_dungeon_portal_cd = 1.5
+					_dungeon_use_next_portal()
+		return
+	var path := st.find_path(rid, target)
+	var next_id := target
+	if path.size() >= 2:
+		next_id = str(path[1])
+	var nr: Dictionary = st.get_room(next_id)
+	if nr.is_empty():
+		return
+	if _dungeon_auto_leg_to != next_id:
+		_dungeon_auto_leg_to = next_id
+		_dungeon_auto_leg_phase = 0
+		_dungeon_auto_t = 0.0
+	if _dungeon_auto_leg_phase == 0:
+		var cc: Vector3 = room.get("center", player.position)
+		_dungeon_auto_move_to(cc, delta, 4.8)
+		if player.position.distance_to(cc) < 0.42:
+			_dungeon_auto_leg_phase = 1
+	else:
+		var nc: Vector3 = nr.get("center", player.position)
+		_dungeon_auto_move_to(nc, delta, 4.8)
 
 
 ## 安静进入镜中大厅（读档 / 从镜界返回）：不播到达对白
@@ -1948,7 +2684,7 @@ func _save_place_key() -> String:
 		return "save.place.day"
 	if current_stage == STAGE_HOME:
 		return "save.place.home"
-	if current_stage == STAGE_FLOOR1:
+	if current_stage == STAGE_FLOOR1 or current_stage == STAGE_DUNGEON:
 		return "save.place.floor1"
 	return "save.place.hall"
 
@@ -3513,7 +4249,7 @@ func _on_night_patrol_spotted() -> void:
 		stealth_hud.toast(Loc.t("ui.daily.night.spotted"), Color(1.0, 0.6, 0.5))
 
 
-## 潜行成功摸到浴室镜：进入镜界（每日自动清层结算：层数 +1、镜币、精力 -8）→ 第二天
+## 潜行成功摸到浴室镜：进入镜界 200 层地牢（真正刷怪/清房/开箱/找出口），打完出口再结算到第二天
 func _daily3d_on_mirror_reached() -> void:
 	if busy or dialogue.active or not _daily3d_active or not _stealth_active:
 		return
@@ -3527,16 +4263,17 @@ func _daily3d_on_mirror_reached() -> void:
 	hud.flash(Color(0.8, 0.92, 1.0), 0.4)
 	await _wait(0.25)
 	GameState.set_flag("stealth_tutorial_done", true)
-	var nf := mini(195, GameState.mirror_floor + 1)
+	var nf := mini(200, GameState.mirror_floor + 1)
 	GameState.mirror_floor = maxi(GameState.mirror_floor, nf)
 	GameState.set_flag("daily_mirror_" + _daily3d_date, true)
 	GameState.set_flag(_daily3d_slot_flag_key("late"), "go")
-	GameState.add_currency(randi_range(12, 24))
 	GameState.add_stat("energy", -8)
 	await hud.black_text(Loc.t("stealth.success"), 0.6)
-	var txt := Loc.tf("ui.daily.late.reply_floor_fmt", {"n": GameState.mirror_floor})
-	await hud.black_text(txt, 1.0)
-	_daily3d_finish_day()
+	var txt := Loc.tf("ui.daily.night.mirror_found_fmt", {"n": nf})
+	await hud.black_text(txt, 0.9)
+	if not _daily3d_active or _daily3d_date == "":
+		return
+	await _enter_mirror_dungeon(nf, "daily")
 
 
 func _daily3d_finish_day() -> void:
@@ -4194,6 +4931,8 @@ func _process(_delta: float) -> void:
 	_frame += 1
 	if _zone_guard > 0.0:
 		_zone_guard = maxf(0.0, _zone_guard - _delta)
+	if current_stage == STAGE_DUNGEON and _dungeon_active:
+		_dungeon_process(_delta)
 	if _shot_path != "" and _frame >= _shot_frames and not _shot_done:
 		_shot_done = true
 		await RenderingServer.frame_post_draw
@@ -4518,6 +5257,10 @@ func _debug_run_ui_test(name: String) -> void:
 		return
 	if name == "schooltest":
 		await _debug_school_roamers_test()
+		get_tree().quit()
+		return
+	if name == "dungeonflow":
+		await _debug_dungeon_flow_test()
 		get_tree().quit()
 		return
 	if name != "hubflow":
@@ -5083,16 +5826,24 @@ func _debug_night_stealth_test() -> void:
 				if not _stealth_active:
 					print("UI_TEST fail nighttest caught during single detection")
 					ok = false
-				# 摸到浴室镜 → 进入镜界 → 3/4 清晨
+				# 摸到浴室镜 → 进入镜界 200 层地牢（自动清房/刷怪/找出口）→ 3/4 清晨
 				var floor0 := GameState.mirror_floor
 				var cur0 := GameState.currency
 				if player != null:
 					player.position = HomeStage.MIRROR_FRONT_POINT
-				var nd_ok := await _wait_until(func() -> bool: return TimeSystem.date_str() == "2009-03-04" and _daily3d_active and _daily3d_phase == "home_morning" and current_stage == STAGE_HOME and not busy and player != null and not player.locked, 45.0)
+				var saw_dungeon := [false]
+				var night_cond := func() -> bool:
+					if current_stage == STAGE_DUNGEON and _dungeon_active:
+						saw_dungeon[0] = true
+					return TimeSystem.date_str() == "2009-03-04" and _daily3d_active and _daily3d_phase == "home_morning" and current_stage == STAGE_HOME and not busy and player != null and not player.locked
+				var nd_ok := await _wait_until(night_cond, 180.0)
 				if not nd_ok:
-					print("UI_TEST fail nighttest mirror success next date=", TimeSystem.date_str(), " phase=", _daily3d_phase, " active=", _daily3d_active)
+					print("UI_TEST fail nighttest mirror success next date=", TimeSystem.date_str(), " phase=", _daily3d_phase, " active=", _daily3d_active, " stage=", current_stage)
 					ok = false
 				else:
+					if not saw_dungeon[0]:
+						print("UI_TEST fail nighttest did not enter mirror dungeon")
+						ok = false
 					if bool(GameState.get_flag("daily_mirror_2009-03-03", false)) != true or GameState.mirror_floor != floor0 + 1 or GameState.currency <= cur0:
 						print("UI_TEST fail nighttest rewards mirror=", GameState.get_flag("daily_mirror_2009-03-03", false), " floor=", floor0, "->", GameState.mirror_floor, " cur=", cur0, "->", GameState.currency)
 						ok = false
@@ -5655,6 +6406,16 @@ func _debug_open_panel(panel_name: String) -> void:
 
 
 func _debug_jump(stage_id: String) -> void:
+	if stage_id == "dungeon" or stage_id.begins_with("dungeon_"):
+		var f := 3
+		if stage_id.begins_with("dungeon_"):
+			f = int(stage_id.substr(8))
+		if f < 1:
+			f = 1
+		if f > 200:
+			f = 200
+		_debug_enter_dungeon(f)
+		return
 	match stage_id:
 		"title":
 			show_title()
@@ -5758,6 +6519,170 @@ func _debug_jump(stage_id: String) -> void:
 			_daily3d_enter_night_home()
 		"daily_stealth":
 			_debug_enter_daily_stealth()
+
+
+## 调试/截图：直接进入镜界第 f 层地牢（--stage=dungeon[ _N ]）
+func _debug_enter_dungeon(f: int) -> void:
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	_daily3d_active = false
+	_daily3d_date = ""
+	_daily3d_phase = ""
+	_enter_mirror_dungeon(f, "debug")
+
+
+## 调试自测（v1.6）：--ui-test=dungeonflow
+##  - 校验 200 层布局数据（连通/至少两个出口 + 下一层入口/怪物多样性/Boss 层）
+##  - 自动进入第 15 层（Boss 层）清完所有战斗房 + Boss → 走下一层镜梯；验证地牢流程/奖励/信号
+func _debug_dungeon_flow_test() -> void:
+	var ok := true
+	# 1) 200 层布局数据校验
+	var path := "res://data/mirror_floors.json"
+	if not FileAccess.file_exists(path):
+		print("UI_TEST fail dungeonflow data missing")
+		ok = false
+	else:
+		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not (raw is Dictionary):
+			print("UI_TEST fail dungeonflow data invalid")
+			ok = false
+		else:
+			var data: Dictionary = raw
+			var floors: Array = data.get("floors", [])
+			if floors.size() != 200:
+				print("UI_TEST fail dungeonflow floors=", floors.size())
+				ok = false
+			var seen_kinds := {}
+			var boss_floors := 0
+			for fv in floors:
+				if not (fv is Dictionary):
+					ok = false
+					continue
+				var fd: Dictionary = fv
+				var fn := int(fd.get("floor", 0))
+				var fm: Dictionary = {}
+				var rooms: Array = fd.get("rooms", [])
+				if rooms.size() < 5:
+					print("UI_TEST fail dungeonflow floor=", fn, " rooms=", rooms.size())
+					ok = false
+				for rv in rooms:
+					if not (rv is Dictionary):
+						continue
+					var rd: Dictionary = rv
+					var rid := str(rd.get("id", ""))
+					fm[rid] = rd
+					for mv in rd.get("monsters", []):
+						seen_kinds[str(mv)] = true
+				# 房间类型与三个传送点
+				var portals: Dictionary = fd.get("portals", {})
+				var has_return := false
+				var has_next := false
+				var has_rift := false
+				for key in ["return", "next", "rift"]:
+					var pid := str(portals.get(key, ""))
+					if pid != "" and fm.has(pid):
+						var pr: Dictionary = fm[pid]
+						if str(pr.get("portal", "")) == key:
+							if key == "return":
+								has_return = true
+							elif key == "next":
+								has_next = true
+							elif key == "rift":
+								has_rift = true
+				if not has_return or not has_next or not has_rift:
+					print("UI_TEST fail dungeonflow floor=", fn, " portals return=", has_return, " next=", has_next, " rift=", has_rift)
+					ok = false
+				# 连通性（从入口 BFS）
+				var start := ""
+				for rid2 in fm.keys():
+					if str((fm[rid2] as Dictionary).get("type", "")) == "entrance":
+						start = str(rid2)
+						break
+				if start == "":
+					print("UI_TEST fail dungeonflow floor=", fn, " no entrance")
+					ok = false
+				else:
+					var vis := {start: true}
+					var q: Array = [start]
+					while not q.is_empty():
+						var cur: String = str(q.pop_front())
+						for lv in (fm[cur] as Dictionary).get("links", []):
+							var ls := str(lv)
+							if fm.has(ls) and not vis.has(ls):
+								vis[ls] = true
+								q.append(ls)
+					if vis.size() != fm.size():
+						print("UI_TEST fail dungeonflow floor=", fn, " disconnected ", vis.size(), "/", fm.size())
+						ok = false
+				if bool(fd.get("is_boss", false)):
+					boss_floors += 1
+			if boss_floors < 30:
+				print("UI_TEST fail dungeonflow boss_floors=", boss_floors)
+				ok = false
+			if seen_kinds.size() < 10:
+				print("UI_TEST fail dungeonflow monster kinds=", seen_kinds.size())
+				ok = false
+			print("DUNGEON_TEST floors=", floors.size(), " boss_floors=", boss_floors, " monster_kinds=", seen_kinds.size())
+	# 2) 自动运行第 15 层（Boss 层：小怪 + 守卫 + 下一层镜梯）
+	dialogue.auto_play = true
+	_auto_story = true
+	_auto_combat = true
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	var floor0 := GameState.mirror_floor
+	var cur0 := GameState.currency
+	var finished := [false]
+	var fin_reason := [""]
+	var cb := func(reason: String) -> void:
+		finished[0] = true
+		fin_reason[0] = reason
+	if not dungeon_run_finished.is_connected(cb):
+		dungeon_run_finished.connect(cb)
+	_run_story_dungeon(15)
+	var saw_stage := [false]
+	var saw_rooms := [0]
+	var saw_boss := [false]
+	var saw_cleared_rooms := [false]
+	var df_cond := func() -> bool:
+		if current_stage == STAGE_DUNGEON and _dungeon_active:
+			saw_stage[0] = true
+			var st := stage_obj as MirrorDungeonStage
+			if st != null:
+				saw_rooms[0] = st.rooms.size()
+				if str(st.boss_kind) == "shard_guardian":
+					saw_boss[0] = true
+				var cleared_n := 0
+				for rid in st.room_order:
+					if bool((st.get_room(rid) as Dictionary).get("cleared", false)):
+						cleared_n += 1
+				if cleared_n >= 3:
+					saw_cleared_rooms[0] = true
+		return finished[0]
+	var t_ok := await _wait_until(df_cond, 300.0)
+	if dungeon_run_finished.is_connected(cb):
+		dungeon_run_finished.disconnect(cb)
+	if not t_ok or not finished[0]:
+		print("UI_TEST fail dungeonflow run finished=", finished[0], " stage=", current_stage, " floor=", _dungeon_floor)
+		ok = false
+	else:
+		if not saw_stage[0] or saw_rooms[0] < 5 or not saw_boss[0]:
+			print("UI_TEST fail dungeonflow stage=", saw_stage[0], " rooms=", saw_rooms[0], " boss=", saw_boss[0])
+			ok = false
+		if not saw_cleared_rooms[0]:
+			print("UI_TEST fail dungeonflow no rooms cleared")
+			ok = false
+		if GameState.mirror_floor < 15 or GameState.currency <= cur0:
+			print("UI_TEST fail dungeonflow rewards floor=", floor0, "->", GameState.mirror_floor, " cur=", cur0, "->", GameState.currency)
+			ok = false
+		if str(fin_reason[0]) == "":
+			print("UI_TEST fail dungeonflow finish reason empty")
+			ok = false
+		print("DUNGEON_TEST ran floor=15 reason=", fin_reason[0], " floor_now=", GameState.mirror_floor, " cur=", GameState.currency)
+	dialogue.auto_play = false
+	_auto_story = false
+	_auto_combat = false
+	print("UI_TEST dungeonflow ", "OK" if ok else "FAIL")
+	get_tree().quit()
 
 
 ## 调试/截图：直接进入 3/3 凌晨家内潜行（跳过 2:47 选项，直接显示警觉条 + 巡逻父母视野锥）
@@ -6178,12 +7103,17 @@ func debug_full_flow() -> void:
 	await _wait_until(func() -> bool: return current_stage == STAGE_HALL and _hall_tower_armed and not busy and not player.locked, 90.0)
 	print("FLOW stage=hall_lobby")
 	_on_hall_tower_enter()
-	await _wait_until(func() -> bool: return current_stage == STAGE_FLOOR1 and not busy and not player.locked, 90.0)
-	print("FLOW stage=floor1")
-	var fl := stage_obj as MirrorFloor1Stage
-	await _wait_until(func() -> bool: return fl != null and fl.combat != null and fl.combat._alive_count() == 0, 180.0)
-	print("FLOW stage=floor1_cleared")
-	_enter_hall_quiet(true)
+	await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked, 90.0)
+	print("FLOW stage=floor1(dungeon)")
+	var floor_cond := func() -> bool:
+		if current_stage != STAGE_DUNGEON:
+			return true
+		var dst := stage_obj as MirrorDungeonStage
+		return dst != null and dst.uncleared_combat_rooms().is_empty()
+	var floor_ok := await _wait_until(floor_cond, 360.0)
+	print("FLOW stage=floor1_cleared ok=", floor_ok)
+	if current_stage == STAGE_DUNGEON and _dungeon_active:
+		_leave_dungeon_to_hall()
 	await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and not player.locked, 40.0)
 	print("FLOW stage=hall_return")
 	_end_night_next_day()

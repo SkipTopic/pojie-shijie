@@ -253,6 +253,7 @@
             "success_scenes": ["c2_01_08b"]
           },
           "objective": "stealth.objective",
+          "dungeon_after": true,
           "finish_day": true
         }
       ]

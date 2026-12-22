@@ -49,6 +49,7 @@
 | `battle` | kind=battle 时 | `{"boss":"shard_guardian"|"reflection_linzhou", "teammates":["gu_qinglan","xia_zhi"], "enemies":[{"kind":"mirror_shard","anchor":"north"}], "post_scenes":["..."], "start_delay":0.6}`；`scenes_before` 播完后自动开战，清场后播 `post_scenes`，然后完成本步。战败自动重开本场战斗（不算结局） |
 | `exam` | kind=exam 时 | `{"paper":"midterm","scenes_before":[...],"scenes_after":[...]}`；打开期中卷面板；缺省读 `data/exam_midterm.json`，按平均分结算奖励后继续 |
 | `stealth` | kind=stealth 时 | `{"tutorial":true,"success_scenes":[...]}`；在地图（home + `late_night`）里运行凌晨潜入玩法（StealthGame）；`tutorial:true` 仅对 3/2 之前（3/1 凌晨教学夜）生效：警觉满格只 toast 重置、不会被发现；3/2 起教程结束，警觉满格会被父母发现（`caught` → `p_stealth_caught` → 强制睡觉进下一天） |
+| `dungeon_after` | 否 | `true`：本步（如 `kind:"stealth"` 摸到镜子后）播放完 `success_scenes` 后进入镜界 200 层地牢 `mirror_dungeon`（`await main._run_story_dungeon()`；层数取 `dungeon_floor`，缺省用 `GameState.mirror_floor`），玩家自动/手动清房、击败 Boss（Boss 层）、走到下一层镜梯或返回镜门后返回本步继续 `scenes_after`/`effect`/`finish_day`（3/2 `c2_01_late_night` 用此字段接第 2 层地牢） |
 | `effect` | 否 | 本步完成后应用的 effect（§4） |
 | `objective` | 否 | 等待 trigger 时的 HUD 目标 key/文本；可用 `objective_args` 传 `{name:...}` 等占位符 |
 | `objective_args` | 否 | 如 `{"name":"妈妈"}`（显示中文，英文环境可写英文） |

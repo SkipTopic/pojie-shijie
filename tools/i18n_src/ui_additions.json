@@ -1798,5 +1798,317 @@
   "ui.school.mirror_toast": {
     "zh": "镜面微微发亮，却没有任何反应。现在还不是进去的时候——等到晚上凌晨之后再来吧。",
     "en": "The mirror glows faintly but does nothing. Now isn’t the time — come back late at night."
+  },
+  "dungeon.theme.mirror_corridor": {
+    "zh": "碎镜回廊",
+    "en": "Shattered Corridor"
+  },
+  "dungeon.theme.shadow_nest": {
+    "zh": "影手巢穴",
+    "en": "Shadow Nest"
+  },
+  "dungeon.theme.glass_garden": {
+    "zh": "琉璃庭院",
+    "en": "Glass Garden"
+  },
+  "dungeon.theme.echo_abyss": {
+    "zh": "回音深渊",
+    "en": "Echo Abyss"
+  },
+  "dungeon.theme.reflection_hall": {
+    "zh": "倒影回廊",
+    "en": "Reflection Hall"
+  },
+  "dungeon.theme.deep_mirror": {
+    "zh": "深镜迷宫",
+    "en": "Deep Mirror Maze"
+  },
+  "dungeon.theme.cracked_vault": {
+    "zh": "裂镜宝库",
+    "en": "Cracked Vault"
+  },
+  "dungeon.theme.frozen_glass": {
+    "zh": "霜镜秘廊",
+    "en": "Frosted Gallery"
+  },
+  "dungeon.theme.void_throne": {
+    "zh": "虚空镜座",
+    "en": "Void Throne"
+  },
+  "dungeon.theme.final_glass": {
+    "zh": "终焉镜界",
+    "en": "Final Mirror"
+  },
+  "mon.mirror_wisp.name": {
+    "zh": "镜灵",
+    "en": "Mirror Wisp"
+  },
+  "mon.glass_spider.name": {
+    "zh": "镜蛛",
+    "en": "Glass Spider"
+  },
+  "mon.echo_bat.name": {
+    "zh": "回音蝠",
+    "en": "Echo Bat"
+  },
+  "mon.reflect_mage.name": {
+    "zh": "映法师",
+    "en": "Reflection Mage"
+  },
+  "mon.shard_knight.name": {
+    "zh": "镜甲骑士",
+    "en": "Shard Knight"
+  },
+  "mon.mirror_priest.name": {
+    "zh": "镜祷者",
+    "en": "Mirror Priest"
+  },
+  "mon.mimic_chest.name": {
+    "zh": "伪镜匣",
+    "en": "Mimic Box"
+  },
+  "mon.crystal_golem.name": {
+    "zh": "镜晶巨像",
+    "en": "Crystal Golem"
+  },
+  "dungeon.title_fmt": {
+    "zh": "镜界 · 第 {n} 层",
+    "en": "Mirror World · Floor {n}"
+  },
+  "dungeon.subtitle_fmt": {
+    "zh": "{theme} · 第 {n} 层",
+    "en": "{theme} · Floor {n}"
+  },
+  "dungeon.enter_fmt": {
+    "zh": "进入镜界第 {n} 层 · {theme}",
+    "en": "Entered Mirror Floor {n} · {theme}"
+  },
+  "dungeon.obj.explore": {
+    "zh": "探索第 {n} 层：清剿镜室，找到通往下一层的镜梯",
+    "en": "Explore Floor {n}: clear the mirror rooms and find the stair to the next floor"
+  },
+  "dungeon.obj.boss": {
+    "zh": "第 {n} 层守卫已现身：击败它，开启通往下一层的镜梯",
+    "en": "The Floor {n} guardian is here — defeat it to open the next-floor stair"
+  },
+  "dungeon.obj.exit": {
+    "zh": "找到通往第 {n} 层的镜梯（或从返回镜门离开）",
+    "en": "Find the stair to Floor {n} (or leave through the return mirror)"
+  },
+  "dungeon.obj.next": {
+    "zh": "踏上镜梯，前往第 {n} 层",
+    "en": "Step onto the stair to Floor {n}"
+  },
+  "dungeon.room.entrance": {
+    "zh": "入口 · 返回镜门",
+    "en": "Entrance · Return Mirror"
+  },
+  "dungeon.room.combat": {
+    "zh": "镜室",
+    "en": "Mirror Room"
+  },
+  "dungeon.room.elite": {
+    "zh": "精英镜室",
+    "en": "Elite Mirror Room"
+  },
+  "dungeon.room.treasure": {
+    "zh": "宝箱房",
+    "en": "Treasure Room"
+  },
+  "dungeon.room.shop": {
+    "zh": "镜中商店",
+    "en": "Mirror Shop"
+  },
+  "dungeon.room.rest": {
+    "zh": "镜泉",
+    "en": "Mirror Spring"
+  },
+  "dungeon.room.exit": {
+    "zh": "镜梯房",
+    "en": "Stair Room"
+  },
+  "dungeon.room.boss": {
+    "zh": "守卫镜室",
+    "en": "Guardian Room"
+  },
+  "dungeon.room.rift": {
+    "zh": "裂隙密室",
+    "en": "Rift Chamber"
+  },
+  "dungeon.portal.return": {
+    "zh": "返回镜门",
+    "en": "Return Mirror"
+  },
+  "dungeon.portal.next": {
+    "zh": "通往第 {n} 层的镜梯",
+    "en": "Stair to Floor {n}"
+  },
+  "dungeon.portal.rift": {
+    "zh": "镜界裂隙",
+    "en": "Mirror Rift"
+  },
+  "dungeon.portal.return_confirm_hall": {
+    "zh": "从返回镜门回到镜中大厅？",
+    "en": "Return to the Mirror Hall through the return mirror?"
+  },
+  "dungeon.portal.return_confirm_daily": {
+    "zh": "从天亮前的返回镜门离开镜界，回到房间？",
+    "en": "Leave the mirror world through the return mirror and head back to your room?"
+  },
+  "dungeon.portal.return_confirm_debug": {
+    "zh": "离开当前镜界层？",
+    "en": "Leave this mirror floor?"
+  },
+  "dungeon.portal.next_locked_boss": {
+    "zh": "本层守卫还没倒下，镜梯被封印着。",
+    "en": "The floor guardian still stands — the stair is sealed."
+  },
+  "dungeon.portal.floor_max": {
+    "zh": "这里已经是镜界的最高处了。",
+    "en": "This is the topmost floor of the mirror world."
+  },
+  "dungeon.toast.enter_fmt": {
+    "zh": "踏入镜界第 {n} 层 · {theme}",
+    "en": "Entering Mirror Floor {n} · {theme}"
+  },
+  "dungeon.toast.room_cleared": {
+    "zh": "镜室已清空！",
+    "en": "Mirror room cleared!"
+  },
+  "dungeon.toast.elite_cleared": {
+    "zh": "精英镜室已清空！",
+    "en": "Elite mirror room cleared!"
+  },
+  "dungeon.toast.boss_down": {
+    "zh": "守卫倒下了！通往下一层的镜梯已开启。",
+    "en": "The guardian falls! The stair to the next floor is open."
+  },
+  "dungeon.toast.coins_fmt": {
+    "zh": "获得镜币 ×{n}",
+    "en": "Got {n} Mirror Coins"
+  },
+  "dungeon.toast.chest_fmt": {
+    "zh": "打开宝箱：{name} ×{n}",
+    "en": "Opened chest: {name} ×{n}"
+  },
+  "dungeon.toast.chest_coins_fmt": {
+    "zh": "打开宝箱：镜币 ×{n}",
+    "en": "Opened chest: {n} Mirror Coins"
+  },
+  "dungeon.toast.rest_fmt": {
+    "zh": "镜泉的微光抚平了伤口（HP 回满）",
+    "en": "The mirror spring mends your wounds (HP restored)"
+  },
+  "dungeon.toast.shop_bought": {
+    "zh": "买下了一卷绷带（镜币 -30）",
+    "en": "Bought a bandage (-30 Mirror Coins)"
+  },
+  "dungeon.toast.shop_poor_fmt": {
+    "zh": "镜币不够（需要 {n}）",
+    "en": "Not enough Mirror Coins (need {n})"
+  },
+  "dungeon.toast.rift_reward_fmt": {
+    "zh": "从镜界裂隙带出宝物：镜币 +{n}",
+    "en": "Took treasure from the rift: +{n} Mirror Coins"
+  },
+  "dungeon.toast.rift_bypass": {
+    "zh": "穿过镜界裂隙，直达下一层。",
+    "en": "Passed through the mirror rift to the next floor."
+  },
+  "dungeon.toast.floor_done_fmt": {
+    "zh": "第 {n} 层探索完成！",
+    "en": "Floor {n} cleared!"
+  },
+  "dungeon.toast.daily_done_fmt": {
+    "zh": "天快亮了。你从镜界第 {n} 层退了出来，回到床上。",
+    "en": "Dawn is near. You slip out of Mirror Floor {n} and back into bed."
+  },
+  "dungeon.toast.daily_return_fmt": {
+    "zh": "你从镜界退了出来，回到房间。第 {n} 层记录已保存。",
+    "en": "You leave the mirror world and return to your room. Floor {n} recorded."
+  },
+  "dungeon.toast.enter_boss_fmt": {
+    "zh": "第 {n} 层守卫出现了！",
+    "en": "Floor {n} guardian appears!"
+  },
+  "dungeon.toast.rift_found": {
+    "zh": "发现隐藏的镜界裂隙！",
+    "en": "Found a hidden mirror rift!"
+  },
+  "dungeon.shop.prompt": {
+    "zh": "镜中商人从柜台后探出头：「要点什么？」",
+    "en": "The mirror merchant peeks over the counter: \"What'll it be?\""
+  },
+  "dungeon.shop.buy_bandage": {
+    "zh": "买一卷绷带（30 镜币）",
+    "en": "Buy a bandage (30 Mirror Coins)"
+  },
+  "dungeon.shop.leave": {
+    "zh": "下次再说",
+    "en": "Maybe later"
+  },
+  "dungeon.rest.prompt": {
+    "zh": "镜泉泛着柔和的蓝光，水面倒映着你疲惫的脸。",
+    "en": "The mirror spring glows softly, reflecting your tired face."
+  },
+  "dungeon.rest.drink": {
+    "zh": "捧水洗了把脸（HP 回满）",
+    "en": "Wash your face (restore HP)"
+  },
+  "dungeon.rest.leave": {
+    "zh": "转身离开",
+    "en": "Step away"
+  },
+  "dungeon.treasure.prompt": {
+    "zh": "一只镜匣安静地立在房间中央，锁扣上泛着微光。",
+    "en": "A mirror chest waits in the center, its clasp faintly glowing."
+  },
+  "dungeon.treasure.open": {
+    "zh": "打开镜匣",
+    "en": "Open the chest"
+  },
+  "dungeon.treasure.leave": {
+    "zh": "先不打开",
+    "en": "Leave it for now"
+  },
+  "dungeon.rift.prompt": {
+    "zh": "一道细长的镜界裂隙悬在墙上，透出外面的夜风。",
+    "en": "A narrow rift hangs in the wall, letting in the night wind."
+  },
+  "dungeon.rift.take_reward": {
+    "zh": "带走裂隙里的宝物（镜币 +{n}）",
+    "en": "Take the rift treasure (+{n} Mirror Coins)"
+  },
+  "dungeon.rift.to_next": {
+    "zh": "穿过裂隙，直达第 {n} 层",
+    "en": "Cross the rift straight to Floor {n}"
+  },
+  "dungeon.rift.leave": {
+    "zh": "先不碰它",
+    "en": "Leave it alone"
+  },
+  "dungeon.interact.hint": {
+    "zh": "靠近发光处查看",
+    "en": "Approach the glow to inspect"
+  },
+  "dungeon.hud.floor_fmt": {
+    "zh": "第 {n} 层",
+    "en": "Floor {n}"
+  },
+  "obj.daily.night_dungeon_fmt": {
+    "zh": "探索镜界第 {n} 层，找到通往下一层的镜梯或返回镜门",
+    "en": "Explore Mirror Floor {n}: find the next-floor stair or the return mirror"
+  },
+  "ui.daily.night.mirror_found_fmt": {
+    "zh": "镜面泛起涟漪……你踏入了镜界第 {n} 层。",
+    "en": "The mirror ripples... you step into Mirror Floor {n}."
+  },
+  "dungeon.end.return_hall": {
+    "zh": "回到镜中大厅",
+    "en": "Back to Mirror Hall"
+  },
+  "dungeon.end.daily": {
+    "zh": "回到现实",
+    "en": "Back to reality"
   }
 }

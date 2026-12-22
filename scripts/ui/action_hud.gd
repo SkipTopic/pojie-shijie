@@ -154,13 +154,13 @@ func _ready() -> void:
 	psb.set_border_width_all(2)
 	psb.set_corner_radius_all(8)
 	_prompt_panel.add_theme_stylebox_override("panel", psb)
-	_prompt_panel.position = Vector2(240, 150)
-	_prompt_panel.size = Vector2(800, 52)
+	_prompt_panel.position = Vector2(400, 86)
+	_prompt_panel.size = Vector2(840, 50)
 	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt_panel.visible = false
 	_root.add_child(_prompt_panel)
-	_prompt_label = _mk_label(_prompt_panel, Vector2(12, 8), 24, Color(1.0, 0.93, 0.66), HORIZONTAL_ALIGNMENT_CENTER)
-	_prompt_label.size = Vector2(776, 36)
+	_prompt_label = _mk_label(_prompt_panel, Vector2(10, 8), 23, Color(1.0, 0.93, 0.66), HORIZONTAL_ALIGNMENT_CENTER)
+	_prompt_label.size = Vector2(820, 34)
 	_prompt_label.text = ""
 
 	# toast（震刀成功 / 命中提示）
