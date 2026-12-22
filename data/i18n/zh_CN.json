@@ -870,7 +870,7 @@
   "dungeon.portal.next": "通往第 {n} 层的镜梯",
   "dungeon.portal.rift": "镜界裂隙",
   "dungeon.portal.return_confirm_hall": "从返回镜门回到镜中大厅？",
-  "dungeon.portal.return_confirm_daily": "从天亮前的返回镜门离开镜界，回到房间？",
+  "dungeon.portal.return_confirm_daily": "从返回镜门回到镜中大厅？（可存档 / 商店 / 队伍编成，再从入口镜门离开结束今晚）",
   "dungeon.portal.return_confirm_debug": "离开当前镜界层？",
   "dungeon.portal.next_locked_boss": "本层守卫还没倒下，镜梯被封印着。",
   "dungeon.portal.floor_max": "这里已经是镜界的最高处了。",
@@ -909,5 +909,16 @@
   "obj.daily.night_dungeon_fmt": "探索镜界第 {n} 层，找到通往下一层的镜梯或返回镜门",
   "ui.daily.night.mirror_found_fmt": "镜面泛起涟漪……你踏入了镜界第 {n} 层。",
   "dungeon.end.return_hall": "回到镜中大厅",
-  "dungeon.end.daily": "回到现实"
+  "dungeon.end.daily": "回到现实",
+  "ui.party.title": "队伍编成",
+  "ui.party.prompt": "队伍编成（选择上阵队友）",
+  "ui.party.hint": "选择最多 2 名队友一起进入镜界。上阵的队友会在镜界战斗中与你并肩作战。",
+  "ui.party.on": "已上阵",
+  "ui.party.off": "设为上阵",
+  "ui.party.max_msg": "最多只能选择 2 名队友",
+  "ui.party.min_msg": "至少选择 1 名队友",
+  "ui.party.current_fmt": "当前队伍：{names}",
+  "obj.hall.daily_tower_fmt": "在大厅整备后，从西北角镜界阶梯进入第 {n} 层",
+  "ui.daily.night.mirror_hall_fmt": "镜面泛起涟漪……你来到了镜中大厅。先在大厅整备，再从镜界阶梯进入第 {n} 层。",
+  "ui.daily.night.hall_exit_confirm": "结束今晚的探索，从入口镜门回到现实睡觉？"
 }

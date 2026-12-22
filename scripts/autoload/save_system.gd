@@ -1,10 +1,14 @@
 extends Node
-## 存档系统：只在存档点使用（镜中大厅终端 / 家里书桌）；3 个槽位，存 user://save_N.json
+## 存档系统：只在存档点使用（镜中大厅终端 / 家里书桌 / 日常镜中大厅终端）；3 个槽位，存 user://save_N.json
 ## 设置面板里没有存档按钮（作者要求：不能随时自由存档）
+## 明文存档：UTF-8 可读 JSON（2 空格缩进 + 换行，对应 Unity JsonUtility.ToJson(obj, true)），
+## 不使用任何加密/二进制/混淆方式；可直接用记事本/VS Code 打开查看或备份。
 
 const SLOTS := 3
 const PATH_FMT := "user://save_%d.json"
 const VERSION := 1
+const READABLE_JSON := true    # true = 明文缩进 JSON（对应 Unity JsonUtility.ToJson(obj, true)）；false = 单行
+const PRETTY_INDENT := "  "    # 2 空格缩进，方便用记事本 / VS Code 直接查看
 
 
 func slot_path(slot: int) -> String:
@@ -35,7 +39,10 @@ func write_slot(slot: int, data: Dictionary) -> bool:
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(d, "  "))
+	var text := JSON.stringify(d, PRETTY_INDENT if READABLE_JSON else "")
+	if not text.ends_with("\n"):
+		text += "\n"
+	f.store_string(text)
 	f.flush()
 	var err := f.get_error()
 	f.close()

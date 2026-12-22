@@ -139,6 +139,7 @@ var stealth: StealthGame = null
 var town_map: TownMapPanel = null
 var save_panel: SavePanel = null
 var shop_panel: ShopPanel = null
+var party_panel: PartyPanel = null
 # ---- 五卷主线（3/2–11/9）----
 var story: StoryDirector = null
 var daily_loop: DailyLoopUI = null
@@ -173,6 +174,9 @@ var _night_layer: CanvasLayer = null
 var _night_tint: ColorRect = null
 var _hall_exit_armed := false
 var _hall_tower_armed := false
+# ---- v1.7 日常凌晨：摸镜后先进入镜中大厅整备，再从镜界阶梯进地牢 ----
+var _hall_daily_active := false       # 当前镜中大厅是日常凌晨的“大厅整备”模式（存档/商店/队伍编成/离开）
+var _hall_daily_floor := 1            # 从大厅镜界阶梯进入的目标层数（日常目标 = 当前进度 + 1）
 var _home_install_armed := false
 var _home_sleep_armed := false
 var _home_night_menu_armed := false
@@ -416,6 +420,11 @@ func _build_ui() -> void:
 	shop_panel.name = "ShopPanel"
 	add_child(shop_panel)
 	shop_panel.closed.connect(_on_shop_panel_closed)
+
+	party_panel = PartyPanel.new()
+	party_panel.name = "PartyPanel"
+	add_child(party_panel)
+	party_panel.closed.connect(_on_party_panel_closed)
 
 	# ---- 五卷主线：课堂抽问 / 期中考试 / 日常循环 / 剧情导演 ----
 	quiz_panel = QuizPanel.new()
@@ -684,6 +693,8 @@ func show_title() -> void:
 	_daily3d_night_mode = ""
 	_daily3d_awaiting_quiz = false
 	_daily3d_home_armed = false
+	_hall_daily_active = false
+	_hall_daily_floor = 1
 	_daily_campus_active = false
 	_evening_study_active = false
 	_story_test_stop = ""
@@ -708,6 +719,8 @@ func show_title() -> void:
 		save_panel.close()
 	if shop_panel != null and shop_panel.is_open():
 		shop_panel.close()
+	if party_panel != null and party_panel.is_open():
+		party_panel.close()
 	_hub_sub = ""
 	for p in [status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, settings_panel]:
 		if p != null and p.is_open():
@@ -865,9 +878,7 @@ func _on_return_hub_requested() -> void:
 	if current_stage == STAGE_HALL or current_stage == STAGE_TITLE or current_stage == STAGE_END:
 		return
 	if current_stage == STAGE_DUNGEON and _dungeon_active:
-		if _dungeon_context == "daily":
-			_finish_dungeon_daily("return")
-		elif _dungeon_context == "hall":
+		if _dungeon_context == "daily" or _dungeon_context == "hall":
 			_leave_dungeon_to_hall()
 		else:
 			_finish_dungeon_story("return")
@@ -898,7 +909,7 @@ func _update_top_menu() -> void:
 	var tmode := "all"
 	if current_stage in [STAGE_LAB_CORRIDOR, STAGE_LAB_ROOM]:
 		tmode = "settings"
-	elif _daily3d_active:
+	elif _daily3d_active and _daily3d_phase not in ["night_hall", "night_dungeon"]:
 		tmode = "daily"
 	top_menu.set_mode(tmode)
 	top_menu.set_available(allowed)
@@ -949,6 +960,7 @@ func _clear_world() -> void:
 	_school_exit_armed = false
 	_corridor_listened = false
 	_hall_doctor_armed = false
+	_hall_tower_armed = false
 	if action_hud != null:
 		action_hud.set_active(false)
 	GameState.in_mirror_world = false
@@ -1541,6 +1553,8 @@ func _goto_hall() -> void:
 	_clear_world()
 	GameState.in_mirror_world = true
 	current_stage = STAGE_HALL
+	_hall_daily_active = false
+	_hall_daily_floor = 1
 	var st := _load_map("mirror_hall") as MirrorHallStage
 	stage_obj = st
 	add_child(st)
@@ -1741,6 +1755,8 @@ func _enter_hall_from_home() -> void:
 	_clear_world()
 	GameState.in_mirror_world = true
 	current_stage = STAGE_HALL
+	_hall_daily_active = false
+	_hall_daily_floor = 1
 	busy = true
 	if _night_tint != null:
 		_night_tint.visible = false
@@ -1763,10 +1779,56 @@ func _enter_hall_from_home() -> void:
 	_unlock_player()
 
 
+## v1.7 日常凌晨（3/3 起）从家里镜子进入镜界：先到镜中大厅整备（存档点 / 商店 / 队伍编成），
+## 再从大厅西北角的镜界阶梯进入地牢；打完可从返回镜门回大厅存档，最后从入口镜门离开结束今晚。
+func _enter_daily_hall(start_floor := -1, from_dungeon := false) -> void:
+	_lock_player()
+	if not from_dungeon:
+		await hud.fade_to(1.0, 0.28)
+	_clear_world()
+	GameState.in_mirror_world = true
+	current_stage = STAGE_HALL
+	_daily3d_phase = "night_hall"
+	_hall_daily_active = true
+	if start_floor > 0:
+		_hall_daily_floor = clampi(start_floor, 1, 200)
+	elif _hall_daily_floor <= 0:
+		_hall_daily_floor = clampi(GameState.mirror_floor + 1, 1, 200)
+	var st := _load_map("mirror_hall") as MirrorHallStage
+	stage_obj = st
+	add_child(st)
+	# 出生在入口镜门稍北侧（3.2）：与 EXIT_POS(4.9) 距离 1.7m，避免一进大厅就触发离开确认
+	_setup_player(st, Vector3(0.0, 0.0, 3.2), st.player_model)
+	_show_gameplay_ui()
+	joystick.enabled = false
+	player.locked = true
+	if _night_tint != null:
+		_night_tint.visible = false
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	_hall_doctor_armed = false
+	_hall_tower_armed = true
+	_hall_exit_armed = true
+	GameState.set_objective_key("obj.hall.daily_tower_fmt", {"n": _hall_daily_floor})
+	_update_time_hud()
+	await hud.fade_to(0.0, 0.45)
+	if not from_dungeon:
+		await hud.title_card(Loc.t("title.hall"), Loc.t("title.hall_sub"), 1.2)
+	_update_time_hud()
+	busy = false
+	_unlock_player()
+
+
 func _on_hall_tower_enter() -> void:
 	if busy or not _hall_tower_armed:
 		return
 	_hall_tower_armed = false
+	if _hall_daily_active:
+		# v1.7 日常凌晨：先在大厅整备，再从镜界阶梯进入今晚的目标层
+		_daily3d_phase = "night_dungeon"
+		if _daily3d_date != "":
+			GameState.set_flag("daily_mirror_" + _daily3d_date, true)
+		_enter_mirror_dungeon(clampi(_hall_daily_floor, 1, 200), "daily")
+		return
 	# v1.6：从大厅镜界阶梯进入 200 层地牢（元气骑士式随机房间/走廊），默认从当前层数开始
 	var f := clampi(GameState.mirror_floor, 1, 200)
 	_enter_mirror_dungeon(f, "hall")
@@ -1809,7 +1871,7 @@ func _setup_floor1_combat(st: MirrorFloor1Stage) -> void:
 	st.combat.auto = _auto_combat
 	if not st.combat.player_died.is_connected(_on_floor_player_died):
 		st.combat.player_died.connect(_on_floor_player_died)
-	st.combat.start_battle(["gu_qinglan", "xia_zhi"])
+	st.combat.start_battle(_party_ids())
 	for p in MirrorFloor1Stage.ENEMY_SPAWNS:
 		st.combat.spawn_enemy_at(p)
 
@@ -1851,6 +1913,11 @@ func _dungeon_auto_enabled() -> bool:
 	return dialogue != null and dialogue.auto_play
 
 
+## 当前上阵队友（大厅队伍编成选择；默认顾清岚 + 夏栀）
+func _party_ids() -> Array:
+	return GameState.party_ids_effective()
+
+
 func _dungeon_apply_difficulty(combat: ActionCombat) -> void:
 	if combat == null:
 		return
@@ -1883,6 +1950,10 @@ func _enter_mirror_dungeon(floor_no: int, context: String) -> void:
 		_night_tint.visible = false
 	if context == "daily" or context == "hall" or context == "debug" or context == "test":
 		GameState.mirror_floor = maxi(GameState.mirror_floor, _dungeon_floor)
+	if context == "daily":
+		_daily3d_phase = "night_dungeon"
+		if _daily3d_date != "":
+			GameState.set_flag("daily_mirror_" + _daily3d_date, true)
 	GameState.stats["hp"] = GameState.stat("max_hp")
 	GameState.stats_changed.emit()
 	var st := _load_map("mirror_dungeon") as MirrorDungeonStage
@@ -1926,7 +1997,7 @@ func _setup_dungeon_combat(st: MirrorDungeonStage) -> void:
 		combat.player_died.connect(_on_dungeon_player_died)
 	if not combat.battle_cleared.is_connected(_on_dungeon_room_cleared):
 		combat.battle_cleared.connect(_on_dungeon_room_cleared)
-	combat.start_battle(["gu_qinglan", "xia_zhi"])
+	combat.start_battle(_party_ids())
 	if player != null:
 		player.bounds = st.walk_bounds
 
@@ -1975,7 +2046,7 @@ func _dungeon_start_room_combat(rid: String) -> void:
 	combat.auto = _dungeon_auto_enabled()
 	var crect := st.room_combat_rect(rid)
 	combat.set_bounds(crect)
-	combat.start_battle(["gu_qinglan", "xia_zhi"])
+	combat.start_battle(_party_ids())
 	player.bounds = crect
 	player.position = Vector3(
 		clampf(player.position.x, crect.position.x + 0.5, crect.end.x - 0.5),
@@ -2182,9 +2253,8 @@ func _dungeon_confirm_return() -> void:
 		_dungeon_portal_cd = 0.8
 		_unlock_player()
 		return
-	if _dungeon_context == "daily":
-		_finish_dungeon_daily("return")
-	elif _dungeon_context == "hall":
+	if _dungeon_context == "daily" or _dungeon_context == "hall":
+		# v1.7：日常凌晨也从返回镜门回到镜中大厅（存读档 / 商店 / 队伍编成），再从入口镜门离开结束今晚
 		_leave_dungeon_to_hall()
 	else:
 		_finish_dungeon_story("return")
@@ -2197,7 +2267,13 @@ func _dungeon_use_next_portal() -> void:
 		"daily":
 			GameState.set_flag("daily_mirror_" + _daily3d_date, true)
 			GameState.mirror_floor = maxi(GameState.mirror_floor, _dungeon_floor)
-			_finish_dungeon_daily("next")
+			if _dungeon_floor >= 200:
+				if action_hud != null:
+					action_hud.toast(Loc.t("dungeon.portal.floor_max"), Color(0.95, 0.85, 0.55))
+				_dungeon_portal_cd = 1.5
+				return
+			# v1.7：日常凌晨走下一层镜梯也继续爬塔（不再直接跳到第二天；要结束今晚从返回镜门回大厅离开）
+			await _enter_mirror_dungeon(_dungeon_floor + 1, "daily")
 		"story", "test":
 			GameState.mirror_floor = maxi(GameState.mirror_floor, _dungeon_floor)
 			_finish_dungeon_story("next")
@@ -2271,6 +2347,7 @@ func _finish_dungeon_story(reason: String) -> void:
 func _leave_dungeon_to_hall() -> void:
 	if not _dungeon_active:
 		return
+	var was_daily := _dungeon_context == "daily"
 	_dungeon_active = false
 	_lock_player()
 	await _wait(0.36)
@@ -2282,6 +2359,10 @@ func _leave_dungeon_to_hall() -> void:
 	GameState.stats_changed.emit()
 	GameState.mirror_floor = maxi(GameState.mirror_floor, _dungeon_floor)
 	await hud.fade_to(1.0, 0.3)
+	if was_daily and _daily3d_active:
+		_hall_daily_floor = clampi(GameState.mirror_floor, 1, 200)
+		_enter_daily_hall(_hall_daily_floor, true)
+		return
 	_enter_hall_quiet(true)
 
 
@@ -2398,9 +2479,7 @@ func _dungeon_rift_choice(room: Dictionary) -> void:
 			GameState.add_currency(reward)
 			if action_hud != null:
 				action_hud.toast(Loc.tf("dungeon.toast.rift_reward_fmt", {"n": reward}), Color(0.88, 0.72, 1.0))
-			if _dungeon_context == "daily":
-				_finish_dungeon_daily("return")
-			elif _dungeon_context == "hall":
+			if _dungeon_context == "daily" or _dungeon_context == "hall":
 				_leave_dungeon_to_hall()
 			else:
 				_finish_dungeon_story("return")
@@ -2510,13 +2589,15 @@ func _dungeon_auto_step(delta: float) -> void:
 			if player.position.distance_to(npos) < 0.8:
 				if _dungeon_floor >= 200:
 					match _dungeon_context:
-						"daily":
-							_finish_dungeon_daily("next")
-						"hall":
+						"daily", "hall":
 							_leave_dungeon_to_hall()
 						_:
 							_finish_dungeon_story("next")
 				elif _dungeon_context == "hall" and _debug_flow:
+					_dungeon_portal_cd = 1.5
+					_leave_dungeon_to_hall()
+				elif _dungeon_context == "daily":
+					# 自动回归/自动游玩时日常地牢打完后回镜中大厅（而不是无限爬塔）；手动游玩可走下一层镜梯继续爬
 					_dungeon_portal_cd = 1.5
 					_leave_dungeon_to_hall()
 				else:
@@ -2550,6 +2631,8 @@ func _enter_hall_quiet(from_floor := false, hall_state := "") -> void:
 	_clear_world()
 	GameState.in_mirror_world = true
 	current_stage = STAGE_HALL
+	_hall_daily_active = false
+	_hall_daily_floor = 1
 	busy = true
 	var st := _load_map("mirror_hall") as MirrorHallStage
 	stage_obj = st
@@ -2583,13 +2666,20 @@ func _on_hall_exit_confirm() -> void:
 	if busy:
 		return
 	_lock_player()
-	var yes: bool = await confirm.ask(Loc.t("stealth.night_rest"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+	var daily := _hall_daily_active and _daily3d_active
+	var qkey := "ui.daily.night.hall_exit_confirm" if daily else "stealth.night_rest"
+	var yes: bool = await confirm.ask(Loc.t(qkey), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
 	if not yes:
 		_unlock_player()
 		return
 	_hall_exit_armed = false
 	await hud.fade_to(1.0, 0.4)
-	_end_night_next_day()
+	if daily:
+		_hall_daily_active = false
+		_hall_daily_floor = 1
+		_daily3d_finish_day()
+	else:
+		_end_night_next_day()
 
 
 # ---------------------------------------------------------------- 夜晚家里活动（书桌学习 / 看漫画 / 睡觉）
@@ -2631,6 +2721,8 @@ func _near_action_key() -> String:
 			return "save_hall"
 		if player.position.distance_to(MirrorHallStage.SHOP_POS) < MirrorHallStage.SHOP_DIST:
 			return "shop"
+		if player.position.distance_to(MirrorHallStage.PARTY_POS) < MirrorHallStage.PARTY_DIST:
+			return "party_hall"
 	if current_stage == STAGE_HOME:
 		if _daily3d_active and _daily3d_phase == "night_home":
 			return ""   # 凌晨 2:47 由选项弹窗接管（睡觉 / 潜入镜界），不再直接点床/镜子
@@ -2662,6 +2754,14 @@ func _open_shop_panel() -> void:
 	shop_panel.open()
 
 
+func _open_party_panel() -> void:
+	if busy or dialogue.active:
+		return
+	_lock_player()
+	top_menu.set_panel_open(true)
+	party_panel.open()
+
+
 func _on_save_panel_closed() -> void:
 	top_menu.set_panel_open(false)
 	if _active_panel == "load":
@@ -2679,7 +2779,15 @@ func _on_shop_panel_closed() -> void:
 	_unlock_player()
 
 
+func _on_party_panel_closed() -> void:
+	top_menu.set_panel_open(false)
+	if current_stage != STAGE_TITLE:
+		_unlock_player()
+
+
 func _save_place_key() -> String:
+	if current_stage == STAGE_HALL:
+		return "save.place.hall"
 	if _daily3d_active or current_stage == STAGE_DAILY or current_stage == STAGE_STORY:
 		return "save.place.day"
 	if current_stage == STAGE_HOME:
@@ -2737,6 +2845,8 @@ func _on_save_requested(slot: int) -> void:
 		"story_date": TimeSystem.date_str(),
 		"daily3d_active": _daily3d_active,
 		"daily3d_phase": _daily3d_phase,
+		"hall_daily_active": _hall_daily_active,
+		"hall_daily_floor": _hall_daily_floor,
 	}
 	var ok := SaveSystem.write_slot(slot, data)
 	save_panel.open("save", Loc.tf("save.saved_fmt", {"n": slot}) if ok else Loc.t("ui.common.error"))
@@ -2773,6 +2883,8 @@ func _do_load_slot(slot: int) -> void:
 	_daily3d_phase = ""
 	_daily3d_night_mode = ""
 	_daily3d_awaiting_quiz = false
+	_hall_daily_active = false
+	_hall_daily_floor = 1
 	_clear_night_patrols()
 	_daily_campus_active = false
 	_evening_study_active = false
@@ -2793,6 +2905,8 @@ func _do_load_slot(slot: int) -> void:
 			sdate = "2009-03-02"
 		var dphase := str(d.get("daily3d_phase", ""))
 		if bool(d.get("daily3d_active", false)) and dphase != "":
+			_hall_daily_active = bool(d.get("hall_daily_active", false)) or dphase == "night_hall"
+			_hall_daily_floor = maxi(0, int(d.get("hall_daily_floor", 0)))
 			_resume_daily3d(sdate, dphase)
 			return
 		_enter_day(sdate)
@@ -2807,14 +2921,18 @@ func _do_load_slot(slot: int) -> void:
 		var hm := str(d.get("home_mode", "morning"))
 		var hf := str(d.get("home_flow", ""))
 		if hm == "night" or hm == "late_night":
-			_build_home("night", HomeStage.BED_SIDE_POINT, -13.0)
+			# 按存档子状态恢复可推进的交互：装镜界装置 / 等待睡觉 / 夜晚书桌菜单
+			var load_as_install := hf == "install" or (hf == "" and not bool(GameState.get_flag("home_mirror_device_installed", false)) and TimeSystem.date_str() == "2009-03-01")
+			var load_as_sleep := hf == "sleep" or (hf == "" and bool(GameState.get_flag("home_mirror_device_installed", false)))
+			# 读档到「等待睡觉」时出生在客厅，避免出生在床边就立刻再次触发睡觉
+			var home_sp := HomeStage.LIVING_POINT if (load_as_sleep and not load_as_install) else HomeStage.BED_SIDE_POINT
+			_build_home("night", home_sp, -13.0)
 			_show_gameplay_ui()
 			hud.fade_to(0.0, 0.4)
-			# 按存档子状态恢复可推进的交互：装镜界装置 / 等待睡觉 / 夜晚书桌菜单
-			if hf == "install" or (hf == "" and not bool(GameState.get_flag("home_mirror_device_installed", false)) and TimeSystem.date_str() == "2009-03-01"):
+			if load_as_install:
 				_home_install_armed = true
 				GameState.set_objective_key("stealth.install")
-			elif hf == "sleep" or (hf == "" and bool(GameState.get_flag("home_mirror_device_installed", false))):
+			elif load_as_sleep:
 				_home_sleep_armed = true
 				GameState.set_objective_key("stealth.sleep_objective")
 			else:
@@ -3419,6 +3537,8 @@ func _on_interact_pressed() -> void:
 			return
 		if _near_save == "shop":
 			_open_shop_panel()
+		elif _near_save == "party_hall":
+			_open_party_panel()
 		else:
 			_open_save_panel()
 		return
@@ -3572,6 +3692,9 @@ func _update_near_npc() -> void:
 			elif _near_save == "shop":
 				hud.set_prompt(Loc.t("shop.title"))
 				interact_btn.text = Loc.t("shop.buy")
+			elif _near_save == "party_hall":
+				hud.set_prompt(Loc.t("ui.party.prompt"))
+				interact_btn.text = Loc.t("ui.hud.enter")
 			else:
 				hud.set_prompt(Loc.t("save.prompt"))
 				interact_btn.text = Loc.t("save.tab_save")
@@ -3663,6 +3786,8 @@ func _enter_day(date_str: String) -> void:
 	_daily3d_night_mode = ""
 	_daily3d_awaiting_quiz = false
 	_daily3d_home_armed = false
+	_hall_daily_active = false
+	_hall_daily_floor = 1
 	_clear_night_patrols()
 	_daily_quiz_date = ""
 	_daily_quiz_subject = ""
@@ -3706,6 +3831,8 @@ func _daily3d_begin(date_str: String) -> void:
 	_daily3d_phase = ""
 	_daily3d_awaiting_quiz = false
 	_daily3d_home_armed = false
+	_hall_daily_active = false
+	_hall_daily_floor = 1
 	_daily_campus_active = false
 	_evening_study_active = false
 	_daily_town_active = false
@@ -3741,6 +3868,12 @@ func _resume_daily3d(date_str: String, phase: String) -> void:
 			_enter_evening_study_3d()
 		"night_home":
 			_daily3d_enter_night_home()
+		"night_hall":
+			# v1.7：日常凌晨存档在镜中大厅 → 回到大厅整备（保留目标层数）
+			_hall_daily_active = true
+			if _hall_daily_floor <= 0:
+				_hall_daily_floor = clampi(GameState.mirror_floor + 1, 1, 200)
+			_enter_daily_hall(_hall_daily_floor, false)
 		"weekend_morning":
 			_daily3d_enter_weekend_home(date_str, "morning")
 		"weekend_afternoon":
@@ -4263,17 +4396,18 @@ func _daily3d_on_mirror_reached() -> void:
 	hud.flash(Color(0.8, 0.92, 1.0), 0.4)
 	await _wait(0.25)
 	GameState.set_flag("stealth_tutorial_done", true)
-	var nf := mini(200, GameState.mirror_floor + 1)
-	GameState.mirror_floor = maxi(GameState.mirror_floor, nf)
+	# v1.7：先进入镜中大厅（存档/商店/队伍编成/镜界阶梯），由玩家自己走到镜界阶梯再进地牢
+	var nf := mini(200, maxi(1, GameState.mirror_floor) + 1)
 	GameState.set_flag("daily_mirror_" + _daily3d_date, true)
 	GameState.set_flag(_daily3d_slot_flag_key("late"), "go")
 	GameState.add_stat("energy", -8)
 	await hud.black_text(Loc.t("stealth.success"), 0.6)
-	var txt := Loc.tf("ui.daily.night.mirror_found_fmt", {"n": nf})
+	var txt := Loc.tf("ui.daily.night.mirror_hall_fmt", {"n": nf})
 	await hud.black_text(txt, 0.9)
 	if not _daily3d_active or _daily3d_date == "":
 		return
-	await _enter_mirror_dungeon(nf, "daily")
+	_hall_daily_floor = nf
+	await _enter_daily_hall(nf, false)
 
 
 func _daily3d_finish_day() -> void:
@@ -4284,6 +4418,8 @@ func _daily3d_finish_day() -> void:
 	_lock_player()
 	_daily3d_night_mode = ""
 	_clear_night_patrols()
+	_hall_daily_active = false
+	_hall_daily_floor = 1
 	_daily3d_active = false
 	_daily3d_date = ""
 	_daily3d_phase = ""
@@ -5826,30 +5962,74 @@ func _debug_night_stealth_test() -> void:
 				if not _stealth_active:
 					print("UI_TEST fail nighttest caught during single detection")
 					ok = false
-				# 摸到浴室镜 → 进入镜界 200 层地牢（自动清房/刷怪/找出口）→ 3/4 清晨
+				# 摸到浴室镜 → 先进入镜中大厅（v1.7）→ 走到镜界阶梯进地牢（自动清房）→ 返回大厅 → 入口镜门离开 → 3/4 清晨
 				var floor0 := GameState.mirror_floor
 				var cur0 := GameState.currency
 				if player != null:
 					player.position = HomeStage.MIRROR_FRONT_POINT
+				var saw_hall_first := [false]
 				var saw_dungeon := [false]
-				var night_cond := func() -> bool:
-					if current_stage == STAGE_DUNGEON and _dungeon_active:
-						saw_dungeon[0] = true
-					return TimeSystem.date_str() == "2009-03-04" and _daily3d_active and _daily3d_phase == "home_morning" and current_stage == STAGE_HOME and not busy and player != null and not player.locked
-				var nd_ok := await _wait_until(night_cond, 180.0)
-				if not nd_ok:
-					print("UI_TEST fail nighttest mirror success next date=", TimeSystem.date_str(), " phase=", _daily3d_phase, " active=", _daily3d_active, " stage=", current_stage)
+				var saw_hall_after := [false]
+				var hall_cond := func() -> bool:
+					if current_stage == STAGE_HALL and _hall_daily_active and _daily3d_phase == "night_hall" and not busy and player != null and not player.locked:
+						if saw_dungeon[0]:
+							saw_hall_after[0] = true
+						else:
+							saw_hall_first[0] = true
+					return saw_hall_first[0]
+				var h_first_ok := await _wait_until(hall_cond, 40.0)
+				if not h_first_ok:
+					print("UI_TEST fail nighttest did not enter hall first stage=", current_stage, " phase=", _daily3d_phase, " hall_daily=", _hall_daily_active, " dungeons=", saw_dungeon[0])
 					ok = false
 				else:
-					if not saw_dungeon[0]:
-						print("UI_TEST fail nighttest did not enter mirror dungeon")
+					if _daily3d_phase != "night_hall" or not _hall_tower_armed or not _hall_exit_armed or _hall_daily_floor != floor0 + 1:
+						print("UI_TEST fail nighttest hall arm/floor phase=", _daily3d_phase, " tower=", _hall_tower_armed, " exit=", _hall_exit_armed, " floor=", _hall_daily_floor, " want=", floor0 + 1)
 						ok = false
-					if bool(GameState.get_flag("daily_mirror_2009-03-03", false)) != true or GameState.mirror_floor != floor0 + 1 or GameState.currency <= cur0:
-						print("UI_TEST fail nighttest rewards mirror=", GameState.get_flag("daily_mirror_2009-03-03", false), " floor=", floor0, "->", GameState.mirror_floor, " cur=", cur0, "->", GameState.currency)
+					# 大厅队伍编成：改为夏栀 + 周航，验证地牢战斗读取所选队友（周航模型映射到 student_c）
+					GameState.set_party(["xia_zhi", "zhou_hang"])
+					if player != null:
+						player.position = MirrorHallStage.TOWER_POS
+					var saw_party := [false]
+					var after_cond := func() -> bool:
+						if current_stage == STAGE_DUNGEON and _dungeon_active:
+							saw_dungeon[0] = true
+							var dst := stage_obj as MirrorDungeonStage
+							if dst != null and dst.combat != null:
+								var tm_ids: Array = []
+								for tm_v in dst.combat._teammates:
+									if tm_v is TeammateAI:
+										tm_ids.append((tm_v as TeammateAI).member_id)
+								if tm_ids.size() == 2 and tm_ids.has("xia_zhi") and tm_ids.has("zhou_hang"):
+									saw_party[0] = true
+						if current_stage == STAGE_HALL and _hall_daily_active and _daily3d_phase == "night_hall" and saw_dungeon[0] and not busy and player != null and not player.locked:
+							saw_hall_after[0] = true
+						return saw_dungeon[0] and saw_hall_after[0]
+					var h_after_ok := await _wait_until(after_cond, 180.0)
+					if not h_after_ok:
+						print("UI_TEST fail nighttest hall->dungeon->hall dungeon=", saw_dungeon[0], " hall_after=", saw_hall_after[0], " stage=", current_stage, " phase=", _daily3d_phase, " dungeon_ctx=", _dungeon_context)
 						ok = false
-					if str(GameState.get_flag("daily_slot_2009-03-03_late", "")) != "go" or not _night_patrols.is_empty() or _stealth_active:
-						print("UI_TEST fail nighttest cleanup late=", GameState.get_flag("daily_slot_2009-03-03_late", ""), " patrols=", _night_patrols.size(), " stealth=", _stealth_active)
-						ok = false
+					else:
+						if not saw_hall_first[0] or not saw_dungeon[0] or not saw_hall_after[0]:
+							print("UI_TEST fail nighttest order hall_first=", saw_hall_first[0], " dungeon=", saw_dungeon[0], " hall_after=", saw_hall_after[0])
+							ok = false
+						if not saw_party[0]:
+							print("UI_TEST fail nighttest party selection not applied")
+							ok = false
+						if bool(GameState.get_flag("daily_mirror_2009-03-03", false)) != true or GameState.mirror_floor != floor0 + 1 or GameState.currency <= cur0:
+							print("UI_TEST fail nighttest rewards mirror=", GameState.get_flag("daily_mirror_2009-03-03", false), " floor=", floor0, "->", GameState.mirror_floor, " cur=", cur0, "->", GameState.currency)
+							ok = false
+						if str(GameState.get_flag("daily_slot_2009-03-03_late", "")) != "go" or not _night_patrols.is_empty() or _stealth_active:
+							print("UI_TEST fail nighttest cleanup late=", GameState.get_flag("daily_slot_2009-03-03_late", ""), " patrols=", _night_patrols.size(), " stealth=", _stealth_active)
+							ok = false
+						# 从入口镜门离开大厅 → 3/4 清晨
+						_on_hall_exit_confirm()
+						await _wait(0.3)
+						if confirm.is_open():
+							confirm._on_answer(true)
+						var nd_ok := await _wait_until(func() -> bool: return TimeSystem.date_str() == "2009-03-04" and _daily3d_active and _daily3d_phase == "home_morning" and current_stage == STAGE_HOME and not busy and player != null and not player.locked, 45.0)
+						if not nd_ok:
+							print("UI_TEST fail nighttest hall exit next date=", TimeSystem.date_str(), " phase=", _daily3d_phase, " active=", _daily3d_active, " stage=", current_stage)
+							ok = false
 	# 第二段：被发现（警觉满格）→ 只能睡觉 → 3/5 清晨
 	_prep_story_state("2009-03-04")
 	TimeSystem.begin("2009-03-04", "late_night")
@@ -6236,6 +6416,9 @@ func _debug_save_flow_test() -> void:
 			print("UI_TEST fail saveflow install load install=", _home_install_armed, " menu=", _home_night_menu_armed)
 			ok = false
 		else:
+			# 模拟真实流程：玩家走到镜前装好装置（离开床边，否则装完后「等待睡觉」会被立刻触发）
+			if player != null:
+				player.position = HomeStage.MIRROR_FRONT_POINT
 			_on_home_mirror_install()
 			await _wait_until(func() -> bool: return not busy and not dialogue.active and bool(GameState.get_flag("home_mirror_device_installed", false)) and _home_sleep_armed, 30.0)
 			SaveSystem.delete_slot(2)
@@ -6253,6 +6436,66 @@ func _debug_save_flow_test() -> void:
 			if not n3:
 				print("UI_TEST fail saveflow sleep load sleep=", _home_sleep_armed, " menu=", _home_night_menu_armed)
 				ok = false
+	# D. v1.7 3/3 凌晨：镜中大厅整备（存档点 / 队伍编成）→ 存档明文可读 JSON + 读档回到日常大厅
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	_daily3d_active = true
+	_daily3d_date = "2009-03-03"
+	_daily3d_phase = "night_hall"
+	GameState.set_party(["xia_zhi", "zhou_hang"])
+	SaveSystem.delete_slot(2)
+	_enter_daily_hall(3, false)
+	var dh1 := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and _hall_daily_active and _daily3d_phase == "night_hall" and _hall_daily_floor == 3 and not busy and player != null and not player.locked and _hall_tower_armed, 25.0)
+	if not dh1:
+		print("UI_TEST fail saveflow daily hall entry stage=", current_stage, " hall_daily=", _hall_daily_active, " phase=", _daily3d_phase, " floor=", _hall_daily_floor)
+		ok = false
+	else:
+		# 走到大厅存档点 → 打开存档面板
+		player.position = MirrorHallStage.SAVE_POS
+		await _wait(0.2)
+		_on_interact_pressed()
+		await _wait(0.15)
+		if not save_panel.is_open():
+			print("UI_TEST fail saveflow daily hall save terminal not open near=", _near_save)
+			ok = false
+		save_panel.close()
+		await _wait(0.15)
+		_on_save_requested(2)
+		await _wait(0.3)
+		var raw := FileAccess.get_file_as_string(slot_path)
+		var dd2 := SaveSystem.read_slot(2)
+		if not raw.contains("\n") or not raw.contains("  \"") or not raw.contains("\"daily3d_phase\": \"night_hall\"") or not raw.contains("\"hall_daily_floor\": 3") or str(dd2.get("daily3d_phase", "")) != "night_hall" or int(dd2.get("hall_daily_floor", 0)) != 3:
+			print("UI_TEST fail saveflow daily hall save plaintext/fields raw_head=", raw.substr(0, 80), " phase=", dd2.get("daily3d_phase", ""), " floor=", dd2.get("hall_daily_floor", -1))
+			ok = false
+		var saved_party: Variant = (dd2.get("game", {}) as Dictionary).get("party_ids", [])
+		if not (saved_party is Array) or not (saved_party as Array).has("zhou_hang"):
+			print("UI_TEST fail saveflow daily hall party saved=", saved_party)
+			ok = false
+		save_panel.close()
+		await _wait(0.2)
+		GameState.set_party(["gu_qinglan", "xia_zhi"])
+		show_title()
+		await _wait(0.4)
+		_do_load_slot(2)
+		var dh2 := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and _hall_daily_active and _daily3d_phase == "night_hall" and _hall_daily_floor == 3 and GameState.party_ids_effective().has("zhou_hang") and not busy and player != null and not player.locked, 30.0)
+		if not dh2:
+			print("UI_TEST fail saveflow daily hall load stage=", current_stage, " hall_daily=", _hall_daily_active, " phase=", _daily3d_phase, " floor=", _hall_daily_floor, " party=", GameState.party_ids_effective())
+			ok = false
+		else:
+			if confirm.is_open():
+				print("UI_TEST fail saveflow daily hall load immediate confirm open")
+				ok = false
+			# 走到队伍编成终端 → 打开队伍面板并关闭
+			player.position = MirrorHallStage.PARTY_POS
+			await _wait(0.2)
+			_on_interact_pressed()
+			await _wait(0.15)
+			if not party_panel.is_open():
+				print("UI_TEST fail saveflow daily hall party terminal not open near=", _near_save)
+				ok = false
+			else:
+				party_panel.close()
+				await _wait(0.15)
 	SaveSystem.delete_slot(2)
 	if had2:
 		var fbak := FileAccess.open(slot_path, FileAccess.WRITE)
@@ -6517,6 +6760,10 @@ func _debug_jump(stage_id: String) -> void:
 			_daily3d_date = "2009-03-03"
 			_daily3d_phase = "night_home"
 			_daily3d_enter_night_home()
+		"daily_hall":
+			_debug_enter_daily_hall(false)
+		"daily_party":
+			_debug_enter_daily_hall(true)
 		"daily_stealth":
 			_debug_enter_daily_stealth()
 
@@ -6683,6 +6930,19 @@ func _debug_dungeon_flow_test() -> void:
 	_auto_combat = false
 	print("UI_TEST dungeonflow ", "OK" if ok else "FAIL")
 	get_tree().quit()
+
+
+## 调试/截图：3/3 凌晨日常镜中大厅（--stage=daily_hall / daily_party 直接打开队伍编成面板）
+func _debug_enter_daily_hall(open_party := false) -> void:
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	_daily3d_active = true
+	_daily3d_date = "2009-03-03"
+	_daily3d_phase = "night_hall"
+	_enter_daily_hall(3, false)
+	await _wait_until(func() -> bool: return current_stage == STAGE_HALL and _hall_daily_active and not busy and player != null and not player.locked, 20.0)
+	if open_party and party_panel != null:
+		_open_party_panel()
 
 
 ## 调试/截图：直接进入 3/3 凌晨家内潜行（跳过 2:47 选项，直接显示警觉条 + 巡逻父母视野锥）
@@ -6928,6 +7188,8 @@ func _debug_enter_hall() -> void:
 	_clear_world()
 	GameState.in_mirror_world = true
 	current_stage = STAGE_HALL
+	_hall_daily_active = false
+	_hall_daily_floor = 1
 	var st := _load_map("mirror_hall") as MirrorHallStage
 	stage_obj = st
 	add_child(st)

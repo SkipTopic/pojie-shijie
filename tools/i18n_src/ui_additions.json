@@ -1952,8 +1952,8 @@
     "en": "Return to the Mirror Hall through the return mirror?"
   },
   "dungeon.portal.return_confirm_daily": {
-    "zh": "从天亮前的返回镜门离开镜界，回到房间？",
-    "en": "Leave the mirror world through the return mirror and head back to your room?"
+    "zh": "从返回镜门回到镜中大厅？（可存档 / 商店 / 队伍编成，再从入口镜门离开结束今晚）",
+    "en": "Return to the Mirror Hall through the return mirror? (Save / shop / party up, then leave through the entrance mirror to end tonight)"
   },
   "dungeon.portal.return_confirm_debug": {
     "zh": "离开当前镜界层？",
@@ -2110,5 +2110,49 @@
   "dungeon.end.daily": {
     "zh": "回到现实",
     "en": "Back to reality"
+  },
+  "ui.party.title": {
+    "zh": "队伍编成",
+    "en": "Party Setup"
+  },
+  "ui.party.prompt": {
+    "zh": "队伍编成（选择上阵队友）",
+    "en": "Party Setup (choose teammates)"
+  },
+  "ui.party.hint": {
+    "zh": "选择最多 2 名队友一起进入镜界。上阵的队友会在镜界战斗中与你并肩作战。",
+    "en": "Choose up to 2 teammates to enter the Mirror World with you. They will fight alongside you in Mirror World battles."
+  },
+  "ui.party.on": {
+    "zh": "已上阵",
+    "en": "In Party"
+  },
+  "ui.party.off": {
+    "zh": "设为上阵",
+    "en": "Add to Party"
+  },
+  "ui.party.max_msg": {
+    "zh": "最多只能选择 2 名队友",
+    "en": "You can choose at most 2 teammates."
+  },
+  "ui.party.min_msg": {
+    "zh": "至少选择 1 名队友",
+    "en": "Choose at least 1 teammate."
+  },
+  "ui.party.current_fmt": {
+    "zh": "当前队伍：{names}",
+    "en": "Current party: {names}"
+  },
+  "obj.hall.daily_tower_fmt": {
+    "zh": "在大厅整备后，从西北角镜界阶梯进入第 {n} 层",
+    "en": "Prepare in the hall, then take the Mirror Stairs to Floor {n}"
+  },
+  "ui.daily.night.mirror_hall_fmt": {
+    "zh": "镜面泛起涟漪……你来到了镜中大厅。先在大厅整备，再从镜界阶梯进入第 {n} 层。",
+    "en": "The mirror ripples... you arrive in the Mirror Hall. Prepare here first, then take the Mirror Stairs to Floor {n}."
+  },
+  "ui.daily.night.hall_exit_confirm": {
+    "zh": "结束今晚的探索，从入口镜门回到现实睡觉？",
+    "en": "End tonight's expedition and return to reality through the entrance mirror?"
   }
 }

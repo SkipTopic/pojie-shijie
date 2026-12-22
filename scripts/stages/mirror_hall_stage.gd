@@ -11,6 +11,8 @@ const SAVE_POS := Vector3(3.6, 0.0, 3.0)        # 存档终端（镜中大厅）
 const SAVE_DIST := 1.5
 const SHOP_POS := Vector3(4.2, 0.0, 0.9)        # 商店终端（右侧电脑桌旁）
 const SHOP_DIST := 1.5
+const PARTY_POS := Vector3(-3.6, 0.0, 2.4)      # 队伍编成终端（大厅西南侧）
+const PARTY_DIST := 1.6
 const EXIT_POS := Vector3(0.0, 0.0, 4.9)        # 入口镜门（回家）
 const TOWER_POS := Vector3(-5.35, 0.0, -4.25)   # 镜界阶梯（大厅 → 镜界第 1 层）
 const TOWER_DIST := 1.35
@@ -216,15 +218,31 @@ func _setup_runtime() -> void:
 		return
 	_build_npcs()
 	_build_save_terminal()
+	_build_shop_terminal()
+	_build_party_terminal()
 
 
 ## 运行期：存档终端（发光立柱 + 标签）
 func _build_save_terminal() -> void:
-	if get_node_or_null("SaveTerminal") != null:
+	_build_terminal("SaveTerminal", SAVE_POS, "save.title", Color(0.42, 0.86, 1.0))
+
+
+## 运行期：商店终端（右侧电脑桌旁；标签浮在桌子上方避免与桌椅穿插）
+func _build_shop_terminal() -> void:
+	_build_terminal("ShopTerminal", Vector3(3.85, 0.0, 1.45), "shop.title", Color(1.0, 0.82, 0.45))
+
+
+## 运行期：队伍编成终端（大厅西南侧：选择最多 2 名上阵队友）
+func _build_party_terminal() -> void:
+	_build_terminal("PartyTerminal", PARTY_POS, "ui.party.title", Color(0.72, 0.9, 1.0))
+
+
+func _build_terminal(node_name: String, pos: Vector3, label_key: String, glow: Color) -> void:
+	if get_node_or_null(node_name) != null:
 		return
 	var root := Node3D.new()
-	root.name = "SaveTerminal"
-	root.position = SAVE_POS
+	root.name = node_name
+	root.position = pos
 	add_child(root)
 	var base := MeshInstance3D.new()
 	var bm := BoxMesh.new()
@@ -237,11 +255,11 @@ func _build_save_terminal() -> void:
 	var sm := BoxMesh.new()
 	sm.size = Vector3(0.4, 0.28, 0.05)
 	screen.mesh = sm
-	screen.material_override = make_mat(Color(0.42, 0.86, 1.0), 1.4)
+	screen.material_override = make_mat(glow, 1.4)
 	screen.position = Vector3(0.0, 0.95, 0.0)
 	root.add_child(screen)
 	var lb := Label3D.new()
-	lb.text = Loc.t("save.title")
+	lb.text = Loc.t(label_key)
 	lb.font = font()
 	lb.font_size = 40
 	lb.pixel_size = 0.008

@@ -31,6 +31,9 @@ const CHAR_BASE := {
 }
 ## 无独立模型时的替代模型（周航用学生模型 student_c）
 const CHAR_MODEL_OVERRIDE := {"zhou_hang": "student_c"}
+## 大厅「队伍编成」可选队友（最多上阵 2 人；默认顾清岚 + 夏栀）
+const PARTY_CANDIDATES := ["gu_qinglan", "xia_zhi", "zhou_hang"]
+const PARTY_DEFAULT := ["gu_qinglan", "xia_zhi"]
 
 var flags: Dictionary = {}
 var objective: String = ""
@@ -48,6 +51,7 @@ var equipped_weapon := "iron_pipe"
 var currency := 0                   # 镜币
 var in_mirror_world := false        # 当前是否在镜世界（背包道具使用限制）
 var mirror_floor := 1               # 镜界已清理到第几层（第 1 层 = 第一天 3/1 已清）
+var party_ids: Array = []           # 当前上阵队友（大厅队伍编成选择，最多 2 人，入存档）
 
 # ---- 数据表缓存 ----
 static var _items: Dictionary = {}
@@ -121,6 +125,7 @@ func _init_defaults() -> void:
 	currency = 0
 	in_mirror_world = false
 	mirror_floor = 1
+	party_ids = PARTY_DEFAULT.duplicate()
 
 
 func reset() -> void:
@@ -589,6 +594,36 @@ func add_currency(n: int) -> void:
 	currency_changed.emit()
 
 
+# ---------------------------------------------------------------- 队伍编成（镜中大厅）
+
+## 当前生效的队友列表（过滤非法 id / 去重 / 最多 2 人；为空则回退默认）
+func party_ids_effective() -> Array:
+	var out: Array = []
+	for id_v in party_ids:
+		var id := str(id_v)
+		if PARTY_CANDIDATES.has(id) and not out.has(id):
+			out.append(id)
+		if out.size() >= 2:
+			break
+	if out.is_empty():
+		out = PARTY_DEFAULT.duplicate()
+	return out
+
+
+## 设置上阵队友（最多 2 人；空/非法回退默认）
+func set_party(ids: Array) -> void:
+	var out: Array = []
+	for id_v in ids:
+		var id := str(id_v)
+		if PARTY_CANDIDATES.has(id) and not out.has(id):
+			out.append(id)
+		if out.size() >= 2:
+			break
+	if out.is_empty():
+		out = PARTY_DEFAULT.duplicate()
+	party_ids = out
+
+
 func buy_weapon(id: String) -> Dictionary:
 	var d := weapon_def(id)
 	if d.is_empty():
@@ -633,6 +668,7 @@ func to_dict() -> Dictionary:
 		"currency": currency,
 		"mirror_floor": mirror_floor,
 		"in_mirror_world": in_mirror_world,
+		"party_ids": party_ids_effective(),
 	}
 
 
@@ -669,6 +705,10 @@ func from_dict(d: Dictionary) -> void:
 	currency = int(d.get("currency", 0))
 	mirror_floor = maxi(1, int(d.get("mirror_floor", 1)))
 	in_mirror_world = bool(d.get("in_mirror_world", false))
+	party_ids = PARTY_DEFAULT.duplicate()
+	var saved_party: Variant = d.get("party_ids", [])
+	if saved_party is Array:
+		set_party(saved_party)
 	objective_changed.emit(objective_text())
 	stats_changed.emit()
 	grades_changed.emit()

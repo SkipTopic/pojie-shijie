@@ -870,7 +870,7 @@
   "dungeon.portal.next": "Stair to Floor {n}",
   "dungeon.portal.rift": "Mirror Rift",
   "dungeon.portal.return_confirm_hall": "Return to the Mirror Hall through the return mirror?",
-  "dungeon.portal.return_confirm_daily": "Leave the mirror world through the return mirror and head back to your room?",
+  "dungeon.portal.return_confirm_daily": "Return to the Mirror Hall through the return mirror? (Save / shop / party up, then leave through the entrance mirror to end tonight)",
   "dungeon.portal.return_confirm_debug": "Leave this mirror floor?",
   "dungeon.portal.next_locked_boss": "The floor guardian still stands — the stair is sealed.",
   "dungeon.portal.floor_max": "This is the topmost floor of the mirror world.",
@@ -909,5 +909,16 @@
   "obj.daily.night_dungeon_fmt": "Explore Mirror Floor {n}: find the next-floor stair or the return mirror",
   "ui.daily.night.mirror_found_fmt": "The mirror ripples... you step into Mirror Floor {n}.",
   "dungeon.end.return_hall": "Back to Mirror Hall",
-  "dungeon.end.daily": "Back to reality"
+  "dungeon.end.daily": "Back to reality",
+  "ui.party.title": "Party Setup",
+  "ui.party.prompt": "Party Setup (choose teammates)",
+  "ui.party.hint": "Choose up to 2 teammates to enter the Mirror World with you. They will fight alongside you in Mirror World battles.",
+  "ui.party.on": "In Party",
+  "ui.party.off": "Add to Party",
+  "ui.party.max_msg": "You can choose at most 2 teammates.",
+  "ui.party.min_msg": "Choose at least 1 teammate.",
+  "ui.party.current_fmt": "Current party: {names}",
+  "obj.hall.daily_tower_fmt": "Prepare in the hall, then take the Mirror Stairs to Floor {n}",
+  "ui.daily.night.mirror_hall_fmt": "The mirror ripples... you arrive in the Mirror Hall. Prepare here first, then take the Mirror Stairs to Floor {n}.",
+  "ui.daily.night.hall_exit_confirm": "End tonight's expedition and return to reality through the entrance mirror?"
 }

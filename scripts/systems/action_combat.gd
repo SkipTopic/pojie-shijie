@@ -451,7 +451,15 @@ func spawn_party(ids: Array) -> void:
 		var tm := TeammateAI.new()
 		add_child(tm)
 		var off := Vector3(-1.25 + 2.5 * float(i), 0.0, 1.1)
-		tm.setup(id, id, player.position + off)
+		# 角色 id 与模型文件名可能不同（如周航用 student_c.glb），优先按 GameState 的人物卡模型映射
+		var model_id := id
+		var gs := get_node_or_null("/root/GameState")
+		if gs != null and gs.has_method("char_model_path"):
+			var mp := str(gs.char_model_path(id))
+			var base := mp.get_file().get_basename()
+			if base != "":
+				model_id = base
+		tm.setup(id, model_id, player.position + off)
 		_teammates.append(tm)
 	_update_party_hud()
 
