@@ -2998,16 +2998,15 @@ func _do_load_slot(slot: int) -> void:
 
 
 func _on_export_slot_requested(slot: int) -> void:
-	var text := SaveSystem.build_export_text(slot)
-	if text == "":
-		save_panel.set_message(Loc.t("save.err_empty"), false)
+	var res := SaveSystem.export_slot_to_file(slot)
+	if not bool(res.get("ok", false)):
+		save_panel.set_message(Loc.t(str(res.get("error", "ui.common.error")), res.get("args", {})), false)
 		return
-	DisplayServer.clipboard_set(text)
-	save_panel.set_message(Loc.tf("save.export_ok_fmt", {"n": slot}), true)
+	save_panel.set_message(Loc.tf("save.export_ok_fmt", {"name": str(res.get("name", "")), "dir": SaveSystem.export_dir_display()}), true)
 
 
-func _on_import_save_requested(slot: int, text: String) -> void:
-	var res := SaveSystem.import_text_to_slot(slot, text)
+func _on_import_save_requested(slot: int, path: String) -> void:
+	var res := SaveSystem.import_file_to_slot(slot, path)
 	if bool(res.get("ok", false)):
 		save_panel.finish_import(Loc.tf("save.import_ok_fmt", {"n": slot}))
 		return
@@ -6611,9 +6610,9 @@ func _debug_save_flow_test() -> void:
 			else:
 				party_panel.close()
 				await _wait(0.15)
-	# E. v1.8 存档导出/导入 + 版本兼容（高版本兼容低版本；低版本拒绝高版本）
+	# E. v1.8.1 存档导出文件/导入 + 版本兼容（高版本兼容低版本；低版本拒绝高版本）
 	var exp_text := SaveSystem.build_export_text(2)
-	if exp_text == "" or not exp_text.contains("\"format\": \"pojie_save_export\"") or not exp_text.contains("\"game_version\": \"1.8\""):
+	if exp_text == "" or not exp_text.contains("\"format\": \"pojie_save_export\"") or not exp_text.contains("\"game_version\": \"" + SaveSystem.game_version() + "\""):
 		print("UI_TEST fail saveflow export text missing format/version")
 		ok = false
 	var parsed_imp := SaveSystem.parse_export_text(exp_text)
@@ -6650,23 +6649,46 @@ func _debug_save_flow_test() -> void:
 	if bool(SaveSystem.parse_export_text("not json").get("ok", true)) or bool(SaveSystem.parse_export_text("").get("ok", true)):
 		print("UI_TEST fail saveflow invalid import text accepted")
 		ok = false
-	# 实际导入：删除槽位 2 后通过主流程导入并刷新面板
-	SaveSystem.delete_slot(2)
-	save_panel.open("load")
-	_on_import_save_requested(2, exp_text)
-	await _wait(0.1)
-	var reimp := SaveSystem.read_slot(2)
-	var reimp_sum := SaveSystem.slot_summary(2)
-	if reimp.is_empty() or int(reimp.get("version", 0)) != SaveSystem.VERSION or str(reimp.get("game_version", "")) != SaveSystem.game_version() or str(reimp.get("daily3d_phase", "")) != "night_hall" or not bool(reimp_sum.get("compatible", false)):
-		print("UI_TEST fail saveflow import slot2 version=", reimp.get("version", -1), " gv=", reimp.get("game_version", ""), " phase=", reimp.get("daily3d_phase", ""), " compat=", reimp_sum.get("compatible", "?"))
-		ok = false
-	if not save_panel.is_open():
-		print("UI_TEST fail saveflow import panel closed unexpectedly")
-		ok = false
-	save_panel.close()
-	await _wait(0.2)
-	# 导出 UI 接线（消息写入面板，不依赖剪贴板实际内容）
+	# 导出到导出目录文件（Android: Android/data/<包名>/files/，桌面: user://exports/）
+	save_panel.open("save")
+	var before_exp := {}
+	for it_v in SaveSystem.list_export_files():
+		if it_v is Dictionary:
+			before_exp[str((it_v as Dictionary).get("name", ""))] = true
 	_on_export_slot_requested(2)
+	await _wait(0.1)
+	var new_exports: Array = []
+	for it_v in SaveSystem.list_export_files():
+		if it_v is Dictionary and not before_exp.has(str((it_v as Dictionary).get("name", ""))):
+			new_exports.append(it_v)
+	if new_exports.is_empty():
+		print("UI_TEST fail saveflow export file not written dir=", SaveSystem.export_dir())
+		ok = false
+	else:
+		var exp_item: Dictionary = new_exports[0]
+		var exp_path := str(exp_item.get("path", ""))
+		if not bool(exp_item.get("ok", false)) or not FileAccess.file_exists(exp_path) or not str(exp_item.get("name", "")).begins_with("export_slot_2_"):
+			print("UI_TEST fail saveflow export file invalid item=", exp_item, " path=", exp_path)
+			ok = false
+		# 实际导入：删除槽位 2 后从导出文件导入并刷新面板
+		SaveSystem.delete_slot(2)
+		_on_import_save_requested(2, exp_path)
+		await _wait(0.1)
+		var reimp := SaveSystem.read_slot(2)
+		var reimp_sum := SaveSystem.slot_summary(2)
+		if reimp.is_empty() or int(reimp.get("version", 0)) != SaveSystem.VERSION or str(reimp.get("game_version", "")) != SaveSystem.game_version() or str(reimp.get("daily3d_phase", "")) != "night_hall" or not bool(reimp_sum.get("compatible", false)):
+			print("UI_TEST fail saveflow import slot2 version=", reimp.get("version", -1), " gv=", reimp.get("game_version", ""), " phase=", reimp.get("daily3d_phase", ""), " compat=", reimp_sum.get("compatible", "?"))
+			ok = false
+		if not save_panel.is_open():
+			print("UI_TEST fail saveflow import panel closed unexpectedly")
+			ok = false
+		save_panel.close()
+		await _wait(0.2)
+		for it_v in new_exports:
+			if it_v is Dictionary:
+				var ep := str((it_v as Dictionary).get("path", ""))
+				if ep != "" and FileAccess.file_exists(ep):
+					DirAccess.remove_absolute(ProjectSettings.globalize_path(ep))
 	SaveSystem.delete_slot(2)
 	if had2:
 		var fbak := FileAccess.open(slot_path, FileAccess.WRITE)

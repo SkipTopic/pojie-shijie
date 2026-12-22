@@ -6,7 +6,7 @@ signal closed
 signal save_requested(slot: int)
 signal load_requested(slot: int)
 signal export_requested(slot: int)
-signal import_requested(slot: int, text: String)
+signal import_requested(slot: int, path: String)
 
 var _root: Control = null
 var _open := false
@@ -14,8 +14,7 @@ var _mode := "save"    # save / load
 var _msg := ""
 var _msg_ok := true
 var _importing := false
-var _import_text := ""
-var _import_edit: TextEdit = null
+var _import_selected := ""
 var escape_blocked := false
 
 
@@ -35,7 +34,7 @@ func open(mode := "save", msg := "") -> void:
 	_msg = msg
 	_msg_ok = true
 	_importing = false
-	_import_text = ""
+	_import_selected = ""
 	_open = true
 	visible = true
 	_rebuild()
@@ -47,7 +46,7 @@ func close() -> void:
 	_open = false
 	visible = false
 	_importing = false
-	_import_edit = null
+	_import_selected = ""
 	closed.emit()
 
 
@@ -60,8 +59,7 @@ func set_message(msg: String, ok := true) -> void:
 
 func finish_import(msg: String) -> void:
 	_importing = false
-	_import_edit = null
-	_import_text = ""
+	_import_selected = ""
 	_msg = msg
 	_msg_ok = true
 	if _open:
@@ -155,10 +153,7 @@ func _build_list_view(panel: Panel) -> void:
 		_importing = true
 		_msg = ""
 		_msg_ok = true
-		_import_text = ""
-		var clip := DisplayServer.clipboard_get().strip_edges()
-		if clip.begins_with("{") and (clip.contains("\"format\"") or clip.contains("\"game\"")):
-			_import_text = clip
+		_import_selected = ""
 		_rebuild())
 	var close_btn := UiKit.make_button(panel, Loc.t("ui.common.close"), Vector2(620, 498), Vector2(160, 50), 24)
 	close_btn.pressed.connect(func() -> void:
@@ -168,59 +163,91 @@ func _build_list_view(panel: Panel) -> void:
 
 func _build_import_view(panel: Panel) -> void:
 	UiKit.make_label(panel, Loc.t("save.import_title"), Vector2(40, 18), 34, Color(1, 1, 1), 500)
-	UiKit.make_wrap_label(panel, Loc.t("save.import_hint"), Vector2(40, 62), 18, UiKit.C_DIM, 740, 46)
+	UiKit.make_wrap_label(panel, Loc.t("save.import_hint"), Vector2(40, 58), 17, UiKit.C_DIM, 740, 42)
+	UiKit.make_wrap_label(panel, Loc.tf("save.import_dir_fmt", {"path": SaveSystem.export_dir_display()}), Vector2(40, 104), 14, Color(0.62, 0.74, 0.92), 740, 26)
 
-	var edit := TextEdit.new()
-	edit.name = "ImportText"
-	edit.position = Vector2(40, 114)
-	edit.size = Vector2(740, 194)
-	edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	edit.add_theme_font_override("font", Loc.font())
-	edit.add_theme_font_size_override("font_size", 16)
-	edit.add_theme_color_override("font_color", Color(0.92, 0.95, 1.0))
-	edit.add_theme_stylebox_override("normal", UiKit.panel_style(Color(0.04, 0.055, 0.1, 0.96), Color(0.35, 0.45, 0.66, 0.85), 8, 2))
-	edit.add_theme_stylebox_override("focus", UiKit.panel_style(Color(0.05, 0.07, 0.12, 0.98), Color(0.6, 0.78, 1.0, 0.95), 8, 2))
-	edit.text = _import_text
-	panel.add_child(edit)
-	_import_edit = edit
-	edit.text_changed.connect(func() -> void:
-		if _import_edit != null:
-			_import_text = _import_edit.text)
+	var files := SaveSystem.list_export_files()
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(40, 136)
+	scroll.size = Vector2(740, 164)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.scroll_deadzone = 8
+	scroll.add_theme_stylebox_override("panel", UiKit.panel_style(Color(0.04, 0.055, 0.1, 0.9), Color(0.35, 0.45, 0.66, 0.8), 8, 2))
+	panel.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.custom_minimum_size = Vector2(716, 0)
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
 
-	var paste_btn := UiKit.make_button(panel, Loc.t("save.import_paste"), Vector2(40, 318), Vector2(190, 44), 21)
-	paste_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx("ui_click.ogg", -9.0)
-		var clip := DisplayServer.clipboard_get().strip_edges()
-		if clip == "":
-			_msg = Loc.t("save.err_import_empty")
-			_msg_ok = false
-			_rebuild()
-			return
-		_import_text = clip
-		_msg = ""
-		_msg_ok = true
-		_rebuild())
+	if files.is_empty():
+		UiKit.make_wrap_label(list, Loc.t("save.import_empty"), Vector2.ZERO, 18, UiKit.C_DIM, 700, 50)
+	else:
+		for item_v in files:
+			var item: Dictionary = item_v
+			var pth := str(item.get("path", ""))
+			var label := str(item.get("name", ""))
+			var b := UiKit.make_button(list, label, Vector2.ZERO, Vector2(716, 42), 18, pth == _import_selected)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.pressed.connect(func() -> void:
+				AudioManager.play_sfx("ui_click.ogg", -12.0)
+				_import_selected = pth
+				_msg = ""
+				_msg_ok = true
+				_rebuild())
+
+	var info_text := ""
+	var info_col := UiKit.C_DIM
+	if _import_selected == "":
+		if not files.is_empty():
+			info_text = Loc.t("save.import_pick_hint")
+	else:
+		var sel := {}
+		for item_v in files:
+			if item_v is Dictionary and str((item_v as Dictionary).get("path", "")) == _import_selected:
+				sel = item_v
+				break
+		if sel.is_empty():
+			info_text = Loc.t("save.import_pick_hint")
+		elif not bool(sel.get("ok", false)):
+			info_text = Loc.t(str(sel.get("error", "save.err_corrupt")), sel.get("error_args", {}))
+			info_col = Color(1.0, 0.55, 0.45)
+		else:
+			var date_s := str(sel.get("date", ""))
+			if date_s == "":
+				date_s = "-"
+			var gv := str(sel.get("game_version", ""))
+			if gv == "":
+				gv = "-"
+			info_text = Loc.tf("save.import_file_info_fmt", {"date": date_s, "slot": int(sel.get("slot", 0)), "game": gv, "save_v": int(sel.get("save_version", 1))})
+			info_col = UiKit.C_TEXT
+	if info_text != "":
+		UiKit.make_wrap_label(panel, info_text, Vector2(40, 304), 17, info_col, 740, 32)
 
 	for s in range(1, SaveSystem.SLOTS + 1):
-		var btn := UiKit.make_button(panel, Loc.tf("save.import_to_fmt", {"n": s}), Vector2(40 + (s - 1) * 248, 374), Vector2(228, 46), 21)
+		var btn := UiKit.make_button(panel, Loc.tf("save.import_to_fmt", {"n": s}), Vector2(40 + (s - 1) * 248, 344), Vector2(228, 46), 21)
 		btn.pressed.connect(func() -> void:
 			AudioManager.play_sfx("ui_click.ogg", -9.0)
-			var text := _import_edit.text if _import_edit != null else _import_text
-			_import_text = text
-			if text.strip_edges() == "":
-				_msg = Loc.t("save.err_import_empty")
+			if _import_selected == "":
+				_msg = Loc.t("save.import_pick_hint")
 				_msg_ok = false
 				_rebuild()
 				return
-			import_requested.emit(s, text))
+			import_requested.emit(s, _import_selected))
 
 	if _msg != "":
-		UiKit.make_wrap_label(panel, _msg, Vector2(40, 430), 18, Color(0.55, 0.95, 0.65) if _msg_ok else Color(1.0, 0.55, 0.45), 740, 56)
-	var back_btn := UiKit.make_button(panel, Loc.t("ui.common.back"), Vector2(620, 500), Vector2(160, 50), 24)
+		UiKit.make_wrap_label(panel, _msg, Vector2(40, 398), 18, Color(0.55, 0.95, 0.65) if _msg_ok else Color(1.0, 0.55, 0.45), 740, 56)
+	var refresh_btn := UiKit.make_button(panel, Loc.t("save.import_refresh"), Vector2(40, 496), Vector2(170, 48), 22)
+	refresh_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click.ogg", -9.0)
+		_msg = ""
+		_msg_ok = true
+		_rebuild())
+	var back_btn := UiKit.make_button(panel, Loc.t("ui.common.back"), Vector2(620, 496), Vector2(160, 48), 24)
 	back_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
 		_importing = false
-		_import_edit = null
+		_import_selected = ""
 		_msg = ""
 		_msg_ok = true
 		_rebuild())
@@ -232,7 +259,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		if _importing:
 			_importing = false
-			_import_edit = null
+			_import_selected = ""
 			_msg = ""
 			_msg_ok = true
 			_rebuild()

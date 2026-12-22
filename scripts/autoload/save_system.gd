@@ -5,7 +5,10 @@ extends Node
 ## 不使用任何加密/二进制/混淆方式；可直接用记事本 / VS Code 打开查看或备份。
 ## 版本兼容规则：高版本游戏可读取旧版本存档（VERSION 升级只追加字段/做兜底），
 ## 低版本游戏读取更高版本的存档（version 更高或 game_version 更高）会拒绝并提示“请更新游戏”。
-## 导出/导入：导出把存档包装成带版本号的明文 JSON（可复制到剪贴板/备忘录），导入时校验版本与结构。
+## 导出/导入（v1.8.1）：导出把存档写成带版本号的明文 JSON 文件，直接放到 Android 可见的导出目录
+##   Android：/storage/emulated/0/Android/data/com.pojieshijie.mobile/files/export_slot_<槽位>_<时间>.json
+##   桌面：user://exports/export_slot_<槽位>_<时间>.json
+## 导入时扫描导出目录里的 export_*.json 文件，选中后导入指定槽位（校验版本与结构）。
 
 const SLOTS := 3
 const PATH_FMT := "user://save_%d.json"
@@ -13,12 +16,60 @@ const VERSION := 2                 # 存档结构版本（v1.7 及以前为 1）
 const MIN_READABLE_VERSION := 1
 const EXPORT_FORMAT := "pojie_save_export"
 const EXPORT_FORMAT_VERSION := 1
+const EXPORT_FILE_PREFIX := "export_slot_"
 const READABLE_JSON := true        # true = 明文缩进 JSON（对应 Unity JsonUtility.ToJson(obj, true)）；false = 单行
 const PRETTY_INDENT := "  "        # 2 空格缩进，方便用记事本 / VS Code 直接查看
 
+var _export_dir := "user://exports/"
+
+
+func _ready() -> void:
+	_export_dir = _resolve_export_dir()
+	_ensure_dir(_export_dir)
+
+
+## 导出目录：Android 用应用外部专属目录（文件管理器可见的 Android/data/<包名>/files/），其它平台 user://exports/
+func _resolve_export_dir() -> String:
+	if OS.get_name() == "Android":
+		var ext := OS.get_system_dir(OS.SYSTEM_DIR_DESKTOP, false)
+		if ext != "":
+			var p := ext.replace("\\", "/")
+			if not p.ends_with("/"):
+				p += "/"
+			if _ensure_dir(p):
+				return p
+	return "user://exports/"
+
+
+func _ensure_dir(dir_path: String) -> bool:
+	var abs_path := _abs(dir_path)
+	if DirAccess.dir_exists_absolute(abs_path):
+		return true
+	var err := DirAccess.make_dir_recursive_absolute(abs_path)
+	return err == OK or DirAccess.dir_exists_absolute(abs_path)
+
+
+func _abs(p: String) -> String:
+	if p.begins_with("user://") or p.begins_with("res://"):
+		return ProjectSettings.globalize_path(p)
+	return p
+
 
 func game_version() -> String:
-	return str(ProjectSettings.get_setting("application/config/version", "1.8"))
+	return str(ProjectSettings.get_setting("application/config/version", "1.8.1"))
+
+
+func export_dir() -> String:
+	return _export_dir
+
+
+## 给界面显示用的短路径（Android 显示 Android/data/.../files/）
+func export_dir_display() -> String:
+	var d := _export_dir
+	var idx := d.find("Android/data/")
+	if idx >= 0:
+		return d.substr(idx)
+	return d
 
 
 func slot_path(slot: int) -> String:
@@ -221,3 +272,74 @@ func import_text_to_slot(slot: int, text: String) -> Dictionary:
 	if not ok:
 		return {"ok": false, "error": "ui.common.error", "args": {}}
 	return {"ok": true, "error": "", "args": {}, "slot": slot}
+
+
+## 把槽位存档导出为独立文件（明文 JSON + 版本号），写到导出目录；返回 {ok, path, name, display_path}
+func export_slot_to_file(slot: int) -> Dictionary:
+	var text := build_export_text(slot)
+	if text == "":
+		return {"ok": false, "error": "save.err_empty", "args": {}}
+	_ensure_dir(_export_dir)
+	var stamp := Time.get_datetime_string_from_system(false, true).replace("-", "").replace(":", "").replace(" ", "_")
+	var base := "%s%d_%s" % [EXPORT_FILE_PREFIX, slot, stamp]
+	var fname := base + ".json"
+	var n := 2
+	while FileAccess.file_exists(_export_dir + fname):
+		fname = "%s_%d.json" % [base, n]
+		n += 1
+	var path := _export_dir + fname
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return {"ok": false, "error": "ui.common.error", "args": {}}
+	f.store_string(text)
+	f.flush()
+	var err := f.get_error()
+	f.close()
+	if err != OK:
+		return {"ok": false, "error": "ui.common.error", "args": {}}
+	return {"ok": true, "error": "", "args": {}, "path": path, "name": fname, "display_path": export_dir_display() + fname}
+
+
+## 扫描导出目录里的 export_*.json；返回按修改时间倒序的数组（每项含 name/path/ok/error/date/slot/game_version/save_version）
+func list_export_files() -> Array:
+	var out: Array = []
+	if not DirAccess.dir_exists_absolute(_abs(_export_dir)):
+		return out
+	var da := DirAccess.open(_abs(_export_dir))
+	if da == null:
+		return out
+	for f_v in da.get_files():
+		var fname := str(f_v)
+		if not fname.begins_with(EXPORT_FILE_PREFIX) or not fname.ends_with(".json"):
+			continue
+		var path := _export_dir + fname
+		var abs_path := _abs(path)
+		var txt := FileAccess.get_file_as_string(abs_path)
+		var parsed := parse_export_text(txt)
+		var info := {
+			"name": fname, "path": path, "mtime": int(FileAccess.get_modified_time(abs_path)),
+			"ok": bool(parsed.get("ok", false)), "error": str(parsed.get("error", "")),
+			"error_args": parsed.get("args", {}), "date": "", "slot": 0,
+			"game_version": "", "save_version": 0,
+		}
+		var parts := fname.split("_")
+		if parts.size() >= 3 and parts[2].is_valid_int():
+			info["slot"] = int(parts[2])
+		if bool(info["ok"]):
+			var data: Dictionary = parsed.get("data", {})
+			info["date"] = str(data.get("date_text", data.get("story_date", "")))
+			info["game_version"] = str(data.get("game_version", ""))
+			info["save_version"] = int(data.get("version", 1))
+		out.append(info)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a.get("mtime", 0)) == int(b.get("mtime", 0)):
+			return str(a.get("name", "")) > str(b.get("name", ""))
+		return int(a.get("mtime", 0)) > int(b.get("mtime", 0)))
+	return out
+
+
+## 从导出文件导入到指定槽位
+func import_file_to_slot(slot: int, path: String) -> Dictionary:
+	if path == "" or not FileAccess.file_exists(path):
+		return {"ok": false, "error": "save.err_import_empty", "args": {}}
+	return import_text_to_slot(slot, FileAccess.get_file_as_string(path))

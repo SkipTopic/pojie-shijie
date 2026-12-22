@@ -2164,16 +2164,16 @@
     "en": "Import"
   },
   "save.export_ok_fmt": {
-    "zh": "槽位 {n} 已导出到剪贴板（可粘贴保存）",
-    "en": "Slot {n} exported to clipboard (paste to keep a backup)"
+    "zh": "已导出：{name}（位于导出目录，可在「导入」页查看路径）",
+    "en": "Exported: {name} (in the export folder; see Import for path)"
   },
   "save.import_title": {
     "zh": "导入存档",
     "en": "Import Save"
   },
   "save.import_hint": {
-    "zh": "把导出的存档文本粘贴到下面，选择要导入的槽位。高版本游戏可导入低版本存档；低版本游戏会拒绝高版本存档。",
-    "en": "Paste the exported save text below and choose a slot. Newer game versions can import older saves; older versions reject newer saves."
+    "zh": "从导出目录选择要导入的导出存档，再选择导入到哪个槽位。高版本游戏可导入低版本存档；低版本游戏会拒绝高版本存档。",
+    "en": "Pick an exported save from the export folder below, then choose a slot to import into. Newer game versions can import older saves; older versions reject newer saves."
   },
   "save.import_paste": {
     "zh": "从剪贴板粘贴",
@@ -2192,8 +2192,8 @@
     "en": "This slot is empty"
   },
   "save.err_import_empty": {
-    "zh": "没有可导入的存档文本；请先复制导出文本或粘贴到输入框",
-    "en": "No save text to import. Copy an exported save or paste it into the box first."
+    "zh": "找不到导出文件或没有可导入的存档",
+    "en": "Export file not found or no save to import."
   },
   "save.err_import_json": {
     "zh": "导入失败：这不是有效的 JSON 存档文本",
@@ -2226,5 +2226,25 @@
   "ui.school.cat_meow": {
     "zh": "喵～",
     "en": "Meow~"
+  },
+  "save.import_dir_fmt": {
+    "zh": "导出目录：{path}",
+    "en": "Export folder: {path}"
+  },
+  "save.import_refresh": {
+    "zh": "刷新",
+    "en": "Refresh"
+  },
+  "save.import_empty": {
+    "zh": "导出目录里还没有存档文件；先在存档槽位点「导出」",
+    "en": "No exported saves yet. Use Export on a save slot first."
+  },
+  "save.import_file_info_fmt": {
+    "zh": "日期：{date} · 原槽位：{slot} · 游戏版本：{game} · 存档版本：v{save_v}",
+    "en": "Date: {date} · From slot: {slot} · Game: {game} · Save: v{save_v}"
+  },
+  "save.import_pick_hint": {
+    "zh": "点击上面的导出文件选择要导入的存档",
+    "en": "Click an exported file above to select it."
   }
 }
