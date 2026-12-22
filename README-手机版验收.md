@@ -1,14 +1,19 @@
-# 《破裂的世界》移动版 v1.7 · 手机验收说明
+# 《破裂的世界》移动版 v1.7.1 · 手机验收说明
 
-> 交付日期：2026-12-22（v1.7 更新）　｜　目标机型：红米 K90 至尊版（全面屏 · 横屏 · 720P · 16:9 居中 + 左右黑边）
+> 交付日期：2026-12-22（v1.7.1 更新）　｜　目标机型：红米 K90 至尊版（全面屏 · 横屏 · 720P · 16:9 居中 + 左右黑边）
 >
-> **v1.7（当前版本 · 测试版）**：`build/android/pojie_shijie_v1.7.apk`（**42,455,744 字节 / 约 40.5 MB**；包名 `com.pojieshijie.mobile`，版本 `1.7`（versionCode 17）；arm64-v8a；SHA-256 `1bf2420872e4fa6725c658f4880ba9783f37cb021b8bca4fe67b98e94397efbc`；v2+v3 debug 签名；zipalign 通过；screenOrientation=11 横屏）。
+> **v1.7.1（当前版本 · 测试版）**：`build/android/pojie_shijie_v1.7.1.apk`（**42,455,744 字节 / 约 40.5 MB**；包名 `com.pojieshijie.mobile`，版本 `1.7.1`（versionCode 18）；arm64-v8a；SHA-256 `181d9343ec2f61cfab54bfde4b263d1d77dcea94930a37264444525b16b5c6b5`；v2+v3 debug 签名；zipalign 通过；screenOrientation=11 横屏）。
+>
+> **v1.7.1 相对 v1.7 的变化（Android 存档位置改成文件管理器可见的 Android/data）**：
+> ① **Android 存档路径改为应用外部专属目录** `Android/data/com.pojieshijie.mobile/files/save_1.json / save_2.json / save_3.json`（等价 Unity `Application.persistentDataPath`，可用文件管理器在 `Android/data/com.pojieshijie.mobile/files/` 直接看到明文 JSON）；
+> ② 原因：Godot 默认 `user://` 在 Android 走内部私有目录 `/data/user/0/<包名>/files`（文件管理器看不到）；v1.7.1 在 Android 上改用 `OS.get_system_dir(OS.SYSTEM_DIR_DESKTOP, false)`（底层 `Context.getExternalFilesDir(null)`）作为存档目录；
+> ③ **旧 v1.7 内部存档自动迁移**：安装 v1.7.1 后首次启动会把原来 `user://save_N.json` 里已有的存档复制到新的 `Android/data/.../files/` 目录（原文件保留作兜底），不会丢档。
 >
 > **v1.7 相对 v1.6 的变化（按作者反馈：凌晨先入大厅 + 明文可读存档）**：
 > ① **3/3 及以后凌晨 2:47「去打怪」摸到浴室镜后，先进入镜中大厅**（不再直接丢进地牢）：大厅里可看见 **存档点**、**商店**、**队伍编成**、西北角 **镜界阶梯** 与南侧 **入口镜门**；先整备，再从镜界阶梯进入今晚的地牢（第 n 层）。
 > ② **队伍编成**：大厅「队伍编成」终端打开面板，可从 **顾清岚 / 夏栀 / 周航** 中选最多 2 名上阵队友（默认顾清岚 + 夏栀）；选择会存档，并在镜界战斗中生效。
 > ③ **地牢返回/继续**：走下一层镜梯可继续爬塔；走返回镜门/镜界裂隙/返地灵会回到镜中大厅，可继续存档/买东西/换队友/再进塔；只有走到大厅南侧入口镜门确认「结束今晚的探索」才回到床上进入第二天。
-> ④ **存档明文可读**：`user://save_N.json` 为 UTF-8 明文 JSON，带 2 空格缩进和换行（等同 Unity `JsonUtility.ToJson(obj, true)`，无任何加密），可用记事本/VS Code 直接查看；日常大厅存档/读档可恢复回大厅；修复读档到 3/1 夜晚「等待睡觉」立即再触发睡觉的问题。
+> ④ **存档明文可读**：`save_N.json` 为 UTF-8 明文 JSON，带 2 空格缩进和换行（等同 Unity `JsonUtility.ToJson(obj, true)`，无任何加密），可用记事本/VS Code 直接查看（**v1.7.1 起 Android 位于 `Android/data/com.pojieshijie.mobile/files/`**）；日常大厅存档/读档可恢复回大厅；修复读档到 3/1 夜晚「等待睡觉」立即再触发睡觉的问题。
 > ⑤ 镜中大厅/地牢阶段右上角不再显示「快进」按钮，避免误跳过当晚。
 >
 > 验收重点：3/3（或任意日常日）走到凌晨选「去打怪」→ 避开父母摸浴室镜 → **应先看到「镜中大厅」**（有存档点/商店/队伍编成/镜界阶梯/入口镜门）→ 在大厅存档点存一次档、打开队伍编成换人 → 走到西北角镜界阶梯进入第 n 层地牢 → 清房打怪/开箱 → 从返回镜门回大厅 → 从南侧入口镜门离开 → 第二天；再回标题读取刚才大厅存档，应回到大厅继续整备。完整流程见 `docs/design/游戏完整流程.md`，交接见 `交接文档.md` 与 `docs/handoff/2026-12-22-step37-v1.7-daily-hall-save-plaintext.md`。
