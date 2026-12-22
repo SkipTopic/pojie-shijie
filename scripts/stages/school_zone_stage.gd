@@ -18,6 +18,8 @@ const DOOR_H := 2.1            # 门板高 2.10m
 const FRAME_H := 2.2           # 门框高（立柱 / 门楣外沿）2.20m
 const DOOR_T := 0.06           # 门板厚 0.06m
 const MAGIC_DOOR_POINT := Vector3(-0.65, 0.0, 5.4)   # 社团部门走廊 · 魔术部门口（第一章剧情模式触发点）
+const CAT_SAVE_POS := Vector3(2.1, 0.0, 2.5)         # 中间花园 · 小猫存档点（v1.8）
+const CAT_SAVE_DIST := 1.55
 const CAM_OFFSET := Vector3(0.0, 12.8, 6.1)
 const CAM_LOOK_OFFSET := Vector3(0.0, 0.7, -0.5)
 ## 门牌 Label 高度：墙高 2.8m，挂在墙顶上方一点，避免卡进墙体（作者 2026-12-22 反馈）
@@ -119,6 +121,8 @@ func _setup_runtime() -> void:
 	if _runtime_done:
 		return
 	_runtime_done = true
+	if zone == "garden":
+		_build_cat_save_point()
 	var defs_v: Variant = ROAMERS.get(zone, [])
 	if not (defs_v is Array):
 		return
@@ -160,6 +164,128 @@ func _build_zone() -> void:
 			_build_clubs()
 		_:
 			_build_garden()
+
+
+## 中间花园 · 小猫存档点（运行期生成，不烘焙）：小橘猫 + 小垫子 + 名牌 + 交互时的「喵～」气泡
+func _build_cat_save_point() -> void:
+	if get_node_or_null("CatSavePoint") != null:
+		return
+	var root := Node3D.new()
+	root.name = "CatSavePoint"
+	root.position = CAT_SAVE_POS
+	root.rotation_degrees = Vector3(0.0, 165.0, 0.0)
+	add_child(root)
+	obstacles.append(Rect2(CAT_SAVE_POS.x - 0.28, CAT_SAVE_POS.z - 0.28, 0.56, 0.56))
+	var c_orange := Color(0.92, 0.65, 0.34)
+	var c_dark := Color(0.78, 0.48, 0.22)
+	var c_cream := Color(0.98, 0.93, 0.82)
+	# 垫子
+	var rug := MeshInstance3D.new()
+	var rug_mesh := CylinderMesh.new()
+	rug_mesh.top_radius = 0.44
+	rug_mesh.bottom_radius = 0.44
+	rug_mesh.height = 0.02
+	rug.mesh = rug_mesh
+	rug.material_override = make_mat(Color(0.62, 0.38, 0.28))
+	rug.position = Vector3(0.0, 0.011, 0.0)
+	root.add_child(rug)
+	# 身体 / 胸口
+	_cat_ball(root, Vector3(0.0, 0.27, 0.0), 0.21, c_orange, Vector3(1.0, 1.15, 0.92))
+	_cat_ball(root, Vector3(0.0, 0.29, 0.125), 0.125, c_cream, Vector3(0.95, 1.05, 0.55))
+	# 头 / 脸颊 / 耳朵
+	_cat_ball(root, Vector3(0.0, 0.55, 0.05), 0.17, c_orange, Vector3(1.0, 0.95, 0.95))
+	_cat_ball(root, Vector3(0.0, 0.50, 0.18), 0.075, c_cream, Vector3(1.25, 0.8, 0.75))
+	_cat_cone(root, Vector3(-0.105, 0.69, 0.03), 0.072, 0.15, c_dark, Vector3(0.0, 0.0, 14.0))
+	_cat_cone(root, Vector3(0.105, 0.69, 0.03), 0.072, 0.15, c_dark, Vector3(0.0, 0.0, -14.0))
+	# 眼睛 / 鼻子 / 项圈铃铛
+	_cat_ball(root, Vector3(-0.075, 0.605, 0.182), 0.026, Color(0.08, 0.06, 0.06), Vector3(1.0, 1.0, 0.7))
+	_cat_ball(root, Vector3(0.075, 0.605, 0.182), 0.026, Color(0.08, 0.06, 0.06), Vector3(1.0, 1.0, 0.7))
+	_cat_ball(root, Vector3(0.0, 0.54, 0.232), 0.022, Color(0.95, 0.55, 0.55), Vector3(1.2, 0.8, 0.7))
+	var collar := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.13
+	cm.bottom_radius = 0.15
+	cm.height = 0.04
+	collar.mesh = cm
+	collar.material_override = make_mat(Color(0.82, 0.24, 0.24))
+	collar.position = Vector3(0.0, 0.41, 0.03)
+	root.add_child(collar)
+	_cat_ball(root, Vector3(0.0, 0.37, 0.155), 0.028, Color(0.98, 0.82, 0.3), Vector3.ONE)
+	# 前爪
+	_cat_ball(root, Vector3(-0.095, 0.06, 0.135), 0.055, c_cream, Vector3(1.0, 0.75, 1.35))
+	_cat_ball(root, Vector3(0.095, 0.06, 0.135), 0.055, c_cream, Vector3(1.0, 0.75, 1.35))
+	# 尾巴（三段弯曲）
+	_cat_ball(root, Vector3(0.17, 0.12, -0.16), 0.06, c_orange, Vector3(1.0, 0.9, 1.1))
+	_cat_ball(root, Vector3(0.27, 0.17, -0.14), 0.05, c_orange, Vector3.ONE)
+	_cat_ball(root, Vector3(0.34, 0.23, -0.09), 0.04, c_cream, Vector3.ONE)
+	# 名牌 + 「喵～」气泡
+	var label := Label3D.new()
+	label.name = "CatLabel"
+	label.text = Loc.t("save.cat_label")
+	label.font = font()
+	label.font_size = 34
+	label.pixel_size = 0.007
+	label.modulate = Color(1.0, 0.94, 0.72)
+	label.outline_size = 14
+	label.outline_modulate = Color(0, 0, 0, 0.88)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.position = Vector3(0.0, 1.35, 0.0)
+	root.add_child(label)
+	var meow := Label3D.new()
+	meow.name = "MeowBubble"
+	meow.text = Loc.t("ui.school.cat_meow")
+	meow.font = font()
+	meow.font_size = 52
+	meow.pixel_size = 0.009
+	meow.modulate = Color(1.0, 0.93, 0.68)
+	meow.outline_size = 18
+	meow.outline_modulate = Color(0, 0, 0, 0.92)
+	meow.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	meow.no_depth_test = true
+	meow.position = Vector3(0.0, 1.72, 0.0)
+	meow.visible = false
+	root.add_child(meow)
+
+
+func _cat_ball(parent: Node3D, pos: Vector3, radius: float, color: Color, scale := Vector3.ONE) -> void:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = radius
+	sm.height = radius * 2.0
+	sm.radial_segments = 12
+	sm.rings = 6
+	mi.mesh = sm
+	mi.material_override = make_mat(color)
+	mi.position = pos
+	mi.scale = scale
+	parent.add_child(mi)
+
+
+func _cat_cone(parent: Node3D, pos: Vector3, radius: float, height: float, color: Color, rot_deg := Vector3.ZERO) -> void:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.0
+	cm.bottom_radius = radius
+	cm.height = height
+	cm.radial_segments = 4
+	mi.mesh = cm
+	mi.material_override = make_mat(color)
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	parent.add_child(mi)
+
+
+func show_cat_meow(show := true) -> void:
+	var lb := get_node_or_null("CatSavePoint/MeowBubble") as Label3D
+	if lb == null:
+		return
+	lb.visible = show
+	if show:
+		lb.text = Loc.t("ui.school.cat_meow")
+		lb.scale = Vector3.ONE * 0.65
+		var tw := create_tween()
+		tw.tween_property(lb, "scale", Vector3.ONE * 1.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## 出生点：返回 {pos: Vector3, yaw: float}（找不到时回落到场景默认出生点）

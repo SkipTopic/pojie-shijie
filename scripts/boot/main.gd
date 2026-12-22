@@ -174,6 +174,7 @@ var _night_layer: CanvasLayer = null
 var _night_tint: ColorRect = null
 var _hall_exit_armed := false
 var _hall_tower_armed := false
+var _hall_exit_need_leave := false   # 取消离开大厅后需先走远再靠近，避免立刻重新弹出确认框
 # ---- v1.7 日常凌晨：摸镜后先进入镜中大厅整备，再从镜界阶梯进地牢 ----
 var _hall_daily_active := false       # 当前镜中大厅是日常凌晨的“大厅整备”模式（存档/商店/队伍编成/离开）
 var _hall_daily_floor := 1            # 从大厅镜界阶梯进入的目标层数（日常目标 = 当前进度 + 1）
@@ -415,6 +416,8 @@ func _build_ui() -> void:
 	save_panel.closed.connect(_on_save_panel_closed)
 	save_panel.save_requested.connect(_on_save_requested)
 	save_panel.load_requested.connect(_on_load_requested)
+	save_panel.export_requested.connect(_on_export_slot_requested)
+	save_panel.import_requested.connect(_on_import_save_requested)
 
 	shop_panel = ShopPanel.new()
 	shop_panel.name = "ShopPanel"
@@ -961,6 +964,7 @@ func _clear_world() -> void:
 	_corridor_listened = false
 	_hall_doctor_armed = false
 	_hall_tower_armed = false
+	_hall_exit_need_leave = false
 	if action_hud != null:
 		action_hud.set_active(false)
 	GameState.in_mirror_world = false
@@ -2670,8 +2674,11 @@ func _on_hall_exit_confirm() -> void:
 	var qkey := "ui.daily.night.hall_exit_confirm" if daily else "stealth.night_rest"
 	var yes: bool = await confirm.ask(Loc.t(qkey), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
 	if not yes:
+		# 取消后玩家仍在镜门触发圈内：先锁住再次触发，走远（>2m）后才重新允许
+		_hall_exit_need_leave = true
 		_unlock_player()
 		return
+	_hall_exit_need_leave = false
 	_hall_exit_armed = false
 	await hud.fade_to(1.0, 0.4)
 	if daily:
@@ -2723,6 +2730,10 @@ func _near_action_key() -> String:
 			return "shop"
 		if player.position.distance_to(MirrorHallStage.PARTY_POS) < MirrorHallStage.PARTY_DIST:
 			return "party_hall"
+	if current_stage == STAGE_SCHOOL_ZONE:
+		var zst := stage_obj as SchoolZoneStage
+		if zst != null and zst.zone == "garden" and player.position.distance_to(SchoolZoneStage.CAT_SAVE_POS) < SchoolZoneStage.CAT_SAVE_DIST:
+			return "save_cat"
 	if current_stage == STAGE_HOME:
 		if _daily3d_active and _daily3d_phase == "night_home":
 			return ""   # 凌晨 2:47 由选项弹窗接管（睡觉 / 潜入镜界），不再直接点床/镜子
@@ -2738,12 +2749,33 @@ func _near_action_key() -> String:
 	return ""
 
 
-func _open_save_panel() -> void:
-	if busy or dialogue.active:
+func _open_save_panel(already_locked := false) -> void:
+	if dialogue.active:
 		return
-	_lock_player()
+	if not already_locked:
+		if busy:
+			return
+		_lock_player()
 	top_menu.set_panel_open(true)
 	save_panel.open("save")
+
+
+## 中间花园的小猫存档点：先「喵～」一下，再弹出存档菜单
+func _on_cat_save_interact() -> void:
+	if busy or dialogue.active or _active_panel != "":
+		return
+	_lock_player()
+	var zst := stage_obj as SchoolZoneStage
+	if zst != null:
+		zst.show_cat_meow(true)
+	AudioManager.play_sfx("ui_click.ogg", -8.0)
+	await _wait(0.55)
+	if zst != null and is_instance_valid(zst):
+		zst.show_cat_meow(false)
+	if current_stage != STAGE_SCHOOL_ZONE:
+		_unlock_player()
+		return
+	_open_save_panel(true)
 
 
 func _open_shop_panel() -> void:
@@ -2857,6 +2889,10 @@ func _on_load_requested(slot: int) -> void:
 	if d.is_empty():
 		save_panel.open("load", Loc.t("save.no_save"))
 		return
+	var chk := SaveSystem.check_save_data(d)
+	if not bool(chk.get("ok", false)):
+		save_panel.open("load", Loc.t(str(chk.get("error", "save.err_corrupt")), chk.get("args", {})))
+		return
 	save_panel.escape_blocked = true
 	var yes: bool = await confirm.ask(Loc.t("save.confirm_load"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
 	save_panel.escape_blocked = false
@@ -2869,6 +2905,8 @@ func _on_load_requested(slot: int) -> void:
 func _do_load_slot(slot: int) -> void:
 	var d := SaveSystem.read_slot(slot)
 	if d.is_empty():
+		return
+	if not bool(SaveSystem.check_save_data(d).get("ok", false)):
 		return
 	# 读档淡出期间锁住输入，避免标题键盘在 0.2s 内并发触发新游戏
 	busy = true
@@ -2957,6 +2995,25 @@ func _do_load_slot(slot: int) -> void:
 		_enter_mirror_floor1(false)
 	else:
 		_enter_hall_quiet(false, str(d.get("hall_state", "")))
+
+
+func _on_export_slot_requested(slot: int) -> void:
+	var text := SaveSystem.build_export_text(slot)
+	if text == "":
+		save_panel.set_message(Loc.t("save.err_empty"), false)
+		return
+	DisplayServer.clipboard_set(text)
+	save_panel.set_message(Loc.tf("save.export_ok_fmt", {"n": slot}), true)
+
+
+func _on_import_save_requested(slot: int, text: String) -> void:
+	var res := SaveSystem.import_text_to_slot(slot, text)
+	if bool(res.get("ok", false)):
+		save_panel.finish_import(Loc.tf("save.import_ok_fmt", {"n": slot}))
+		return
+	var ekey := str(res.get("error", "save.err_corrupt"))
+	var eargs: Dictionary = res.get("args", {})
+	save_panel.set_import_message(Loc.t(ekey, eargs), false)
 
 
 func _on_town_closed() -> void:
@@ -3539,6 +3596,8 @@ func _on_interact_pressed() -> void:
 			_open_shop_panel()
 		elif _near_save == "party_hall":
 			_open_party_panel()
+		elif _near_save == "save_cat":
+			_on_cat_save_interact()
 		else:
 			_open_save_panel()
 		return
@@ -3694,6 +3753,9 @@ func _update_near_npc() -> void:
 				interact_btn.text = Loc.t("shop.buy")
 			elif _near_save == "party_hall":
 				hud.set_prompt(Loc.t("ui.party.prompt"))
+				interact_btn.text = Loc.t("ui.hud.enter")
+			elif _near_save == "save_cat":
+				hud.set_prompt(Loc.t("save.cat_prompt"))
 				interact_btn.text = Loc.t("ui.hud.enter")
 			else:
 				hud.set_prompt(Loc.t("save.prompt"))
@@ -5031,11 +5093,13 @@ func _check_triggers() -> void:
 			elif cr_mirror:
 				_on_mirror_touch()
 		STAGE_HALL:
+			if _hall_exit_need_leave and player.position.distance_to(MirrorHallStage.EXIT_POS) > 2.0:
+				_hall_exit_need_leave = false
 			if _hall_doctor_armed and player.position.distance_to(MirrorHallStage.DOCTOR_POS) < MirrorHallStage.DOCTOR_TALK_DIST:
 				_on_hall_doctor()
 			elif _hall_tower_armed and player.position.distance_to(MirrorHallStage.TOWER_POS) < MirrorHallStage.TOWER_DIST:
 				_on_hall_tower_enter()
-			elif _hall_exit_armed and player.position.distance_to(MirrorHallStage.EXIT_POS) < 1.2:
+			elif _hall_exit_armed and not _hall_exit_need_leave and player.position.distance_to(MirrorHallStage.EXIT_POS) < 1.2:
 				_on_hall_exit_confirm()
 		STAGE_FLOOR1:
 			var fl := stage_obj as MirrorFloor1Stage
@@ -6021,11 +6085,35 @@ func _debug_night_stealth_test() -> void:
 						if str(GameState.get_flag("daily_slot_2009-03-03_late", "")) != "go" or not _night_patrols.is_empty() or _stealth_active:
 							print("UI_TEST fail nighttest cleanup late=", GameState.get_flag("daily_slot_2009-03-03_late", ""), " patrols=", _night_patrols.size(), " stealth=", _stealth_active)
 							ok = false
-						# 从入口镜门离开大厅 → 3/4 清晨
-						_on_hall_exit_confirm()
-						await _wait(0.3)
-						if confirm.is_open():
-							confirm._on_answer(true)
+						# 入口镜门确认框「取消」：关闭后不能立刻重新弹出；走远再回来才会重新触发
+						if player != null:
+							player.position = MirrorHallStage.EXIT_POS
+						await _wait(0.35)
+						if not confirm.is_open():
+							print("UI_TEST fail nighttest hall exit trigger not open")
+							ok = false
+						else:
+							confirm._on_answer(false)
+							await _wait(0.5)
+							if confirm.is_open() or busy or (player != null and player.locked):
+								print("UI_TEST fail nighttest hall exit cancel confirm=", confirm.is_open(), " busy=", busy, " locked=", (player.locked if player != null else true))
+								ok = false
+							await _wait(0.4)
+							if confirm.is_open():
+								print("UI_TEST fail nighttest hall exit cancel reopened immediately")
+								ok = false
+							# 走远（>2m）再回到镜门 → 应重新触发确认
+							if player != null:
+								player.position = Vector3(0.0, 0.0, 1.5)
+							await _wait(0.2)
+							if player != null:
+								player.position = MirrorHallStage.EXIT_POS
+							await _wait(0.35)
+							if not confirm.is_open():
+								print("UI_TEST fail nighttest hall exit not rearmed after leaving")
+								ok = false
+							else:
+								confirm._on_answer(true)
 						var nd_ok := await _wait_until(func() -> bool: return TimeSystem.date_str() == "2009-03-04" and _daily3d_active and _daily3d_phase == "home_morning" and current_stage == STAGE_HOME and not busy and player != null and not player.locked, 45.0)
 						if not nd_ok:
 							print("UI_TEST fail nighttest hall exit next date=", TimeSystem.date_str(), " phase=", _daily3d_phase, " active=", _daily3d_active, " stage=", current_stage)
@@ -6179,6 +6267,33 @@ func _debug_school_roamers_test() -> void:
 		if not out_ok:
 			print("UI_TEST fail schooltest clubroom exit stage=", current_stage, " busy=", busy)
 			ok = false
+	# v1.8：中间花园小猫存档点（靠近提示 → 交互先「喵～」→ 弹出存档菜单）
+	_debug_enter_school_zone("garden", "center")
+	await _wait(0.3)
+	var gz := stage_obj as SchoolZoneStage
+	if gz == null or gz.zone != "garden" or gz.get_node_or_null("CatSavePoint") == null:
+		print("UI_TEST fail schooltest garden cat missing zone=", (gz.zone if gz != null else "?"))
+		ok = false
+	else:
+		if player != null:
+			player.position = Vector3(SchoolZoneStage.CAT_SAVE_POS.x - 0.5, 0.0, SchoolZoneStage.CAT_SAVE_POS.z)
+		await _wait(0.25)
+		if _near_action_key() != "save_cat":
+			print("UI_TEST fail schooltest garden cat near key=", _near_action_key())
+			ok = false
+		_on_cat_save_interact()
+		await _wait(0.2)
+		var meow := gz.get_node_or_null("CatSavePoint/MeowBubble") as Label3D
+		if meow == null or not meow.visible:
+			print("UI_TEST fail schooltest cat meow not shown")
+			ok = false
+		await _wait(0.55)
+		if not save_panel.is_open():
+			print("UI_TEST fail schooltest cat save panel not open after meow")
+			ok = false
+		else:
+			save_panel.close()
+			await _wait(0.2)
 	dialogue.auto_play = false
 	_auto_story = false
 	print("UI_TEST schooltest ", "OK" if ok else "FAIL")
@@ -6496,6 +6611,62 @@ func _debug_save_flow_test() -> void:
 			else:
 				party_panel.close()
 				await _wait(0.15)
+	# E. v1.8 存档导出/导入 + 版本兼容（高版本兼容低版本；低版本拒绝高版本）
+	var exp_text := SaveSystem.build_export_text(2)
+	if exp_text == "" or not exp_text.contains("\"format\": \"pojie_save_export\"") or not exp_text.contains("\"game_version\": \"1.8\""):
+		print("UI_TEST fail saveflow export text missing format/version")
+		ok = false
+	var parsed_imp := SaveSystem.parse_export_text(exp_text)
+	if not bool(parsed_imp.get("ok", false)):
+		print("UI_TEST fail saveflow export parse=", parsed_imp)
+		ok = false
+	var raw_save := FileAccess.get_file_as_string(slot_path)
+	if not bool(SaveSystem.parse_export_text(raw_save).get("ok", false)):
+		print("UI_TEST fail saveflow raw save import parse")
+		ok = false
+	# 高版本兼容低版本：v1.7 结构（version=1、无 game_version）应可读取
+	var old_data: Dictionary = (parsed_imp.get("data", {}) as Dictionary).duplicate(true)
+	old_data["version"] = 1
+	old_data.erase("game_version")
+	var old_chk := SaveSystem.check_save_data(old_data)
+	if not bool(old_chk.get("ok", false)):
+		print("UI_TEST fail saveflow old version incompatible=", old_chk)
+		ok = false
+	# 低版本不兼容高版本：save_version / game_version 高于当前必须拒绝
+	var newer_sv: Dictionary = (parsed_imp.get("data", {}) as Dictionary).duplicate(true)
+	newer_sv["version"] = SaveSystem.VERSION + 1
+	newer_sv["game_version"] = "99.0"
+	var rej_sv := SaveSystem.parse_export_text(JSON.stringify({"format": "pojie_save_export", "export_format_version": 1, "save_version": SaveSystem.VERSION + 1, "game_version": "99.0", "data": newer_sv}))
+	if bool(rej_sv.get("ok", true)) or str(rej_sv.get("error", "")) != "save.err_newer_version":
+		print("UI_TEST fail saveflow newer save_version not rejected=", rej_sv)
+		ok = false
+	var newer_gv: Dictionary = (parsed_imp.get("data", {}) as Dictionary).duplicate(true)
+	newer_gv["version"] = SaveSystem.VERSION
+	newer_gv["game_version"] = "99.0"
+	var rej_gv := SaveSystem.parse_export_text(JSON.stringify({"format": "pojie_save_export", "export_format_version": 1, "save_version": SaveSystem.VERSION, "game_version": "99.0", "data": newer_gv}))
+	if bool(rej_gv.get("ok", true)) or str(rej_gv.get("error", "")) != "save.err_newer_game":
+		print("UI_TEST fail saveflow newer game_version not rejected=", rej_gv)
+		ok = false
+	if bool(SaveSystem.parse_export_text("not json").get("ok", true)) or bool(SaveSystem.parse_export_text("").get("ok", true)):
+		print("UI_TEST fail saveflow invalid import text accepted")
+		ok = false
+	# 实际导入：删除槽位 2 后通过主流程导入并刷新面板
+	SaveSystem.delete_slot(2)
+	save_panel.open("load")
+	_on_import_save_requested(2, exp_text)
+	await _wait(0.1)
+	var reimp := SaveSystem.read_slot(2)
+	var reimp_sum := SaveSystem.slot_summary(2)
+	if reimp.is_empty() or int(reimp.get("version", 0)) != SaveSystem.VERSION or str(reimp.get("game_version", "")) != SaveSystem.game_version() or str(reimp.get("daily3d_phase", "")) != "night_hall" or not bool(reimp_sum.get("compatible", false)):
+		print("UI_TEST fail saveflow import slot2 version=", reimp.get("version", -1), " gv=", reimp.get("game_version", ""), " phase=", reimp.get("daily3d_phase", ""), " compat=", reimp_sum.get("compatible", "?"))
+		ok = false
+	if not save_panel.is_open():
+		print("UI_TEST fail saveflow import panel closed unexpectedly")
+		ok = false
+	save_panel.close()
+	await _wait(0.2)
+	# 导出 UI 接线（消息写入面板，不依赖剪贴板实际内容）
+	_on_export_slot_requested(2)
 	SaveSystem.delete_slot(2)
 	if had2:
 		var fbak := FileAccess.open(slot_path, FileAccess.WRITE)
@@ -6709,6 +6880,12 @@ func _debug_jump(stage_id: String) -> void:
 		"save":
 			_debug_enter_hall()
 			_open_save_panel()
+		"save_import":
+			_debug_enter_hall()
+			_open_save_panel()
+			save_panel._importing = true
+			save_panel._msg = ""
+			save_panel._rebuild()
 		"zone_southmost", "zone_south", "zone_mid", "zone_office", "zone_north", "zone_east_upper", "zone_east_lower", "zone_clubs", "zone_garden":
 			_debug_enter_school_zone(stage_id.substr(5), _debug_tab)
 		"class_explore":

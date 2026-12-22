@@ -1,106 +1,38 @@
 extends Node
-## 存档系统：只在存档点使用（镜中大厅终端 / 家里书桌 / 日常镜中大厅终端）；3 个槽位
+## 存档系统：只在存档点使用（镜中大厅终端 / 家里书桌 / 学校中间花园小猫 / 日常镜中大厅终端）；3 个槽位，存 user://save_N.json
 ## 设置面板里没有存档按钮（作者要求：不能随时自由存档）
 ## 明文存档：UTF-8 可读 JSON（2 空格缩进 + 换行，对应 Unity JsonUtility.ToJson(obj, true)），
 ## 不使用任何加密/二进制/混淆方式；可直接用记事本 / VS Code 打开查看或备份。
-## 路径：
-##  - Windows / 其他桌面：user://save_N.json（%APPDATA%\Godot\app_userdata\破裂的世界\）
-##  - Android：使用应用外部专属目录 Android/data/com.pojieshijie.mobile/files/save_N.json
-##    （等价于 Unity 的 Application.persistentDataPath，文件管理器可在 Android/data 下直接看到）
-##    Godot 默认 user:// 是应用内部私有目录 /data/user/0/<包名>/files（文件管理器不可见），
-##    这里通过 OS.get_system_dir(OS.SYSTEM_DIR_DESKTOP, false) 拿到 Context.getExternalFilesDir(null)。
+## 版本兼容规则：高版本游戏可读取旧版本存档（VERSION 升级只追加字段/做兜底），
+## 低版本游戏读取更高版本的存档（version 更高或 game_version 更高）会拒绝并提示“请更新游戏”。
+## 导出/导入：导出把存档包装成带版本号的明文 JSON（可复制到剪贴板/备忘录），导入时校验版本与结构。
 
 const SLOTS := 3
-const PATH_FMT := "save_%d.json"
-const LEGACY_PATH_FMT := "user://save_%d.json"
-const VERSION := 1
-const READABLE_JSON := true    # true = 明文缩进 JSON（对应 Unity JsonUtility.ToJson(obj, true)）；false = 单行
-const PRETTY_INDENT := "  "    # 2 空格缩进，方便用记事本 / VS Code 直接查看
-
-var _base_dir := "user://"
-
-
-func _ready() -> void:
-	_base_dir = _resolve_save_dir()
-	_ensure_dir(_base_dir)
-	_migrate_legacy_to_external()
+const PATH_FMT := "user://save_%d.json"
+const VERSION := 2                 # 存档结构版本（v1.7 及以前为 1）
+const MIN_READABLE_VERSION := 1
+const EXPORT_FORMAT := "pojie_save_export"
+const EXPORT_FORMAT_VERSION := 1
+const READABLE_JSON := true        # true = 明文缩进 JSON（对应 Unity JsonUtility.ToJson(obj, true)）；false = 单行
+const PRETTY_INDENT := "  "        # 2 空格缩进，方便用记事本 / VS Code 直接查看
 
 
-## 存档目录：Android 用外部专属目录（Android/data/<包名>/files/），其它平台维持 user://
-func _resolve_save_dir() -> String:
-	if OS.get_name() == "Android":
-		# Godot Android 实现：shared_storage=false 时调用 Context.getExternalFilesDir(null)
-		var ext := OS.get_system_dir(OS.SYSTEM_DIR_DESKTOP, false)
-		if ext != "":
-			var p := ext.replace("\\", "/")
-			if not p.ends_with("/"):
-				p += "/"
-			if _ensure_dir(p):
-				return p
-	return "user://"
-
-
-func _ensure_dir(dir_path: String) -> bool:
-	var abs_path := _abs(dir_path)
-	if DirAccess.dir_exists_absolute(abs_path):
-		return true
-	var err := DirAccess.make_dir_recursive_absolute(abs_path)
-	return err == OK or DirAccess.dir_exists_absolute(abs_path)
-
-
-func _abs(p: String) -> String:
-	if p.begins_with("user://") or p.begins_with("res://"):
-		return ProjectSettings.globalize_path(p)
-	return p
-
-
-func save_dir() -> String:
-	return _base_dir
+func game_version() -> String:
+	return str(ProjectSettings.get_setting("application/config/version", "1.8"))
 
 
 func slot_path(slot: int) -> String:
-	return _base_dir + (PATH_FMT % slot)
-
-
-func _legacy_slot_path(slot: int) -> String:
-	return LEGACY_PATH_FMT % slot
-
-
-## 旧版内部 user:// 存档迁移到外部可见目录（Android 升级到 v1.7.1 时自动搬运一次）
-func _migrate_legacy_to_external() -> void:
-	if _base_dir == "user://":
-		return
-	for s in range(1, SLOTS + 1):
-		var dst := slot_path(s)
-		var src := _legacy_slot_path(s)
-		if FileAccess.file_exists(dst) or not FileAccess.file_exists(src):
-			continue
-		var txt := FileAccess.get_file_as_string(src)
-		if txt == "":
-			continue
-		var f := FileAccess.open(dst, FileAccess.WRITE)
-		if f != null:
-			f.store_string(txt)
-			f.flush()
-			f.close()
+	return PATH_FMT % slot
 
 
 func has_slot(slot: int) -> bool:
-	if FileAccess.file_exists(slot_path(slot)):
-		return true
-	if _base_dir != "user://" and FileAccess.file_exists(_legacy_slot_path(slot)):
-		return true
-	return false
+	return FileAccess.file_exists(slot_path(slot))
 
 
 func read_slot(slot: int) -> Dictionary:
-	var path := slot_path(slot)
-	if not FileAccess.file_exists(path):
-		if _base_dir != "user://" and FileAccess.file_exists(_legacy_slot_path(slot)):
-			path = _legacy_slot_path(slot)
-		else:
-			return {}
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not has_slot(slot):
+		return {}
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(slot_path(slot)))
 	if d is Dictionary:
 		return d
 	return {}
@@ -109,10 +41,10 @@ func read_slot(slot: int) -> Dictionary:
 func write_slot(slot: int, data: Dictionary) -> bool:
 	var d := data.duplicate(true)
 	d["version"] = VERSION
+	d["game_version"] = game_version()
 	d["saved_at"] = Time.get_datetime_string_from_system(false, true)
 	d["saved_unix"] = Time.get_unix_time_from_system()
 	# 先写临时文件再替换，避免写到一半崩溃/磁盘满把旧存档写坏
-	_ensure_dir(_base_dir)
 	var path := slot_path(slot)
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -126,29 +58,21 @@ func write_slot(slot: int, data: Dictionary) -> bool:
 	var err := f.get_error()
 	f.close()
 	if err != OK:
-		DirAccess.remove_absolute(_abs(tmp))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 		return false
 	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(_abs(path))
-	var rerr := DirAccess.rename_absolute(_abs(tmp), _abs(path))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var rerr := DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path))
 	if rerr != OK:
-		DirAccess.remove_absolute(_abs(tmp))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 		return false
 	return true
 
 
 func delete_slot(slot: int) -> bool:
-	var ok := true
-	var p := slot_path(slot)
-	if FileAccess.file_exists(p):
-		if DirAccess.remove_absolute(_abs(p)) != OK:
-			ok = false
-	if _base_dir != "user://":
-		var lp := _legacy_slot_path(slot)
-		if FileAccess.file_exists(lp):
-			if DirAccess.remove_absolute(_abs(lp)) != OK:
-				ok = false
-	return ok
+	if not has_slot(slot):
+		return true
+	return DirAccess.remove_absolute(ProjectSettings.globalize_path(slot_path(slot))) == OK
 
 
 func latest_slot() -> int:
@@ -158,6 +82,8 @@ func latest_slot() -> int:
 	for s in range(1, SLOTS + 1):
 		var d := read_slot(s)
 		if d.is_empty():
+			continue
+		if not bool(check_save_data(d).get("ok", false)):
 			continue
 		var t := float(d.get("saved_unix", -1.0))
 		var st := str(d.get("saved_at", ""))
@@ -175,10 +101,123 @@ func slot_summary(slot: int) -> Dictionary:
 	var date_text := str(d.get("date_text", ""))
 	if date_text == "":
 		date_text = str(d.get("story_date", ""))
+	var chk := check_save_data(d)
 	return {
 		"empty": false,
 		"saved_at": str(d.get("saved_at", "")),
 		"date": date_text,
 		"place": str(d.get("place_key", "")),
 		"hp": int(d.get("hp", 0)),
+		"compatible": bool(chk.get("ok", false)),
+		"error": str(chk.get("error", "")),
+		"error_args": chk.get("args", {}),
+		"save_version": int(d.get("version", 1)),
+		"game_version": str(d.get("game_version", "")),
 	}
+
+
+# ---------------------------------------------------------------- 版本兼容（高版本兼容低版本，低版本拒绝高版本）
+
+static func _version_tuple(v: String) -> Array:
+	var out: Array = []
+	for part in v.split("."):
+		var s := str(part).strip_edges()
+		out.append(int(s) if s.is_valid_int() else 0)
+	return out
+
+
+## 返回 -1 / 0 / 1（a < b / a == b / a > b），支持 "1.8"、"1.10.2" 这类版本号
+static func version_compare(a: String, b: String) -> int:
+	var ta := _version_tuple(a)
+	var tb := _version_tuple(b)
+	var n := maxi(ta.size(), tb.size())
+	for i in n:
+		var x := int(ta[i]) if i < ta.size() else 0
+		var y := int(tb[i]) if i < tb.size() else 0
+		if x < y:
+			return -1
+		if x > y:
+			return 1
+	return 0
+
+
+## 校验存档是否可被当前游戏版本读取。返回 {ok, error(key), args}
+func check_save_data(d: Dictionary) -> Dictionary:
+	if d.is_empty():
+		return {"ok": false, "error": "save.err_empty", "args": {}}
+	var sv := int(d.get("version", 1))
+	if sv < MIN_READABLE_VERSION:
+		return {"ok": false, "error": "save.err_old_version", "args": {"save_v": sv, "game_v": game_version()}}
+	if sv > VERSION:
+		return {"ok": false, "error": "save.err_newer_version", "args": {"save_v": sv, "game_v": game_version()}}
+	var gv := str(d.get("game_version", ""))
+	if gv != "" and version_compare(gv, game_version()) > 0:
+		return {"ok": false, "error": "save.err_newer_game", "args": {"save_game": gv, "game_v": game_version()}}
+	if not (d.get("game") is Dictionary) or not (d.get("time") is Dictionary):
+		return {"ok": false, "error": "save.err_corrupt", "args": {}}
+	return {"ok": true, "error": "", "args": {}}
+
+
+## 把槽位存档包装成可导出的明文 JSON 文本（包含格式/存档版本/游戏版本）
+func build_export_text(slot: int) -> String:
+	var d := read_slot(slot)
+	if d.is_empty():
+		return ""
+	var payload := {
+		"format": EXPORT_FORMAT,
+		"export_format_version": EXPORT_FORMAT_VERSION,
+		"save_version": int(d.get("version", 1)),
+		"game_version": str(d.get("game_version", "")),
+		"exported_by": game_version(),
+		"exported_at": Time.get_datetime_string_from_system(false, true),
+		"data": d,
+	}
+	var text := JSON.stringify(payload, PRETTY_INDENT if READABLE_JSON else "")
+	if not text.ends_with("\n"):
+		text += "\n"
+	return text
+
+
+## 解析导入文本：支持导出的包装格式，也支持直接粘贴原始 save_N.json
+func parse_export_text(text: String) -> Dictionary:
+	var t := text.strip_edges()
+	if t == "":
+		return {"ok": false, "error": "save.err_import_empty", "args": {}}
+	var j := JSON.new()
+	if j.parse(t) != OK:
+		return {"ok": false, "error": "save.err_import_json", "args": {}}
+	var parsed: Variant = j.data
+	if not (parsed is Dictionary):
+		return {"ok": false, "error": "save.err_import_json", "args": {}}
+	var root: Dictionary = parsed
+	var data: Dictionary = root
+	if str(root.get("format", "")) == EXPORT_FORMAT:
+		var dv: Variant = root.get("data", null)
+		if not (dv is Dictionary):
+			return {"ok": false, "error": "save.err_corrupt", "args": {}}
+		var wsv := int(root.get("save_version", 0))
+		var cwsv := int(root.get("export_format_version", 0))
+		if cwsv > EXPORT_FORMAT_VERSION:
+			return {"ok": false, "error": "save.err_newer_version", "args": {"save_v": wsv, "game_v": game_version()}}
+		if wsv > VERSION:
+			return {"ok": false, "error": "save.err_newer_version", "args": {"save_v": wsv, "game_v": game_version()}}
+		var wgv := str(root.get("game_version", ""))
+		if wgv != "" and version_compare(wgv, game_version()) > 0:
+			return {"ok": false, "error": "save.err_newer_game", "args": {"save_game": wgv, "game_v": game_version()}}
+		data = dv
+	var chk := check_save_data(data)
+	if not bool(chk.get("ok", false)):
+		return chk
+	return {"ok": true, "error": "", "args": {}, "data": data}
+
+
+## 导入文本到指定槽位（校验版本/结构 → 写入；新版本写入时会更新为当前版本号）
+func import_text_to_slot(slot: int, text: String) -> Dictionary:
+	var parsed := parse_export_text(text)
+	if not bool(parsed.get("ok", false)):
+		return parsed
+	var data: Dictionary = (parsed.get("data", {}) as Dictionary).duplicate(true)
+	var ok := write_slot(slot, data)
+	if not ok:
+		return {"ok": false, "error": "ui.common.error", "args": {}}
+	return {"ok": true, "error": "", "args": {}, "slot": slot}

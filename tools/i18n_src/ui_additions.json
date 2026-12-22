@@ -2154,5 +2154,77 @@
   "ui.daily.night.hall_exit_confirm": {
     "zh": "结束今晚的探索，从入口镜门回到现实睡觉？",
     "en": "End tonight's expedition and return to reality through the entrance mirror?"
+  },
+  "save.export": {
+    "zh": "导出",
+    "en": "Export"
+  },
+  "save.import": {
+    "zh": "导入",
+    "en": "Import"
+  },
+  "save.export_ok_fmt": {
+    "zh": "槽位 {n} 已导出到剪贴板（可粘贴保存）",
+    "en": "Slot {n} exported to clipboard (paste to keep a backup)"
+  },
+  "save.import_title": {
+    "zh": "导入存档",
+    "en": "Import Save"
+  },
+  "save.import_hint": {
+    "zh": "把导出的存档文本粘贴到下面，选择要导入的槽位。高版本游戏可导入低版本存档；低版本游戏会拒绝高版本存档。",
+    "en": "Paste the exported save text below and choose a slot. Newer game versions can import older saves; older versions reject newer saves."
+  },
+  "save.import_paste": {
+    "zh": "从剪贴板粘贴",
+    "en": "Paste from Clipboard"
+  },
+  "save.import_to_fmt": {
+    "zh": "导入到槽位 {n}",
+    "en": "Import to Slot {n}"
+  },
+  "save.import_ok_fmt": {
+    "zh": "已导入到槽位 {n}",
+    "en": "Imported to Slot {n}"
+  },
+  "save.err_empty": {
+    "zh": "该槽位没有存档",
+    "en": "This slot is empty"
+  },
+  "save.err_import_empty": {
+    "zh": "没有可导入的存档文本；请先复制导出文本或粘贴到输入框",
+    "en": "No save text to import. Copy an exported save or paste it into the box first."
+  },
+  "save.err_import_json": {
+    "zh": "导入失败：这不是有效的 JSON 存档文本",
+    "en": "Import failed: this is not valid JSON save text."
+  },
+  "save.err_corrupt": {
+    "zh": "存档损坏或结构不完整，无法读取",
+    "en": "Save is corrupted or incomplete and cannot be read."
+  },
+  "save.err_old_version": {
+    "zh": "存档版本过旧（存档 v{save_v} / 当前 v{game_v}），无法读取",
+    "en": "Save version is too old (save v{save_v} / current v{game_v}) and cannot be read."
+  },
+  "save.err_newer_version": {
+    "zh": "存档版本过高（存档 v{save_v} / 当前 v{game_v}），请更新游戏版本后再读取",
+    "en": "Save version is newer than this game (save v{save_v} / current v{game_v}). Please update the game to read it."
+  },
+  "save.err_newer_game": {
+    "zh": "存档来自更高版本的游戏（存档 {save_game} / 当前 {game_v}），低版本无法读取，请更新游戏",
+    "en": "This save is from a newer game version (save {save_game} / current {game_v}). Older versions cannot read it; please update the game."
+  },
+  "save.cat_label": {
+    "zh": "小猫 · 存档点",
+    "en": "Cat · Save Point"
+  },
+  "save.cat_prompt": {
+    "zh": "和小猫打个招呼（存档点）",
+    "en": "Greet the cat (Save Point)"
+  },
+  "ui.school.cat_meow": {
+    "zh": "喵～",
+    "en": "Meow~"
   }
 }

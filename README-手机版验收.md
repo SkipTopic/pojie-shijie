@@ -1,13 +1,16 @@
-# 《破裂的世界》移动版 v1.7.1 · 手机验收说明
+# 《破裂的世界》移动版 v1.8 · 手机验收说明
 
-> 交付日期：2026-12-22（v1.7.1 更新）　｜　目标机型：红米 K90 至尊版（全面屏 · 横屏 · 720P · 16:9 居中 + 左右黑边）
+> 交付日期：2026-12-22（v1.8 更新）　｜　目标机型：红米 K90 至尊版（全面屏 · 横屏 · 720P · 16:9 居中 + 左右黑边）
 >
-> **v1.7.1（当前版本 · 测试版）**：`build/android/pojie_shijie_v1.7.1.apk`（**42,455,744 字节 / 约 40.5 MB**；包名 `com.pojieshijie.mobile`，版本 `1.7.1`（versionCode 18）；arm64-v8a；SHA-256 `181d9343ec2f61cfab54bfde4b263d1d77dcea94930a37264444525b16b5c6b5`；v2+v3 debug 签名；zipalign 通过；screenOrientation=11 横屏）。
+> **v1.8（当前版本 · 测试版）**：`build/android/pojie_shijie_v1.8.apk`（**42,472,128 字节 / 约 40.5 MB**；包名 `com.pojieshijie.mobile`，版本 `1.8`（versionCode 19）；arm64-v8a；SHA-256 `97b3bc7e84d3e25ee70c1d0ef9dc979da5428076d1e579c7064dea7652bf257e`；v2+v3 debug 签名；zipalign 通过；screenOrientation=11 横屏）。
 >
-> **v1.7.1 相对 v1.7 的变化（Android 存档位置改成文件管理器可见的 Android/data）**：
-> ① **Android 存档路径改为应用外部专属目录** `Android/data/com.pojieshijie.mobile/files/save_1.json / save_2.json / save_3.json`（等价 Unity `Application.persistentDataPath`，可用文件管理器在 `Android/data/com.pojieshijie.mobile/files/` 直接看到明文 JSON）；
-> ② 原因：Godot 默认 `user://` 在 Android 走内部私有目录 `/data/user/0/<包名>/files`（文件管理器看不到）；v1.7.1 在 Android 上改用 `OS.get_system_dir(OS.SYSTEM_DIR_DESKTOP, false)`（底层 `Context.getExternalFilesDir(null)`）作为存档目录；
-> ③ **旧 v1.7 内部存档自动迁移**：安装 v1.7.1 后首次启动会把原来 `user://save_N.json` 里已有的存档复制到新的 `Android/data/.../files/` 目录（原文件保留作兜底），不会丢档。
+> **v1.8 相对 v1.7 的变化（按作者反馈：导出/导入存档 + 修取消按钮 + 花园小猫存档点）**：
+> ① **删除 v1.7.1 的 Android/data 存档方案**（APK 已删除、存档路径改回 `user://`）；新增**导出存档 / 导入存档**：
+>    - 存档面板（镜中大厅存档点 / 家里书桌 / 花园小猫 / 标题「读取」）每个有存档的槽位都有「导出」按钮：把带版本号的明文 JSON 复制到剪贴板，可粘贴到备忘录/聊天/文件里备份；
+>    - 面板底部「导入」按钮：打开导入页，可从剪贴板粘贴或手动粘贴导出文本，选择槽位 1/2/3 导入；无效 JSON/损坏存档会提示失败，不会覆盖原槽位；
+>    - **版本规则**：导出文本带 `format` / `save_version` / `game_version`（当前 1.8，存档结构版本 2）；**高版本游戏兼容低版本存档**（v1.8 可读 v1.7 及以前 version=1 存档），**低版本游戏拒绝高版本存档**（`save_version` 更高或 `game_version` 更高时读取/导入/列表都会提示版本过高并禁用读取，需要更新游戏）。
+> ② **修复「结束今晚的探索，从入口镜门回到现实睡觉」取消按钮按不下去**：原因是取消后玩家仍在镜门触发圈内，下一帧立刻重新弹出确认框；现在取消后需先离开镜门 2 米以上才会重新触发，走远再回来可再次弹出。
+> ③ **学校中间花园新增小猫存档点**：中间花园东南侧草坪有一只小橘猫（标牌「小猫 · 存档点」），靠近按「进入/交互」后小猫先冒出「喵～」气泡，约 0.55 秒后自动弹出存档菜单。
 >
 > **v1.7 相对 v1.6 的变化（按作者反馈：凌晨先入大厅 + 明文可读存档）**：
 > ① **3/3 及以后凌晨 2:47「去打怪」摸到浴室镜后，先进入镜中大厅**（不再直接丢进地牢）：大厅里可看见 **存档点**、**商店**、**队伍编成**、西北角 **镜界阶梯** 与南侧 **入口镜门**；先整备，再从镜界阶梯进入今晚的地牢（第 n 层）。
