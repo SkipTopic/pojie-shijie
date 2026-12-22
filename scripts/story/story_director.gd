@@ -29,6 +29,8 @@ const ANCHORS := {
 		"default": [-4.12, 1.3], "seat": [-4.12, 1.3], "front": [0.0, -2.0], "door": [4.1, -1.65],
 		"back_door": [4.1, 3.25], "podium": [1.0, -2.75], "center": [0.0, 0.6],
 		"aisle_w": [-4.0, 0.0], "aisle_e": [4.0, 0.5], "window": [-3.3, -1.0],
+		# 3/2 早读前就座：主角自己的座位（靠窗第 3 排）与夏栀相邻座位（同排右侧）
+		"seat_sit": [-3.3, 1.68], "xia_zhi_seat": [-2.05, 1.68], "zhou_seat": [-2.05, 2.83],
 	},
 	"classroom_clean": {
 		"default": [-4.12, 1.3], "seat": [-4.12, 1.3], "front": [0.0, -2.0], "door": [4.1, -1.65],
@@ -95,6 +97,7 @@ var _cur_day: Dictionary = {}
 var _cur_steps: Array = []
 var _cur_step: Dictionary = {}
 var _cur_map_key := ""
+var _step_locked := false          # 当前 step 是否锁定玩家移动（上课就座 / 车途看风景）
 var _triggers: Array = []
 var _prompt_shown := ""
 var _debug_log := false
@@ -220,6 +223,7 @@ func _run_sequence(token: int) -> void:
 
 func _run_step(step: Dictionary, token: int) -> String:
 	_cur_step = step
+	_step_locked = bool(step.get("lock_move", false)) or bool(step.get("player_sitting", false))
 	var kind := str(step.get("kind", "normal"))
 	var sid := str(step.get("id", ""))
 	_log("step %s kind=%s map=%s" % [sid, kind, str(step.get("map", ""))])
@@ -239,6 +243,12 @@ func _run_step(step: Dictionary, token: int) -> String:
 	await _play_scene_list(step.get("scenes_before", []), token)
 	if token != _run_token:
 		return "next"
+	# 过场停留（如「去上学的路上」看车窗外风景）：正常游玩停留 linger 秒，自动回归只停一小会儿
+	var linger_s := float(step.get("linger", 0.0))
+	if linger_s > 0.0:
+		await get_tree().create_timer(0.15 if auto else linger_s).timeout
+		if token != _run_token:
+			return "next"
 	if kind == "exam":
 		await _run_exam(step, token)
 		if token != _run_token:
@@ -351,10 +361,19 @@ func _enter_map(step: Dictionary, token: int) -> bool:
 		sp = Vector3(float(spawn_name[0]), 0.0, float(spawn_name[1]))
 	else:
 		sp = _anchor_pos(st, map_key, str(spawn_name))
-	sp = _safe_spawn(st, sp)
+	# 就座步骤（player_sitting）的出生点就是课桌前的椅子，不能按可行走空地规则挪走
+	if not bool(step.get("player_sitting", false)):
+		sp = _safe_spawn(st, sp)
 	main._setup_player(st, sp, st.player_model)
 	if main.player != null and main.player.model != null:
 		main.player.model.rotation_degrees = Vector3(0.0, float(step.get("yaw", 180.0)), 0.0)
+	# 上课就座：主角坐在自己的座位上（坐姿 + 锁定移动，不能站起来乱走）
+	if bool(step.get("player_sitting", false)) and main.player != null and main.player.rig != null:
+		main.player.rig.sitting = true
+		main.player.rig.moving = false
+	# 车内过场等：隐藏主角模型（人在车里，由场景里的车代表）
+	if bool(step.get("hide_player", false)) and main.player != null and main.player.model != null:
+		main.player.model.visible = false
 	if main.cam != null:
 		main.cam.snap()
 	# 镜子层名
@@ -377,11 +396,16 @@ func _enter_map(step: Dictionary, token: int) -> bool:
 	if bgm_name != "":
 		AudioManager.play_bgm(bgm_name, true, float(step.get("bgm_volume", -12.0)))
 	main._show_gameplay_ui()
-	main.busy = false
-	if main.player != null:
-		main.player.locked = false
-	if main.joystick != null:
-		main.joystick.enabled = true
+	if _step_locked:
+		main._lock_player()
+		if main.joystick != null:
+			main.joystick.enabled = false
+	else:
+		main.busy = false
+		if main.player != null:
+			main.player.locked = false
+		if main.joystick != null:
+			main.joystick.enabled = true
 	main.hud.set_prompt("")
 	await main.hud.fade_to(0.0, 0.42)
 	if token != _run_token:
@@ -521,11 +545,16 @@ func _play_scene(sid: String) -> void:
 	main._lock_player()
 	main.hud.set_prompt("")
 	await main._play_dialogue(sid)
-	main._unlock_player()
-	if main.player != null:
-		main.player.locked = false
-	if main.joystick != null:
-		main.joystick.enabled = true
+	if _step_locked:
+		main._lock_player()
+		if main.joystick != null:
+			main.joystick.enabled = false
+	else:
+		main._unlock_player()
+		if main.player != null:
+			main.player.locked = false
+		if main.joystick != null:
+			main.joystick.enabled = true
 	await get_tree().process_frame
 
 
@@ -926,7 +955,11 @@ func _run_stealth(step: Dictionary, token: int) -> void:
 		main._night_tint.visible = true
 	main._stealth_active = true
 	GameState.set_objective_key("stealth.objective")
-	main.stealth.start(main.player, main.stealth_hud, true)
+	# 作者规则：3/1 凌晨（第一次进镜界）是新手教程，警觉满格也不会被发现；
+	# 3/2 凌晨起教程结束，警觉条满格会真的被父母发现。flow 里的 tutorial 只对 3/2 之前生效。
+	var day_date := str(_cur_day.get("date", TimeSystem.date_str()))
+	var is_tut := bool(cfg.get("tutorial", false)) and day_date < "2009-03-02"
+	main.stealth.start(main.player, main.stealth_hud, is_tut)
 	main._show_gameplay_ui()
 	main.busy = false
 	if main.player != null:

@@ -12,6 +12,8 @@ const SAVE_DIST := 1.5
 const SHOP_POS := Vector3(4.2, 0.0, 0.9)        # 商店终端（右侧电脑桌旁）
 const SHOP_DIST := 1.5
 const EXIT_POS := Vector3(0.0, 0.0, 4.9)        # 入口镜门（回家）
+const TOWER_POS := Vector3(-5.35, 0.0, -4.25)   # 镜界阶梯（大厅 → 镜界第 1 层）
+const TOWER_DIST := 1.35
 
 var _t := 0.0
 var _screen_mat: StandardMaterial3D = null
@@ -66,6 +68,7 @@ func _ready() -> void:
 
 	_build_walls_and_screens()
 	_build_consoles()
+	_build_tower_gate()
 	_build_lights()
 	if not bake_skip_runtime:
 		_setup_runtime()
@@ -108,12 +111,12 @@ func _build_walls_and_screens() -> void:
 	add_label(Vector3(0.0, 3.35, -5.78), "镜 界 研 究 所", 64, Color(0.82, 0.94, 1.0), 0.0095, false)
 	add_label(Vector3(0.0, 2.62, -5.78), "镜界观测系统 · 运行中", 30, Color(0.62, 0.86, 1.0), 0.0078, false)
 	add_label(Vector3(0.0, 2.22, -5.78), "外界 1 小时 ＝ 镜界 8 小时", 26, Color(0.9, 0.86, 0.6), 0.0072, false)
-	# 左屏 2.8×1.7：观测数据
-	var s1 := add_box(Vector3(-4.9, 3.0, -5.84), Vector3(2.8, 1.7, 0.08), Color(0.1, 0.2, 0.34), 0.75)
+	# 左屏 2.2×1.7：观测数据（收窄并靠左，给「镜界阶梯」让出北墙左侧位置）
+	var s1 := add_box(Vector3(-7.75, 3.0, -5.84), Vector3(2.2, 1.7, 0.08), Color(0.1, 0.2, 0.34), 0.75)
 	s1.name = "ScreenLeft"
-	add_label(Vector3(-4.9, 3.45, -5.78), "镜界观测", 34, Color(0.66, 0.88, 1.0), 0.008, false)
-	add_label(Vector3(-4.9, 2.92, -5.78), "裂隙波动 ▁▃▅▂▇▄", 24, Color(0.5, 0.86, 0.74), 0.007, false)
-	add_label(Vector3(-4.9, 2.52, -5.78), "镜屑活动 · 外围", 22, Color(0.9, 0.8, 0.5), 0.0068, false)
+	add_label(Vector3(-7.75, 3.45, -5.78), "镜界观测", 30, Color(0.66, 0.88, 1.0), 0.0072, false)
+	add_label(Vector3(-7.75, 2.96, -5.78), "裂隙波动 ▁▃▅▂", 20, Color(0.5, 0.86, 0.74), 0.0062, false)
+	add_label(Vector3(-7.75, 2.58, -5.78), "镜屑活动 · 外围", 20, Color(0.9, 0.8, 0.5), 0.0062, false)
 	# 右屏 2.8×1.7：区域出击（待开放）
 	add_box(Vector3(4.9, 3.0, -5.84), Vector3(2.8, 1.7, 0.08), Color(0.1, 0.18, 0.32), 0.75)
 	add_label(Vector3(4.9, 3.45, -5.78), "区域出击", 34, Color(0.66, 0.88, 1.0), 0.008, false)
@@ -167,12 +170,38 @@ func _build_npcs() -> void:
 	add_decor_npc("res_b", "researcher_b", Vector3(7.4, 0.0, 0.4), 270.0, false)
 
 
+## 镜界阶梯：大厅西北角的镜门 + 台阶（从家里镜子进来后，先在大厅落脚，再从这里爬塔）
+func _build_tower_gate() -> void:
+	var gx := TOWER_POS.x
+	# 三级台阶（不写障碍，玩家可以踩上去触发）
+	for s in 3:
+		add_box(Vector3(gx, 0.05 + s * 0.07, -4.62 - s * 0.24), Vector3(2.1, 0.1 + s * 0.14, 0.26), Color(0.2, 0.24, 0.36))
+		add_box(Vector3(gx, 0.11 + s * 0.14, -4.5 - s * 0.24), Vector3(2.16, 0.03, 0.05), Color(0.46, 0.82, 1.0), 1.3)
+	# 镜门框（立柱 + 横梁 + 发光边）
+	for side in [-1.0, 1.0]:
+		add_box(Vector3(gx + 1.05 * side, 1.45, -5.36), Vector3(0.24, 2.9, 0.24), Color(0.16, 0.2, 0.32))
+		add_box(Vector3(gx + 1.05 * side, 1.45, -5.22), Vector3(0.06, 2.6, 0.06), Color(0.46, 0.82, 1.0), 1.6)
+	add_box(Vector3(gx, 2.92, -5.36), Vector3(2.5, 0.22, 0.28), Color(0.16, 0.2, 0.32))
+	add_box(Vector3(gx, 2.8, -5.22), Vector3(2.1, 0.06, 0.06), Color(0.46, 0.82, 1.0), 1.6)
+	# 镜面（发光渐变感：深蓝底 + 内层亮面）
+	add_box(Vector3(gx, 1.4, -5.34), Vector3(1.86, 2.6, 0.08), Color(0.08, 0.14, 0.28), 0.35)
+	add_box(Vector3(gx, 1.35, -5.28), Vector3(1.5, 2.2, 0.04), Color(0.22, 0.42, 0.78), 1.05)
+	add_box(Vector3(gx, 1.2, -5.24), Vector3(0.72, 1.5, 0.03), Color(0.5, 0.8, 1.0), 1.35)
+	# 阶梯名牌
+	add_label(Vector3(gx, 3.32, -5.2), "镜 界 阶 梯", 44, Color(0.82, 0.94, 1.0), 0.009, false)
+	add_label(Vector3(gx, 3.02, -5.18), "通往镜界第 1 层", 24, Color(0.62, 0.86, 1.0), 0.0072, false)
+	# 地面导引灯带（中央 → 阶梯）
+	add_box(Vector3(gx + 1.4, 0.014, -2.6), Vector3(0.1, 0.02, 3.2), Color(0.4, 0.78, 1.0), 1.2)
+	add_box(Vector3(gx + 0.6, 0.014, -4.18), Vector3(1.7, 0.02, 0.1), Color(0.4, 0.78, 1.0), 1.2)
+
+
 func _build_lights() -> void:
 	_lights_nodes.append(add_omni(Vector3(0.0, 4.2, 1.0), Color(0.8, 0.88, 1.0), 1.35, 20.0))
 	_lights_nodes.append(add_omni(Vector3(0.0, 2.8, -4.2), Color(0.52, 0.72, 1.0), 1.05, 11.0))
 	_lights_nodes.append(add_omni(Vector3(-5.5, 2.8, 0.6), Color(0.54, 0.76, 1.0), 0.85, 10.0))
 	_lights_nodes.append(add_omni(Vector3(5.5, 2.8, 0.6), Color(0.54, 0.76, 1.0), 0.85, 10.0))
 	_lights_nodes.append(add_omni(Vector3(0.0, 2.6, 4.4), Color(0.6, 0.76, 1.0), 0.75, 8.0))
+	_lights_nodes.append(add_omni(Vector3(TOWER_POS.x, 2.4, -4.4), Color(0.5, 0.8, 1.0), 0.95, 8.0))
 
 
 func _process(delta: float) -> void:

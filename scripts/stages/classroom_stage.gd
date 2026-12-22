@@ -17,7 +17,7 @@ const DESK_D := 0.42
 const CHAIR_OFFSET := 0.38
 
 var npc_filter: Array = []   # 非空时只放指定 id 的可对话 NPC（第二/三天按剧情需要）
-var phase := "normal"        # "class"＝第一天上课中（只有讲台上的陈立，无目标同学）；"normal"＝按 npc_filter 直接放人
+var phase := "normal"        # "class"＝第一天上课中（只有讲台上的陈立，无目标同学）；"class_sit"＝3/2 早读前全员就座；"normal"＝按 npc_filter 直接放人
 var _seated: Array = []      # 坐姿群演（不参与对话）
 var _runtime_done := false   # 运行期对象（坐姿同学 / NPC）是否已生成
 var _break_started := false  # 第一天：是否已下课（陈立离开、同学起身走动、目标同学出现）
@@ -88,11 +88,14 @@ func _setup_runtime() -> void:
 		return
 	_runtime_done = true
 	# 坐姿同学（群演，不可对话）：选若干座位
+	# class_sit（3/2 早读前）：第 1 列第 3 排（col=1,row=2）留给夏栀坐，群演跳过该座位
 	var seats := [[1, 0], [3, 0], [4, 0], [2, 1], [5, 1], [1, 2], [3, 2], [4, 2], [2, 3], [0, 4], [3, 4], [5, 4]]
 	var models := ["student_a", "student_b", "student_c"]
 	for i in seats.size():
 		var ci: int = seats[i][0]
 		var ri: int = seats[i][1]
+		if phase == "class_sit" and ci == 1 and ri == 2:
+			continue
 		var sx: float = COL_X[ci]
 		var sz: float = ROW_Z[ri] + CHAIR_OFFSET
 		var rig := add_decor_npc("seat_%d" % i, models[i % models.size()], Vector3(sx, 0.0, sz), 180.0, true)
@@ -104,6 +107,14 @@ func _setup_runtime() -> void:
 	if phase == "class":
 		# 第一天上课中：只有讲台上的陈立（面向全班），目标同学要等下课才出现
 		add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.16, -2.75), 180.0, 2.2, "对话")
+	elif phase == "class_sit":
+		# 3/2 早读前（作者要求：上课时学生都坐在位置上，主角也坐在自己座位上）：
+		# 讲台上的陈立 + 坐在邻近座位的周航（夏栀由剧情触发放在相邻座位，坐姿，近距离对话）
+		add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.16, -2.75), 180.0, 2.2, "对话")
+		var zh := add_npc("zhou_hang", "周航", "student_c", Vector3(COL_X[1], 0.0, ROW_Z[3] + CHAIR_OFFSET), 180.0, 2.2, "对话")
+		var zh_rig := zh.get("rig") as CharacterRig
+		if zh_rig != null:
+			zh_rig.sitting = true
 	else:
 		if npc_filter.is_empty() or npc_filter.has("chen_li"):
 			add_npc_marker(add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.16, -2.75), 180.0, 2.2, "对话"))

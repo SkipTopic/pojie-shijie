@@ -50,6 +50,7 @@ const MAP_SCENES := {
 	"school_1f_garden": "res://scenes/maps/school_1f_garden.tscn",
 	# 五卷主线（3/2–11/9）新增剧情地图（StoryLocationStage）
 	"car": "res://scenes/maps/car.tscn",
+	"school_ride": "res://scenes/maps/school_ride.tscn",
 	"old_school": "res://scenes/maps/old_school.tscn",
 	"old_school_basement": "res://scenes/maps/old_school_basement.tscn",
 	"hospital": "res://scenes/maps/hospital.tscn",
@@ -158,6 +159,7 @@ var _stealth_active := false
 var _night_layer: CanvasLayer = null
 var _night_tint: ColorRect = null
 var _hall_exit_armed := false
+var _hall_tower_armed := false
 var _home_install_armed := false
 var _home_sleep_armed := false
 var _home_night_menu_armed := false
@@ -1445,6 +1447,8 @@ func _goto_hall() -> void:
 	await hud.title_card(Loc.t("title.hall"), Loc.t("title.hall_sub"), 1.4)
 	await _play_dialogue("p_hall_arrive")
 	_hall_doctor_armed = true
+	_hall_tower_armed = false
+	_hall_exit_armed = false
 	GameState.set_objective_key("obj.hall.doctor")
 	_unlock_player()
 
@@ -1576,7 +1580,8 @@ func _enter_home_late_night() -> void:
 	_update_time_hud()
 	await _play_dialogue("p_late_night_intro")
 	GameState.set_objective_key("stealth.objective")
-	var is_tut := not bool(GameState.get_flag("stealth_tutorial_done", false))
+	# 作者规则：3/1 凌晨（第一次进镜界）是新手教程；3/2 凌晨起教程结束，警觉条满格会被发现
+	var is_tut := TimeSystem.date_str() < "2009-03-02" and not bool(GameState.get_flag("stealth_tutorial_done", false))
 	stealth.start(player, stealth_hud, is_tut)
 	_stealth_active = true
 	_unlock_player()
@@ -1612,6 +1617,41 @@ func _on_stealth_success() -> void:
 	hud.flash(Color(0.8, 0.92, 1.0), 0.4)
 	await _wait(0.3)
 	await hud.fade_to(1.0, 0.35)
+	# 作者规则：从家里镜子进入镜界，先到研究所大厅（实验室）落脚，再自己走到镜界阶梯爬塔；不再直接丢进战斗
+	_enter_hall_from_home()
+
+
+## 凌晨从家里镜子进入镜界：先到镜中大厅（镜界研究所）落脚，不直接开战；走到西北角镜界阶梯才进第 1 层
+func _enter_hall_from_home() -> void:
+	_clear_world()
+	GameState.in_mirror_world = true
+	current_stage = STAGE_HALL
+	busy = true
+	if _night_tint != null:
+		_night_tint.visible = false
+	var st := _load_map("mirror_hall") as MirrorHallStage
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, st.spawn_point, st.player_model)
+	_show_gameplay_ui()
+	joystick.enabled = false
+	player.locked = true
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	await hud.fade_to(0.0, 0.5)
+	await hud.title_card(Loc.t("title.hall"), Loc.t("title.hall_sub"), 1.3)
+	_hall_doctor_armed = false
+	_hall_exit_armed = false
+	_hall_tower_armed = true
+	GameState.set_objective_key("obj.hall.tower")
+	_update_time_hud()
+	busy = false
+	_unlock_player()
+
+
+func _on_hall_tower_enter() -> void:
+	if busy or not _hall_tower_armed:
+		return
+	_hall_tower_armed = false
 	_enter_mirror_floor1(true)
 
 
@@ -1700,6 +1740,7 @@ func _enter_hall_quiet(from_floor := false) -> void:
 	AudioManager.play_bgm(st.bgm, true, -12.0)
 	GameState.set_objective("")
 	_hall_exit_armed = from_floor
+	_hall_tower_armed = false
 	hud.fade_to(0.0, 0.4)
 	busy = false
 	_unlock_player()
@@ -2689,6 +2730,9 @@ func _debug_check_spawns() -> void:
 		else:
 			sp = story._anchor_pos(st, map_key, str(spawn_name))
 		total += 1
+		# 就座步骤的出生点就是课桌椅位置（player_sitting），不是可行走空地，不参与阻挡审计
+		if bool(step.get("player_sitting", false)):
+			continue
 		if story._spawn_blocked_at(st, Vector2(sp.x, sp.z)):
 			blocked_n += 1
 			var safe := story._safe_spawn(st, sp)
@@ -2879,6 +2923,8 @@ func _check_triggers() -> void:
 		STAGE_HALL:
 			if _hall_doctor_armed and player.position.distance_to(MirrorHallStage.DOCTOR_POS) < MirrorHallStage.DOCTOR_TALK_DIST:
 				_on_hall_doctor()
+			elif _hall_tower_armed and player.position.distance_to(MirrorHallStage.TOWER_POS) < MirrorHallStage.TOWER_DIST:
+				_on_hall_tower_enter()
 			elif _hall_exit_armed and player.position.distance_to(MirrorHallStage.EXIT_POS) < 1.2:
 				_on_hall_exit_confirm()
 		STAGE_FLOOR1:
@@ -3221,6 +3267,9 @@ func _debug_run_ui_test(name: String) -> void:
 	if name == "npctest":
 		_debug_npc_test()
 		return
+	if name == "stealthtest":
+		_debug_stealth_test()
+		return
 	if name != "hubflow":
 		print("UI_TEST unknown ", name)
 		get_tree().quit()
@@ -3520,6 +3569,73 @@ func _debug_npc_test() -> void:
 	get_tree().quit()
 
 
+## 调试：凌晨潜入数值自检（--ui-test=stealthtest）
+##  - 静止 20 秒：噪音持续大幅波动（最低 <25%、最高 >55%），但始终 ≤78%，不会自己触发警觉
+##  - 3/2 起（tutorial=false）：一直走路会让警觉条满格并被抓
+##  - 3/1 教学夜（tutorial=true）：一直走路警觉条满格也不会被抓（只 toast 并重置）
+func _debug_stealth_test() -> void:
+	var ok := true
+	var dt := 1.0 / 60.0
+	# 1) 静止波动
+	var p1 := PlayerController.new()
+	p1.position = Vector3.ZERO
+	var sg1 := StealthGame.new()
+	sg1.start(p1, null, false)
+	var mn := 999.0
+	var mx := -1.0
+	var idle_alert := 0
+	for i in 1200:
+		sg1._process(dt)
+		mn = minf(mn, sg1.noise)
+		mx = maxf(mx, sg1.noise)
+		if sg1.noise > 78.01:
+			ok = false
+		idle_alert = sg1.alert_filled
+	print("STEALTH_TEST idle min=%.1f max=%.1f alert=%d" % [mn, mx, idle_alert])
+	if mn > 25.0 or mx < 55.0 or idle_alert != 0:
+		ok = false
+	sg1.free()
+	p1.free()
+	# 2) 3/2 起：走路会满格被抓
+	var p2 := PlayerController.new()
+	p2.position = Vector3.ZERO
+	var sg2 := StealthGame.new()
+	var caught2 := [false]
+	sg2.caught.connect(func() -> void: caught2[0] = true)
+	sg2.start(p2, null, false)
+	for i in 2400:
+		p2.position.x += 0.03
+		sg2._process(dt)
+		if caught2[0]:
+			break
+	print("STEALTH_TEST normal caught=%s after=%.1fs" % [str(caught2[0]), float(p2.position.x) / 0.03 * dt])
+	if not caught2[0]:
+		ok = false
+	sg2.free()
+	p2.free()
+	# 3) 3/1 教学夜：满格不被抓
+	var p3 := PlayerController.new()
+	p3.position = Vector3.ZERO
+	var sg3 := StealthGame.new()
+	var caught3 := [false]
+	var tut_n := [0]
+	sg3.caught.connect(func() -> void: caught3[0] = true)
+	sg3.tutorial_caught.connect(func() -> void: tut_n[0] += 1)
+	sg3.start(p3, null, true)
+	for i in 3600:
+		p3.position.x += 0.03
+		sg3._process(dt)
+		if caught3[0]:
+			break
+	print("STEALTH_TEST tutorial caught=%s resets=%d" % [str(caught3[0]), tut_n[0]])
+	if caught3[0] or tut_n[0] < 1:
+		ok = false
+	sg3.free()
+	p3.free()
+	print("STEALTH_TEST ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
 ## 调试：直接打开某个面板（--panel=hub|settings|backpack|status|weapons|social|teammates|skills，--tab= 可指定人物/页面）
 func _debug_open_panel(panel_name: String) -> void:
 	match panel_name:
@@ -3612,6 +3728,13 @@ func _debug_jump(stage_id: String) -> void:
 		"club_corridor":
 			TimeSystem.begin("2009-03-01", "after_school")
 			_goto_club_corridor()
+		"ride":
+			_debug_enter_ride()
+		"class_sit":
+			_debug_enter_class_sit()
+		"hall_lobby":
+			TimeSystem.begin("2009-03-01", "late_night")
+			_enter_hall_from_home()
 
 
 func _debug_enter_lab_room(accident: bool) -> void:
@@ -3751,6 +3874,54 @@ func _debug_enter_arena() -> void:
 			st.combat._enter_step(2)
 
 
+## 调试/截图：3/2 上学路途场景（车在行驶、树后退、旁白「我看着窗外的风景」）
+func _debug_enter_ride() -> void:
+	_clear_world()
+	busy = false
+	current_stage = "ride"
+	var st := _load_map("school_ride") as SchoolRideStage
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, st.spawn_point, st.player_model)
+	if player != null and player.model != null:
+		player.model.visible = false
+	_show_gameplay_ui()
+	joystick.enabled = false
+	player.locked = true
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	hud.fade_to(0.0, 0.0)
+	GameState.set_objective("")
+
+
+## 调试/截图：3/2 早读前教室（全员就座，主角坐在自己座位，夏栀坐在相邻座位）
+func _debug_enter_class_sit() -> void:
+	_clear_world()
+	busy = false
+	current_stage = STAGE_SCHOOL
+	day = 1
+	school_npcs = []
+	var st := _load_map("classroom") as ClassroomStage
+	st.phase = "class_sit"
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, Vector3(-3.3, 0.0, 1.68), st.player_model)
+	if player != null:
+		if player.model != null:
+			player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+		if player.rig != null:
+			player.rig.sitting = true
+		player.locked = true
+	var xz := st.add_npc("xia_zhi", "夏栀", "xia_zhi", Vector3(-2.05, 0.0, 1.68), 180.0, 2.2, "对话")
+	var xz_rig := xz.get("rig") as CharacterRig
+	if xz_rig != null:
+		xz_rig.sitting = true
+	_show_gameplay_ui()
+	joystick.enabled = false
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	hud.fade_to(0.0, 0.0)
+	GameState.set_objective("")
+
+
 func _debug_enter_hall() -> void:
 	_clear_world()
 	GameState.in_mirror_world = true
@@ -3763,6 +3934,7 @@ func _debug_enter_hall() -> void:
 	AudioManager.play_bgm(st.bgm, true, -13.0)
 	hud.fade_to(0.0, 0.0)
 	_hall_doctor_armed = true
+	_hall_tower_armed = false
 	GameState.set_objective_key("obj.hall.doctor")
 	_unlock_player()
 
@@ -3914,6 +4086,9 @@ func debug_full_flow() -> void:
 	await _wait_until(func() -> bool: return _stealth_active and not busy and not player.locked and current_stage == STAGE_HOME, 60.0)
 	print("FLOW stage=stealth")
 	_on_stealth_success()
+	await _wait_until(func() -> bool: return current_stage == STAGE_HALL and _hall_tower_armed and not busy and not player.locked, 90.0)
+	print("FLOW stage=hall_lobby")
+	_on_hall_tower_enter()
 	await _wait_until(func() -> bool: return current_stage == STAGE_FLOOR1 and not busy and not player.locked, 90.0)
 	print("FLOW stage=floor1")
 	var fl := stage_obj as MirrorFloor1Stage

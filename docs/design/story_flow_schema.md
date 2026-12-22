@@ -30,7 +30,7 @@
 | `id` | 是 | 当日内唯一（建议全卷唯一，如 `c2_01_home`） |
 | `cond` | 否 | 条件字典（语法见 §4）；不满足则整步跳过 |
 | `map` | 是 | 地图 key（§5 地图与锚点表） |
-| `map_props` | 否 | 传给地图的属性：`mode`（home：`morning`/`evening`/`night`/`late_night`）、`phase`（classroom：`explore` 只有坐姿群演 / `class` 有讲台上的陈立）、`floor_label`（镜界层名，如 `"镜界 · 第 20 层"`）、`tint`（`[r,g,b,a]` 屏幕色调，镜界/回忆场景可加淡蓝/淡红）、`show_dad_night`（bool） |
+| `map_props` | 否 | 传给地图的属性：`mode`（home：`morning`/`evening`/`night`/`late_night`）、`phase`（classroom：`explore` 只有坐姿群演 / `class` 有讲台上的陈立 / `class_sit` 3/2 早读前全员就座：陈立 + 周航坐邻近座位，夏栀由 trigger 放在相邻座位）、`floor_label`（镜界层名，如 `"镜界 · 第 20 层"`）、`tint`（`[r,g,b,a]` 屏幕色调，镜界/回忆场景可加淡蓝/淡红）、`show_dad_night`（bool） |
 | `spawn` | 否 | 锚点名（字符串）或 `[x, z]`；缺省用该地图 `default` 锚点 |
 | `yaw` | 否 | 玩家初始朝向（度，0=面向 +Z 南，180=面向北），缺省 180 |
 | `slot` | 否 | 时段：`morning`/`afternoon`/`after_school`/`evening_study`/`night`/`late_night`（用于左上时间栏与氛围） |
@@ -39,12 +39,16 @@
 | `clear_npcs` | 否 | 默认 `true`：清除该地图自动生成的剧情 NPC 与游走者（保留坐姿/装饰群演）；`false` 保留 |
 | `clear_decor` | 否 | 默认 `false`；`true` 连装饰群演（如教室坐姿同学）也清除 |
 | `scenes_before` | 否 | 进入地图后**自动依次播放**的对白场景 id 数组 |
+| `linger` | 否 | `scenes_before` 播完后额外停留的秒数（过场看风景用，如 `c2_01_commute` 5 秒；自动回归 `auto` 时只停 0.15 秒） |
+| `lock_move` | 否 | `true`：本步锁定玩家移动与摇杆（上课就座 / 车内看风景）；对白播放期间与结束后都保持锁定 |
+| `player_sitting` | 否 | `true`：主角坐在 `spawn` 指定的座位（`player.rig.sitting=true` + 坐姿，隐含 `lock_move`；`_safe_spawn` 与 `--check-spawns` 对就座步骤豁免，避免把课桌座位当障碍挪走） |
+| `hide_player` | 否 | `true`：隐藏主角模型（如 `school_ride` 车内过场，由场景里的车代表主角） |
 | `scenes_after` | 否 | 本步完成（trigger/battle/考试等）后**自动依次播放**的场景 id 数组 |
 | `triggers` | 否 | 触发点数组（§3）；缺省/空 → 本步为过场：播完 `scenes_before` 即完成 |
 | `kind` | 否 | `normal`（默认）/`battle`/`exam`/`stealth` |
 | `battle` | kind=battle 时 | `{"boss":"shard_guardian"|"reflection_linzhou", "teammates":["gu_qinglan","xia_zhi"], "enemies":[{"kind":"mirror_shard","anchor":"north"}], "post_scenes":["..."], "start_delay":0.6}`；`scenes_before` 播完后自动开战，清场后播 `post_scenes`，然后完成本步。战败自动重开本场战斗（不算结局） |
 | `exam` | kind=exam 时 | `{"paper":"midterm","scenes_before":[...],"scenes_after":[...]}`；打开期中卷面板；缺省读 `data/exam_midterm.json`，按平均分结算奖励后继续 |
-| `stealth` | kind=stealth 时 | `{"tutorial":true,"success_scenes":[...]}`；在地图（home + `late_night`）里运行凌晨潜入玩法（StealthGame）；`tutorial:true` 被抓无惩罚重来 |
+| `stealth` | kind=stealth 时 | `{"tutorial":true,"success_scenes":[...]}`；在地图（home + `late_night`）里运行凌晨潜入玩法（StealthGame）；`tutorial:true` 仅对 3/2 之前（3/1 凌晨教学夜）生效：警觉满格只 toast 重置、不会被发现；3/2 起教程结束，警觉满格会被父母发现（`caught` → `p_stealth_caught` → 强制睡觉进下一天） |
 | `effect` | 否 | 本步完成后应用的 effect（§4） |
 | `objective` | 否 | 等待 trigger 时的 HUD 目标 key/文本；可用 `objective_args` 传 `{name:...}` 等占位符 |
 | `objective_args` | 否 | 如 `{"name":"妈妈"}`（显示中文，英文环境可写英文） |
@@ -115,11 +119,12 @@
 | map | 锚点（`anchor` 名） | 备注 |
 |---|---|---|
 | `home` | `default`/`bed_side`(2.55,-1.72)、`bed_wake`(2.5,-2.25)、`living`(-1.9,0.25)、`kitchen`(-0.8,-0.9)、`mirror`(-1.2,-3.0)、`exit`(0.95,-3.9)、`desk`(3.55,-2.3)、`center`(-1.5,0.5)、`balcony`(-3.25,4.2) | `map_props.mode`：`morning`/`evening`/`night`/`late_night`；`clear_npcs` 默认会清掉自动父母，自己放 NPC |
-| `classroom` | `default`/`seat`(-4.12,1.3)、`front`(0,-2.0)、`door`(4.1,-1.65)、`back_door`(4.1,3.25)、`podium`(1.0,-2.75)、`center`(0,0.6)、`aisle_w`(-4.0,0.0)、`aisle_e`(4.0,0.5)、`window`(-3.3,-1.0) | 建议 `map_props.phase:"explore"`（只有坐姿群演，自己放 NPC）或 `"class"`（保留讲台上的陈立，`clear_npcs:false`） |
+| `classroom` | `default`/`seat`(-4.12,1.3)、`seat_sit`(-3.3,1.68)、`xia_zhi_seat`(-2.05,1.68)、`zhou_seat`(-2.05,2.83)、`front`(0,-2.0)、`door`(4.1,-1.65)、`back_door`(4.1,3.25)、`podium`(1.0,-2.75)、`center`(0,0.6)、`aisle_w`(-4.0,0.0)、`aisle_e`(4.0,0.5)、`window`(-3.3,-1.0) | 建议 `map_props.phase:"explore"`（只有坐姿群演，自己放 NPC）、`"class"`（保留讲台上的陈立，`clear_npcs:false`）或 `"class_sit"`（3/2 早读前全员就座；主角用 `spawn:"seat_sit"` + `player_sitting:true`，夏栀 trigger 用 `anchor:"xia_zhi_seat"` + `npc.sitting:true`，`radius:1.4` 覆盖 1.25m 的邻座距离） |
 | `classroom_clean` | 同 `classroom` | 空教室/晚自习 |
 | `clubroom` | `default`(0,1.6)、`mirror`(0,-1.0)、`center`(0.3,0.3)、`desk`(2.2,0.8)、`window`(-2.6,0.0) | 社团教室 |
 | `school_corridor` | `default`(0,4.0)、`center`(0,-1.5)、`listen`(0,-4.2)、`door`(0,-4.5)、`end`(0,-5.6) | 教学楼走廊 |
-| `mirror_hall` | `default`(0,3.8)、`doctor`(0,-2.5)、`center`(0,0.8)、`girl_left`(-2.3,-0.4)、`girl_right`(2.3,-0.4)、`save`(3.6,2.2)、`shop`(4.2,0.9)、`exit`(0,4.2) | 镜中大厅；`clear_npcs:false` 可保留博士/学姐/研究员 |
+| `mirror_hall` | `default`(0,3.8)、`doctor`(0,-2.5)、`center`(0,0.8)、`girl_left`(-2.3,-0.4)、`girl_right`(2.3,-0.4)、`save`(3.6,2.2)、`shop`(4.2,0.9)、`exit`(0,4.2) | 镜中大厅；`clear_npcs:false` 可保留博士/学姐/研究员；西北角有「镜界阶梯」入口（`MirrorHallStage.TOWER_POS=(-5.35,0,-4.25)`，从家里镜子进入时 `_enter_hall_from_home()` 设 `_hall_tower_armed=true`，走近 → 第 1 层） |
+| `school_ride` | `default`(0,0) | v1.2 上学路途过场（`SchoolRideStage`）：车在公路上行驶、树与虚线向后滚动；配 `lock_move:true` + `hide_player:true` + `linger:5.0` + `scenes_before:["c2_01_03b"]`，`title:["title.ride","TIME"]` |
 | `mirror_floor1` | `default`/`spawn`(0,3.4)、`center`(0,0.0)、`south`(0,3.0)、`north`(0,-3.4)、`stairs`(0,-4.0)、`chest`(5.6,-3.4)、`return`(-6.2,3.4)、`east`(4.5,1.5)、`west`(-4.5,1.5) | 镜界任意层通用；`map_props.floor_label` 写层名；可加 `tint` |
 | `lab_corridor` | `default`(0,-1.5)、`center`(0,-8.0)、`north`(0,-20.0)、`south`(0,0.0) | 通道很窄（x ±1.8），别把 NPC 放两侧 |
 | `lab_room` | `default`(0,1.6)、`center`(0,0.0)、`mirror`(0,-2.2)、`west`(-3.6,-1.0)、`east`(3.6,-1.0) | 三号镜室 |

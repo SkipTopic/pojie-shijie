@@ -60,25 +60,41 @@
           }
         },
         {
+          "id": "c2_01_commute",
+          "map": "school_ride",
+          "spawn": "default",
+          "yaw": 0,
+          "slot": "morning",
+          "title": ["title.ride", "TIME"],
+          "scenes_before": ["c2_01_03b"],
+          "linger": 5.0,
+          "lock_move": true,
+          "hide_player": true,
+          "objective": ""
+        },
+        {
           "id": "c2_01_classroom",
           "map": "classroom",
           "map_props": {
-            "phase": "class"
+            "phase": "class_sit"
           },
           "clear_npcs": false,
-          "spawn": "seat",
+          "spawn": "seat_sit",
           "yaw": 180,
+          "player_sitting": true,
+          "lock_move": true,
           "slot": "morning",
           "triggers": [
             {
               "id": "class_xiazhi",
               "type": "npc",
-              "anchor": "aisle_e",
-              "radius": 1.35,
+              "anchor": "xia_zhi_seat",
+              "radius": 1.4,
               "npc": {
                 "id": "xia_zhi",
                 "model": "xia_zhi",
-                "yaw": 270
+                "yaw": 180,
+                "sitting": true
               },
               "scene": "c2_01_04",
               "required": true
@@ -233,7 +249,7 @@
             "c2_01_08"
           ],
           "stealth": {
-            "tutorial": true,
+            "tutorial": false,
             "success_scenes": ["c2_01_08b"]
           },
           "objective": "stealth.objective",
