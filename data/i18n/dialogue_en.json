@@ -3656,5 +3656,14 @@
   "dlg.fin_10_01.017": "Everything is fine. Really fine.",
   "dlg.fin_10_01.018": "Only sometimes, at 2:47 in the morning, the real Lin Zhou hears it—far away, his mother calling him to get up.",
   "dlg.fin_10_01.019": "…Mom.",
-  "dlg.fin_10_01.020": "On the other side of the mirror, no one answers."
+  "dlg.fin_10_01.020": "On the other side of the mirror, no one answers.",
+  "dlg.evening_xia.000": "Evening study is so quiet… Captain, have you finished your homework?",
+  "dlg.evening_xia.001": "Still two questions to go.",
+  "dlg.evening_xia.002": "Then let me check my answers against yours when you're done! Just once!",
+  "dlg.evening_gu.000": "Don't space out during evening study. Have you sorted your mistakes yet?",
+  "dlg.evening_gu.001": "…Almost.",
+  "dlg.evening_gu.002": "Bring me anything you can't solve. Don't struggle alone.",
+  "dlg.evening_zhou.000": "Lin Zhou, what did you get for the last math question today?",
+  "dlg.evening_zhou.001": "I haven't checked my answers yet.",
+  "dlg.evening_zhou.002": "Perfect. Let's take a look together."
 }

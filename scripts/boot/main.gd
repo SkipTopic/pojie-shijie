@@ -151,7 +151,11 @@ var _quiz_bank_data: Dictionary = {}
 var _daily_quiz_date := ""
 var _daily_quiz_subject := ""
 var _daily_quiz_q: Dictionary = {}
+var _daily_quiz_slot := "am"   # am=上午上课抽问 / pm=下午上课抽问（各一次，flag 分开记）
 var _daily_town_active := false
+# ---- v1.3 日常循环 3D：放学后校园自由探索 / 晚自习教室闲聊 ----
+var _daily_campus_active := false    # true = 当前在 1 楼分区里进行「放学后自由探索」
+var _evening_study_active := false   # true = 当前在教室里进行「晚自习闲聊」
 var _story_test_stop := ""
 var _story_test_t0 := 0
 var _near_save := ""
@@ -2108,15 +2112,116 @@ func _on_town_enter_location(id: String) -> void:
 	_enter_town_life(loc)
 
 
-## 日常循环面板选择「去学校走廊转转」/「去临江街上逛逛」→ 进入 3D 场景
+## 日常循环面板选择「自由探索学校 / 进教室晚自习 / 去临江街上逛逛」→ 进入 3D 场景
 func _on_daily_explore_requested(place: String) -> void:
 	if dialogue.active:
 		return
-	_town_from_daily = true
 	if daily_loop != null and daily_loop.is_open():
 		daily_loop.visible = false
 	busy = false
+	if place == "campus":
+		# v1.3：放学后自由探索学校（1 楼 9 分区；离开学校 → 晚自习）
+		_town_from_daily = false
+		_daily_town_active = false
+		_evening_study_active = false
+		_daily_campus_active = true
+		_school_explore = false
+		_club_explore = false
+		TimeSystem.set_slot("after_school")
+		_goto_school_zone("southmost", "class109_front")
+		return
+	if place == "evening_study":
+		# v1.3：晚自习 3D 教室（无老师，同学坐座位，可闲聊加好感；离开教室 → 直接回家进凌晨）
+		_town_from_daily = false
+		_daily_town_active = false
+		_daily_campus_active = false
+		_enter_evening_study_3d()
+		return
+	_town_from_daily = true
 	_enter_town_life(place)
+
+
+## v1.3：离开学校 → 直接进入晚自习（3D 教室）
+func _leave_campus_to_evening_study() -> void:
+	_daily_campus_active = false
+	_school_explore = false
+	_club_explore = false
+	if daily_loop != null and daily_loop.is_open():
+		daily_loop.mark_slot_done("after_school", "campus")
+		daily_loop.jump_to_slot("evening_study")
+	await _enter_evening_study_3d()
+
+
+## v1.3：晚自习 3D 教室（phase="evening_study"：陈立不在，夏栀/顾清岚/周航坐座位可对话）
+func _enter_evening_study_3d() -> void:
+	_lock_player()
+	AudioManager.play_sfx("door_open.ogg", -10.0)
+	await hud.fade_to(1.0, 0.32)
+	_clear_world()
+	current_stage = STAGE_SCHOOL
+	_school_explore = false
+	_club_explore = false
+	_evening_study_active = true
+	_daily_campus_active = false
+	_school_exit_armed = false
+	TimeSystem.set_slot("evening_study")
+	var st := _load_map("classroom") as ClassroomStage
+	st.phase = "evening_study"
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, ClassroomStage.SEAT_POINT, st.player_model)
+	_show_gameplay_ui()
+	joystick.enabled = false
+	player.locked = true
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	_update_evening_objective()
+	await hud.fade_to(0.0, 0.42)
+	await hud.title_card(Loc.t("title.evening_study"), TimeSystem.time_text(), 1.2)
+	busy = false
+	_unlock_player()
+
+
+## 晚自习：和同学闲聊（每个同学当日晚自习第一次对话好感 +1）
+func _update_evening_objective() -> void:
+	var n := 0
+	var ds := TimeSystem.date_str()
+	for id in ["xia_zhi", "gu_qinglan", "zhou_hang"]:
+		if bool(GameState.get_flag("evening_talk_%s_%s" % [ds, str(id)], false)):
+			n += 1
+	GameState.set_objective_key("obj.school.evening", {"n": n, "total": 3})
+
+
+## 晚自习：走到教室前门/后门 → 确认离开教室回家 → 直接跳到凌晨（晚自习后不经过晚饭/夜晚活动）
+func _on_evening_study_leave() -> void:
+	if busy or dialogue.active or not _evening_study_active:
+		return
+	_lock_player()
+	var yes: bool = await confirm.ask(Loc.t("ui.school.confirm_home_evening"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+	if not yes:
+		# 取消离开教室：往教室里面退一步，避免站在门口立刻再次触发
+		if player != null:
+			if player.position.distance_to(ClassroomStage.DOOR_POINT) < 1.2:
+				player.position = Vector3(3.15, 0.0, -1.65)
+			else:
+				player.position = Vector3(3.15, 0.0, 3.25)
+		_unlock_player()
+		return
+	await hud.fade_to(1.0, 0.35)
+	_clear_world()
+	_evening_study_active = false
+	current_stage = STAGE_DAILY
+	TimeSystem.set_slot("late_night")
+	if daily_loop != null and daily_loop.is_open():
+		daily_loop.mark_slot_done("evening_study", "leave")
+		daily_loop.jump_to_slot("late")
+		daily_loop.visible = true
+		daily_loop._rebuild()
+	busy = false
+	joystick.visible = false
+	joystick.enabled = false
+	if player != null:
+		player.locked = true
+	await hud.fade_to(0.0, 0.3)
 
 
 # ---------------------------------------------------------------- 学校 1 楼探索（8 分区 + 中间花园）
@@ -2145,7 +2250,7 @@ func _goto_school_zone(zone: String, spawn_id: String, fade := true) -> void:
 		player.model.rotation_degrees = Vector3(0.0, float(sp.yaw), 0.0)
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -12.0)
-	GameState.set_objective_key("obj.school.explore")
+	GameState.set_objective_key("obj.school.campus" if _daily_campus_active else "obj.school.explore")
 	await hud.fade_to(0.0, 0.32)
 	_unlock_player()
 
@@ -2158,11 +2263,25 @@ func _on_zone_exit(e: Dictionary) -> void:
 	_goto_school_zone(to, str(e.get("spawn", "")))
 
 
-## 离开学校（出口「离开学校」）：确认后回到主菜单
+## 离开学校（出口「离开学校」）：
+##  - 日常循环「放学后自由探索」：确认后直接进入晚自习（3D 教室）
+##  - 其它调试模式：确认后回到标题画面
 func _on_leave_school() -> void:
 	if busy:
 		return
 	_lock_player()
+	if _daily_campus_active:
+		var yes_c: bool = await confirm.ask(Loc.t("ui.school.confirm_leave_evening"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+		if not yes_c:
+			# 取消离开：退回当前分区默认出生点，避免站在出口判定区里立刻再次弹确认
+			_zone_guard = 0.8
+			if stage_obj != null and player != null:
+				player.position = stage_obj.spawn_point
+				cam.snap()
+			_unlock_player()
+			return
+		_leave_campus_to_evening_study()
+		return
 	var yes: bool = await confirm.ask(Loc.t("ui.school.confirm_leave"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
 	if not yes:
 		_unlock_player()
@@ -2220,7 +2339,7 @@ func _enter_classroom_explore(side: String) -> void:
 	_setup_player(st, sp, st.player_model)
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -12.0)
-	GameState.set_objective_key("obj.school.explore")
+	GameState.set_objective_key("obj.school.campus" if _daily_campus_active else "obj.school.explore")
 	await hud.fade_to(0.0, 0.32)
 	_unlock_player()
 
@@ -2244,7 +2363,7 @@ func _enter_clubroom_explore() -> void:
 		player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -13.0)
-	GameState.set_objective_key("obj.school.explore")
+	GameState.set_objective_key("obj.school.campus" if _daily_campus_active else "obj.school.explore")
 	await hud.fade_to(0.0, 0.32)
 	_unlock_player()
 
@@ -2283,6 +2402,15 @@ func _dialogue_for_npc(id: String) -> String:
 				"zhong_huaiyuan":
 					return "lab_zhong"
 		STAGE_SCHOOL:
+			if _evening_study_active:
+				match id:
+					"xia_zhi":
+						return "evening_xia"
+					"gu_qinglan":
+						return "evening_gu"
+					"zhou_hang":
+						return "evening_zhou"
+				return ""
 			if day == 1:
 				match id:
 					"xia_zhi":
@@ -2395,6 +2523,16 @@ func _after_talk(id: String) -> void:
 			_home_living_armed = false
 			GameState.set_objective_key("obj.home.exit")
 			_home_exit_armed = true
+	elif current_stage == STAGE_SCHOOL and _evening_study_active:
+		# 晚自习闲聊：每位同学当日晚自习第一次对话好感 +1（星标消失）
+		var ecls := stage_obj as ClassroomStage
+		if ecls != null:
+			ecls.clear_npc_marker(id)
+		var ef := "evening_talk_%s_%s" % [TimeSystem.date_str(), id]
+		if not bool(GameState.get_flag(ef, false)):
+			GameState.set_flag(ef, true)
+			GameState.add_affection(id, 1)
+		_update_evening_objective()
 	elif current_stage == STAGE_SCHOOL:
 		var cls := stage_obj as ClassroomStage
 		if cls != null:
@@ -2521,9 +2659,12 @@ func _enter_day(date_str: String) -> void:
 		get_tree().quit()
 		return
 	_daily_town_active = false
+	_daily_campus_active = false
+	_evening_study_active = false
 	_daily_quiz_date = ""
 	_daily_quiz_subject = ""
 	_daily_quiz_q = {}
+	_daily_quiz_slot = "am"
 	if date_str > "2009-11-09":
 		_show_story_ending("auto_true")
 		return
@@ -2585,8 +2726,11 @@ func _on_daily_quiz_requested(subject: String) -> void:
 			qs.append(qv)
 	if qs.is_empty():
 		return
-	var idx := TimeSystem.date_index() % qs.size()
-	var q: Dictionary = qs[idx]
+	_daily_quiz_slot = "am"
+	if daily_loop != null and daily_loop._date != "":
+		_daily_quiz_slot = daily_loop.current_quiz_slot()
+	var idx := TimeSystem.date_index() * 2 + (1 if _daily_quiz_slot == "pm" else 0)
+	var q: Dictionary = qs[idx % qs.size()]
 	_daily_quiz_date = TimeSystem.date_str()
 	if daily_loop != null and daily_loop._date != "":
 		_daily_quiz_date = daily_loop._date
@@ -2640,8 +2784,10 @@ func _on_quiz_answered(qid: String, chosen: int, correct: bool) -> void:
 		GameState.flags["quiz_streak"] = 0
 	var ds := _daily_quiz_date if _daily_quiz_date != "" else TimeSystem.date_str()
 	if not q.is_empty():
-		GameState.set_flag("daily_quiz_" + ds, true)
-		GameState.set_flag("daily_quiz_ok_" + ds, correct)
+		var prefix := "daily_quiz_pm_" if _daily_quiz_slot == "pm" else "daily_quiz_"
+		var ok_prefix := "daily_quiz_pm_ok_" if _daily_quiz_slot == "pm" else "daily_quiz_ok_"
+		GameState.set_flag(prefix + ds, true)
+		GameState.set_flag(ok_prefix + ds, correct)
 
 
 func _on_quiz_closed() -> void:
@@ -2861,6 +3007,11 @@ func _check_triggers() -> void:
 				if player.position.distance_to(HomeStage.DESK_POS) < 1.05:
 					_on_home_night_desk()
 		STAGE_SCHOOL:
+			if _evening_study_active:
+				# 晚自习：活动范围固定在教室里；走到前门/后门 = 离开教室直接回家（跳到凌晨）
+				if player.position.distance_to(ClassroomStage.DOOR_POINT) < 0.95 or player.position.distance_to(ClassroomStage.BACK_DOOR_POINT) < 0.95:
+					_on_evening_study_leave()
+				return
 			if _school_explore and _zone_guard > 0.0:
 				return
 			var day1_done := _school_exit_armed and _school_talked_count() >= school_npcs.size()
@@ -3336,9 +3487,11 @@ func _debug_run_ui_test(name: String) -> void:
 	get_tree().quit()
 
 
-## 调试自测：日常循环（--ui-test=dailyflow）：打开 3/3 → 课堂抽问（auto）→ 走完当日选项 → 进入 3/4
+## 调试自测：日常循环（--ui-test=dailyflow）：2009-03-03（周二）
+## 验证新时段表：早上 → 上午上课(抽问) → 下午上课(抽问) → 放学后(校园 3D 探索) → 晚自习(3D 教室闲聊加好感) → 凌晨
 func _debug_daily_flow_test() -> void:
 	var ok := true
+	dialogue.auto_play = true
 	_prep_story_state("2009-03-03")
 	_enter_day("2009-03-03")
 	await get_tree().create_timer(0.4).timeout
@@ -3346,44 +3499,154 @@ func _debug_daily_flow_test() -> void:
 		print("UI_TEST fail daily open stage=", current_stage, " date=", TimeSystem.date_str())
 		ok = false
 	else:
+		var ids: Array = []
+		for s in daily_loop._slots:
+			ids.append(str((s as Dictionary).get("id", "")))
+		print("DAILY_TEST slots=", ids)
+		if ids != ["morning", "class", "afternoon_class", "after_school", "evening_study", "late"]:
+			print("UI_TEST fail daily slots=", ids)
+			ok = false
+		# 1) 早上
+		var s0: Dictionary = daily_loop._slots[daily_loop._slot_i]
+		daily_loop._select_choice((s0.get("choices", []) as Array)[0])
+		await _wait(0.08)
+		if daily_loop._phase != "result":
+			print("UI_TEST fail daily morning result")
+			ok = false
+		daily_loop._continue()
+		await _wait(0.08)
+		# 2) 上午上课（抽问）
+		if daily_loop.current_slot_id() != "class":
+			print("UI_TEST fail daily expected class got=", daily_loop.current_slot_id())
+			ok = false
 		var iq0 := GameState.stat("iq")
 		_auto_story = true
-		_on_daily_quiz_requested("math")
-		await get_tree().create_timer(0.6).timeout
+		_on_daily_quiz_requested(daily_loop.quiz_subject_for_current())
+		await _wait(0.7)
 		_auto_story = false
 		if not bool(GameState.get_flag("daily_quiz_2009-03-03", false)):
-			print("UI_TEST fail daily quiz flag not set; quiz_open=", quiz_panel.is_open())
+			print("UI_TEST fail daily am quiz flag not set; quiz_open=", quiz_panel.is_open())
 			ok = false
 		if GameState.stat("iq") <= iq0:
-			print("UI_TEST fail daily quiz iq not increased")
+			print("UI_TEST fail daily am quiz iq not increased")
 			ok = false
-		# 走完当日所有 slot
-		var guard := 0
-		while daily_loop.is_open() and daily_loop._phase != "end" and guard < 60:
-			guard += 1
-			if quiz_panel.is_open():
-				quiz_panel.close()
-				await get_tree().create_timer(0.1).timeout
-				continue
-			if daily_loop._phase == "choose" and daily_loop._slot_i < daily_loop._slots.size():
-				var slot: Dictionary = daily_loop._slots[daily_loop._slot_i]
-				var chs: Array = slot.get("choices", [])
-				if chs.is_empty():
-					daily_loop._continue()
-				else:
-					daily_loop._select_choice(chs[0])
-			else:
-				daily_loop._continue()
-			await get_tree().create_timer(0.05).timeout
-		if daily_loop._phase != "end":
-			print("UI_TEST fail daily did not reach end phase=", daily_loop._phase)
+		daily_loop._select_choice((daily_loop._slots[daily_loop._slot_i].get("choices", []) as Array)[0])
+		await _wait(0.08)
+		daily_loop._continue()
+		await _wait(0.08)
+		# 3) 下午上课（抽问，与上午分开记）
+		if daily_loop.current_slot_id() != "afternoon_class":
+			print("UI_TEST fail daily expected afternoon_class got=", daily_loop.current_slot_id())
+			ok = false
+		if daily_loop._quiz_done:
+			print("UI_TEST fail daily pm quiz should start unanswered")
+			ok = false
+		_auto_story = true
+		_on_daily_quiz_requested(daily_loop.quiz_subject_for_current())
+		await _wait(0.7)
+		_auto_story = false
+		if not bool(GameState.get_flag("daily_quiz_pm_2009-03-03", false)):
+			print("UI_TEST fail daily pm quiz flag not set; quiz_open=", quiz_panel.is_open())
+			ok = false
+		daily_loop._select_choice((daily_loop._slots[daily_loop._slot_i].get("choices", []) as Array)[0])
+		await _wait(0.08)
+		daily_loop._continue()
+		await _wait(0.08)
+		# 4) 放学后：校园自由探索（1 楼 9 分区）
+		if daily_loop.current_slot_id() != "after_school":
+			print("UI_TEST fail daily expected after_school got=", daily_loop.current_slot_id())
+			ok = false
+		var campus_ch := {}
+		for ch in (daily_loop._slots[daily_loop._slot_i] as Dictionary).get("choices", []):
+			if ch is Dictionary and str((ch as Dictionary).get("explore", "")) == "campus":
+				campus_ch = ch
+		if campus_ch.is_empty():
+			print("UI_TEST fail daily campus choice missing")
 			ok = false
 		else:
-			daily_loop._continue()
-			await get_tree().create_timer(0.6).timeout
-			if TimeSystem.date_str() != "2009-03-04" or not daily_loop.is_open():
-				print("UI_TEST fail daily next day date=", TimeSystem.date_str(), " open=", daily_loop.is_open())
+			daily_loop._select_choice(campus_ch)
+			await _wait_until(func() -> bool: return current_stage == STAGE_SCHOOL_ZONE and _daily_campus_active and not busy and not player.locked, 30.0)
+			var zst := stage_obj as SchoolZoneStage
+			if zst == null or zst.zone != "southmost":
+				print("UI_TEST fail daily campus enter stage=", current_stage, " zone=", (zst.zone if zst != null else "?"))
 				ok = false
+			if daily_loop.visible:
+				print("UI_TEST fail daily panel should hide in campus")
+				ok = false
+			# 逛到北端（1 楼北部），再走到「离开学校」出口
+			_goto_school_zone("north", "from_mid")
+			await _wait_until(func() -> bool: return current_stage == STAGE_SCHOOL_ZONE and not busy and not player.locked and stage_obj is SchoolZoneStage and (stage_obj as SchoolZoneStage).zone == "north", 25.0)
+			_on_leave_school()
+			await _wait(0.35)
+			if confirm.is_open():
+				confirm._on_answer(true)
+			await _wait_until(func() -> bool: return _evening_study_active and current_stage == STAGE_SCHOOL and not busy and not player.locked, 30.0)
+			var est := stage_obj as ClassroomStage
+			if est == null or est.phase != "evening_study":
+				print("UI_TEST fail daily evening study enter stage=", current_stage, " phase=", (est.phase if est != null else "?"))
+				ok = false
+			elif est.npcs.size() != 3:
+				print("UI_TEST fail daily evening npcs=", est.npcs.size())
+				ok = false
+			else:
+				var has_teacher := false
+				var all_sit := true
+				var xz := {}
+				for n in est.npcs:
+					if str(n.id) == "chen_li":
+						has_teacher = true
+					var rr := n.get("rig") as CharacterRig
+					if rr == null or not rr.sitting:
+						all_sit = false
+					if str(n.id) == "xia_zhi":
+						xz = n
+				if has_teacher or not all_sit or xz.is_empty():
+					print("UI_TEST fail daily evening teacher=", has_teacher, " all_sit=", all_sit, " xz=", not xz.is_empty())
+					ok = false
+				else:
+					var aff0 := GameState.aff_value("xia_zhi")
+					_talk_to(xz)
+					await _wait_until(func() -> bool: return not busy and not dialogue.active, 30.0)
+					if GameState.aff_value("xia_zhi") != aff0 + 1:
+						print("UI_TEST fail daily evening affection before=", aff0, " after=", GameState.aff_value("xia_zhi"))
+						ok = false
+					if not bool(GameState.get_flag("evening_talk_2009-03-03_xia_zhi", false)):
+						print("UI_TEST fail daily evening talk flag")
+						ok = false
+					if est.has_npc_marker("xia_zhi"):
+						print("UI_TEST fail daily evening marker not cleared")
+						ok = false
+				# 离开教室 → 直接进入凌晨面板
+				player.position = ClassroomStage.DOOR_POINT
+				await _wait(0.35)
+				if confirm.is_open():
+					confirm._on_answer(true)
+				await _wait_until(func() -> bool: return current_stage == STAGE_DAILY and daily_loop.is_open() and daily_loop.current_slot_id() == "late", 25.0)
+				if daily_loop.current_slot_id() != "late" or TimeSystem.slot != "late_night":
+					print("UI_TEST fail daily evening leave slot=", daily_loop.current_slot_id(), " tslot=", TimeSystem.slot)
+					ok = false
+				if str(GameState.get_flag("daily_slot_2009-03-03_after_school", "")) != "campus":
+					print("UI_TEST fail daily after_school flag=", GameState.get_flag("daily_slot_2009-03-03_after_school", ""))
+					ok = false
+				if str(GameState.get_flag("daily_slot_2009-03-03_evening_study", "")) != "leave":
+					print("UI_TEST fail daily evening_study flag=", GameState.get_flag("daily_slot_2009-03-03_evening_study", ""))
+					ok = false
+				# 5) 凌晨：休息 → 结束当天 → 3/4
+				var late_slot: Dictionary = daily_loop._slots[daily_loop._slot_i]
+				daily_loop._select_choice((late_slot.get("choices", []) as Array)[1])
+				await _wait(0.1)
+				daily_loop._continue()
+				await _wait(0.1)
+				if daily_loop._phase != "end":
+					print("UI_TEST fail daily did not reach end phase=", daily_loop._phase)
+					ok = false
+				else:
+					daily_loop._continue()
+					await _wait(0.6)
+					if TimeSystem.date_str() != "2009-03-04" or not daily_loop.is_open():
+						print("UI_TEST fail daily next day date=", TimeSystem.date_str(), " open=", daily_loop.is_open())
+						ok = false
+	dialogue.auto_play = false
 	print("UI_TEST dailyflow ", "OK" if ok else "FAIL", " date=", TimeSystem.date_str())
 	get_tree().quit()
 
@@ -3474,48 +3737,24 @@ func _debug_town_flow_test() -> void:
 							if daily_loop._phase != "result" or str(GameState.get_flag("daily_slot_2009-03-15_after_school", "")) != "town":
 								print("UI_TEST fail town home resolve phase=", daily_loop._phase, " flag=", GameState.get_flag("daily_slot_2009-03-15_after_school", ""))
 								ok = false
-	# ---- B. 上学日放学后 → 教学楼走廊 3D ----
+	# ---- B. 非周日：城镇地图不可用（上学日放学后只有校园探索入口，没有 town 选项）----
 	_prep_story_state("2009-03-10")
 	_enter_day("2009-03-10")
 	await _wait(0.5)
-	var guard2 := 0
-	while daily_loop != null and daily_loop.is_open() and daily_loop._phase == "choose" and guard2 < 20:
-		guard2 += 1
-		var slot2: Dictionary = daily_loop._slots[daily_loop._slot_i]
-		if str(slot2.get("id", "")) == "after_school":
-			break
-		daily_loop._select_choice((slot2.get("choices", []) as Array)[0])
-		await _wait(0.1)
-		if daily_loop._phase == "result":
-			daily_loop._continue()
-			await _wait(0.1)
-	var walk_ch := {}
-	if daily_loop != null and daily_loop._slot_i < daily_loop._slots.size() and str((daily_loop._slots[daily_loop._slot_i] as Dictionary).get("id", "")) == "after_school":
-		for ch2 in (daily_loop._slots[daily_loop._slot_i] as Dictionary).get("choices", []):
-			if ch2 is Dictionary and str((ch2 as Dictionary).get("explore", "")) == "school_walk":
-				walk_ch = ch2
-	if walk_ch.is_empty():
-		print("UI_TEST fail town school_walk choice missing")
+	var has_town := false
+	var has_campus := false
+	if daily_loop != null and daily_loop.is_open():
+		for sv in daily_loop._slots:
+			if sv is Dictionary and str((sv as Dictionary).get("id", "")) == "after_school":
+				for ch2 in (sv as Dictionary).get("choices", []):
+					if ch2 is Dictionary:
+						if bool((ch2 as Dictionary).get("town", false)):
+							has_town = true
+						if str((ch2 as Dictionary).get("explore", "")) == "campus":
+							has_campus = true
+	if has_town or not has_campus:
+		print("UI_TEST fail town weekday after_school has_town=", has_town, " campus=", has_campus)
 		ok = false
-	else:
-		daily_loop._select_choice(walk_ch)
-		await _wait_until(func() -> bool: return current_stage == STAGE_TOWN_LIFE and not busy and not player.locked, 25.0)
-		var sw := stage_obj as TownLifeStage
-		if sw == null or _town_loc != "school_walk" or sw.npcs.size() != 3:
-			print("UI_TEST fail town school_walk enter stage=", current_stage, " loc=", _town_loc, " npcs=", (sw.npcs.size() if sw != null else -1))
-			ok = false
-		else:
-			var r2 := NpcDialogueDB.resolve("npc_student_a", TimeSystem.date_str())
-			if (r2.get("lines", []) as Array).is_empty():
-				print("UI_TEST fail town student resolve empty")
-				ok = false
-			_talk_to(sw.npcs[0])
-			await _wait_until(func() -> bool: return not busy and not dialogue.active, 30.0)
-			player.position = Vector3(0.0, 0.0, 7.2)
-			await _wait_until(func() -> bool: return current_stage == STAGE_DAILY and daily_loop != null and daily_loop._phase == "result", 25.0)
-			if daily_loop._phase != "result" or str(GameState.get_flag("daily_slot_2009-03-10_after_school", "")) != "school_walk":
-				print("UI_TEST fail town school_walk resolve phase=", daily_loop._phase, " flag=", GameState.get_flag("daily_slot_2009-03-10_after_school", ""))
-				ok = false
 	print("UI_TEST townflow ", "OK" if ok else "FAIL")
 	get_tree().quit()
 
@@ -3735,6 +3974,15 @@ func _debug_jump(stage_id: String) -> void:
 		"hall_lobby":
 			TimeSystem.begin("2009-03-01", "late_night")
 			_enter_hall_from_home()
+		"campus":
+			TimeSystem.begin("2009-03-03", "after_school")
+			_daily_campus_active = true
+			_school_explore = false
+			_club_explore = false
+			_goto_school_zone("southmost", "class109_front")
+		"evening_study":
+			TimeSystem.begin("2009-03-03", "evening_study")
+			_debug_enter_evening_study()
 
 
 func _debug_enter_lab_room(accident: bool) -> void:
@@ -3920,6 +4168,26 @@ func _debug_enter_class_sit() -> void:
 	AudioManager.play_bgm(st.bgm, true, -12.0)
 	hud.fade_to(0.0, 0.0)
 	GameState.set_objective("")
+
+
+## 调试/截图：日常晚自习 3D 教室（无老师，三位同学坐座位可闲聊）
+func _debug_enter_evening_study() -> void:
+	_clear_world()
+	busy = false
+	current_stage = STAGE_SCHOOL
+	_evening_study_active = true
+	_school_explore = false
+	_club_explore = false
+	var st := _load_map("classroom") as ClassroomStage
+	st.phase = "evening_study"
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, ClassroomStage.SEAT_POINT, st.player_model)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	hud.fade_to(0.0, 0.0)
+	_update_evening_objective()
+	_unlock_player()
 
 
 func _debug_enter_hall() -> void:

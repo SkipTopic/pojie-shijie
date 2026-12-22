@@ -77,12 +77,11 @@ func _ensure_data() -> void:
 func open_day(date_str: String) -> void:
 	_ensure_data()
 	_date = date_str
-	_quiz_done = bool(GameState.get_flag("daily_quiz_" + date_str, false))
-	_quiz_correct = bool(GameState.get_flag("daily_quiz_ok_" + date_str, false))
 	_slots = _build_slots(date_str)
 	_slot_i = 0
 	_phase = "choose"
 	_result_text = ""
+	_refresh_quiz_state()
 	_open = true
 	visible = true
 	_rebuild()
@@ -99,10 +98,70 @@ func close() -> void:
 func on_quiz_closed() -> void:
 	if not _open:
 		return
-	_quiz_done = bool(GameState.get_flag("daily_quiz_" + _date, false))
-	_quiz_correct = bool(GameState.get_flag("daily_quiz_ok_" + _date, false))
+	_refresh_quiz_state()
 	if _phase == "choose":
 		_rebuild()
+
+
+# ---------------------------------------------------------------- 时段/抽问/外部跳转辅助
+
+func _slot_by_id(sid: String) -> Dictionary:
+	for s in _slots:
+		if s is Dictionary and str((s as Dictionary).get("id", "")) == sid:
+			return s
+	return {}
+
+
+func current_slot_id() -> String:
+	if _slot_i >= 0 and _slot_i < _slots.size() and _slots[_slot_i] is Dictionary:
+		return str((_slots[_slot_i] as Dictionary).get("id", ""))
+	return ""
+
+
+## 当前抽问属于上午还是下午（"am" / "pm"）：上下午各一次课堂抽问，分别记 flag
+func current_quiz_slot() -> String:
+	var slot := _slot_by_id(current_slot_id())
+	return str(slot.get("quiz_slot", "am"))
+
+
+func quiz_subject_for_current() -> String:
+	_ensure_data()
+	var idx := TimeSystem.date_index() * 2 + (1 if current_quiz_slot() == "pm" else 0)
+	return SUBJECTS[idx % SUBJECTS.size()]
+
+
+func _quiz_flags(slot: Dictionary) -> Array:
+	if str(slot.get("quiz_slot", "")) == "pm":
+		return ["daily_quiz_pm_" + _date, "daily_quiz_pm_ok_" + _date]
+	return ["daily_quiz_" + _date, "daily_quiz_ok_" + _date]
+
+
+func _refresh_quiz_state() -> void:
+	var slot := _slot_by_id(current_slot_id())
+	var fl := _quiz_flags(slot)
+	_quiz_done = bool(GameState.get_flag(str(fl[0]), false))
+	_quiz_correct = bool(GameState.get_flag(str(fl[1]), false))
+
+
+## 外部 3D 流程结束/开始下一时段时：把面板指针跳到指定时段（不经过 result 页）
+func jump_to_slot(sid: String) -> bool:
+	for i in _slots.size():
+		if _slots[i] is Dictionary and str((_slots[i] as Dictionary).get("id", "")) == sid:
+			_slot_i = i
+			_phase = "choose"
+			_result_text = ""
+			_refresh_quiz_state()
+			return true
+	return false
+
+
+## 外部 3D 流程（校园探索 / 晚自习）完成某时段时记录选择
+func mark_slot_done(slot_id: String, choice_id: String) -> void:
+	GameState.set_flag("daily_slot_" + _date + "_" + slot_id, choice_id)
+
+
+func _is_sunday(ds: String) -> bool:
+	return TimeSystem._weekday_of(ds) == 7
 
 
 # ---------------------------------------------------------------- 当日日程
@@ -111,7 +170,10 @@ func _build_slots(ds: String) -> Array:
 	var kind := TimeSystem.day_kind(ds)
 	var exam := TimeSystem.exam_kind(ds)
 	var slots: Array = []
+	var town_ok := _is_sunday(ds)   # 作者规则：城镇地图只有周日可以逛
 	if kind == "school" and exam == "":
+		# 上学日 6 时段（作者口述）：早上 → 上午上课（回答问题）→ 下午上课（也回答问题）→
+		# 放学后（自由探索学校；离开学校直接进入晚自习）→ 晚自习（3D 教室闲聊；离开教室直接回家 → 凌晨）→ 凌晨
 		slots.append({
 			"id": "morning", "title_key": "ui.daily.morning",
 			"choices": [
@@ -125,7 +187,7 @@ func _build_slots(ds: String) -> Array:
 		})
 		slots.append({
 			"id": "class", "title_key": "ui.daily.class",
-			"quiz": true,
+			"quiz": true, "quiz_slot": "am",
 			"choices": [
 				{"id": "listen", "label_key": "ui.daily.class.listen", "result_key": "ui.daily.class.reply_listen",
 					"effect": {"stat": {"iq": 1}}},
@@ -134,40 +196,33 @@ func _build_slots(ds: String) -> Array:
 			],
 		})
 		slots.append({
-			"id": "afternoon", "title_key": "ui.daily.afternoon",
+			"id": "afternoon_class", "title_key": "ui.daily.afternoon",
+			"quiz": true, "quiz_slot": "pm",
 			"choices": [
-				{"id": "auto", "label_key": "ui.story.continue", "result_key": "ui.daily.evening.reply_study",
-					"effect": {"stat": {"energy": -3}}},
+				{"id": "listen", "label_key": "ui.daily.class.listen", "result_key": "ui.daily.class.reply_listen",
+					"effect": {"stat": {"iq": 1}}},
+				{"id": "sleep", "label_key": "ui.daily.class.sleep", "result_key": "ui.daily.class.reply_sleep",
+					"effect": {"stat": {"energy": 5}}},
 			],
 		})
 		slots.append({
 			"id": "after_school", "title_key": "ui.daily.after_school",
 			"choices": [
-				{"id": "social", "label_key": "ui.daily.after.social", "result_key": "ui.daily.after.reply_social",
-					"effect": {"affection": {"gu_qinglan": 1, "xia_zhi": 1, "zhou_hang": 1}}},
-				{"id": "study", "label_key": "ui.daily.after.study", "result_key": "ui.daily.after.reply_study",
-					"effect": {"stat": {"iq": 2, "energy": -5}}},
-				{"id": "home", "label_key": "ui.daily.after.home", "result_key": "ui.daily.after.reply_home",
-					"effect": {"parent_aff": {"su_qing": 1, "lin_yue": 1}}},
-				{"id": "mirror", "label_key": "ui.daily.after.mirror", "result_key": "ui.daily.after.reply_mirror",
-					"effect": {"currency": 15}},
-				# v1.1：放学后去学校走廊转转（3D 走廊 + 同学 NPC 日期台词）/ 去临江街上逛逛（临江地图 → 超市·广场·公园 3D 场景）
-				{"id": "school_walk", "label_key": "ui.daily.after.walk_school", "result_key": "ui.daily.after.reply_walk_school",
-					"effect": {"stat": {"energy": -3}}, "explore": "school_walk"},
-				{"id": "town", "label_key": "ui.daily.after.town", "result_key": "ui.daily.after.reply_town",
-					"effect": {}, "town": true},
+				# 放学后：进入 1 楼 9 分区自由探索（可进自己教室 / 魔术部）；走到学校出口离开 → 直接进入晚自习
+				{"id": "campus", "label_key": "ui.daily.after.campus", "result_key": "ui.daily.after.reply_campus",
+					"effect": {"stat": {"energy": -3}}, "explore": "campus"},
 			],
 		})
 		slots.append({
-			"id": "evening", "title_key": "ui.daily.evening",
+			"id": "evening_study", "title_key": "ui.daily.evening",
 			"choices": [
-				{"id": "study", "label_key": "ui.daily.evening.study", "result_key": "ui.daily.evening.reply_study",
-					"effect": {"stat": {"iq": 1, "energy": -5}}},
-				{"id": "rest", "label_key": "ui.daily.evening.rest", "result_key": "ui.daily.evening.reply_rest",
-					"effect": {"stat": {"energy": 8}}},
+				# 正常流程由「离开学校」直接进入 3D 晚自习；此按钮仅作面板兜底入口
+				{"id": "enter_classroom", "label_key": "ui.daily.evening.enter_class", "result_key": "ui.daily.evening.reply_study",
+					"effect": {}, "explore": "evening_study"},
 			],
 		})
 	elif kind == "school" and exam != "":
+		# 考试日：早上 → 考试 → 放学后校园探索 → 晚自习 → 凌晨
 		slots.append({
 			"id": "morning", "title_key": "ui.daily.morning",
 			"choices": [
@@ -187,16 +242,19 @@ func _build_slots(ds: String) -> Array:
 		slots.append({
 			"id": "after_school", "title_key": "ui.daily.after_school",
 			"choices": [
-				{"id": "social", "label_key": "ui.daily.after.social", "result_key": "ui.daily.after.reply_social",
-					"effect": {"affection": {"gu_qinglan": 1, "xia_zhi": 1, "zhou_hang": 1}}},
-				{"id": "home", "label_key": "ui.daily.after.home", "result_key": "ui.daily.after.reply_home",
-					"effect": {"parent_aff": {"su_qing": 1, "lin_yue": 1}}},
-				{"id": "town", "label_key": "ui.daily.after.town", "result_key": "ui.daily.after.reply_town",
-					"effect": {}, "town": true},
+				{"id": "campus", "label_key": "ui.daily.after.campus", "result_key": "ui.daily.after.reply_campus",
+					"effect": {"stat": {"energy": -3}}, "explore": "campus"},
+			],
+		})
+		slots.append({
+			"id": "evening_study", "title_key": "ui.daily.evening",
+			"choices": [
+				{"id": "enter_classroom", "label_key": "ui.daily.evening.enter_class", "result_key": "ui.daily.evening.reply_study",
+					"effect": {}, "explore": "evening_study"},
 			],
 		})
 	else:
-		# 周末 / 法定假日 / 暑假
+		# 周末 / 法定假日 / 暑假：城镇地图只有周日（weekday=7）出现；其它日期只能自习/陪家人/和伙伴
 		slots.append({
 			"id": "morning", "title_key": "ui.daily.morning",
 			"choices": [
@@ -206,43 +264,45 @@ func _build_slots(ds: String) -> Array:
 					"effect": {"stat": {"energy": 8}}},
 			],
 		})
+		var after_choices: Array = [
+			{"id": "study", "label_key": "ui.daily.after.study", "result_key": "ui.daily.after.reply_study",
+				"effect": {"stat": {"iq": 2, "energy": -5}}},
+			{"id": "home", "label_key": "ui.daily.after.home", "result_key": "ui.daily.after.reply_home",
+				"effect": {"parent_aff": {"su_qing": 1, "lin_yue": 1}}},
+			{"id": "social", "label_key": "ui.daily.after.social", "result_key": "ui.daily.after.reply_social",
+				"effect": {"affection": {"gu_qinglan": 1, "xia_zhi": 1, "zhou_hang": 1}}},
+		]
+		if town_ok:
+			after_choices.append({"id": "town", "label_key": "ui.daily.after.town", "result_key": "ui.daily.after.reply_town",
+				"effect": {}, "town": true})
 		slots.append({
 			"id": "after_school", "title_key": "ui.daily.after_school",
+			"choices": after_choices,
+		})
+		slots.append({
+			"id": "night_mom", "title_key": "ui.daily.night",
 			"choices": [
-				{"id": "study", "label_key": "ui.daily.after.study", "result_key": "ui.daily.after.reply_study",
-					"effect": {"stat": {"iq": 2, "energy": -5}}},
-				{"id": "home", "label_key": "ui.daily.after.home", "result_key": "ui.daily.after.reply_home",
-					"effect": {"parent_aff": {"su_qing": 1, "lin_yue": 1}}},
-				{"id": "social", "label_key": "ui.daily.after.social", "result_key": "ui.daily.after.reply_social",
-					"effect": {"affection": {"gu_qinglan": 1, "xia_zhi": 1, "zhou_hang": 1}}},
-				{"id": "town", "label_key": "ui.daily.after.town", "result_key": "ui.daily.after.reply_town",
-					"effect": {}, "town": true},
+				{"id": "talk", "label_key": "ui.daily.mom.talk", "result_key": "ui.daily.mom.reply_talk",
+					"effect": {"parent_aff": {"su_qing": 2}}},
+				{"id": "help", "label_key": "ui.daily.mom.help", "result_key": "ui.daily.mom.reply_help",
+					"effect": {"parent_aff": {"su_qing": 2}}},
+				{"id": "quiet", "label_key": "ui.daily.mom.quiet", "result_key": "ui.daily.mom.reply_quiet",
+					"effect": {"parent_aff": {"su_qing": 1}}},
 			],
 		})
-	slots.append({
-		"id": "night_mom", "title_key": "ui.daily.night",
-		"choices": [
-			{"id": "talk", "label_key": "ui.daily.mom.talk", "result_key": "ui.daily.mom.reply_talk",
-				"effect": {"parent_aff": {"su_qing": 2}}},
-			{"id": "help", "label_key": "ui.daily.mom.help", "result_key": "ui.daily.mom.reply_help",
-				"effect": {"parent_aff": {"su_qing": 2}}},
-			{"id": "quiet", "label_key": "ui.daily.mom.quiet", "result_key": "ui.daily.mom.reply_quiet",
-				"effect": {"parent_aff": {"su_qing": 1}}},
-		],
-	})
-	slots.append({
-		"id": "night_activity", "title_key": "ui.daily.night", "suffix": "activity",
-		"choices": [
-			{"id": "study", "label_key": "ui.daily.night.study", "result_key": "home.night.study_ok",
-				"effect": {"stat": {"iq": 2, "energy": -10, "health": -2}}},
-			{"id": "manga", "label_key": "ui.daily.night.manga", "result_key": "home.night.manga_ok",
-				"effect": {"stat": {"eq": 2, "energy": -5}}},
-			{"id": "family", "label_key": "ui.daily.night.family", "result_key": "ui.daily.mom.reply_talk",
-				"effect": {"parent_aff": {"lin_yue": 1, "su_qing": 1}}},
-			{"id": "sleep", "label_key": "ui.daily.night.sleep", "result_key": "ui.daily.late.reply_rest",
-				"effect": {"stat": {"energy": 10}}},
-		],
-	})
+		slots.append({
+			"id": "night_activity", "title_key": "ui.daily.night", "suffix": "activity",
+			"choices": [
+				{"id": "study", "label_key": "ui.daily.night.study", "result_key": "home.night.study_ok",
+					"effect": {"stat": {"iq": 2, "energy": -10, "health": -2}}},
+				{"id": "manga", "label_key": "ui.daily.night.manga", "result_key": "home.night.manga_ok",
+					"effect": {"stat": {"eq": 2, "energy": -5}}},
+				{"id": "family", "label_key": "ui.daily.night.family", "result_key": "ui.daily.mom.reply_talk",
+					"effect": {"parent_aff": {"lin_yue": 1, "su_qing": 1}}},
+				{"id": "sleep", "label_key": "ui.daily.night.sleep", "result_key": "ui.daily.late.reply_rest",
+					"effect": {"stat": {"energy": 10}}},
+			],
+		})
 	slots.append({
 		"id": "late", "title_key": "ui.daily.late",
 		"choices": [
@@ -256,9 +316,7 @@ func _build_slots(ds: String) -> Array:
 
 
 func _quiz_subject_today() -> String:
-	_ensure_data()
-	var idx := TimeSystem.date_index()
-	return SUBJECTS[idx % SUBJECTS.size()]
+	return quiz_subject_for_current()
 
 
 func _subject_name(subject: String) -> String:
@@ -281,6 +339,9 @@ func _select_choice(ch: Dictionary) -> void:
 		return
 	if str(ch.get("explore", "")) != "":
 		GameState.set_flag("daily_slot_" + _date + "_" + str(slot.get("id", "")), str(ch.get("id", "")))
+		var eff0: Variant = ch.get("effect", {})
+		if eff0 is Dictionary and not (eff0 as Dictionary).is_empty():
+			GameState.apply_effect(eff0)
 		AudioManager.play_sfx("ui_click.ogg", -10.0)
 		explore_requested.emit(str(ch.get("explore", "")))
 		return
@@ -325,6 +386,7 @@ func _continue() -> void:
 		else:
 			_phase = "choose"
 		_result_text = ""
+		_refresh_quiz_state()
 		AudioManager.play_sfx("ui_click.ogg", -12.0)
 		_rebuild()
 	elif _phase == "end":

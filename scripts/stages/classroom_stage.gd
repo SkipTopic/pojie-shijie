@@ -89,12 +89,15 @@ func _setup_runtime() -> void:
 	_runtime_done = true
 	# 坐姿同学（群演，不可对话）：选若干座位
 	# class_sit（3/2 早读前）：第 1 列第 3 排（col=1,row=2）留给夏栀坐，群演跳过该座位
+	# evening_study（日常晚自习）：第 1 列第 1~3 排（col=1,row=0/1/2）留给顾清岚/周航/夏栀坐，群演跳过
 	var seats := [[1, 0], [3, 0], [4, 0], [2, 1], [5, 1], [1, 2], [3, 2], [4, 2], [2, 3], [0, 4], [3, 4], [5, 4]]
 	var models := ["student_a", "student_b", "student_c"]
 	for i in seats.size():
 		var ci: int = seats[i][0]
 		var ri: int = seats[i][1]
 		if phase == "class_sit" and ci == 1 and ri == 2:
+			continue
+		if phase == "evening_study" and ci == 1 and ri >= 0 and ri <= 2:
 			continue
 		var sx: float = COL_X[ci]
 		var sz: float = ROW_Z[ri] + CHAIR_OFFSET
@@ -115,6 +118,19 @@ func _setup_runtime() -> void:
 		var zh_rig := zh.get("rig") as CharacterRig
 		if zh_rig != null:
 			zh_rig.sitting = true
+	elif phase == "evening_study":
+		# 日常晚自习（v1.3）：没有老师；夏栀 / 顾清岚 / 周航坐在第 1 列三排，可走过去闲聊（好感 +1）
+		# 半径 2.35：主角站在西侧过道（x=-4.12）距第 1 列 2.07m 也能搭话，不必挤进课桌之间
+		for def in [
+			["gu_qinglan", "顾清岚", "gu_qinglan", 0],
+			["zhou_hang", "周航", "student_c", 1],
+			["xia_zhi", "夏栀", "xia_zhi", 2],
+		]:
+			var en := add_npc(str(def[0]), str(def[1]), str(def[2]), Vector3(COL_X[1], 0.0, ROW_Z[int(def[3])] + CHAIR_OFFSET), 180.0, 2.35, "对话")
+			var erig := en.get("rig") as CharacterRig
+			if erig != null:
+				erig.sitting = true
+			add_npc_marker(en)
 	else:
 		if npc_filter.is_empty() or npc_filter.has("chen_li"):
 			add_npc_marker(add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.16, -2.75), 180.0, 2.2, "对话"))

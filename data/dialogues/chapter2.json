@@ -90,6 +90,36 @@
             { "text": "直接去睡觉", "reply": "林昼关了灯，钻进被窝。", "effect": { "flag": "night_sleep" } }
         ] }
       ]
+    },
+    {
+      "id": "evening_xia",
+      "name": "晚自习 · 夏栀",
+      "bg": "classroom",
+      "lines": [
+        { "speaker": "xia_zhi", "text": "晚自习好安静啊……队长，你作业写完没？", "emote": "smile" },
+        { "speaker": "lin_zhou", "text": "还差两道题。", "emote": "normal" },
+        { "speaker": "xia_zhi", "text": "那写完借我对一下答案！就一下！", "emote": "smile" }
+      ]
+    },
+    {
+      "id": "evening_gu",
+      "name": "晚自习 · 顾清岚",
+      "bg": "classroom",
+      "lines": [
+        { "speaker": "gu_qinglan", "text": "晚自习别发呆。错题整理完了？", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……快了。", "emote": "normal" },
+        { "speaker": "gu_qinglan", "text": "有不会的拿来。别自己耗着。", "emote": "normal" }
+      ]
+    },
+    {
+      "id": "evening_zhou",
+      "name": "晚自习 · 周航",
+      "bg": "classroom",
+      "lines": [
+        { "speaker": "zhou_hang", "text": "林昼，今天数学最后那道题，你算出来多少？", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "我还没对答案。", "emote": "normal" },
+        { "speaker": "zhou_hang", "text": "那正好，一起看看。", "emote": "normal" }
+      ]
     }
   ]
 }
