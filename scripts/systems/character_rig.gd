@@ -36,6 +36,13 @@ var _phase := 0.0
 var _t := 0.0
 var _seed := 0.0
 var _hips_y := 0.0
+# 基础姿态（走路/待机/坐姿）：每帧先更新基准，再把对话/待机小动作偏移「基础 + 本帧偏移」写回关节。
+# 偏移不能直接 += 到关节 rotation 上，否则会逐帧累积（高帧率下整身绕胯部滚转、手臂绕肩打转）。
+var _base_arm_l_x := 0.0
+var _base_arm_r_x := 0.0
+var _base_fore_l_x := 0.0
+var _base_fore_r_x := 0.0
+var _base_hips_roll := 0.0
 var _rng := RandomNumberGenerator.new()
 
 var _idle_next := 2.0
@@ -68,6 +75,11 @@ func setup(inst: Node3D) -> void:
 	_idle_next = 1.2 + _rng.randf() * 3.2
 	_nod_next = 0.7 + _rng.randf() * 1.5
 	_ready_done = true
+	_base_arm_l_x = 0.0
+	_base_arm_r_x = 0.0
+	_base_fore_l_x = 0.0
+	_base_fore_r_x = 0.0
+	_base_hips_roll = 0.0
 
 
 # ---------------------------------------------------------------- 对外接口
@@ -118,6 +130,7 @@ func _process(delta: float) -> void:
 		if hips != null:
 			hips.position.y = lerpf(hips.position.y, _hips_y - 0.42, sk)
 			hips.rotation.z = lerpf(hips.rotation.z, 0.0, sk)
+			_base_hips_roll = hips.rotation.z
 		if leg_l != null:
 			leg_l.rotation.x = lerpf(leg_l.rotation.x, -1.42, sk)
 		if leg_r != null:
@@ -125,13 +138,17 @@ func _process(delta: float) -> void:
 		if arm_l != null:
 			arm_l.rotation.x = lerpf(arm_l.rotation.x, -0.55 + sin(_t * 1.4 + _seed) * 0.03, sk)
 			arm_l.rotation.z = lerpf(arm_l.rotation.z, -0.05, sk)
+			_base_arm_l_x = arm_l.rotation.x
 		if arm_r != null:
 			arm_r.rotation.x = lerpf(arm_r.rotation.x, -0.55 + sin(_t * 1.4 + _seed + 1.0) * 0.03, sk)
 			arm_r.rotation.z = lerpf(arm_r.rotation.z, 0.05, sk)
+			_base_arm_r_x = arm_r.rotation.x
 		if fore_l != null:
 			fore_l.rotation.x = lerpf(fore_l.rotation.x, -0.78, sk)
+			_base_fore_l_x = fore_l.rotation.x
 		if fore_r != null:
 			fore_r.rotation.x = lerpf(fore_r.rotation.x, -0.78, sk)
+			_base_fore_r_x = fore_r.rotation.x
 		if head != null:
 			head.rotation.y = lerpf(head.rotation.y, sin(_t * 0.45 + _seed) * 0.07, sk)
 			head.rotation.x = lerpf(head.rotation.x, 0.04 + sin(_t * 0.8 + _seed) * 0.02, sk)
@@ -149,8 +166,6 @@ func _process(delta: float) -> void:
 	var o_head_yaw := 0.0
 	var o_head_pitch := 0.0
 	var o_hips_roll := 0.0
-	var o_leg_l := 0.0
-	var o_leg_r := 0.0
 
 	if moving:
 		_phase += delta * 10.2 * clampf(move_speed, 0.5, 1.4)
@@ -159,19 +174,15 @@ func _process(delta: float) -> void:
 			leg_l.rotation.x = sw * 0.62
 		if leg_r != null:
 			leg_r.rotation.x = -sw * 0.62
-		if arm_l != null:
-			arm_l.rotation.x = -sw * 0.55
-		if arm_r != null:
-			arm_r.rotation.x = sw * 0.55
-		if fore_l != null:
-			fore_l.rotation.x = -0.35 - 0.28 * maxf(0.0, -sw)
-		if fore_r != null:
-			fore_r.rotation.x = -0.35 - 0.28 * maxf(0.0, sw)
+		_base_arm_l_x = -sw * 0.55
+		_base_arm_r_x = sw * 0.55
+		_base_fore_l_x = -0.35 - 0.28 * maxf(0.0, -sw)
+		_base_fore_r_x = -0.35 - 0.28 * maxf(0.0, sw)
+		_base_hips_roll = sw * 0.04
 		o_arm_l_z = -0.07
 		o_arm_r_z = 0.07
 		if hips != null:
 			hips.position.y = _hips_y + absf(sin(_phase)) * 0.032
-			hips.rotation.z = sw * 0.04
 		_head_pitch = lerpf(_head_pitch, -0.04 + sin(_phase * 2.0) * 0.015, clampf(delta * 10.0, 0.0, 1.0))
 		_head_yaw = lerpf(_head_yaw, 0.0, clampf(delta * 8.0, 0.0, 1.0))
 		_body_yaw = lerp_angle(_body_yaw, 0.0, clampf(delta * 6.0, 0.0, 1.0))
@@ -182,19 +193,15 @@ func _process(delta: float) -> void:
 		var k := clampf(delta * 7.0, 0.0, 1.0)
 		if hips != null:
 			hips.position.y = lerpf(hips.position.y, _hips_y + sin(_t * 1.6 + _seed) * 0.008, k)
-			hips.rotation.z = lerpf(hips.rotation.z, sin(_t * 0.8 + _seed) * 0.02, clampf(delta * 4.0, 0.0, 1.0))
+		_base_hips_roll = lerpf(_base_hips_roll, sin(_t * 0.8 + _seed) * 0.02, clampf(delta * 4.0, 0.0, 1.0))
 		if leg_l != null:
 			leg_l.rotation.x = lerpf(leg_l.rotation.x, 0.0, k)
 		if leg_r != null:
 			leg_r.rotation.x = lerpf(leg_r.rotation.x, 0.0, k)
-		if arm_l != null:
-			arm_l.rotation.x = lerpf(arm_l.rotation.x, 0.04 + sin(_t * 1.6 + _seed) * 0.03, k)
-		if arm_r != null:
-			arm_r.rotation.x = lerpf(arm_r.rotation.x, 0.04 + sin(_t * 1.6 + _seed + 1.0) * 0.03, k)
-		if fore_l != null:
-			fore_l.rotation.x = lerpf(fore_l.rotation.x, -0.14, k)
-		if fore_r != null:
-			fore_r.rotation.x = lerpf(fore_r.rotation.x, -0.14, k)
+		_base_arm_l_x = lerpf(_base_arm_l_x, 0.04 + sin(_t * 1.6 + _seed) * 0.03, k)
+		_base_arm_r_x = lerpf(_base_arm_r_x, 0.04 + sin(_t * 1.6 + _seed + 1.0) * 0.03, k)
+		_base_fore_l_x = lerpf(_base_fore_l_x, -0.14, k)
+		_base_fore_r_x = lerpf(_base_fore_r_x, -0.14, k)
 		o_arm_l_z = -0.05
 		o_arm_r_z = 0.05
 		_update_look(delta)
@@ -242,23 +249,19 @@ func _process(delta: float) -> void:
 				o_head_pitch += e * 0.14
 				o_head_yaw += -e * 0.14
 
-	# ---- 4. 写回关节 ----
-	if leg_l != null:
-		leg_l.rotation.x += o_leg_l
-	if leg_r != null:
-		leg_r.rotation.x += o_leg_r
+	# ---- 4. 写回关节（基础姿态 + 本帧偏移：每帧重新计算，不要 += 到关节上，否则偏移逐帧累积） ----
 	if arm_l != null:
-		arm_l.rotation.x += o_arm_l
+		arm_l.rotation.x = _base_arm_l_x + o_arm_l
 		arm_l.rotation.z = lerpf(arm_l.rotation.z, o_arm_l_z, clampf(delta * 10.0, 0.0, 1.0))
 	if arm_r != null:
-		arm_r.rotation.x += o_arm_r
+		arm_r.rotation.x = _base_arm_r_x + o_arm_r
 		arm_r.rotation.z = lerpf(arm_r.rotation.z, o_arm_r_z, clampf(delta * 10.0, 0.0, 1.0))
 	if fore_l != null:
-		fore_l.rotation.x += o_fore_l
+		fore_l.rotation.x = _base_fore_l_x + o_fore_l
 	if fore_r != null:
-		fore_r.rotation.x += o_fore_r
+		fore_r.rotation.x = _base_fore_r_x + o_fore_r
 	if hips != null:
-		hips.rotation.z += o_hips_roll
+		hips.rotation.z = _base_hips_roll + o_hips_roll
 	if head != null:
 		head.rotation.y = _head_yaw + o_head_yaw
 		head.rotation.x = _head_pitch + o_head_pitch

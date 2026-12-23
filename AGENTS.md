@@ -331,3 +331,12 @@
 - **`README.md` 重写**：按 v1.11 现状重写（游戏简介 / 特色 / 截图 / 下载 / 操作 / 运行与开发命令 / 项目结构 / 技术要点 / 制作初衷与纪念 / 文档 / 开源许可 / 已知限制）。
 - **新增 `LICENSE`（MIT License）**：`Copyright (c) 2026 海盗船长暗金 (GitHub: SkipTopic)`——允许个人与商业使用、修改、再发布，只需保留版权与许可声明（署名）。第三方素材（音频 CC0 / 字体 SIL OFL 1.1 / Godot MIT 等）遵循各自许可，见 `CREDITS.md`；README 纪念图片不在 MIT 范围内。`CREDITS.md` 顶部说明已同步改为 MIT。
 - 记录：`docs/handoff/2026-12-23-step43-merge-main-readme-license.md`。
+
+## v1.11 修复 · 人物绕肚脐旋转 90°（2026-12-23 · CharacterRig 偏移累积）
+
+- **作者反馈**：主角接触/靠近人物时，人物整个身体像在肚脐眼上钉了钉子一样以中间为轴旋转 90°（像躺在板子上翻倒）；要求找出根因修复，人物动作保持正常。
+- **根因**：`scripts/systems/character_rig.gd` 的 `_process` 里，待机基础姿态用 `lerpf(关节.rotation, 基准, delta*率)` 从上一帧值平滑，而对话手势/待机小动作偏移却用 `+=` 每帧累加到同一关节（`arm_*/fore_*.rotation.x`、`hips.rotation.z`），且偏移未乘 `delta` → 平衡值 ≈ 偏移/(率×delta)，高帧率放大。全部角色 GLB 的全身部件都是 `Hips`（y≈0.81–0.88，肚脐/胯部高度）的子节点，`hips.rotation.z` 累加 = 整个人绕肚脐/胯部在冠状面滚转；待机小动作 2「换重心」`o_hips_roll += e*0.07` 在 30/60/90/120/144fps 峰值 28.9°/57.0°/85.1°/113.2°/135.6°（90/120Hz 手机正好 ~90–113°）。说话手势与挠头/整理袖口的手臂同理会绕肩转圈（talking 60fps 249°、120fps 499°）。
+- **修复**：新增基础姿态变量 `_base_arm_l_x/_base_arm_r_x/_base_fore_l_x/_base_fore_r_x/_base_hips_roll`（`setup()` 重置 0）；走路分支直接写基准、待机分支对基准变量 `lerpf`、坐姿分支同步基准；写回关节改为绝对赋值 `base + 本帧偏移`；删除恒 0 的 `o_leg_l/o_leg_r` 与 `+=` 写回。偏移数值（换重心 0.07 rad≈4°、挠头 1.70 rad≈97°、说话手势等）与注视/坐姿/躺床/挥刀震刀/战斗 stagger 均不变。
+- **回归自检**：新增 `--ui-test=rigtest`（`main.gd` `_debug_rig_test()`）以 30/60/120fps 驱动 `CharacterRig._process`，断言换重心髋滚 ≤0.14 rad（实测 4.3°）、挠头臂 1.4–2.0 rad（96.5°）、说话臂 0.25–0.80 rad（29.2°）、帧率无关，且走路/坐姿/注视正常（旧代码 60fps 即 57°、120fps 113° 会 FAIL）。
+- **子代理监督**：独立只读子代理定位同一根因并复核修复、排除其它 X/Z 轴旋转来源（躺床 `-90°` 仅第一天床上演出、注视只绕 Y、stagger 仅 0.2 rad），独立复跑 `rigtest`、`hubflow`、`pipeline.py fast` 通过。
+- **验证**：`--ui-test=rigtest` `RIG_TEST OK`（30/60/120fps 数值一致）；`--ui-test=hubflow` OK；`pipeline.py check` 脚本/数据/i18n/冒烟通过（仅既有 build/ 历史超 1GB size FAIL）；截图 `docs/reports/v111fix_town.png`、`v111fix_dialogue.png`、`v111fix_dialogue2.png`；未 bump 版本号、未导出 APK、未 push。记录：`docs/handoff/2026-12-23-step44-fix-character-rig-accumulation.md`。

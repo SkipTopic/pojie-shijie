@@ -5571,6 +5571,9 @@ func _debug_run_ui_test(name: String) -> void:
 	if name == "stealthtest":
 		_debug_stealth_test()
 		return
+	if name == "rigtest":
+		_debug_rig_test()
+		return
 	if name == "nighttest":
 		await _debug_night_stealth_test()
 		get_tree().quit()
@@ -7117,6 +7120,101 @@ func _debug_stealth_test() -> void:
 	sg3.free()
 	p3.free()
 	print("STEALTH_TEST ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
+func _make_rig_for_test() -> CharacterRig:
+	var ps: PackedScene = load("res://assets/models/characters/lin_zhou.glb")
+	var rig := CharacterRig.new()
+	add_child(rig)
+	rig.setup(ps.instantiate() if ps != null else Node3D.new())
+	rig._idle_next = 999.0
+	return rig
+
+
+## 调试：角色程序化动画自检（--ui-test=rigtest）
+##  - 待机小动作 / 说话手势偏移必须每帧以「基础姿态 + 本帧偏移」写回，不能逐帧 += 到关节（否则高帧率下整身绕胯部滚转、手臂绕肩打转）
+##  - 30/60/120fps 下：换重心（髋部滚转约 4°）、挠头（抬臂约 97°）、说话手势（手臂约 30°）峰值一致且不放大
+##  - 走路摆腿 / 坐姿 / 注视转头仍正常
+func _debug_rig_test() -> void:
+	var ok := true
+	var hips_peaks: Array = []
+	for fps in [30, 60, 120]:
+		var dt := 1.0 / float(fps)
+		# 换重心（idle kind 2）：只允许小幅度重心偏移，整身不能绕髋部滚转
+		var r1 := _make_rig_for_test()
+		r1._idle_kind = 2
+		r1._idle_dur = 2.0
+		r1._idle_t = 0.0
+		var mh := 0.0
+		var ma := 0.0
+		for i in int(2.2 / dt):
+			r1._process(dt)
+			mh = maxf(mh, absf(r1.hips.rotation.z))
+			ma = maxf(ma, absf(r1.arm_r.rotation.x))
+		print("RIG_TEST kind2 fps=%d hips_roll=%.1fdeg arm_r=%.1fdeg" % [fps, rad_to_deg(mh), rad_to_deg(ma)])
+		if mh > 0.14 or ma > 0.14:
+			ok = false
+		hips_peaks.append(mh)
+		r1.free()
+		# 挠头（idle kind 4）：抬臂约 97°，不能多圈旋转
+		var r2 := _make_rig_for_test()
+		r2._idle_kind = 4
+		r2._idle_dur = 1.3
+		r2._idle_t = 0.0
+		var ma2 := 0.0
+		var mf2 := 0.0
+		for i in int(1.5 / dt):
+			r2._process(dt)
+			ma2 = maxf(ma2, absf(r2.arm_r.rotation.x))
+			mf2 = maxf(mf2, absf(r2.fore_r.rotation.x))
+		print("RIG_TEST kind4 fps=%d arm_r=%.1fdeg fore_r=%.1fdeg" % [fps, rad_to_deg(ma2), rad_to_deg(mf2)])
+		if ma2 < 1.4 or ma2 > 2.0 or mf2 < 0.95 or mf2 > 1.5:
+			ok = false
+		r2.free()
+		# 说话手势：右臂前抬约 30°、前臂屈约 58°
+		var r3 := _make_rig_for_test()
+		r3.set_talking(true)
+		var ma3 := 0.0
+		var mf3 := 0.0
+		for i in int(2.2 / dt):
+			r3._process(dt)
+			ma3 = maxf(ma3, absf(r3.arm_r.rotation.x))
+			mf3 = maxf(mf3, absf(r3.fore_r.rotation.x))
+		print("RIG_TEST talk fps=%d arm_r=%.1fdeg fore_r=%.1fdeg" % [fps, rad_to_deg(ma3), rad_to_deg(mf3)])
+		if ma3 < 0.25 or ma3 > 0.80 or mf3 < 0.80 or mf3 > 1.25:
+			ok = false
+		r3.free()
+	if absf(float(hips_peaks[0]) - float(hips_peaks[2])) > 0.05:
+		print("RIG_TEST fail framerate drift ", hips_peaks)
+		ok = false
+	# 走路摆腿
+	var r4 := _make_rig_for_test()
+	r4.moving = true
+	for i in 30:
+		r4._process(1.0 / 60.0)
+	if absf(r4.leg_l.rotation.x) < 0.25:
+		print("RIG_TEST fail walk leg=", r4.leg_l.rotation.x)
+		ok = false
+	# 坐姿
+	r4.moving = false
+	r4.sitting = true
+	for i in 90:
+		r4._process(1.0 / 60.0)
+	if absf((r4._hips_y - 0.42) - r4.hips.position.y) > 0.03 or absf(r4.leg_l.rotation.x + 1.42) > 0.12:
+		print("RIG_TEST fail sitting hips=", r4.hips.position.y, " leg=", r4.leg_l.rotation.x)
+		ok = false
+	r4.free()
+	# 注视：身体转向目标但被限制在 ±0.85 rad 内
+	var r5 := _make_rig_for_test()
+	r5.set_look_point(Vector3(2.0, 1.35, 0.5))
+	for i in 120:
+		r5._process(1.0 / 60.0)
+	if absf(r5.model_root.rotation.y) < 0.80 or absf(r5.model_root.rotation.y) > 0.90:
+		print("RIG_TEST fail look body_yaw=", r5.model_root.rotation.y)
+		ok = false
+	r5.free()
+	print("RIG_TEST ", "OK" if ok else "FAIL")
 	get_tree().quit()
 
 
