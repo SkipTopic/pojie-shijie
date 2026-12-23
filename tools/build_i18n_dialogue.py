@@ -124,7 +124,7 @@ EN = {
 "Open your textbooks to page 32. I explained this problem yesterday; today I'll explain it again with different numbers.",
 "The chalk taps the blackboard: tok, tok, tok. Outside the window, wind flips a plane-tree leaf over.",
 "…What was that dream last night, really? That laboratory, those people…",
-"Lin Zhou. Eyes on the board. Does the new kid want to stand through his first class?",
+"Lin Zhou. Eyes on the board. Daydreaming on your first day, new kid?",
 "—Here! I'm watching!",
 "He snaps upright, drawing a few stifled laughs from the front rows.",
 "Forty-five minutes—not long, not short. At least this time, he stayed upright and didn't collapse onto the desk.",

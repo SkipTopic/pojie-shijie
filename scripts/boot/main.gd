@@ -175,9 +175,10 @@ var _night_tint: ColorRect = null
 var _hall_exit_armed := false
 var _hall_tower_armed := false
 var _hall_exit_need_leave := false   # 取消离开大厅后需先走远再靠近，避免立刻重新弹出确认框
+var _hall_teleport_need_leave := false  # 取消传送装置确认后需先走远再靠近
 # ---- v1.7 日常凌晨：摸镜后先进入镜中大厅整备，再从镜界阶梯进地牢 ----
 var _hall_daily_active := false       # 当前镜中大厅是日常凌晨的“大厅整备”模式（存档/商店/队伍编成/离开）
-var _hall_daily_floor := 1            # 从大厅镜界阶梯进入的目标层数（日常目标 = 当前进度 + 1）
+var _hall_daily_floor := 1            # 大厅右侧传送装置可直达的层数（已到达的最高层）
 var _home_install_armed := false
 var _home_sleep_armed := false
 var _home_night_menu_armed := false
@@ -965,6 +966,7 @@ func _clear_world() -> void:
 	_hall_doctor_armed = false
 	_hall_tower_armed = false
 	_hall_exit_need_leave = false
+	_hall_teleport_need_leave = false
 	if action_hud != null:
 		action_hud.set_active(false)
 	GameState.in_mirror_world = false
@@ -1122,21 +1124,21 @@ func _run_accident_sequence() -> void:
 	if st != null:
 		st.set_alarm(true)
 	hud.set_alarm(true, Loc.t("ui.hud.alarm"))
-	cam.add_shake(0.10, 12.0)
+	cam.add_shake(0.12, 0.55)
 	AudioManager.play_sfx("ui_error.ogg", -5.0)
 	AudioManager.play_sfx("mirror_portal.ogg", -6.0)
 	await _wait(1.5)
 	AudioManager.stop_bgm()
 	AudioManager.play_sfx("glass_break.ogg", 0.0)
 	AudioManager.play_sfx("hit_heavy.ogg", 0.0)
-	cam.add_shake(0.45, 3.0)
+	cam.add_shake(0.45, 0.45)
 	if st != null:
 		st.boost_mirror(5.0)
 	hud.flash(Color(1, 1, 1), 0.45)
 	await _wait(0.5)
 	await hud.fade_to(1.0, 0.1)
 	hud.set_alarm(false)
-	cam.add_shake(0.0, 0.0)
+	cam.stop_shake()
 	await _wait(0.9)
 	await hud.black_text(Loc.t("black.accident1"), 1.5)
 	await hud.black_text(Loc.t("black.accident2"), 1.5)
@@ -1267,7 +1269,15 @@ func _goto_school(d: int) -> void:
 	await hud.fade_to(1.0, 0.35)
 	await hud.black_text("……", 0.8)
 	await hud.black_text(Loc.t("black.bell"), 1.0)
-	# 下课：陈立离开教室，同学们起身走动，三位可对话同学 + 头顶星标出现
+	# 下课：主角从座位起身站到过道，陈立离开教室，同学们起身走动，三位可对话同学 + 头顶星标出现
+	if player != null:
+		if player.rig != null:
+			player.rig.sitting = false
+			player.rig.moving = false
+		player.position = ClassroomStage.SEAT_POINT
+		if player.model != null:
+			player.model.rotation_degrees = Vector3(0.0, 0.0, 0.0)
+		cam.snap()
 	st.start_break()
 	_bind_wanderers()
 	await hud.fade_to(0.0, 0.45)
@@ -1301,9 +1311,13 @@ func _bind_wanderers() -> void:
 func _goto_class_seat() -> void:
 	await hud.fade_to(1.0, 0.2)
 	if player != null:
-		player.position = ClassroomStage.SEAT_POINT
+		# 坐到自己座位（靠窗第 3 排）：坐姿 + 面向黑板，上课期间保持就座
+		player.position = ClassroomStage.SEAT_SIT_POS
 		if player.model != null:
-			player.model.rotation_degrees = Vector3(0.0, 0.0, 0.0)
+			player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+		if player.rig != null:
+			player.rig.sitting = true
+			player.rig.moving = false
 		cam.snap()
 	await hud.fade_to(0.0, 0.25)
 
@@ -1563,6 +1577,7 @@ func _goto_hall() -> void:
 	_hall_daily_active = false
 	_hall_daily_floor = 1
 	var st := _load_map("mirror_hall") as MirrorHallStage
+	st.teleport_floor = 1
 	stage_obj = st
 	add_child(st)
 	_setup_player(st, st.spawn_point, st.player_model)
@@ -1576,6 +1591,7 @@ func _goto_hall() -> void:
 	_hall_doctor_armed = true
 	_hall_tower_armed = false
 	_hall_exit_armed = false
+	st.set_teleport_visible(false)   # 第一章大厅当前流程只走博士，暂不开放爬塔/传送装置
 	GameState.set_objective_key("obj.hall.doctor")
 	_unlock_player()
 
@@ -1716,7 +1732,7 @@ func _enter_home_late_night() -> void:
 
 func _on_stealth_tutorial_caught() -> void:
 	if cam != null:
-		cam.add_shake(0.12, 8.0)
+		cam.add_shake(0.12, 0.16)
 
 
 func _on_stealth_caught() -> void:
@@ -1768,6 +1784,8 @@ func _enter_hall_from_home() -> void:
 	if _night_tint != null:
 		_night_tint.visible = false
 	var st := _load_map("mirror_hall") as MirrorHallStage
+	st.teleport_floor = clampi(maxi(1, GameState.mirror_floor), 1, 200)
+	st.teleport_enabled = true
 	stage_obj = st
 	add_child(st)
 	_setup_player(st, st.spawn_point, st.player_model)
@@ -1780,6 +1798,7 @@ func _enter_hall_from_home() -> void:
 	_hall_doctor_armed = false
 	_hall_exit_armed = false
 	_hall_tower_armed = true
+	_hall_teleport_need_leave = false
 	GameState.set_objective_key("obj.hall.tower")
 	_update_time_hud()
 	busy = false
@@ -1799,9 +1818,12 @@ func _enter_daily_hall(start_floor := -1, from_dungeon := false) -> void:
 	_hall_daily_active = true
 	if start_floor > 0:
 		_hall_daily_floor = clampi(start_floor, 1, 200)
-	elif _hall_daily_floor <= 0:
-		_hall_daily_floor = clampi(GameState.mirror_floor + 1, 1, 200)
+		GameState.mirror_floor = maxi(GameState.mirror_floor, _hall_daily_floor)
+	else:
+		_hall_daily_floor = clampi(maxi(1, GameState.mirror_floor), 1, 200)
 	var st := _load_map("mirror_hall") as MirrorHallStage
+	st.teleport_floor = _hall_daily_floor
+	st.teleport_enabled = true
 	stage_obj = st
 	add_child(st)
 	# 出生在入口镜门稍北侧（3.2）：与 EXIT_POS(4.9) 距离 1.7m，避免一进大厅就触发离开确认
@@ -1815,6 +1837,8 @@ func _enter_daily_hall(start_floor := -1, from_dungeon := false) -> void:
 	_hall_doctor_armed = false
 	_hall_tower_armed = true
 	_hall_exit_armed = true
+	_hall_teleport_need_leave = false
+	_hall_exit_need_leave = false
 	GameState.set_objective_key("obj.hall.daily_tower_fmt", {"n": _hall_daily_floor})
 	_update_time_hud()
 	await hud.fade_to(0.0, 0.45)
@@ -1825,19 +1849,45 @@ func _enter_daily_hall(start_floor := -1, from_dungeon := false) -> void:
 	_unlock_player()
 
 
+## 左侧镜界阶梯：永远从第 1 层开始爬（与门牌「通往镜界第 1 层」一致）
 func _on_hall_tower_enter() -> void:
 	if busy or not _hall_tower_armed:
 		return
 	_hall_tower_armed = false
+	_start_hall_floor(1)
+
+
+## 右侧镜界传送装置可直达的层数 = 已到达的最高层（至少第 1 层）
+func _hall_teleport_floor() -> int:
+	return clampi(maxi(1, GameState.mirror_floor), 1, 200)
+
+
+## 右侧镜界传送装置：从已到达的最高层重新开始爬塔
+func _on_hall_teleport_enter() -> void:
+	if busy or not _hall_tower_armed or dialogue.active:
+		return
+	_lock_player()
+	var tf := _hall_teleport_floor()
+	var yes: bool = await confirm.ask(Loc.tf("ui.hall.teleport_confirm_fmt", {"n": tf}), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+	if not yes:
+		_hall_teleport_need_leave = true
+		_unlock_player()
+		return
+	_hall_teleport_need_leave = false
+	_hall_tower_armed = false
+	_start_hall_floor(tf)
+
+
+## 从镜中大厅进入指定层（左侧阶梯=第 1 层 / 右侧传送装置=最高到达层）
+func _start_hall_floor(floor_no: int) -> void:
+	var f := clampi(floor_no, 1, 200)
 	if _hall_daily_active:
-		# v1.7 日常凌晨：先在大厅整备，再从镜界阶梯进入今晚的目标层
+		# 日常凌晨：先在大厅整备，再进入所选层数
 		_daily3d_phase = "night_dungeon"
 		if _daily3d_date != "":
 			GameState.set_flag("daily_mirror_" + _daily3d_date, true)
-		_enter_mirror_dungeon(clampi(_hall_daily_floor, 1, 200), "daily")
+		_enter_mirror_dungeon(f, "daily")
 		return
-	# v1.6：从大厅镜界阶梯进入 200 层地牢（元气骑士式随机房间/走廊），默认从当前层数开始
-	var f := clampi(GameState.mirror_floor, 1, 200)
 	_enter_mirror_dungeon(f, "hall")
 
 
@@ -2367,7 +2417,7 @@ func _leave_dungeon_to_hall() -> void:
 	GameState.mirror_floor = maxi(GameState.mirror_floor, _dungeon_floor)
 	await hud.fade_to(1.0, 0.3)
 	if was_daily and _daily3d_active:
-		_hall_daily_floor = clampi(GameState.mirror_floor, 1, 200)
+		_hall_daily_floor = clampi(maxi(1, GameState.mirror_floor), 1, 200)
 		_enter_daily_hall(_hall_daily_floor, true)
 		return
 	_enter_hall_quiet(true)
@@ -2633,7 +2683,7 @@ func _dungeon_auto_step(delta: float) -> void:
 
 
 ## 安静进入镜中大厅（读档 / 从镜界返回）：不播到达对白
-## hall_state: doctor / tower / exit / none（读档时按存档恢复可推进的交互；空串为旧档/从镜界返回）
+## hall_state: doctor / tower / exit / tower_exit / none（读档时按存档恢复可推进的交互；空串为旧档/从镜界返回）
 func _enter_hall_quiet(from_floor := false, hall_state := "") -> void:
 	_clear_world()
 	GameState.in_mirror_world = true
@@ -2642,27 +2692,41 @@ func _enter_hall_quiet(from_floor := false, hall_state := "") -> void:
 	_hall_daily_floor = 1
 	busy = true
 	var st := _load_map("mirror_hall") as MirrorHallStage
+	st.teleport_floor = clampi(maxi(1, GameState.mirror_floor), 1, 200)
 	stage_obj = st
 	add_child(st)
-	_setup_player(st, st.spawn_point, st.player_model)
-	_show_gameplay_ui()
-	AudioManager.play_bgm(st.bgm, true, -12.0)
 	var state := hall_state
 	if state == "":
 		if from_floor:
-			state = "exit"
+			# 从镜界返回：保留爬塔入口与入口镜门，玩家可继续爬塔或选择离开
+			state = "tower_exit"
 		elif not bool(GameState.get_flag("stealth_tutorial_done", false)):
 			state = "doctor"
 		else:
 			state = "tower"
+	if not state in ["doctor", "tower", "exit", "tower_exit"]:
+		# 旧档/未知状态兜底：至少保留爬塔入口，避免大厅无任何交互可推进
+		state = "tower"
+	# 从镜界返回/读档到出口状态时出生在入口镜门北侧安全位置（3.2）：原 spawn_point(4.0) 距 EXIT_POS(4.9) 仅 0.9m，
+	# 一落地就会触发「回家睡觉」确认框，看起来像从塔里直接回了家
+	var safe_at_mirror := from_floor or state == "exit" or state == "tower_exit"
+	var sp := Vector3(0.0, 0.0, 3.2) if safe_at_mirror else st.spawn_point
+	_setup_player(st, sp, st.player_model)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
 	GameState.set_objective("")
 	_hall_doctor_armed = state == "doctor"
-	_hall_tower_armed = state == "tower"
-	_hall_exit_armed = state == "exit"
+	_hall_tower_armed = state == "tower" or state == "tower_exit"
+	_hall_exit_armed = state == "exit" or state == "tower_exit"
+	_hall_exit_need_leave = false
+	_hall_teleport_need_leave = false
+	st.set_teleport_visible(_hall_tower_armed)
 	if state == "doctor":
 		GameState.set_objective_key("obj.hall.doctor")
 	elif state == "tower":
 		GameState.set_objective_key("obj.hall.tower")
+	elif state == "tower_exit":
+		GameState.set_objective_key("obj.hall.tower_exit")
 	hud.fade_to(0.0, 0.4)
 	busy = false
 	_unlock_player()
@@ -2674,7 +2738,7 @@ func _on_hall_exit_confirm() -> void:
 		return
 	_lock_player()
 	var daily := _hall_daily_active and _daily3d_active
-	var qkey := "ui.daily.night.hall_exit_confirm" if daily else "stealth.night_rest"
+	var qkey := "ui.daily.night.hall_exit_confirm" if daily else ("ui.hall.tower_exit_confirm" if _hall_tower_armed else "stealth.night_rest")
 	var yes: bool = await confirm.ask(Loc.t(qkey), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
 	if not yes:
 		# 取消后玩家仍在镜门触发圈内：先锁住再次触发，走远（>2m）后才重新允许
@@ -2847,10 +2911,12 @@ func _save_home_flow_state() -> String:
 	return ""
 
 
-## 镜中大厅当前可推进的交互状态（博士 / 镜界阶梯 / 出口 / 无）
+## 镜中大厅当前可推进的交互状态（博士 / 镜界入口 / 出口 / 镜界入口+出口 / 无）
 func _save_hall_state() -> String:
 	if _hall_doctor_armed:
 		return "doctor"
+	if _hall_tower_armed and _hall_exit_armed:
+		return "tower_exit"
 	if _hall_tower_armed:
 		return "tower"
 	if _hall_exit_armed:
@@ -3933,10 +3999,11 @@ func _resume_daily3d(date_str: String, phase: String) -> void:
 		"night_home":
 			_daily3d_enter_night_home()
 		"night_hall":
-			# v1.7：日常凌晨存档在镜中大厅 → 回到大厅整备（保留目标层数）
+			# v1.7：日常凌晨存档在镜中大厅 → 回到大厅整备
+			# 迁移：旧档 hall_daily_floor 是 mirror_floor+1（旧「今晚目标层」），
+			# 新语义「已到达最高层」= GameState.mirror_floor，读档统一以 mirror_floor 为准
 			_hall_daily_active = true
-			if _hall_daily_floor <= 0:
-				_hall_daily_floor = clampi(GameState.mirror_floor + 1, 1, 200)
+			_hall_daily_floor = clampi(maxi(1, GameState.mirror_floor), 1, 200)
 			_enter_daily_hall(_hall_daily_floor, false)
 		"weekend_morning":
 			_daily3d_enter_weekend_home(date_str, "morning")
@@ -4460,8 +4527,8 @@ func _daily3d_on_mirror_reached() -> void:
 	hud.flash(Color(0.8, 0.92, 1.0), 0.4)
 	await _wait(0.25)
 	GameState.set_flag("stealth_tutorial_done", true)
-	# v1.7：先进入镜中大厅（存档/商店/队伍编成/镜界阶梯），由玩家自己走到镜界阶梯再进地牢
-	var nf := mini(200, maxi(1, GameState.mirror_floor) + 1)
+	# v1.7：先进入镜中大厅（存档/商店/队伍编成/镜界阶梯/传送装置），由玩家自己选择入口再进地牢
+	var nf := clampi(maxi(1, GameState.mirror_floor), 1, 200)
 	GameState.set_flag("daily_mirror_" + _daily3d_date, true)
 	GameState.set_flag(_daily3d_slot_flag_key("late"), "go")
 	GameState.add_stat("energy", -8)
@@ -5097,10 +5164,14 @@ func _check_triggers() -> void:
 		STAGE_HALL:
 			if _hall_exit_need_leave and player.position.distance_to(MirrorHallStage.EXIT_POS) > 2.0:
 				_hall_exit_need_leave = false
+			if _hall_teleport_need_leave and player.position.distance_to(MirrorHallStage.TELEPORT_POS) > 2.0:
+				_hall_teleport_need_leave = false
 			if _hall_doctor_armed and player.position.distance_to(MirrorHallStage.DOCTOR_POS) < MirrorHallStage.DOCTOR_TALK_DIST:
 				_on_hall_doctor()
 			elif _hall_tower_armed and player.position.distance_to(MirrorHallStage.TOWER_POS) < MirrorHallStage.TOWER_DIST:
 				_on_hall_tower_enter()
+			elif _hall_tower_armed and not _hall_teleport_need_leave and player.position.distance_to(MirrorHallStage.TELEPORT_POS) < MirrorHallStage.TELEPORT_DIST:
+				_on_hall_teleport_enter()
 			elif _hall_exit_armed and not _hall_exit_need_leave and player.position.distance_to(MirrorHallStage.EXIT_POS) < 1.2:
 				_on_hall_exit_confirm()
 		STAGE_FLOOR1:
@@ -5464,6 +5535,9 @@ func _debug_run_ui_test(name: String) -> void:
 	if name == "dungeonflow":
 		await _debug_dungeon_flow_test()
 		get_tree().quit()
+		return
+	if name == "halltest":
+		await _debug_hall_return_test()
 		return
 	if name != "hubflow":
 		print("UI_TEST unknown ", name)
@@ -6048,8 +6122,8 @@ func _debug_night_stealth_test() -> void:
 					print("UI_TEST fail nighttest did not enter hall first stage=", current_stage, " phase=", _daily3d_phase, " hall_daily=", _hall_daily_active, " dungeons=", saw_dungeon[0])
 					ok = false
 				else:
-					if _daily3d_phase != "night_hall" or not _hall_tower_armed or not _hall_exit_armed or _hall_daily_floor != floor0 + 1:
-						print("UI_TEST fail nighttest hall arm/floor phase=", _daily3d_phase, " tower=", _hall_tower_armed, " exit=", _hall_exit_armed, " floor=", _hall_daily_floor, " want=", floor0 + 1)
+					if _daily3d_phase != "night_hall" or not _hall_tower_armed or not _hall_exit_armed or _hall_daily_floor != floor0:
+						print("UI_TEST fail nighttest hall arm/floor phase=", _daily3d_phase, " tower=", _hall_tower_armed, " exit=", _hall_exit_armed, " floor=", _hall_daily_floor, " want=", floor0)
 						ok = false
 					# 大厅队伍编成：改为夏栀 + 周航，验证地牢战斗读取所选队友（周航模型映射到 student_c）
 					GameState.set_party(["xia_zhi", "zhou_hang"])
@@ -6081,7 +6155,7 @@ func _debug_night_stealth_test() -> void:
 						if not saw_party[0]:
 							print("UI_TEST fail nighttest party selection not applied")
 							ok = false
-						if bool(GameState.get_flag("daily_mirror_2009-03-03", false)) != true or GameState.mirror_floor != floor0 + 1 or GameState.currency <= cur0:
+						if bool(GameState.get_flag("daily_mirror_2009-03-03", false)) != true or GameState.mirror_floor < floor0 or GameState.currency <= cur0:
 							print("UI_TEST fail nighttest rewards mirror=", GameState.get_flag("daily_mirror_2009-03-03", false), " floor=", floor0, "->", GameState.mirror_floor, " cur=", cur0, "->", GameState.currency)
 							ok = false
 						if str(GameState.get_flag("daily_slot_2009-03-03_late", "")) != "go" or not _night_patrols.is_empty() or _stealth_active:
@@ -6161,6 +6235,99 @@ func _debug_night_stealth_test() -> void:
 	dialogue.auto_play = false
 	_auto_story = false
 	print("UI_TEST nighttest ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
+## 调试自测：镜中大厅返回不直接回家/不锁塔 + 左阶梯第1层 / 右传送装置按最高到达层
+func _debug_hall_return_test() -> void:
+	var ok := true
+	dialogue.auto_play = true
+	_prep_story_state("2009-03-01")
+	GameState.mirror_floor = 6
+	_enter_hall_from_home()
+	var h_ok := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and player != null and not player.locked and _hall_tower_armed, 30.0)
+	if not h_ok or _hall_teleport_floor() != 6:
+		print("UI_TEST fail halltest enter hall_ok=", h_ok, " tower=", _hall_tower_armed, " tfloor=", _hall_teleport_floor())
+		ok = false
+	# 左侧阶梯：固定从第 1 层开始
+	_on_hall_tower_enter()
+	var d1 := await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked, 60.0)
+	if not d1 or _dungeon_context != "hall" or _dungeon_floor != 1:
+		print("UI_TEST fail halltest tower floor_ok=", d1, " ctx=", _dungeon_context, " floor=", _dungeon_floor)
+		ok = false
+	# 返回大厅：应落在安全位置、不立刻弹回家确认、塔和出口都可用
+	_leave_dungeon_to_hall()
+	var hb := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and player != null and not player.locked and _hall_tower_armed and _hall_exit_armed, 40.0)
+	if not hb:
+		print("UI_TEST fail halltest return hall_ok=", hb, " stage=", current_stage, " tower=", _hall_tower_armed, " exit=", _hall_exit_armed)
+		ok = false
+	else:
+		await _wait(0.5)
+		if confirm.is_open() or player.position.distance_to(MirrorHallStage.EXIT_POS) < 1.3:
+			print("UI_TEST fail halltest immediate exit confirm=", confirm.is_open(), " pos=", player.position)
+			ok = false
+		if _hall_teleport_floor() != 6:
+			print("UI_TEST fail halltest teleport floor=", _hall_teleport_floor())
+			ok = false
+		# 右侧传送装置：从已到达最高层（6）重新开始爬塔
+		player.position = MirrorHallStage.TELEPORT_POS
+		var c_ok := await _wait_until(func() -> bool: return confirm.is_open(), 3.0)
+		if not c_ok:
+			print("UI_TEST fail halltest teleport confirm not open")
+			ok = false
+		else:
+			confirm._on_answer(true)
+			var d6 := await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked, 60.0)
+			if not d6 or _dungeon_floor != 6 or _dungeon_context != "hall":
+				print("UI_TEST fail halltest teleport floor_ok=", d6, " ctx=", _dungeon_context, " floor=", _dungeon_floor)
+				ok = false
+			else:
+				# 再次返回大厅 → 取消传送确认不立刻重弹 → 走远再回来 → 进日常大厅测试右传送
+				_leave_dungeon_to_hall()
+				var hb2 := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and player != null and not player.locked and _hall_tower_armed and _hall_exit_armed, 40.0)
+				if not hb2:
+					print("UI_TEST fail halltest return after teleport")
+					ok = false
+				else:
+					player.position = MirrorHallStage.TELEPORT_POS
+					var c2 := await _wait_until(func() -> bool: return confirm.is_open(), 3.0)
+					if not c2:
+						print("UI_TEST fail halltest teleport confirm 2 not open")
+						ok = false
+					else:
+						confirm._on_answer(false)
+						await _wait(0.5)
+						if confirm.is_open() or busy or player.locked:
+							print("UI_TEST fail halltest teleport cancel state confirm=", confirm.is_open(), " busy=", busy, " locked=", player.locked)
+							ok = false
+						await _wait(0.3)
+						if confirm.is_open():
+							print("UI_TEST fail halltest teleport confirm reopened")
+							ok = false
+				# 日常大厅：右传送按最高到达层（4 层）
+				_daily3d_active = true
+				_daily3d_date = "2009-03-03"
+				_daily3d_phase = "night_hall"
+				GameState.mirror_floor = 4
+				_enter_daily_hall(4, true)
+				var dh := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and _hall_daily_active and _daily3d_phase == "night_hall" and _hall_daily_floor == 4 and not busy and player != null and not player.locked and _hall_tower_armed, 30.0)
+				if not dh or _hall_teleport_floor() != 4:
+					print("UI_TEST fail halltest daily hall ok=", dh, " floor=", _hall_daily_floor, " tfloor=", _hall_teleport_floor())
+					ok = false
+				else:
+					player.position = MirrorHallStage.TELEPORT_POS
+					var c3 := await _wait_until(func() -> bool: return confirm.is_open(), 3.0)
+					if not c3:
+						print("UI_TEST fail halltest daily teleport confirm not open")
+						ok = false
+					else:
+						confirm._on_answer(true)
+						var d4 := await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked, 60.0)
+						if not d4 or _dungeon_floor != 4 or _dungeon_context != "daily":
+							print("UI_TEST fail halltest daily teleport floor_ok=", d4, " ctx=", _dungeon_context, " floor=", _dungeon_floor)
+							ok = false
+	dialogue.auto_play = false
+	print("UI_TEST halltest ", "OK" if ok else "FAIL")
 	get_tree().quit()
 
 
@@ -6869,6 +7036,8 @@ func _debug_jump(stage_id: String) -> void:
 		"school":
 			day = 1
 			_debug_enter_school(SCHOOL_DAY1)
+		"day1_class":
+			_debug_enter_day1_class()
 		"clean":
 			_debug_enter_clean()
 		"corridor":
@@ -7199,7 +7368,7 @@ func _debug_enter_lab_room(accident: bool) -> void:
 		st.set_alarm(true)
 		st.boost_mirror(2.2)
 		hud.set_alarm(true, Loc.t("ui.hud.alarm"))
-		cam.add_shake(0.22, 12.0)
+		cam.add_shake(0.22, 0.30)
 
 
 func _debug_enter_home(mode: String) -> void:
@@ -7337,6 +7506,32 @@ func _debug_enter_ride() -> void:
 	GameState.set_objective("")
 
 
+## 调试/截图：第一天（3/1）数学课中的教室（主角坐在靠窗第 3 排座位，陈立在讲台）
+func _debug_enter_day1_class() -> void:
+	_clear_world()
+	busy = false
+	current_stage = STAGE_SCHOOL
+	day = 1
+	school_npcs = SCHOOL_DAY1
+	var st := _load_map("classroom") as ClassroomStage
+	st.phase = "class"
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, ClassroomStage.SEAT_SIT_POS, st.player_model)
+	if player != null:
+		if player.model != null:
+			player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+		if player.rig != null:
+			player.rig.sitting = true
+			player.rig.moving = false
+		player.locked = true
+	_show_gameplay_ui()
+	joystick.enabled = false
+	AudioManager.play_bgm(st.bgm, true, -10.0)
+	hud.fade_to(0.0, 0.0)
+	GameState.set_objective("")
+
+
 ## 调试/截图：3/2 早读前教室（全员就座，主角坐在自己座位，夏栀坐在相邻座位）
 func _debug_enter_class_sit() -> void:
 	_clear_world()
@@ -7393,6 +7588,7 @@ func _debug_enter_hall() -> void:
 	_hall_daily_active = false
 	_hall_daily_floor = 1
 	var st := _load_map("mirror_hall") as MirrorHallStage
+	st.teleport_floor = 1
 	stage_obj = st
 	add_child(st)
 	_setup_player(st, st.spawn_point, st.player_model)
@@ -7401,6 +7597,7 @@ func _debug_enter_hall() -> void:
 	hud.fade_to(0.0, 0.0)
 	_hall_doctor_armed = true
 	_hall_tower_armed = false
+	st.set_teleport_visible(false)
 	GameState.set_objective_key("obj.hall.doctor")
 	_unlock_player()
 

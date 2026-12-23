@@ -14,11 +14,16 @@ const SHOP_DIST := 1.5
 const PARTY_POS := Vector3(-3.6, 0.0, 2.4)      # 队伍编成终端（大厅西南侧）
 const PARTY_DIST := 1.6
 const EXIT_POS := Vector3(0.0, 0.0, 4.9)        # 入口镜门（回家）
-const TOWER_POS := Vector3(-5.35, 0.0, -4.25)   # 镜界阶梯（大厅 → 镜界第 1 层）
+const TOWER_POS := Vector3(-5.35, 0.0, -4.25)   # 镜界阶梯（大厅左侧 → 镜界第 1 层）
 const TOWER_DIST := 1.35
+const TELEPORT_POS := Vector3(6.7, 0.0, -3.7)   # 镜界传送装置（大厅最右侧 → 从已到达的最高层重新开始爬）
+const TELEPORT_DIST := 1.35
 
+var teleport_floor := 1                         # 传送装置可直达的最高已到达层（main 进入大厅前设置）
+var teleport_enabled := true                    # 功能是否开放（仅展示爬塔入口的大厅状态才显示装置）
 var _t := 0.0
 var _screen_mat: StandardMaterial3D = null
+var _teleport_mat: StandardMaterial3D = null
 var _lights_nodes: Array = []
 
 
@@ -210,6 +215,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _screen_mat != null:
 		_screen_mat.emission_energy_multiplier = 0.88 + 0.08 * sin(_t * 2.2)
+	if _teleport_mat != null:
+		_teleport_mat.emission_energy_multiplier = 1.25 + 0.3 * sin(_t * 3.1)
 
 
 ## 运行期对象：博士 / 顾清岚 / 夏栀 / 研究员群演（NPC 不烘焙进场景，运行时按当前代码生成）
@@ -220,6 +227,7 @@ func _setup_runtime() -> void:
 	_build_save_terminal()
 	_build_shop_terminal()
 	_build_party_terminal()
+	_build_teleport_device()
 
 
 ## 运行期：存档终端（发光立柱 + 标签）
@@ -269,6 +277,82 @@ func _build_terminal(node_name: String, pos: Vector3, label_key: String, glow: C
 	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lb.position = Vector3(0.0, 1.65, 0.0)
 	root.add_child(lb)
+
+
+## 运行期：镜界传送装置（大厅最右侧，圆形发光平台 + 四根立柱 + 名牌）
+## 左侧镜界阶梯固定从第 1 层开始；传送装置可从已到达的最高层（teleport_floor）重新开始爬塔
+func set_teleport_visible(on: bool) -> void:
+	teleport_enabled = on
+	var n := get_node_or_null("TeleportDevice") as Node3D
+	if n != null:
+		n.visible = on
+	for ch in get_children():
+		if ch is Node3D and ch.has_meta("teleport_part"):
+			(ch as Node3D).visible = on
+
+
+func _build_teleport_device() -> void:
+	if get_node_or_null("TeleportDevice") != null:
+		return
+	var root := Node3D.new()
+	root.name = "TeleportDevice"
+	root.position = TELEPORT_POS
+	root.visible = teleport_enabled
+	add_child(root)
+	# 底座
+	var pad := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.94
+	cm.bottom_radius = 1.0
+	cm.height = 0.08
+	cm.radial_segments = 24
+	pad.mesh = cm
+	pad.material_override = make_mat(Color(0.13, 0.17, 0.29))
+	pad.position = Vector3(0.0, 0.04, 0.0)
+	root.add_child(pad)
+	# 发光环（外圈亮 + 内圈深）
+	_teleport_mat = make_mat(Color(0.38, 0.78, 1.0), 1.3)
+	var ring := MeshInstance3D.new()
+	var rm := CylinderMesh.new()
+	rm.top_radius = 0.8
+	rm.bottom_radius = 0.8
+	rm.height = 0.025
+	rm.radial_segments = 24
+	ring.mesh = rm
+	ring.material_override = _teleport_mat
+	ring.position = Vector3(0.0, 0.092, 0.0)
+	root.add_child(ring)
+	var inner := MeshInstance3D.new()
+	var im := CylinderMesh.new()
+	im.top_radius = 0.62
+	im.bottom_radius = 0.62
+	im.height = 0.03
+	im.radial_segments = 24
+	inner.mesh = im
+	inner.material_override = make_mat(Color(0.08, 0.13, 0.26), 0.5)
+	inner.position = Vector3(0.0, 0.108, 0.0)
+	root.add_child(inner)
+	# 四根发光立柱
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			var post := add_box(Vector3(TELEPORT_POS.x + sx * 0.84, 0.78, TELEPORT_POS.z + sz * 0.84), Vector3(0.12, 1.56, 0.12), Color(0.16, 0.2, 0.32))
+			post.set_meta("teleport_part", true)
+			post.visible = teleport_enabled
+			var tip := add_box(Vector3(TELEPORT_POS.x + sx * 0.84, 1.6, TELEPORT_POS.z + sz * 0.84), Vector3(0.16, 0.1, 0.16), Color(0.46, 0.84, 1.0), 1.6)
+			tip.set_meta("teleport_part", true)
+			tip.visible = teleport_enabled
+	# 顶部横梁 + 名牌
+	for sz in [-1.0, 1.0]:
+		var beam := add_box(Vector3(TELEPORT_POS.x, 2.06, TELEPORT_POS.z + sz * 0.84), Vector3(1.84, 0.12, 0.12), Color(0.16, 0.2, 0.32))
+		beam.set_meta("teleport_part", true)
+		beam.visible = teleport_enabled
+	var lb := add_label(Vector3(TELEPORT_POS.x, 2.72, TELEPORT_POS.z), Loc.t("ui.hall.teleport_label"), 40, Color(0.82, 0.94, 1.0), 0.0085, false)
+	lb.set_meta("teleport_part", true)
+	lb.visible = teleport_enabled
+	var sub := add_label(Vector3(TELEPORT_POS.x, 2.38, TELEPORT_POS.z), Loc.tf("ui.hall.teleport_sub_fmt", {"n": maxi(1, teleport_floor)}), 26, Color(0.66, 0.88, 1.0), 0.0072, false)
+	sub.name = "TeleportFloorLabel"
+	sub.set_meta("teleport_part", true)
+	sub.visible = teleport_enabled
 
 
 ## 烘焙场景加载后：重新绑定主屏材质与 NPC

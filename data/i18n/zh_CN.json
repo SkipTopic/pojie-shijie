@@ -918,8 +918,8 @@
   "ui.party.max_msg": "最多只能选择 2 名队友",
   "ui.party.min_msg": "至少选择 1 名队友",
   "ui.party.current_fmt": "当前队伍：{names}",
-  "obj.hall.daily_tower_fmt": "在大厅整备后，从西北角镜界阶梯进入第 {n} 层",
-  "ui.daily.night.mirror_hall_fmt": "镜面泛起涟漪……你来到了镜中大厅。先在大厅整备，再从镜界阶梯进入第 {n} 层。",
+  "obj.hall.daily_tower_fmt": "在大厅整备后，走左侧镜界阶梯从第 1 层开始，或走右侧传送装置从第 {n} 层继续爬塔",
+  "ui.daily.night.mirror_hall_fmt": "镜面泛起涟漪……你来到了镜中大厅。先在大厅整备，再选择左侧镜界阶梯（第 1 层）或右侧传送装置（第 {n} 层）。",
   "ui.daily.night.hall_exit_confirm": "结束今晚的探索，从入口镜门回到现实睡觉？",
   "save.export": "导出",
   "save.import": "导入",
@@ -943,5 +943,10 @@
   "save.import_refresh": "刷新",
   "save.import_empty": "导出目录里还没有存档文件；先在存档槽位点「导出」",
   "save.import_file_info_fmt": "日期：{date} · 原槽位：{slot} · 游戏版本：{game} · 存档版本：v{save_v}",
-  "save.import_pick_hint": "点击上面的导出文件选择要导入的存档"
+  "save.import_pick_hint": "点击上面的导出文件选择要导入的存档",
+  "obj.hall.tower_exit": "继续爬塔（左侧阶梯第 1 层 / 右侧传送装置）或从入口镜门离开",
+  "ui.hall.teleport_label": "镜界传送装置",
+  "ui.hall.teleport_sub_fmt": "可直达 · 第 {n} 层",
+  "ui.hall.teleport_confirm_fmt": "传送装置已记录你的最高到达层。\n从第 {n} 层重新开始爬塔？",
+  "ui.hall.tower_exit_confirm": "从入口镜门离开镜界，回现实休息？"
 }

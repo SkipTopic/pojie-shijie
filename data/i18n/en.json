@@ -918,8 +918,8 @@
   "ui.party.max_msg": "You can choose at most 2 teammates.",
   "ui.party.min_msg": "Choose at least 1 teammate.",
   "ui.party.current_fmt": "Current party: {names}",
-  "obj.hall.daily_tower_fmt": "Prepare in the hall, then take the Mirror Stairs to Floor {n}",
-  "ui.daily.night.mirror_hall_fmt": "The mirror ripples... you arrive in the Mirror Hall. Prepare here first, then take the Mirror Stairs to Floor {n}.",
+  "obj.hall.daily_tower_fmt": "Prepare in the hall, then take the left Mirror Stairs from Floor 1 or the right teleporter to continue from Floor {n}",
+  "ui.daily.night.mirror_hall_fmt": "The mirror ripples... you arrive in the Mirror Hall. Prepare here first, then choose the left Mirror Stairs (Floor 1) or the right teleporter (Floor {n}).",
   "ui.daily.night.hall_exit_confirm": "End tonight's expedition and return to reality through the entrance mirror?",
   "save.export": "Export",
   "save.import": "Import",
@@ -943,5 +943,10 @@
   "save.import_refresh": "Refresh",
   "save.import_empty": "No exported saves yet. Use Export on a save slot first.",
   "save.import_file_info_fmt": "Date: {date} · From slot: {slot} · Game: {game} · Save: v{save_v}",
-  "save.import_pick_hint": "Click an exported file above to select it."
+  "save.import_pick_hint": "Click an exported file above to select it.",
+  "obj.hall.tower_exit": "Keep climbing (left stairs: Floor 1 / right teleporter) or leave through the entrance mirror",
+  "ui.hall.teleport_label": "Mirror Teleporter",
+  "ui.hall.teleport_sub_fmt": "Direct to Floor {n}",
+  "ui.hall.teleport_confirm_fmt": "The teleporter has recorded your highest floor.\nStart climbing again from Floor {n}?",
+  "ui.hall.tower_exit_confirm": "Leave the Mirror World through the entrance mirror and rest?"
 }

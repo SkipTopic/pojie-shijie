@@ -2144,12 +2144,32 @@
     "en": "Current party: {names}"
   },
   "obj.hall.daily_tower_fmt": {
-    "zh": "在大厅整备后，从西北角镜界阶梯进入第 {n} 层",
-    "en": "Prepare in the hall, then take the Mirror Stairs to Floor {n}"
+    "zh": "在大厅整备后，走左侧镜界阶梯从第 1 层开始，或走右侧传送装置从第 {n} 层继续爬塔",
+    "en": "Prepare in the hall, then take the left Mirror Stairs from Floor 1 or the right teleporter to continue from Floor {n}"
+  },
+  "obj.hall.tower_exit": {
+    "zh": "继续爬塔（左侧阶梯第 1 层 / 右侧传送装置）或从入口镜门离开",
+    "en": "Keep climbing (left stairs: Floor 1 / right teleporter) or leave through the entrance mirror"
+  },
+  "ui.hall.tower_exit_confirm": {
+    "zh": "从入口镜门离开镜界，回现实休息？",
+    "en": "Leave the Mirror World through the entrance mirror and rest?"
+  },
+  "ui.hall.teleport_label": {
+    "zh": "镜界传送装置",
+    "en": "Mirror Teleporter"
+  },
+  "ui.hall.teleport_sub_fmt": {
+    "zh": "可直达 · 第 {n} 层",
+    "en": "Direct to Floor {n}"
+  },
+  "ui.hall.teleport_confirm_fmt": {
+    "zh": "传送装置已记录你的最高到达层。\n从第 {n} 层重新开始爬塔？",
+    "en": "The teleporter has recorded your highest floor.\nStart climbing again from Floor {n}?"
   },
   "ui.daily.night.mirror_hall_fmt": {
-    "zh": "镜面泛起涟漪……你来到了镜中大厅。先在大厅整备，再从镜界阶梯进入第 {n} 层。",
-    "en": "The mirror ripples... you arrive in the Mirror Hall. Prepare here first, then take the Mirror Stairs to Floor {n}."
+    "zh": "镜面泛起涟漪……你来到了镜中大厅。先在大厅整备，再选择左侧镜界阶梯（第 1 层）或右侧传送装置（第 {n} 层）。",
+    "en": "The mirror ripples... you arrive in the Mirror Hall. Prepare here first, then choose the left Mirror Stairs (Floor 1) or the right teleporter (Floor {n})."
   },
   "ui.daily.night.hall_exit_confirm": {
     "zh": "结束今晚的探索，从入口镜门回到现实睡觉？",

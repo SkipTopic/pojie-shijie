@@ -161,7 +161,7 @@
         { "speaker": "chen_li", "text": "翻开课本第三十二页。这道题，昨天讲过一遍，今天换个数字再讲一遍。", "emote": "normal" },
         { "speaker": "narration", "text": "粉笔头敲在黑板上，笃、笃、笃。窗外的梧桐叶被风翻了个面。" },
         { "speaker": "lin_zhou", "text": "……昨晚那个梦，到底是怎么回事。那座实验室，那些人……", "think": true },
-        { "speaker": "chen_li", "text": "林昼。看黑板。新同学第一天就想站着听课？", "emote": "cold" },
+        { "speaker": "chen_li", "text": "林昼。看黑板。新同学第一天就走神？", "emote": "cold" },
         { "speaker": "lin_zhou", "text": "——到！我在看！", "emote": "surprised" },
         { "speaker": "narration", "text": "他猛地坐直，惹得前排几个人偷偷笑出了声。" },
         { "speaker": "narration", "text": "四十五分钟，说长不长，说短不短。至少这一次，他撑住了没趴下。" }

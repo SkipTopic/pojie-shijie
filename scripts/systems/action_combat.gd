@@ -832,7 +832,7 @@ func _do_player_hit() -> void:
 		_damage_enemy(e, dmg, to / d)
 		hits += 1
 	if hits > 0 and cam != null:
-		cam.add_shake(0.07, 7.0)
+		cam.add_shake(0.07, 0.10)
 
 
 func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3) -> void:
@@ -872,7 +872,7 @@ func _kill_enemy(e: Dictionary) -> void:
 		_spawn_shard_burst(node.position + Vector3(0.35, 0.0, 0.25) * bs.x)
 		_spawn_ring_flash(node.position, Color(1.0, 0.86, 0.6, 0.75), 2.2, 0.45)
 		if cam != null:
-			cam.add_shake(0.24, 10.0)
+			cam.add_shake(0.24, 0.32)
 		if hud != null:
 			var down_key := "combat.boss.reflection_down" if str(e.get("kind", "")) == "reflection_linzhou" else "combat.boss.guardian_down"
 			hud.toast(_tr(down_key), Color(1.0, 0.86, 0.74))
@@ -910,7 +910,7 @@ func _damage_player(dmg: int, dir: Vector3) -> void:
 		hud.flash_hurt()
 	_update_party_hud()
 	if cam != null:
-		cam.add_shake(0.16, 9.0)
+		cam.add_shake(0.16, 0.18)
 	_sfx("hit_heavy.ogg", -8.0, 1.1)
 	if player != null:
 		var np := player.position + dir * 0.5
@@ -1466,7 +1466,7 @@ func _parry_success(e: Dictionary) -> void:
 	_spawn_ring_flash(player.position, Color(1.0, 0.88, 0.4, 0.7), 1.5, 0.32)
 	_spawn_ring_flash(node.position, Color(1.0, 0.9, 0.5, 0.7), 1.25 if is_boss else 0.9, 0.28)
 	if cam != null:
-		cam.add_shake(0.24 if is_boss else 0.2, 11.0)
+		cam.add_shake(0.24 if is_boss else 0.2, 0.22)
 	_sfx("hit_metal.ogg", -4.0, 1.05)
 	if hud != null:
 		hud.toast(_tr("combat.toast.parry"), Color(1.0, 0.9, 0.45))
@@ -1502,14 +1502,14 @@ func _check_boss_phase(e: Dictionary) -> void:
 			hud.toast(_tr("combat.boss.reflection_phase2"), Color(1.0, 0.56, 0.52))
 		_spawn_ring_flash(node.position, Color(1.0, 0.3, 0.35, 0.7), 2.0, 0.4)
 		if cam != null:
-			cam.add_shake(0.2, 10.0)
+			cam.add_shake(0.2, 0.26)
 		_sfx("hit_heavy.ogg", -6.0, 0.8)
 	elif kind == "shard_guardian":
 		if hud != null:
 			hud.toast(_tr("combat.boss.guardian_shield_break"), Color(1.0, 0.82, 0.5))
 		_spawn_ring_flash(node.position, Color(0.75, 0.92, 1.0, 0.75), 1.8, 0.4)
 		if cam != null:
-			cam.add_shake(0.18, 9.0)
+			cam.add_shake(0.18, 0.22)
 		_sfx("hit_metal.ogg", -6.0, 0.85)
 
 
@@ -1642,7 +1642,7 @@ func _update_bolts(delta: float) -> void:
 				if _parry_t > 0.0:
 					_spawn_ring_flash(player.position, Color(1.0, 0.9, 0.5, 0.7), 1.1, 0.25)
 					if cam != null:
-						cam.add_shake(0.12, 8.0)
+						cam.add_shake(0.12, 0.12)
 					_sfx("hit_metal.ogg", -6.0, 1.3)
 					if hud != null:
 						hud.toast(_tr("combat.toast.parry"), Color(1.0, 0.9, 0.45))
