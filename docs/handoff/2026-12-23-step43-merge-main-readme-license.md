@@ -35,5 +35,6 @@
 
 ## 5) 结果
 
-- 提交：`docs(v1.11): 合并分支为 main + 重写 README + 新增 MIT LICENSE（署名 海盗船长暗金 / SkipTopic）`
-- `origin/main` = 本次提交（快进合并，含 v1.11 全部内容）；`origin/v1.0-preview` 已删除；本地仅剩 `main`。
+- 提交：`c06212c` `docs(v1.11): 合并分支为 main + 重写 README（v1.11 现状）+ 新增 MIT LICENSE（署名 海盗船长暗金 / SkipTopic）`
+- `origin/main` = `c06212c`（从 `db908c3` 快进合并，含 v1.11 全部内容；默认分支本就是 `main`）；`origin/v1.0-preview` 已删除；本地仅剩 `main`（旧 `v1.0-preview` 与 `master` 已删除）；tag `v0.8` / `v1.1-beta` / `v1.6-beta` / `v1.8.1-beta` / `v1.11-beta` 保留不动。
+- 校验：`git ls-remote --heads origin` 仅 `refs/heads/main`；`README.md` 内 13 张图片与全部本地链接均存在；本次未改代码/数据，未重跑 validate。
