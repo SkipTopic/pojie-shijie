@@ -7,7 +7,7 @@ extends StageBase
 
 # 关键点位（main.gd 流程用）
 const BED_WAKE_POS := Vector3(2.5, 0.64, -2.25)      # 林昼仰卧在床上的位置（头朝北）
-const BED_SIDE_POINT := Vector3(2.55, 0.0, -1.72)    # 起床后站到床尾
+const BED_SIDE_POINT := Vector3(2.55, 0.0, -1.55)    # 起床后站到床尾（床 obstacle grow 到 z=-1.82，留 0.27m 余量）
 const LIVING_POINT := Vector3(-1.9, 0.0, 0.25)       # 客厅/餐厅中央（傍晚出生点）
 const MIRROR_FRONT_POINT := Vector3(-1.2, 0.0, -3.0) # 浴室镜前
 const EXIT_POS := Vector3(0.95, 0.0, -3.9)           # 入户门前（玄关）

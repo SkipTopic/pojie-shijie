@@ -13,7 +13,7 @@ func _ready() -> void:
 		return
 	player_model = "res://assets/models/characters/xu_wen.glb"
 	bgm = "bgm_rift.ogg"
-	spawn_point = Vector3(0.0, 0.0, 0.4)
+	spawn_point = Vector3(0.0, 0.0, 0.0)
 	walk_bounds = Rect2(-1.85, -28.6, 3.7, 29.2)
 
 	add_env(Color(0.04, 0.05, 0.08), Color(0.55, 0.62, 0.78), 0.5, true, Color(0.06, 0.08, 0.13), 0.022)

@@ -134,6 +134,8 @@ var _debug_save_test := false
 var _debug_title_debug := false
 var _debug_title_panel := ""
 var _debug_ui_test := ""
+var _teleporting := false          # 调试传送清理中（面板关闭回调在此期间不产生副作用）
+var _teleport_keep_state := false  # 游戏内调试传送：保留当前 GameState，不调用 _prep_story_state 重置
 var stealth_hud: StealthHUD = null
 var stealth: StealthGame = null
 var town_map: TownMapPanel = null
@@ -362,6 +364,7 @@ func _build_ui() -> void:
 	settings_panel.debug_sunday_requested.connect(_on_debug_jump_sunday)
 	settings_panel.debug_skip_days_requested.connect(_on_debug_skip_days)
 	settings_panel.debug_cheat_toggled.connect(_on_debug_cheat_toggled)
+	settings_panel.debug_teleport_requested.connect(_on_debug_teleport_requested)
 
 	backpack_panel = BackpackPanel.new()
 	backpack_panel.name = "BackpackPanel"
@@ -573,6 +576,7 @@ func _build_title_screen() -> void:
 	title_menu.debug_saturday_requested.connect(_on_debug_jump_saturday)
 	title_menu.debug_sunday_requested.connect(_on_debug_jump_sunday)
 	title_menu.debug_cheat_toggled.connect(_on_debug_cheat_toggled)
+	title_menu.debug_teleport_requested.connect(_on_debug_teleport_requested)
 
 
 func _free_title_screen() -> void:
@@ -791,6 +795,96 @@ func _close_settings_for_debug() -> void:
 		_on_panel_closed()
 
 
+## 调试菜单：传送到场景（主菜单 / 游戏内设置→调试 均可；覆盖城镇、校园、家与日常、主线、剧情地图）
+## 先停止一切源头协程/弹窗并清理残留状态，再走 _debug_jump 统一入口；游戏内传送保留当前 GameState 进度。
+func _on_debug_teleport_requested(stage_id: String) -> void:
+	if _teleporting:
+		return
+	_teleporting = true
+	var from_title := current_stage == STAGE_TITLE
+	busy = true
+	if player != null:
+		player.locked = true
+	if joystick != null:
+		joystick.enabled = false
+	# 1) 停止源头协程（先 story.stop 再取消对话/确认框）
+	if story != null and story.active:
+		story.stop()
+	_daily3d_active = false
+	_daily3d_date = ""
+	_daily3d_phase = ""
+	_daily_town_active = false
+	_daily_campus_active = false
+	_evening_study_active = false
+	_hall_daily_active = false
+	_hall_daily_floor = 1
+	if daily_loop != null and daily_loop.is_open():
+		daily_loop.close()
+	var was_story_dungeon := _dungeon_active and _dungeon_context == "story"
+	_dungeon_active = false
+	_dungeon_context = ""
+	if was_story_dungeon:
+		dungeon_run_finished.emit("teleport")
+	if stealth != null:
+		stealth.stop()
+	_stealth_active = false
+	_clear_night_patrols()
+	var ac := _stage_action_combat()
+	if ac != null:
+		ac.stop()
+	_set_action_combat_ui_paused(false)
+	if cam != null:
+		cam.stop_shake()
+	if dialogue != null and dialogue.active:
+		dialogue.cancel()
+	if confirm != null and confirm.is_open():
+		confirm.cancel()
+	if quiz_panel != null and quiz_panel.is_open():
+		quiz_panel.close()
+	if exam_panel != null and exam_panel.is_open():
+		exam_panel.close()
+	await get_tree().process_frame
+	# 2) 关闭所有常驻面板 / 结局层 / 主菜单层
+	_close_all_panels_for_teleport()
+	_free_end_screen()
+	if from_title:
+		_free_title_screen()
+	await hud.fade_to(1.0, 0.18)
+	# 3) 重置运行期标记并清场
+	_reset_daily_runtime_state()
+	_town_from_daily = false
+	_school_story_exit = ""
+	_zone_guard = 0.0
+	_dungeon_floor = 1
+	_clear_world()
+	busy = false
+	if from_title:
+		_prep_story_state("2009-03-02")
+	elif not TimeSystem.active:
+		_prep_story_state("2009-03-02")
+	# 4) 分发目标（游戏内保留 GameState，不重置进度；仅切换场景所需日期）
+	_teleport_keep_state = not from_title
+	_debug_tab = ""
+	_debug_jump(stage_id)
+	_teleport_keep_state = false
+	await get_tree().process_frame
+	_teleporting = false
+
+
+func _close_all_panels_for_teleport() -> void:
+	for p_v in [settings_panel, town_map, save_panel, shop_panel, party_panel, quiz_panel, exam_panel,
+			status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel]:
+		if p_v == null or not is_instance_valid(p_v):
+			continue
+		var p := p_v as Node
+		if p.has_method("is_open") and p.has_method("close") and bool(p.call("is_open")):
+			p.call("close")
+	_active_panel = ""
+	_hub_sub = ""
+	if top_menu != null:
+		top_menu.set_panel_open(false)
+
+
 func _show_end_screen(mode := "ch1") -> void:
 	_end_mode = mode
 	if end_layer != null:
@@ -992,6 +1086,8 @@ func _on_hub_tile_requested(tile_id: String) -> void:
 
 ## 子面板关闭：从状态面板进入的 → 回到状态面板；从右上角图标直接打开的 → 回到游戏
 func _on_sub_panel_closed(tile_id: String) -> void:
+	if _teleporting:
+		return
 	if current_stage == STAGE_TITLE:
 		_hub_sub = ""
 		_active_panel = ""
@@ -1005,6 +1101,8 @@ func _on_sub_panel_closed(tile_id: String) -> void:
 
 
 func _on_panel_closed() -> void:
+	if _teleporting:
+		return
 	if _active_panel == "":
 		return
 	_active_panel = ""
@@ -1282,7 +1380,10 @@ func _enter_lab_corridor(skip_intro: bool) -> void:
 	var st := _load_map("lab_corridor") as LabCorridorStage
 	stage_obj = st
 	add_child(st)
-	_setup_player(st, st.spawn_point, st.player_model)
+	# 研究所走廊出生点贴近可行走边界（原 z=0.4，边界上沿 0.6），向内收 0.12m 保证不卡边
+	var lab_sp := st.spawn_point
+	lab_sp.z = minf(lab_sp.z, st.walk_bounds.position.y + st.walk_bounds.size.y - 0.30)
+	_setup_player(st, lab_sp, st.player_model)
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -13.0)
 	await hud.fade_to(0.0, 0.45)
@@ -3068,6 +3169,8 @@ func _open_party_panel() -> void:
 
 
 func _on_save_panel_closed() -> void:
+	if _teleporting:
+		return
 	top_menu.set_panel_open(false)
 	if _active_panel == "load":
 		_active_panel = ""
@@ -3080,11 +3183,15 @@ func _on_save_panel_closed() -> void:
 
 
 func _on_shop_panel_closed() -> void:
+	if _teleporting:
+		return
 	top_menu.set_panel_open(false)
 	_unlock_player()
 
 
 func _on_party_panel_closed() -> void:
+	if _teleporting:
+		return
 	top_menu.set_panel_open(false)
 	if current_stage != STAGE_TITLE:
 		_unlock_player()
@@ -3291,6 +3398,8 @@ func _on_import_save_requested(slot: int, path: String) -> void:
 
 
 func _on_town_closed() -> void:
+	if _teleporting:
+		return
 	top_menu.set_panel_open(false)
 	if daily_loop != null and daily_loop.is_open():
 		busy = false
@@ -4065,6 +4174,13 @@ func _update_near_npc() -> void:
 
 ## 调试/章节选择用：按日期准备一个大致合理的存档状态（正常游玩时由流程自然累积）
 func _prep_story_state(date_str: String) -> void:
+	if _teleport_keep_state:
+		# 游戏内调试传送：保留玩家当前进度（金钱/道具/好感/flags），只把日期切到目标场景需要的日期
+		if not TimeSystem.active:
+			TimeSystem.begin(date_str, "morning")
+		else:
+			TimeSystem.set_date(date_str)
+		return
 	GameState.reset()
 	TimeSystem.reset()
 	GameState.set_flag("ch1_done")
@@ -5071,6 +5187,8 @@ func _on_quiz_answered(qid: String, chosen: int, correct: bool) -> void:
 
 
 func _on_quiz_closed() -> void:
+	if _teleporting:
+		return
 	if daily_loop != null and daily_loop.is_open():
 		daily_loop.on_quiz_closed()
 	if _daily3d_active and _daily3d_awaiting_quiz:
@@ -5736,6 +5854,14 @@ func _debug_run_ui_test(name: String) -> void:
 		return
 	if name == "debugtest":
 		await _debug_debug_menu_test()
+		get_tree().quit()
+		return
+	if name == "teleporttest":
+		await _debug_teleport_test()
+		get_tree().quit()
+		return
+	if name == "maptest":
+		await _debug_map_audit_test()
 		get_tree().quit()
 		return
 	if name == "nighttest":
@@ -7391,6 +7517,380 @@ func _open_debug_panel_for_test() -> void:
 		settings_panel.open_debug()
 
 
+# ---------------------------------------------------------------- 地图出生点审计工具（--ui-test=maptest 等复用）
+
+func _audit_blocked_at(p: Vector2, radius: float, obs: Array) -> bool:
+	for o in obs:
+		if (o as Rect2).grow(radius).has_point(p):
+			return true
+	return false
+
+
+func _audit_free(p: Vector2, radius: float, bounds: Rect2, obs: Array) -> bool:
+	if p.x < bounds.position.x + radius or p.x > bounds.position.x + bounds.size.x - radius:
+		return false
+	if p.y < bounds.position.y + radius or p.y > bounds.position.y + bounds.size.y - radius:
+		return false
+	return not _audit_blocked_at(p, radius, obs)
+
+
+func _audit_can_move(p: Vector2, bounds: Rect2, obs: Array, radius := 0.28) -> bool:
+	for d in [Vector2(0.12, 0.0), Vector2(-0.12, 0.0), Vector2(0.0, 0.12), Vector2(0.0, -0.12)]:
+		if _audit_free(p + d, radius, bounds, obs):
+			return true
+	return false
+
+
+## 0.25m 网格 BFS：判断 start 是否能走到 target（target 会夹到可走边界内）
+func _audit_reachable(start: Vector2, target: Vector2, bounds: Rect2, obs: Array, radius := 0.28) -> bool:
+	if not _audit_free(start, radius, bounds, obs):
+		return false
+	var step := 0.25
+	var tx := clampf(target.x, bounds.position.x + radius, bounds.position.x + bounds.size.x - radius)
+	var ty := clampf(target.y, bounds.position.y + radius, bounds.position.y + bounds.size.y - radius)
+	var off := Vector2(start.x - floorf(start.x / step) * step, start.y - floorf(start.y / step) * step)
+	var sc := Vector2(roundi((start.x - off.x) / step), roundi((start.y - off.y) / step))
+	var q: Array = [sc]
+	var seen: Dictionary = {sc: true}
+	var guard := 0
+	while not q.is_empty() and guard < 16000:
+		guard += 1
+		var c: Vector2 = q.pop_front()
+		var wp := Vector2(off.x + c.x * step, off.y + c.y * step)
+		if absf(wp.x - tx) <= step * 1.5 and absf(wp.y - ty) <= step * 1.5:
+			return true
+		for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			var n: Vector2 = c + d
+			if seen.has(n):
+				continue
+			seen[n] = true
+			var np := Vector2(off.x + n.x * step, off.y + n.y * step)
+			if _audit_free(np, radius, bounds, obs):
+				q.append(n)
+	return false
+
+
+## 全地图出生点/出口/锚点审计（--ui-test=maptest）
+##  - 39 张 scenes/maps/*.tscn：出生点不在碰撞圈内、可移动；城镇场景额外校验出口/活动点可达与 NPC 不嵌障碍
+##  - 学校 1 楼 9 分区：全部 spawn_points 不卡死且可移动；默认出生点可到达各出口
+##  - 五卷 13 张剧情地图：默认锚点不卡死；全部锚点仅告警
+##  - 家/教室等关键固定点位
+func _debug_map_audit_test() -> void:
+	await get_tree().process_frame
+	var ok := true
+	var total_maps := 0
+	var blocked_maps := 0
+	for key_v in MAP_SCENES.keys():
+		var key := str(key_v)
+		var st := _load_map(key)
+		if st == null:
+			print("MAP_AUDIT FAIL load ", key)
+			ok = false
+			continue
+		add_child(st)
+		await get_tree().process_frame
+		if st is MirrorDungeonStage:
+			var md := st as MirrorDungeonStage
+			md.floor_num = 1
+			md._load_floor()
+			md._build_world()
+			await get_tree().process_frame
+		var wb := st.walk_bounds
+		var sp := Vector2(st.spawn_point.x, st.spawn_point.z)
+		total_maps += 1
+		var free := _audit_free(sp, 0.28, wb, st.obstacles)
+		var can_move := _audit_can_move(sp, wb, st.obstacles)
+		if not can_move:
+			blocked_maps += 1
+			ok = false
+			print("MAP_AUDIT BLOCKED map=", key, " spawn=(", st.spawn_point.x, ",", st.spawn_point.z, ") free=", free, " can_move=", can_move, " bounds=", wb, " obstacles=", st.obstacles.size())
+		elif not free:
+			print("MAP_AUDIT WARN map=", key, " spawn near edge/obstacle spawn=(", st.spawn_point.x, ",", st.spawn_point.z, ") but movable")
+		if st is TownLifeStage:
+			var tl := st as TownLifeStage
+			var er := tl.exit_rect()
+			var ec := er.position + er.size * 0.5
+			if not _audit_reachable(sp, ec, wb, st.obstacles):
+				ok = false
+				print("MAP_AUDIT FAIL town exit unreachable map=", key, " spawn=", sp, " exit=", er)
+			var ak := tl.action_kind()
+			if ak != "":
+				var ap := tl.action_pos()
+				if not _audit_reachable(sp, Vector2(ap.x, ap.z), wb, st.obstacles, 0.28):
+					ok = false
+					print("MAP_AUDIT FAIL town action unreachable map=", key, " action=", ap)
+			for npc_v in tl.npcs:
+				if npc_v is Dictionary:
+					var np: Dictionary = npc_v
+					var npos: Vector3 = np.get("pos", Vector3.ZERO)
+					if _audit_blocked_at(Vector2(npos.x, npos.z), 0.05, st.obstacles):
+						print("MAP_AUDIT WARN npc inside obstacle map=", key, " npc=", np.get("id", "?"), " pos=", npos)
+			print("MAP_AUDIT town ", key, " spawn=", sp, " exit_ok=", _audit_reachable(sp, ec, wb, st.obstacles), " action=", ak)
+		if st is StoryLocationStage:
+			var sl := st as StoryLocationStage
+			var dsp := sl.anchor_pos("default")
+			if not _audit_free(Vector2(dsp.x, dsp.z), 0.28, wb, st.obstacles):
+				print("MAP_AUDIT WARN story default anchor via spawn_point only ", key)
+			var bad_anchors := 0
+			for an in sl.anchor_names():
+				var av: Vector3 = sl.anchor_pos(str(an))
+				if not _audit_free(Vector2(av.x, av.z), 0.28, wb, st.obstacles):
+					bad_anchors += 1
+			if bad_anchors > 0:
+				print("MAP_AUDIT WARN story anchors blocked map=", key, " blocked_anchors=", bad_anchors)
+		st.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	# 学校 1 楼 9 分区：所有 spawn_points 不卡死且可移动；默认出生点可达任一出口
+	var zone_total := 0
+	for zone in ["southmost", "south", "mid", "office", "north", "east_upper", "east_lower", "clubs", "garden"]:
+		var zst := _load_map("school_1f_" + zone) as SchoolZoneStage
+		if zst == null:
+			print("MAP_AUDIT FAIL zone load ", zone)
+			ok = false
+			continue
+		add_child(zst)
+		await get_tree().process_frame
+		var wb := zst.walk_bounds
+		var default_sp := Vector3.ZERO
+		for sid in zst.spawn_points.keys():
+			var info: Dictionary = zst.spawn_points[sid]
+			var p: Vector3 = info.get("pos", Vector3.ZERO)
+			if str(sid) == "default":
+				default_sp = p
+			zone_total += 1
+			var p2 := Vector2(p.x, p.z)
+			if not _audit_free(p2, 0.28, wb, zst.obstacles) or not _audit_can_move(p2, wb, zst.obstacles):
+				ok = false
+				print("MAP_AUDIT BLOCKED zone=", zone, " spawn=", sid, " pos=", p, " bounds=", wb)
+		if default_sp == Vector3.ZERO:
+			default_sp = zst.spawn_pos("").pos
+		var any_exit := false
+		for e in zst.exits:
+			var er: Rect2 = (e as Dictionary).get("rect", Rect2())
+			if er.size != Vector2.ZERO:
+				var ec := er.position + er.size * 0.5
+				if _audit_reachable(Vector2(default_sp.x, default_sp.z), ec, wb, zst.obstacles):
+					any_exit = true
+					break
+		if not any_exit:
+			print("MAP_AUDIT WARN zone=", zone, " no exit reachable from default spawn=", default_sp)
+		zst.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	# 关键固定点位（家 / 教室 / 魔术部 / 镜中大厅 / 镜中世界）
+	# 只检查「站立/出生」点位；门点、交互终端点（EXIT_POS/DOOR_POINT/SHOP_POS 等）是触发圈中心，不要求正好站上去
+	var spots := [
+		["home", [HomeStage.BED_SIDE_POINT, HomeStage.LIVING_POINT, HomeStage.DESK_POS, HomeStage.MIRROR_FRONT_POINT]],
+		["classroom", [ClassroomStage.SEAT_POINT, ClassroomStage.FRONT_POINT, ClassroomStage.EXPLORE_SPAWN_FRONT, ClassroomStage.EXPLORE_SPAWN_BACK]],
+		["clubroom", [Vector3(0, 0, 1.5), Vector3(0, 0, 0.3)]],
+		["mirror_arena", [Vector3(0, 0, 2.6)]],
+		["mirror_floor1", [MirrorFloor1Stage.SPAWN_POS]],
+		["mirror_hall", [Vector3(0, 0, 4.0)]],
+	]
+	for item in spots:
+		var key := str(item[0])
+		var st2 := _load_map(key)
+		if st2 == null:
+			continue
+		add_child(st2)
+		await get_tree().process_frame
+		for pv in item[1]:
+			var p: Vector3 = pv
+			var p2 := Vector2(p.x, p.z)
+			if not _audit_free(p2, 0.28, st2.walk_bounds, st2.obstacles):
+				ok = false
+				print("MAP_AUDIT BLOCKED fixed-point map=", key, " pos=", p)
+		st2.queue_free()
+		await get_tree().process_frame
+	if not ok:
+		blocked_maps = maxi(blocked_maps, 1)
+	print("MAP_AUDIT ", "OK" if ok else "FAIL", " maps=", total_maps, " blocked=", blocked_maps, " zone_spawns=", zone_total)
+
+
+## 调试传送自检（--ui-test=teleporttest）：
+##  - 主菜单调试 → 传送到场景 → 城镇 → 广场：出生不卡死、可移动、出口/活动点可达
+##  - 游戏内设置调试 → 剧情地图 car：保留 GameState 进度、清理面板/对话/读条状态
+##  - 13 张剧情地图逐一可进入且默认出生点不卡死
+##  - 地牢战斗 / 家内潜行 中直接传送：残留状态全部清理、不锁玩家、HUD 收起
+func _debug_teleport_test() -> void:
+	var ok := true
+	var orig_auto := dialogue.auto_play
+	dialogue.auto_play = true
+	show_title()
+	await _wait(0.5)
+	# 1) 主菜单 debug → 传送到场景 → 城镇 → 广场
+	if title_menu == null:
+		print("UI_TEST fail teleporttest title menu missing")
+		ok = false
+	else:
+		if not title_menu.is_debug_open():
+			title_menu._debug_open = true
+			title_menu._build_ui()
+			await _wait(0.15)
+		var dm := title_menu._debug_menu
+		if dm == null:
+			print("UI_TEST fail teleporttest title debug menu missing")
+			ok = false
+		else:
+			var tp := dm.find_child("Btn_Teleport", true, false) as Button
+			if tp == null:
+				print("UI_TEST fail teleporttest missing Btn_Teleport")
+				ok = false
+			else:
+				tp.pressed.emit()
+				await _wait(0.15)
+				var cat := dm.find_child("Btn_TpCat_town", true, false) as Button
+				if cat == null:
+					print("UI_TEST fail teleporttest missing Btn_TpCat_town")
+					ok = false
+				else:
+					cat.pressed.emit()
+					await _wait(0.15)
+					var dst := dm.find_child("Btn_Tp_town_plaza", true, false) as Button
+					if dst == null:
+						print("UI_TEST fail teleporttest missing Btn_Tp_town_plaza")
+						ok = false
+					else:
+						dst.pressed.emit()
+						var got_plaza := await _wait_until(func() -> bool:
+							return current_stage == STAGE_TOWN_LIFE and _town_loc == "plaza" and not busy and player != null and not player.locked, 15.0)
+						if not got_plaza:
+							print("UI_TEST fail teleporttest plaza ok=", got_plaza, " stage=", current_stage, " loc=", _town_loc, " busy=", busy, " locked=", player.locked if player != null else true)
+							ok = false
+						else:
+							var tl := stage_obj as TownLifeStage
+							var p := Vector2(player.position.x, player.position.z)
+							if title_menu != null or settings_panel.is_open() or _active_panel != "" or tl == null or tl.location_id != "plaza" or not TimeSystem.active:
+								print("UI_TEST fail teleporttest plaza state title=", title_menu != null, " panel=", _active_panel, " loc=", tl.location_id if tl != null else "?", " time=", TimeSystem.active)
+								ok = false
+							if tl != null:
+								if not _audit_free(p, 0.28, tl.walk_bounds, tl.obstacles) or not _audit_can_move(p, tl.walk_bounds, tl.obstacles):
+									print("UI_TEST fail teleporttest plaza spawn blocked pos=", player.position, " free=", _audit_free(p, 0.28, tl.walk_bounds, tl.obstacles))
+									ok = false
+								var er := tl.exit_rect()
+								var ec := er.position + er.size * 0.5
+								if not _audit_reachable(p, ec, tl.walk_bounds, tl.obstacles):
+									print("UI_TEST fail teleporttest plaza exit unreachable pos=", player.position, " exit=", er)
+									ok = false
+								if not _audit_reachable(p, Vector2(tl.action_pos().x, tl.action_pos().z), tl.walk_bounds, tl.obstacles):
+									print("UI_TEST fail teleporttest plaza action unreachable")
+									ok = false
+	# 2) 游戏内设置→调试 → 剧情地图 car（保留 GameState）
+	GameState.add_currency(77)
+	var cur_before := GameState.currency
+	await _wait(0.2)
+	_open_debug_panel_for_test()
+	await _wait(0.2)
+	if settings_panel._debug_menu == null:
+		print("UI_TEST fail teleporttest settings debug reopen")
+		ok = false
+	else:
+		var sdm := settings_panel._debug_menu
+		var tp2 := sdm.find_child("Btn_Teleport", true, false) as Button
+		if tp2 == null:
+			print("UI_TEST fail teleporttest in-game missing Btn_Teleport")
+			ok = false
+		else:
+			tp2.pressed.emit()
+			await _wait(0.15)
+			var cat2 := sdm.find_child("Btn_TpCat_story", true, false) as Button
+			if cat2 == null:
+				print("UI_TEST fail teleporttest missing Btn_TpCat_story")
+				ok = false
+			else:
+				cat2.pressed.emit()
+				await _wait(0.15)
+				var dst2 := sdm.find_child("Btn_Tp_car", true, false) as Button
+				if dst2 == null:
+					print("UI_TEST fail teleporttest missing Btn_Tp_car")
+					ok = false
+				else:
+					dst2.pressed.emit()
+					var got_car := await _wait_until(func() -> bool:
+						return current_stage == STAGE_STORY and stage_obj is StoryLocationStage and not busy and player != null and not player.locked, 10.0)
+					if not got_car:
+						print("UI_TEST fail teleporttest car ok=", got_car, " stage=", current_stage, " busy=", busy)
+						ok = false
+					else:
+						var sl := stage_obj as StoryLocationStage
+						if sl == null or sl.location_id != "car" or settings_panel.is_open() or _active_panel != "" or dialogue.active or (story != null and story.active) or GameState.in_mirror_world:
+							print("UI_TEST fail teleporttest car state loc=", sl.location_id if sl != null else "?", " panel=", _active_panel, " dlg=", dialogue.active)
+							ok = false
+						if GameState.currency != cur_before:
+							print("UI_TEST fail teleporttest car state not preserved cur=", GameState.currency, " want=", cur_before)
+							ok = false
+						var cp := Vector2(player.position.x, player.position.z)
+						if not _audit_free(cp, 0.28, sl.walk_bounds, sl.obstacles) or not _audit_can_move(cp, sl.walk_bounds, sl.obstacles):
+							print("UI_TEST fail teleporttest car spawn blocked pos=", player.position)
+							ok = false
+	# 3) 13 张剧情地图逐一进入 + 出生点校验
+	for k in StoryLocationStage.LOCATION_KEYS:
+		_debug_enter_story_location(str(k))
+		await get_tree().process_frame
+		var st := stage_obj as StoryLocationStage
+		if st == null or st.location_id != str(k) or player == null or busy or player.locked:
+			print("UI_TEST fail teleporttest story enter ", k, " stage=", current_stage, " busy=", busy)
+			ok = false
+			continue
+		var p2 := Vector2(player.position.x, player.position.z)
+		if not _audit_free(p2, 0.28, st.walk_bounds, st.obstacles) or not _audit_can_move(p2, st.walk_bounds, st.obstacles):
+			print("UI_TEST fail teleporttest story spawn blocked ", k, " pos=", player.position)
+			ok = false
+		var want_mirror := str(k) == "mirror_lake"
+		if bool(GameState.in_mirror_world) != want_mirror:
+			print("UI_TEST fail teleporttest story mirror flag ", k, " flag=", GameState.in_mirror_world)
+			ok = false
+	# 4) 地牢战斗中直接传送 → 城镇公园：残留地牢/战斗/HUD 状态清理
+	_debug_enter_dungeon(15)
+	var got_d := await _wait_until(func() -> bool:
+		return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null, 30.0)
+	if not got_d:
+		print("UI_TEST fail teleporttest dungeon enter stage=", current_stage, " active=", _dungeon_active, " busy=", busy)
+		ok = false
+	else:
+		await _on_debug_teleport_requested("town_park")
+		var got_park := await _wait_until(func() -> bool:
+			return current_stage == STAGE_TOWN_LIFE and _town_loc == "park" and not busy and player != null and not player.locked, 15.0)
+		if not got_park:
+			print("UI_TEST fail teleporttest park from dungeon ok=", got_park, " stage=", current_stage, " loc=", _town_loc, " busy=", busy)
+			ok = false
+		else:
+			var ptl := stage_obj as TownLifeStage
+			if _dungeon_active or GameState.in_mirror_world or action_hud.visible or _active_panel != "":
+				print("UI_TEST fail teleporttest dungeon residue active=", _dungeon_active, " mirror=", GameState.in_mirror_world, " hud=", action_hud.visible, " panel=", _active_panel)
+				ok = false
+			var pp := Vector2(player.position.x, player.position.z)
+			if ptl == null or not _audit_free(pp, 0.28, ptl.walk_bounds, ptl.obstacles) or not _audit_can_move(pp, ptl.walk_bounds, ptl.obstacles):
+				print("UI_TEST fail teleporttest park spawn blocked pos=", player.position)
+				ok = false
+			else:
+				var per := ptl.exit_rect()
+				var pec := per.position + per.size * 0.5
+				if not _audit_reachable(pp, pec, ptl.walk_bounds, ptl.obstacles):
+					print("UI_TEST fail teleporttest park exit unreachable pos=", player.position, " exit=", per)
+					ok = false
+	# 5) 家内潜行中直接传送 → 广场：潜行 HUD / 巡逻 / 夜晚状态清理
+	_debug_enter_stealth()
+	await _wait(0.6)
+	await _on_debug_teleport_requested("town_plaza")
+	var got_plaza2 := await _wait_until(func() -> bool:
+		return current_stage == STAGE_TOWN_LIFE and _town_loc == "plaza" and not busy and player != null and not player.locked, 15.0)
+	if not got_plaza2:
+		print("UI_TEST fail teleporttest plaza from stealth ok=", got_plaza2, " stage=", current_stage, " loc=", _town_loc)
+		ok = false
+	if _stealth_active or (stealth != null and stealth.active) or stealth_hud.visible or not _night_patrols.is_empty():
+		print("UI_TEST fail teleporttest stealth residue active=", _stealth_active, " st=", stealth.active if stealth != null else "?", " hud=", stealth_hud.visible, " patrols=", _night_patrols.size())
+		ok = false
+	if _teleporting:
+		print("UI_TEST fail teleporttest _teleporting stuck true")
+		ok = false
+	dialogue.auto_play = orig_auto
+	GameState.reset()
+	TimeSystem.reset()
+	print("UI_TEST teleporttest ", "OK" if ok else "FAIL")
+
+
 ## 调试菜单自检（--ui-test=debugtest）
 ##  - 主菜单 debug：章节 / 跳到星期六 / 跳到星期日 / 无限金钱 / 无限血量 按钮；无「跳过当前日期」
 ##  - 无限金钱 / 无限血量：开启即时生效（扣钱不减少、受伤为 0）；开始新游戏/重置后仍生效
@@ -7421,13 +7921,38 @@ func _debug_debug_menu_test() -> void:
 			ok = false
 		else:
 			var dm := title_menu._debug_menu
-			for bn in ["Btn_Chapter0", "Btn_Chapter5", "Btn_Saturday", "Btn_Sunday", "Btn_Money", "Btn_Hp", "Btn_Close"]:
+			for bn in ["Btn_Chapter0", "Btn_Chapter5", "Btn_Saturday", "Btn_Sunday", "Btn_Teleport", "Btn_Money", "Btn_Hp", "Btn_Close"]:
 				if dm.find_child(bn, true, false) == null:
 					print("UI_TEST fail debugtest title missing ", bn)
 					ok = false
 			if dm.find_child("Btn_Skip1", true, false) != null:
 				print("UI_TEST fail debugtest title should not have skip buttons")
 				ok = false
+			# 传送页：分类页 → 城镇列表（含广场）→ 逐级返回主调试页
+			var tp_t := dm.find_child("Btn_Teleport", true, false) as Button
+			if tp_t != null:
+				tp_t.pressed.emit()
+				await _wait(0.12)
+				if dm.find_child("Btn_TpCat_town", true, false) == null or dm.find_child("Btn_TpCat_story", true, false) == null:
+					print("UI_TEST fail debugtest teleport category page missing")
+					ok = false
+				else:
+					(dm.find_child("Btn_TpCat_town", true, false) as Button).pressed.emit()
+					await _wait(0.12)
+					if dm.find_child("Btn_Tp_town_plaza", true, false) == null:
+						print("UI_TEST fail debugtest teleport town list missing plaza")
+						ok = false
+					var back1 := dm.find_child("Btn_TpBack", true, false) as Button
+					if back1 != null:
+						back1.pressed.emit()
+						await _wait(0.12)
+					var back2 := dm.find_child("Btn_TpBack", true, false) as Button
+					if back2 != null:
+						back2.pressed.emit()
+						await _wait(0.12)
+					if dm.find_child("Btn_Saturday", true, false) == null:
+						print("UI_TEST fail debugtest teleport back to main failed")
+						ok = false
 			var bm := dm.find_child("Btn_Money", true, false) as Button
 			if bm != null:
 				bm.pressed.emit()
@@ -7471,7 +7996,7 @@ func _debug_debug_menu_test() -> void:
 		ok = false
 	else:
 		var sdm := settings_panel._debug_menu
-		if not sdm.in_game or sdm.find_child("Btn_Skip1", true, false) == null or sdm.find_child("Btn_Skip2", true, false) == null or sdm.find_child("DebugDate", true, false) == null:
+		if not sdm.in_game or sdm.find_child("Btn_Skip1", true, false) == null or sdm.find_child("Btn_Skip2", true, false) == null or sdm.find_child("DebugDate", true, false) == null or sdm.find_child("Btn_Teleport", true, false) == null:
 			print("UI_TEST fail debugtest settings debug buttons in_game=", sdm.in_game)
 			ok = false
 		# 跳过 +1 → 3/8 关键日（妇女节 c2_02）
@@ -7564,6 +8089,8 @@ func _debug_open_panel(panel_name: String) -> void:
 			_on_menu_panel_requested("settings")
 			if _debug_tab == "debug" and settings_panel != null and settings_panel.is_open():
 				settings_panel.open_debug()
+			elif _debug_tab.begins_with("debug_tp:") and settings_panel != null and settings_panel.is_open():
+				settings_panel.open_debug_category(_debug_tab.substr(9))
 		"backpack":
 			_on_menu_panel_requested("backpack")
 		_:
@@ -7582,6 +8109,9 @@ func _debug_open_panel(panel_name: String) -> void:
 
 
 func _debug_jump(stage_id: String) -> void:
+	if StoryLocationStage.LOCATION_KEYS.has(stage_id):
+		_debug_enter_story_location(stage_id)
+		return
 	if stage_id == "dungeon" or stage_id.begins_with("dungeon_"):
 		var f := 3
 		if stage_id.begins_with("dungeon_"):
@@ -7707,6 +8237,46 @@ func _debug_jump(stage_id: String) -> void:
 			_debug_enter_daily_hall(true)
 		"daily_stealth":
 			_debug_enter_daily_stealth()
+		_:
+			push_warning("unknown debug stage: " + stage_id)
+
+
+## 调试传送/截图：直接进入五卷剧情地图（StoryLocationStage 的 13 个地点）
+func _debug_enter_story_location(key: String) -> void:
+	if not StoryLocationStage.LOCATION_KEYS.has(key):
+		return
+	if story != null and story.active:
+		story.stop()
+	_clear_world()
+	_daily3d_active = false
+	_daily3d_date = ""
+	_daily3d_phase = ""
+	_daily_town_active = false
+	_daily_campus_active = false
+	_evening_study_active = false
+	current_stage = STAGE_STORY
+	var st := _load_map(key) as StoryLocationStage
+	if st == null:
+		_unlock_player()
+		return
+	stage_obj = st
+	add_child(st)
+	var sp: Vector3 = st.anchor_pos("default")
+	if story != null:
+		sp = story._safe_spawn(st, sp)
+	_setup_player(st, sp, st.player_model)
+	if player != null and player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -12.0)
+	GameState.in_mirror_world = key == "mirror_lake"
+	if _night_tint != null:
+		_night_tint.visible = false
+	if not TimeSystem.active:
+		TimeSystem.begin("2009-03-02", "after_school")
+	GameState.set_objective("")
+	hud.fade_to(0.0, 0.0)
+	_unlock_player()
 
 
 ## 调试/截图：直接进入镜界第 f 层地牢（--stage=dungeon[ _N ]）
@@ -8046,16 +8616,14 @@ func _debug_enter_lab_room(accident: bool) -> void:
 
 
 func _debug_enter_home(mode: String) -> void:
+	# 调试传送/截图：morning 也从床边安全空地 BED_SIDE_POINT 站立出生
+	# （BED_WAKE_POS 在实心床 obstacle 内，只有第一天躺床过场可用；直接解锁会出现 P0 原地卡死）
 	var sp := HomeStage.BED_SIDE_POINT
 	if mode == "evening":
 		sp = HomeStage.LIVING_POINT
 	elif mode == "night":
 		sp = HomeStage.BED_SIDE_POINT
-	elif mode == "morning":
-		sp = HomeStage.BED_WAKE_POS
 	_build_home(mode, sp, -13.0)
-	if mode == "morning":
-		_set_player_lying(true)
 	hud.fade_to(0.0, 0.0)
 	if mode == "morning":
 		GameState.set_objective_key("obj.home.wake")

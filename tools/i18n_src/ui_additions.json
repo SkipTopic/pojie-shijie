@@ -2318,5 +2318,277 @@
   "ui.debug.current_date_fmt": {
     "zh": "当前日期：{date}",
     "en": "Current date: {date}"
+  },
+  "ui.debug.teleport": {
+    "zh": "传送到场景…",
+    "en": "Teleport to Scene…"
+  },
+  "ui.debug.tp.title": {
+    "zh": "传送到场景",
+    "en": "Teleport to Scene"
+  },
+  "ui.debug.tp.back": {
+    "zh": "返回",
+    "en": "Back"
+  },
+  "ui.debug.tp.hint": {
+    "zh": "选择目的地（调试传送）",
+    "en": "Choose a destination (debug teleport)"
+  },
+  "ui.debug.tp.cat.town": {
+    "zh": "城镇",
+    "en": "Town"
+  },
+  "ui.debug.tp.cat.school": {
+    "zh": "校园",
+    "en": "Campus"
+  },
+  "ui.debug.tp.cat.home": {
+    "zh": "家与日常",
+    "en": "Home & Daily"
+  },
+  "ui.debug.tp.cat.main": {
+    "zh": "主线",
+    "en": "Main Story"
+  },
+  "ui.debug.tp.cat.story": {
+    "zh": "剧情地图",
+    "en": "Story Maps"
+  },
+  "ui.debug.tp.town_plaza": {
+    "zh": "广场",
+    "en": "Town Plaza"
+  },
+  "ui.debug.tp.town_supermarket": {
+    "zh": "超市",
+    "en": "Supermarket"
+  },
+  "ui.debug.tp.town_park": {
+    "zh": "公园",
+    "en": "Park"
+  },
+  "ui.debug.tp.school_walk": {
+    "zh": "教学楼走廊",
+    "en": "School Hallway"
+  },
+  "ui.debug.tp.town": {
+    "zh": "临江地图",
+    "en": "Linjiang Map"
+  },
+  "ui.debug.tp.school": {
+    "zh": "教室（第一天）",
+    "en": "Classroom (Day 1)"
+  },
+  "ui.debug.tp.class_sit": {
+    "zh": "教室·就座",
+    "en": "Classroom (Seated)"
+  },
+  "ui.debug.tp.day1_class": {
+    "zh": "教室·数学课",
+    "en": "Classroom (Math Class)"
+  },
+  "ui.debug.tp.evening_study": {
+    "zh": "晚自习教室",
+    "en": "Evening Study"
+  },
+  "ui.debug.tp.clean": {
+    "zh": "值日教室",
+    "en": "Classroom Cleaning"
+  },
+  "ui.debug.tp.class_explore": {
+    "zh": "教室（探索）",
+    "en": "Classroom (Explore)"
+  },
+  "ui.debug.tp.club_explore": {
+    "zh": "魔术部（探索）",
+    "en": "Magic Club (Explore)"
+  },
+  "ui.debug.tp.clubroom": {
+    "zh": "魔术部教室",
+    "en": "Magic Club Room"
+  },
+  "ui.debug.tp.club_corridor": {
+    "zh": "社团部门走廊",
+    "en": "Club Corridor"
+  },
+  "ui.debug.tp.campus": {
+    "zh": "校园探索",
+    "en": "Campus Explore"
+  },
+  "ui.debug.tp.zone_southmost": {
+    "zh": "1楼·最南部",
+    "en": "1F Southmost"
+  },
+  "ui.debug.tp.zone_south": {
+    "zh": "1楼·南部",
+    "en": "1F South"
+  },
+  "ui.debug.tp.zone_mid": {
+    "zh": "1楼·中部",
+    "en": "1F Mid"
+  },
+  "ui.debug.tp.zone_office": {
+    "zh": "1楼·办公室区域",
+    "en": "1F Office Area"
+  },
+  "ui.debug.tp.zone_north": {
+    "zh": "1楼·北部",
+    "en": "1F North"
+  },
+  "ui.debug.tp.zone_east_upper": {
+    "zh": "1楼·东部上",
+    "en": "1F East Upper"
+  },
+  "ui.debug.tp.zone_east_lower": {
+    "zh": "1楼·东下",
+    "en": "1F East Lower"
+  },
+  "ui.debug.tp.zone_clubs": {
+    "zh": "学校社团部门",
+    "en": "School Club Area"
+  },
+  "ui.debug.tp.zone_garden": {
+    "zh": "中间花园",
+    "en": "Central Garden"
+  },
+  "ui.debug.tp.home": {
+    "zh": "家·清晨",
+    "en": "Home (Morning)"
+  },
+  "ui.debug.tp.home_night": {
+    "zh": "家·夜晚",
+    "en": "Home (Night)"
+  },
+  "ui.debug.tp.stealth": {
+    "zh": "家内潜行（3/1）",
+    "en": "Home Stealth"
+  },
+  "ui.debug.tp.daily_night": {
+    "zh": "日常·夜晚的家",
+    "en": "Daily: Night Home"
+  },
+  "ui.debug.tp.daily_hall": {
+    "zh": "日常·镜中大厅",
+    "en": "Daily: Mirror Hall"
+  },
+  "ui.debug.tp.daily_party": {
+    "zh": "日常·镜中大厅（编队）",
+    "en": "Daily: Hall (Party)"
+  },
+  "ui.debug.tp.daily_stealth": {
+    "zh": "日常·凌晨潜行",
+    "en": "Daily: Stealth"
+  },
+  "ui.debug.tp.daily_ride": {
+    "zh": "日常·上学路途",
+    "en": "Daily: Ride to School"
+  },
+  "ui.debug.tp.daily_class": {
+    "zh": "日常·上午教室",
+    "en": "Daily: Morning Class"
+  },
+  "ui.debug.tp.lab_corridor": {
+    "zh": "研究所走廊",
+    "en": "Lab Corridor"
+  },
+  "ui.debug.tp.lab_room": {
+    "zh": "研究所实验室",
+    "en": "Lab Room"
+  },
+  "ui.debug.tp.lab_accident": {
+    "zh": "研究所事故",
+    "en": "Lab Accident"
+  },
+  "ui.debug.tp.corridor": {
+    "zh": "学校走廊",
+    "en": "School Corridor"
+  },
+  "ui.debug.tp.ride": {
+    "zh": "上学路途",
+    "en": "Ride to School"
+  },
+  "ui.debug.tp.arena": {
+    "zh": "镜界战斗教学",
+    "en": "Mirror Arena"
+  },
+  "ui.debug.tp.hall": {
+    "zh": "镜中大厅",
+    "en": "Mirror Hall"
+  },
+  "ui.debug.tp.hall_lobby": {
+    "zh": "镜中大厅·初入",
+    "en": "Mirror Hall (First Visit)"
+  },
+  "ui.debug.tp.floor1": {
+    "zh": "镜界第1层",
+    "en": "Mirror World Floor 1"
+  },
+  "ui.debug.tp.dungeon": {
+    "zh": "地牢·第3层",
+    "en": "Dungeon Floor 3"
+  },
+  "ui.debug.tp.dungeon_15": {
+    "zh": "地牢·第15层（Boss）",
+    "en": "Dungeon Floor 15 (Boss)"
+  },
+  "ui.debug.tp.dungeon_200": {
+    "zh": "地牢·第200层（Boss）",
+    "en": "Dungeon Floor 200 (Boss)"
+  },
+  "ui.debug.tp.end": {
+    "zh": "第一章结局",
+    "en": "Ending (Chapter 1)"
+  },
+  "ui.debug.tp.car": {
+    "zh": "临江街边",
+    "en": "Linjiang Street"
+  },
+  "ui.debug.tp.old_school": {
+    "zh": "旧校舍",
+    "en": "Old School"
+  },
+  "ui.debug.tp.old_school_basement": {
+    "zh": "旧校舍地下室",
+    "en": "Old School Basement"
+  },
+  "ui.debug.tp.hospital": {
+    "zh": "市医院",
+    "en": "Hospital"
+  },
+  "ui.debug.tp.river_park": {
+    "zh": "河滨公园",
+    "en": "Riverside Park"
+  },
+  "ui.debug.tp.graveyard": {
+    "zh": "青山公墓",
+    "en": "Graveyard"
+  },
+  "ui.debug.tp.qingshi_du": {
+    "zh": "青石渡",
+    "en": "Qingshi Ferry"
+  },
+  "ui.debug.tp.repair_shop": {
+    "zh": "城东修车铺",
+    "en": "Repair Shop"
+  },
+  "ui.debug.tp.auditorium": {
+    "zh": "临江二中礼堂",
+    "en": "Auditorium"
+  },
+  "ui.debug.tp.school_gate": {
+    "zh": "临江二中校门口",
+    "en": "School Gate"
+  },
+  "ui.debug.tp.school_office": {
+    "zh": "教导处",
+    "en": "School Office"
+  },
+  "ui.debug.tp.street_shop": {
+    "zh": "街口小卖部",
+    "en": "Street Shop"
+  },
+  "ui.debug.tp.mirror_lake": {
+    "zh": "镜湖",
+    "en": "Mirror Lake"
   }
 }

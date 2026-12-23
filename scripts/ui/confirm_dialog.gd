@@ -106,6 +106,16 @@ func is_open() -> bool:
 	return _open
 
 
+## 强制取消当前确认框（调试传送/异常清理用）：等效于点「取消」，但不播提示音
+func cancel() -> void:
+	if not _open:
+		return
+	_open = false
+	visible = false
+	_result = false
+	answered.emit(false)
+
+
 func _on_answer(yes: bool) -> void:
 	if not _open:
 		return

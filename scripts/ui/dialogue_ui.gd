@@ -260,6 +260,25 @@ func advance() -> void:
 	_next_line()
 
 
+## 强制结束当前对话（调试传送/异常清理用）：结束界面并唤醒所有 await finished 的协程
+func cancel(emit_finished := true) -> void:
+	if not active and not visible:
+		return
+	active = false
+	visible = false
+	_choices_visible = false
+	_typing = false
+	_choices_box.visible = false
+	_clear_choices()
+	_lines = []
+	_index = -1
+	_cur_choices = []
+	_shown_choice_idx = []
+	_cur_line = {}
+	if emit_finished:
+		finished.emit(_scene_id)
+
+
 func _end() -> void:
 	active = false
 	visible = false

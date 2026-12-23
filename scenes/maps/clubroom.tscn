@@ -330,7 +330,7 @@ size = Vector3(0.36, 0.48, 0.36)
 [node name="Clubroom" type="Node3D" unique_id=908122109 node_paths=PackedStringArray("cam_anchor")]
 script = ExtResource("1_t58ot")
 baked = true
-spawn_point = Vector3(0, 0, 1.9)
+spawn_point = Vector3(0, 0, 1.5)
 walk_bounds = Rect2(-3.25, -2.2, 6.5, 4.7)
 obstacles = Array[Rect2]([Rect2(-3.72, -3.32, 7.44, 0.24), Rect2(-3.7399998, -3.22, 0.24, 5.84), Rect2(3.5, -3.22, 0.24, 5.84), Rect2(-3.72, 2.54, 7.44, 0.16), Rect2(-2.8999999, -1.65, 0.7, 1.5), Rect2(2.8500001, -2.4, 0.6, 1.6)])
 cam_offset = Vector3(0, 11.4, 5.5)

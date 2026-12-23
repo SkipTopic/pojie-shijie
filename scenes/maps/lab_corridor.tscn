@@ -155,7 +155,7 @@ size = Vector3(0.28, 0.16, 0.12)
 [node name="LabCorridor" type="Node3D" unique_id=398765887]
 script = ExtResource("1_2pelb")
 baked = true
-spawn_point = Vector3(0, 0, 0.4)
+spawn_point = Vector3(0, 0, 0)
 walk_bounds = Rect2(-1.85, -28.6, 3.7, 29.2)
 obstacles = Array[Rect2]([Rect2(1.22, -2.8000002, 0.8, 0.8), Rect2(-1.97, -11.55, 0.7, 0.7), Rect2(-1.96, -19.5, 0.6, 0.6), Rect2(1.31, -24.95, 0.7, 0.7)])
 player_model = "res://assets/models/characters/xu_wen.glb"

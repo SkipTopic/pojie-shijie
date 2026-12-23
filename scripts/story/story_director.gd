@@ -19,9 +19,9 @@ const STORY_STAGE := "story"
 ## 现有地图锚点（[x, z]）；新地图（StoryLocationStage）用自己的 anchor_pos()
 const ANCHORS := {
 	"home": {
-		# bed_wake 在剧情导演里统一指向「床边站立的空地」（床的碰撞盒 x1.9–3.1/z-4.1–-2.1 内不可出生）
+		# bed_wake 在剧情导演里统一指向「床边站立的空地」（床的碰撞盒 x1.9–3.1/z-4.1–-2.1，grow 后到 z=-1.82）
 		# exit 指向玄关内的安全站位（EXIT_POS 本身紧贴北墙，出生会被墙的碰撞卡住）；desk 指向书桌/椅子南侧空地
-		"default": [2.55, -1.72], "bed_side": [2.55, -1.72], "bed_wake": [2.55, -1.72],
+		"default": [2.55, -1.55], "bed_side": [2.55, -1.55], "bed_wake": [2.55, -1.55],
 		"living": [-1.9, 0.25], "kitchen": [-0.8, -0.9], "mirror": [-1.2, -3.0],
 		"exit": [0.95, -3.3], "desk": [3.7, -1.1], "center": [-1.5, 0.5], "balcony": [-3.25, 4.2],
 	},
@@ -60,7 +60,9 @@ const ANCHORS := {
 		"default": [0.0, -1.5], "center": [0.0, -8.0], "north": [0.0, -20.0], "south": [0.0, 0.0],
 	},
 	"lab_room": {
-		"default": [0.0, 1.6], "center": [0.0, 0.0], "mirror": [0.0, -2.2],
+		# mirror 锚点：镜台是 solid（z -2.7..-0.5）+ 可行走边界 z>=-0.4，旧坐标 [0,-2.2] 在镜台内且距离最近合法点 2.08m，
+		# 导致 fin_06_lab / fin_08_lab 的 required 触发永远不可达；改到镜台正南合法空地（距镜台边 0.6m，center 同样可用）
+		"default": [0.0, 1.6], "center": [0.0, 0.0], "mirror": [0.0, 0.1],
 		"west": [-3.6, -1.0], "east": [3.6, -1.0],
 	},
 	"mirror_arena": {

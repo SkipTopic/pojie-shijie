@@ -21,7 +21,7 @@ func _ready() -> void:
 		return
 	player_model = "res://assets/models/characters/lin_zhou.glb"
 	bgm = "bgm_town.mp3"
-	spawn_point = Vector3(0.0, 0.0, 1.9)
+	spawn_point = Vector3(0.0, 0.0, 1.5)
 	walk_bounds = WALK_BOUNDS
 
 	add_env(Color(0.035, 0.04, 0.075), Color(0.72, 0.76, 0.9), 0.5)

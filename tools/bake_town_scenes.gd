@@ -1,6 +1,8 @@
 extends SceneTree
 ## 只烘焙城镇生活场景（v1.1）-> res://scenes/maps/{town_supermarket,town_plaza,town_park,school_walk}.tscn
 ## 用法：godot --headless --path . --script res://tools/bake_town_scenes.gd
+## 可选过滤（只烘焙指定场景，避免连带改写其它已提交场景）：
+##   godot --headless --path . --script res://tools/bake_town_scenes.gd -- town_plaza town_park
 
 const OUT_DIR := "res://scenes/maps/"
 const STAGE_SCRIPT := "res://scripts/stages/town_life_stage.gd"
@@ -23,11 +25,18 @@ func _run() -> void:
 		print("TOWN_BAKE_FAIL load script ", STAGE_SCRIPT)
 		quit()
 		return
-	var ok := 0
+	var filter: Array = []
+	for a in OS.get_cmdline_user_args():
+		filter.append(str(a))
+	var todo: Array = []
 	for item in KEYS:
+		if filter.is_empty() or filter.has(str(item[0])):
+			todo.append(item)
+	var ok := 0
+	for item in todo:
 		if await _bake(str(item[0]), str(item[1]), scr):
 			ok += 1
-	print("TOWN_BAKE_DONE ok=", ok, "/", KEYS.size())
+	print("TOWN_BAKE_DONE ok=", ok, "/", todo.size())
 	quit()
 
 

@@ -707,7 +707,7 @@ size = Vector3(1.7, 0.02, 0.1)
 [node name="MirrorHall" type="Node3D" unique_id=946501255 node_paths=PackedStringArray("cam_anchor")]
 script = ExtResource("1_6j78t")
 baked = true
-spawn_point = Vector3(0, 0, 4)
+spawn_point = Vector3(0, 0, 3.4)
 walk_bounds = Rect2(-8, -5, 16, 9.4)
 obstacles = Array[Rect2]([Rect2(-9.12, -6.12, 18.24, 0.24), Rect2(-9.18, -6.1, 0.24, 12.2), Rect2(8.940001, -6.1, 0.24, 12.2), Rect2(-9.15, 5.92, 8.7, 0.16), Rect2(0.4500003, 5.92, 8.7, 0.16), Rect2(-1.7, -4.9500003, 3.4, 0.8), Rect2(-7.1, 0.325, 3.2, 0.85), Rect2(3.9, 0.325, 3.2, 0.85), Rect2(-8.85, -4.2, 0.7, 1.2), Rect2(-8.85, -2, 0.7, 1.2), Rect2(-8.85, 0.19999999, 0.7, 1.2), Rect2(-8.85, 2.4, 0.7, 1.2), Rect2(8.15, -4.2, 0.7, 1.2), Rect2(8.15, -2, 0.7, 1.2), Rect2(8.15, 0.19999999, 0.7, 1.2), Rect2(8.15, 2.4, 0.7, 1.2)])
 cam_offset = Vector3(0, 16.8, 9)

@@ -10,6 +10,7 @@ signal debug_saturday_requested
 signal debug_sunday_requested
 signal debug_skip_days_requested(days: int)
 signal debug_cheat_toggled(kind: String, on: bool)
+signal debug_teleport_requested(stage_id: String)
 
 var _root: Control = null
 var _open := false
@@ -39,6 +40,16 @@ func open_debug() -> void:
 		return
 	_debug_open = true
 	_rebuild()
+
+
+## 直接打开调试子菜单的「传送 → 某分类」列表页（截图/调试用：--tab=debug_tp:<cat>）
+func open_debug_category(cat_id: String) -> void:
+	if not _open:
+		return
+	_debug_open = true
+	_rebuild()
+	if _debug_menu != null and is_instance_valid(_debug_menu):
+		_debug_menu.open_tp_category(cat_id)
 
 
 func refresh_debug() -> void:
@@ -185,6 +196,8 @@ func _build_debug_menu() -> void:
 		debug_skip_days_requested.emit(days))
 	dm.cheat_toggled.connect(func(kind: String, on: bool) -> void:
 		debug_cheat_toggled.emit(kind, on))
+	dm.teleport_requested.connect(func(stage_id: String) -> void:
+		debug_teleport_requested.emit(stage_id))
 	dm.closed.connect(func() -> void:
 		_debug_open = false
 		_rebuild())

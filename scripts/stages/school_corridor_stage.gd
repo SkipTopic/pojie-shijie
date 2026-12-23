@@ -20,7 +20,7 @@ func _ready() -> void:
 		return
 	player_model = "res://assets/models/characters/lin_zhou.glb"
 	bgm = "bgm_town.mp3"
-	spawn_point = Vector3(0.0, 0.0, 4.4)
+	spawn_point = Vector3(0.0, 0.0, 4.0)
 	walk_bounds = Rect2(-1.75, -6.5, 3.5, 11.2)
 
 	cam_offset = Vector3(0.0, 9.8, 4.5)

@@ -3,6 +3,7 @@ extends Control
 ## 调试菜单（主菜单左上 debug 与游戏内设置「调试」共用同一套界面与功能）：
 ##  - 章节直达（0..5，与主菜单/章节选择一致）
 ##  - 跳到星期六 / 跳到星期日（下一个周六/周日，方便测试周末）
+##  - 传送到场景…（分类页 → 可滚动目的地列表：城镇/校园/家与日常/主线/剧情地图，含广场等全部地图）
 ##  - 无限金钱 / 无限血量（写入 Settings 并即时生效；开始新游戏/读档后仍生效）
 ##  - 游戏内（in_game=true）额外显示：跳过当前日期（明天 +1 / 后天 +2）与当前日期
 ## 由父级（TitleMenu / SettingsPanel）把它挂到自己的全屏根节点上。
@@ -12,6 +13,7 @@ signal jump_saturday_requested
 signal jump_sunday_requested
 signal skip_days_requested(days: int)
 signal cheat_toggled(kind: String, on: bool)
+signal teleport_requested(stage_id: String)
 signal closed
 
 const VIEW_W := 1280.0
@@ -30,12 +32,37 @@ const CHAPTERS := [
 	["ui.title.ch4", 4],
 	["ui.title.ch5", 5],
 ]
+## 调试传送目的地（分类 → stage_id 列表；全部走 main._debug_jump 的统一入口）
+const TP_GROUPS := [
+	{"id": "town", "items": ["town_plaza", "town_supermarket", "town_park", "school_walk", "town"]},
+	{"id": "school", "items": [
+		"school", "class_sit", "day1_class", "evening_study", "clean", "class_explore",
+		"club_explore", "clubroom", "club_corridor", "campus",
+		"zone_southmost", "zone_south", "zone_mid", "zone_office", "zone_north",
+		"zone_east_upper", "zone_east_lower", "zone_clubs", "zone_garden",
+	]},
+	{"id": "home", "items": [
+		"home", "home_night", "stealth", "daily_night", "daily_hall",
+		"daily_party", "daily_stealth", "daily_ride", "daily_class",
+	]},
+	{"id": "main", "items": [
+		"lab_corridor", "lab_room", "lab_accident", "corridor", "ride", "arena",
+		"hall", "hall_lobby", "floor1", "dungeon", "dungeon_15", "dungeon_200", "end",
+	]},
+	{"id": "story", "items": [
+		"car", "old_school", "old_school_basement", "hospital", "river_park",
+		"graveyard", "qingshi_du", "repair_shop", "auditorium", "school_gate",
+		"school_office", "street_shop", "mirror_lake",
+	]},
+]
 
 var in_game := false
 var _panel: Panel = null
 var _date_label: Label = null
 var _money_btn: Button = null
 var _hp_btn: Button = null
+var _page := "main"       # main / tp_cat / tp_list
+var _tp_cat := ""
 
 
 func _ready() -> void:
@@ -45,9 +72,19 @@ func _ready() -> void:
 	_build()
 
 
-## 作弊开关变化 / 日期变化后重建面板（保持同一个 DebugMenu 节点）
+## 作弊开关变化 / 日期变化后重建面板（保持同一个 DebugMenu 节点与当前页）
 func refresh() -> void:
 	_build()
+
+
+## 调试截图用：直接打开某个分类的传送列表页
+func open_tp_category(cat_id: String) -> void:
+	for g in TP_GROUPS:
+		if str((g as Dictionary).get("id", "")) == cat_id:
+			_tp_cat = cat_id
+			_page = "tp_list"
+			_build()
+			return
 
 
 func _build() -> void:
@@ -57,10 +94,19 @@ func _build() -> void:
 	_date_label = null
 	_money_btn = null
 	_hp_btn = null
-	# 行数：章节 3 行 + 操作行（主菜单 2 行；游戏内多一行「跳过当前日期」）
-	var action_rows := 3 if in_game else 2
-	var rows := 3 + action_rows
-	var close_y := FIRST_ROW_Y + float(rows - 1) * ROW_STEP + BTN_H + 16.0
+	match _page:
+		"tp_cat":
+			_build_tp_cat()
+		"tp_list":
+			_build_tp_list()
+		_:
+			_build_main()
+
+
+func _build_main() -> void:
+	# 行数：章节 3 行 + 周末/传送 2 行 + 作弊 1 行（游戏内额外 1 行跳过日期）
+	var total_rows := 7 if in_game else 6
+	var close_y := FIRST_ROW_Y + float(total_rows - 1) * ROW_STEP + BTN_H + 16.0
 	var panel_h := close_y + 46.0 + 16.0
 	_panel = UiKit.make_panel(self, PANEL_POS, Vector2(PANEL_W, panel_h), Color(0.04, 0.055, 0.10, 0.985), Color(0.55, 0.68, 0.92, 0.95))
 	_panel.name = "DebugPanel"
@@ -91,6 +137,15 @@ func _build() -> void:
 	sun.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_confirm.ogg", -8.0)
 		jump_sunday_requested.emit())
+	row_i += 1
+
+	# ---- 传送到场景（分类页：广场 / 全部地图）----
+	var tp := _menu_button_in(_panel, Loc.t("ui.debug.teleport"), _row_pos(row_i, 0), Vector2(BTN_W * 2.0 + 10.0, BTN_H), 18)
+	tp.name = "Btn_Teleport"
+	tp.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click.ogg", -9.0)
+		_page = "tp_cat"
+		_build())
 	row_i += 1
 
 	# ---- 游戏内：跳过当前日期（明天 / 后天）----
@@ -131,6 +186,90 @@ func _build() -> void:
 		var date_txt := Loc.tf("ui.debug.current_date_fmt", {"date": TimeSystem.time_text()})
 		_date_label = UiKit.make_label(_panel, date_txt, Vector2(20.0, close_y + 10.0), 18, UiKit.C_GOLD, 440)
 		_date_label.name = "DebugDate"
+
+
+func _build_tp_cat() -> void:
+	var close_y := FIRST_ROW_Y + 2.0 * ROW_STEP + BTN_H + 16.0
+	var panel_h := close_y + 46.0 + 16.0
+	_panel = UiKit.make_panel(self, PANEL_POS, Vector2(PANEL_W, panel_h), Color(0.04, 0.055, 0.10, 0.985), Color(0.55, 0.68, 0.92, 0.95))
+	_panel.name = "DebugPanel"
+	UiKit.make_label(_panel, Loc.t("ui.debug.tp.title"), Vector2(20.0, 14.0), 19, UiKit.C_DIM, 600)
+	for i in TP_GROUPS.size():
+		var g: Dictionary = TP_GROUPS[i]
+		var gid := str(g.get("id", ""))
+		var col := i % 2
+		var row := i / 2
+		var b := _menu_button_in(_panel, Loc.t("ui.debug.tp.cat." + gid), _row_pos(row, col), Vector2(BTN_W, BTN_H), 19)
+		b.name = "Btn_TpCat_" + gid
+		b.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui_click.ogg", -9.0)
+			_tp_cat = gid
+			_page = "tp_list"
+			_build())
+	var back_b := _menu_button_in(_panel, Loc.t("ui.debug.tp.back"), Vector2(20.0, close_y), Vector2(140.0, 46.0), 21, false, false)
+	back_b.name = "Btn_TpBack"
+	back_b.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click.ogg", -12.0)
+		_page = "main"
+		_build())
+	var close_b := _menu_button_in(_panel, Loc.t("ui.common.close"), Vector2(PANEL_W - 20.0 - 140.0, close_y), Vector2(140.0, 46.0), 21, false, false)
+	close_b.name = "Btn_Close"
+	close_b.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click.ogg", -12.0)
+		closed.emit())
+
+
+func _build_tp_list() -> void:
+	var panel_h := 602.0
+	_panel = UiKit.make_panel(self, PANEL_POS, Vector2(PANEL_W, panel_h), Color(0.04, 0.055, 0.10, 0.985), Color(0.55, 0.68, 0.92, 0.95))
+	_panel.name = "DebugPanel"
+	var cat_label := Loc.t("ui.debug.tp.cat." + _tp_cat) if _tp_cat != "" else ""
+	var hint_txt := Loc.t("ui.debug.tp.title") + ("  ·  " + cat_label if cat_label != "" else "")
+	UiKit.make_label(_panel, hint_txt, Vector2(20.0, 14.0), 19, UiKit.C_DIM, 600)
+
+	var scroll := ScrollContainer.new()
+	scroll.name = "TpScroll"
+	scroll.position = Vector2(20.0, 46.0)
+	scroll.size = Vector2(602.0, 480.0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_panel.add_child(scroll)
+
+	var grid := GridContainer.new()
+	grid.name = "TpGrid"
+	grid.columns = 2
+	grid.custom_minimum_size = Vector2(578.0, 0.0)
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	scroll.add_child(grid)
+
+	var items: Array = []
+	for gv in TP_GROUPS:
+		var g: Dictionary = gv
+		if str(g.get("id", "")) == _tp_cat:
+			items = g.get("items", [])
+			break
+	for id_v in items:
+		var sid := str(id_v)
+		var b := _menu_button_in(grid, Loc.t("ui.debug.tp." + sid), Vector2.ZERO, Vector2(284.0, 54.0), 16)
+		b.name = "Btn_Tp_" + sid
+		b.custom_minimum_size = Vector2(284.0, 54.0)
+		b.clip_text = true
+		b.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui_confirm.ogg", -8.0)
+			teleport_requested.emit(sid))
+
+	var back_b := _menu_button_in(_panel, Loc.t("ui.debug.tp.back"), Vector2(20.0, 540.0), Vector2(140.0, 46.0), 21, false, false)
+	back_b.name = "Btn_TpBack"
+	back_b.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click.ogg", -12.0)
+		_page = "tp_cat"
+		_build())
+	var close_b := _menu_button_in(_panel, Loc.t("ui.common.close"), Vector2(PANEL_W - 20.0 - 140.0, 540.0), Vector2(140.0, 46.0), 21, false, false)
+	close_b.name = "Btn_Close"
+	close_b.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click.ogg", -12.0)
+		closed.emit())
 
 
 func _row_pos(row: int, col: int) -> Vector2:

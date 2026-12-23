@@ -168,7 +168,8 @@ func _setup_runtime() -> void:
 		if npc_filter.is_empty() or npc_filter.has("gu_qinglan"):
 			add_npc_marker(add_npc("gu_qinglan", "顾清岚", "gu_qinglan", Vector3(2.85, 0.0, 2.10), 270.0, 2.2, "对话"))
 		if npc_filter.is_empty() or npc_filter.has("zhou_hang"):
-			add_npc_marker(add_npc("zhou_hang", "周航", "zhou_hang", Vector3(-1.50, 0.0, -2.55), 180.0, 2.2, "对话"))
+			# 周航无独立 GLB（见 AGENTS v0.4 约定）：统一使用 student_c 模型
+			add_npc_marker(add_npc("zhou_hang", "周航", "student_c", Vector3(-1.50, 0.0, -2.55), 180.0, 2.2, "对话"))
 
 
 ## 烘焙场景加载后：恢复运行期对象（坐姿同学 / NPC / 星标）
