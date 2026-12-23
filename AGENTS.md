@@ -351,3 +351,9 @@
 - **周日只能买花的解释（未改剧情）**：3/8（周日）是妇女节关键日 `c2_02`（教室领成绩 → 校门口花店买康乃馨 → 回家晚饭 → 下一天 3/9 周一），所以只有「买花」；城市探索只在非关键日周日（如 3/15）自由活动的「去临江街上逛逛」→ 临江地图 → 超市/广场/公园 3D；按校历 3/7 周六是上学日。调试菜单可跳 3/7/3/8/3/15 测试；是否扩展城市/3/8 自由探索待作者确认。
 - **i18n**：新增 12 key（`ui.settings.debug`、`ui.debug.hint/jump_saturday/jump_sunday/skip_day_1/skip_day_2/infinite_money/infinite_hp/toggle_fmt/state_on/state_off/current_date_fmt`），UI key 963×2。
 - **验证**：`--ui-test=debugtest` `UI_TEST debugtest OK`（zh_CN 与 `--locale=en`；覆盖主菜单/设置 debug 按钮与信号、作弊开关即时生效与新局套用、跳到 3/7 周六、跳过 +1→3/8 关键日、+2→3/10 普通日、跳到 3/15 自由周日且临江地图 town 选项存在、游戏内章节直达、恢复 Settings 原值）；`titleflow|hubflow|saveflow|rigtest` OK；`pipeline.py check` 脚本/数据/i18n/冒烟通过（69 脚本 / 65 JSON / UI 963×2 / 对白 3667×1；仅既有 build/ 历史超 1GB size FAIL）；截图 `docs/reports/v112_title_debug.png`、`v112_settings_panel.png`、`v112_settings_debug.png`；未 bump 版本号、未导出 APK/Windows、未 push。记录：`docs/handoff/2026-12-23-step45-debug-menu-cheats.md`。
+
+## 移动版 v1.12（2026-12-23 · 打包 APK：人物动画修复 + 调试菜单扩展）
+
+- **作者指令**：打包出 APK 来玩。
+- **APK**：`build/android/pojie_shijie_v1.12.apk`（**42,894,177 字节 / 约 40.9 MB**；包名 `com.pojieshijie.mobile`，版本 `1.12`（versionCode 24）；arm64-v8a；SHA-256 `966d6dc642ee2cc721f954e2e93d4576808f77a3efc989f12291a84267eaa5ea`；screenOrientation=11；v2+v3 debug 签名；zipalign 通过；`pipeline.py apk` PASS）；`project.godot config/version="1.12"`、`export_presets.cfg` Android `1.12(24)` 与 `export_path="build/android/pojie_shijie_v1.12.apk"`。存档 `game_version=1.12`（旧 v1.11 及更早 `version=2 / game_version≤1.11` 兼容）。
+- **包含**：Step 44 人物动画偏移累积修复 + Step 45 调试菜单扩展（流程/对白未变）；复核 `--ui-test=debugtest`（zh/en）、`titleflow|hubflow|saveflow|rigtest` OK、`pipeline.py check` 脚本/数据/i18n/冒烟通过（仅既有 build/ 历史超 1GB size FAIL）。**未 push、未发 GitHub Release、未导出 Windows v1.12**（等作者验收/指令）。记录：`docs/handoff/2026-12-23-step46-v1.12-apk.md`。
