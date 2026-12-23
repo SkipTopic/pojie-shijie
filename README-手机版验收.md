@@ -2,7 +2,7 @@
 
 > 交付日期：2026-12-23（v1.10 更新）　｜　目标机型：红米 K90 至尊版（全面屏 · 横屏 · 720P · 16:9 居中 + 左右黑边）
 >
-> **v1.10（当前版本 · 试玩反馈四项修复）**：Android `build/android/pojie_shijie_v1.10.apk`（**42,869,440 字节 / 约 40.9 MB**；包名 `com.pojieshijie.mobile`，版本 `1.10`（versionCode 22）；arm64-v8a；SHA-256 `35a48db1e6aa60526dedc25bc7c2634a0280342728b928eb90a5b42cd4249448`；screenOrientation=11；v2+v3 debug 签名；zipalign 通过）
+> **v1.10（当前版本 · 试玩反馈四项修复）**：Android `build/android/pojie_shijie_v1.10.apk`（**42,869,440 字节 / 约 40.9 MB**；包名 `com.pojieshijie.mobile`，版本 `1.10`（versionCode 22）；arm64-v8a；SHA-256 `72ac0c55f0e5d304c1aecf10d27c5b19d5b478d741eec1b5fc06a2ff9e01536c`；screenOrientation=11；v2+v3 debug 签名；zipalign 通过）
 >
 > **v1.10 相对 v1.9 的变化（按作者 12-23 试玩反馈；未改剧情/章节流程）**：
 > ① **3/1 第一天上课主角坐到椅子上**：`class_intro` 后黑屏坐到靠窗第 3 排座位（面向黑板、坐姿），整节数学课保持就座；下课铃后再起身到西侧过道开始课间活动；`class_lesson` 台词「新同学第一天就想站着听课？」改为「新同学第一天就走神？」。

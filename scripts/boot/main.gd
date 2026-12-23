@@ -1578,6 +1578,7 @@ func _goto_hall() -> void:
 	_hall_daily_floor = 1
 	var st := _load_map("mirror_hall") as MirrorHallStage
 	st.teleport_floor = 1
+	st.teleport_enabled = false      # 第一章大厅当前流程只走博士，入场即隐藏传送装置（避免过场中途突然消失）
 	stage_obj = st
 	add_child(st)
 	_setup_player(st, st.spawn_point, st.player_model)
@@ -1591,7 +1592,7 @@ func _goto_hall() -> void:
 	_hall_doctor_armed = true
 	_hall_tower_armed = false
 	_hall_exit_armed = false
-	st.set_teleport_visible(false)   # 第一章大厅当前流程只走博士，暂不开放爬塔/传送装置
+	st.set_teleport_visible(false)
 	GameState.set_objective_key("obj.hall.doctor")
 	_unlock_player()
 
@@ -2704,6 +2705,10 @@ func _enter_hall_quiet(from_floor := false, hall_state := "") -> void:
 			state = "doctor"
 		else:
 			state = "tower"
+	if state == "exit":
+		# 旧 v1.7–v1.9 存档兼容：旧 bug 从塔返回大厅后只 arm 出口会写出 "exit"；
+		# 迁移为 tower_exit（镜界阶梯/传送装置 + 入口镜门同时可用），避免旧档读入后仍锁塔
+		state = "tower_exit"
 	if not state in ["doctor", "tower", "exit", "tower_exit"]:
 		# 旧档/未知状态兜底：至少保留爬塔入口，避免大厅无任何交互可推进
 		state = "tower"
@@ -6289,6 +6294,12 @@ func _debug_hall_return_test() -> void:
 					print("UI_TEST fail halltest return after teleport")
 					ok = false
 				else:
+					# 旧 v1.7–v1.9 存档 hall_state="exit" 兼容：读档后塔与入口镜门都可用，不锁塔
+					_enter_hall_quiet(false, "exit")
+					var legacy_ok := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and player != null and not player.locked and _hall_tower_armed and _hall_exit_armed, 20.0)
+					if not legacy_ok or player.position.distance_to(MirrorHallStage.EXIT_POS) < 1.3:
+						print("UI_TEST fail halltest legacy exit state tower=", _hall_tower_armed, " exit=", _hall_exit_armed, " pos=", (player.position if player != null else Vector3.ZERO))
+						ok = false
 					player.position = MirrorHallStage.TELEPORT_POS
 					var c2 := await _wait_until(func() -> bool: return confirm.is_open(), 3.0)
 					if not c2:
@@ -6304,12 +6315,24 @@ func _debug_hall_return_test() -> void:
 						if confirm.is_open():
 							print("UI_TEST fail halltest teleport confirm reopened")
 							ok = false
-				# 日常大厅：右传送按最高到达层（4 层）
+						# 走远 >2m 再回来应重新触发确认
+						player.position = Vector3(0.0, 0.0, 1.5)
+						await _wait(0.25)
+						player.position = MirrorHallStage.TELEPORT_POS
+						var c2b := await _wait_until(func() -> bool: return confirm.is_open(), 3.0)
+						if not c2b:
+							print("UI_TEST fail halltest teleport not rearmed after leaving")
+							ok = false
+						else:
+							confirm._on_answer(false)
+							await _wait(0.4)
+				# 日常大厅旧档迁移：旧 hall_daily_floor=5（mirror_floor+1）→ 以 mirror_floor=4 为准，右传送按最高到达层 4 层
 				_daily3d_active = true
 				_daily3d_date = "2009-03-03"
 				_daily3d_phase = "night_hall"
 				GameState.mirror_floor = 4
-				_enter_daily_hall(4, true)
+				_hall_daily_floor = 5
+				_resume_daily3d("2009-03-03", "night_hall")
 				var dh := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and _hall_daily_active and _daily3d_phase == "night_hall" and _hall_daily_floor == 4 and not busy and player != null and not player.locked and _hall_tower_armed, 30.0)
 				if not dh or _hall_teleport_floor() != 4:
 					print("UI_TEST fail halltest daily hall ok=", dh, " floor=", _hall_daily_floor, " tfloor=", _hall_teleport_floor())
@@ -7589,6 +7612,7 @@ func _debug_enter_hall() -> void:
 	_hall_daily_floor = 1
 	var st := _load_map("mirror_hall") as MirrorHallStage
 	st.teleport_floor = 1
+	st.teleport_enabled = false
 	stage_obj = st
 	add_child(st)
 	_setup_player(st, st.spawn_point, st.player_model)
