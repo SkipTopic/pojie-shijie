@@ -10,6 +10,9 @@
 >
 > 验收重点：任意存档点打开存档面板 → 列表可上下滑动看到 15 个槽位，存到高槽位（如 12）后刷新仍停在该位置；导入页可见 15 个槽位按钮；进入镜界迷宫 → 右上角 3 个图标可见 → 打开背包使用绷带 → 关闭后左侧队伍血条 HP 增加、战斗继续（面板打开期间怪物静止）。完整流程见 `docs/design/游戏完整流程.md`，交接见 `docs/handoff/2026-12-23-v1.11-15-saves-mirror-menu.md`。
 >
+> **Windows 64 位测试版（v1.11）**：`build/windows/pojie_shijie_v1.11_windows_x64.zip`（**48,863,940 字节**；解压后单文件 `pojie_shijie_v1.11.exe` 125,408,216 字节，内嵌 pck，SHA-256 `732caf435aaad3d40e32ce37afcdc18222224e2aed41052789aad5c61c85d379`；zip SHA-256 `1d62a34388e46bfbe9ac2e9bb872dbe3f2bf2f048b6f9d33aae96346fa5ed266`；`--headless --quit-after 60` 冒烟退出码 0）。
+> **GitHub 测试版 Release**：https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.11-beta （tag `v1.11-beta`，Pre-release，附件：`pojie_shijie_v1.11.apk` + `pojie_shijie_v1.11_windows_x64.zip`；来自预览分支 `v1.0-preview`，`main` 仍为 v0.8 备用）。
+>
 > **v1.10（上一版本 · 试玩反馈四项修复）**：Android `build/android/pojie_shijie_v1.10.apk`（**42,869,440 字节 / 约 40.9 MB**；包名 `com.pojieshijie.mobile`，版本 `1.10`（versionCode 22）；arm64-v8a；SHA-256 `72ac0c55f0e5d304c1aecf10d27c5b19d5b478d741eec1b5fc06a2ff9e01536c`；screenOrientation=11；v2+v3 debug 签名；zipalign 通过）
 >
 > **v1.10 相对 v1.9 的变化（按作者 12-23 试玩反馈；未改剧情/章节流程）**：
