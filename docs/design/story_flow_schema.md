@@ -120,7 +120,7 @@
 | map | 锚点（`anchor` 名） | 备注 |
 |---|---|---|
 | `home` | `default`/`bed_side`(2.55,-1.72)、`bed_wake`(2.5,-2.25)、`living`(-1.9,0.25)、`kitchen`(-0.8,-0.9)、`mirror`(-1.2,-3.0)、`exit`(0.95,-3.9)、`desk`(3.55,-2.3)、`center`(-1.5,0.5)、`balcony`(-3.25,4.2) | `map_props.mode`：`morning`/`evening`/`night`/`late_night`；`clear_npcs` 默认会清掉自动父母，自己放 NPC |
-| `classroom` | `default`/`seat`(-4.12,1.3)、`seat_sit`(-3.3,1.68)、`xia_zhi_seat`(-2.05,1.68)、`zhou_seat`(-2.05,2.83)、`front`(0,-2.0)、`door`(4.1,-1.65)、`back_door`(4.1,3.25)、`podium`(1.0,-2.75)、`center`(0,0.6)、`aisle_w`(-4.0,0.0)、`aisle_e`(4.0,0.5)、`window`(-3.3,-1.0) | 建议 `map_props.phase:"explore"`（只有坐姿群演，自己放 NPC）、`"class"`（保留讲台上的陈立，`clear_npcs:false`）或 `"class_sit"`（3/2 早读前全员就座；主角用 `spawn:"seat_sit"` + `player_sitting:true`，夏栀 trigger 用 `anchor:"xia_zhi_seat"` + `npc.sitting:true`，`radius:1.4` 覆盖 1.25m 的邻座距离） |
+| `classroom` | `default`/`seat`(-2.85,-0.05)、`seat_sit`(-2.10,0.33)、`xia_zhi_seat`(-1.50,0.33)、`zhou_seat`(-1.50,1.23)、`front`(0,-2.51)、`door`(2.82,-3.3)、`back_door`(2.82,3.3)、`podium`(1.0,-3.3)、`center`(0,0.0)、`aisle_w`(-2.85,0.0)、`aisle_e`(2.85,0.5)、`window`(-2.85,0.0)（v1.9 标准教室模块：净 6.6×9.0m，门在 z=±3.3） | 建议 `map_props.phase:"explore"`（只有坐姿群演，自己放 NPC）、`"class"`（保留讲台上的陈立，`clear_npcs:false`）或 `"class_sit"`（3/2 早读前全员就座；主角用 `spawn:"seat_sit"` + `player_sitting:true`，夏栀 trigger 用 `anchor:"xia_zhi_seat"` + `npc.sitting:true`，`radius:1.4` 覆盖 0.6m 的邻座距离） |
 | `classroom_clean` | 同 `classroom` | 空教室/晚自习 |
 | `clubroom` | `default`(0,1.6)、`mirror`(0,-1.0)、`center`(0.3,0.3)、`desk`(2.2,0.8)、`window`(-2.6,0.0) | 社团教室 |
 | `school_corridor` | `default`(0,4.0)、`center`(0,-1.5)、`listen`(0,-4.2)、`door`(0,-4.5)、`end`(0,-5.6) | 教学楼走廊 |

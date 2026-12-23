@@ -1,19 +1,47 @@
 class_name ClassroomStage
 extends StageBase
-## 第一天～第三天 · 临江二中 高二（2）班教室（v0.3）
-## 室内 x∈[-4.8,4.8] z∈[-3.8,4.2]；北墙黑板 + 讲台讲桌（陈立）；西墙三扇窗；东墙前门 + 学习园地
-## 课桌椅 6 列 × 5 排（单桌 0.6×0.42m、桌面高 0.74m），合并为一个顶点色网格（低模、单次绘制）
-## 主角座位：靠窗第三排（第 1 列 x=-3.3、第 3 排 z=1.3），座位旁过道 SEAT_POINT=(-4.12, 0, 1.3)
+## 第一天～第三天 · 临江二中 高二（2）班教室（v1.9 校园重设计：真实教室模块 6.6m×9.0m）
+## 室内净尺寸：x∈[-3.3,3.3] 净宽 6.6m（黑板墙方向，左-右）；z∈[-4.5,4.5] 净深 9.0m（前墙-后墙 / 走廊墙长）
+##   墙厚 0.20m，墙中心线 x=±3.4 / z=±4.6（内表面 ±3.3 / ±4.5）；墙高 2.8m（画面适配，规范高中 3.10m 见设计文档）
+## 北墙黑板 + 讲台（5.2×1.5×0.20）讲桌（陈立）；西墙连续带形大窗 6.84m×1.92m（窗台 0.83，窗顶 2.75，含框外沿距墙内面 1.00m，窗地比≈1:4.52）
+## 东墙（走廊墙）前/后门 + 门间 2 扇 2.0m×1.6m 走廊窗（窗台 0.9，窗顶 2.5）；前后门中心距前/后墙内面各 1.2m（两门中心距 6.6m）
+## 课桌椅 6 列 × 6 排（0.9m 排距，3 组双人桌：单桌 0.6×0.4m，纵走道 0.6m / 两侧过道 0.9m），合并为一个顶点色网格
+## 主角座位：靠窗第 3 排（第 1 列 x=-2.10、第 3 排 z=-0.05），座位旁过道 SEAT_POINT=(-2.85, 0, -0.05)
 
-const SEAT_POINT := Vector3(-4.12, 0.0, 1.3)     # 主角座位旁（西侧过道）
-const FRONT_POINT := Vector3(0.0, 0.0, -2.0)     # 讲台前（第一天自我介绍站位）
-const DOOR_POINT := Vector3(4.1, 0.0, -1.65)     # 教室前门内（靠讲台/黑板一侧）
-const BACK_DOOR_POINT := Vector3(4.1, 0.0, 3.25) # 教室后门内（东墙南段，靠教室后部）
+const ROOM_HALF_X := 3.3            # 室内净宽一半（墙内表面）
+const ROOM_HALF_Z := 4.5            # 室内净深一半（墙内表面）
+const WALL_T := 0.2
+const WALL_CX := 3.4                # 东/西墙中心线（内表面 3.3 + 0.1）
+const WALL_CZ := 4.6                # 南/北墙中心线（内表面 4.5 + 0.1）
+const DOOR_Z := [-3.3, 3.3]         # 前门 / 后门中心（距前/后墙内面各 1.2m）
+const CORR_WINDOW_Z := [-1.4, 1.4]  # 东墙走廊窗中心（两门之间，2.0×1.6，窗台 0.9）
+const CORR_WIN_W := 2.0
+const CORR_WIN_H := 1.6
+## 西墙连续带形窗：z -3.42..3.42（6.84m），高 1.92m，窗台 0.83 → 窗顶 2.75；含框外沿距墙内面 1.00m
+const BAND_Z0 := -3.42
+const BAND_Z1 := 3.42
+const BAND_SILL := 0.83
+const BAND_H := 1.92
 
-const COL_X := [-3.3, -2.05, -0.8, 0.45, 1.7, 2.95]
-const ROW_Z := [-1.0, 0.15, 1.3, 2.45, 3.6]
-const DESK_W := 0.6
-const DESK_D := 0.42
+const SEAT_POINT := Vector3(-2.85, 0.0, -0.05)    # 主角座位旁（西侧过道，距墙/课桌各留通行余量）
+const FRONT_POINT := Vector3(0.0, 0.0, -2.51)     # 讲台前（第一天自我介绍站位）
+const DOOR_POINT := Vector3(2.82, 0.0, -3.3)      # 教室前门内（靠讲台/黑板一侧）
+const BACK_DOOR_POINT := Vector3(2.82, 0.0, 3.3)  # 教室后门内（东墙南段，靠教室后部）
+## 取消离开教室/进门后的安全站位（距离门触发圈 >1.0m 且不压讲台/课桌）
+const DOOR_RETREAT_FRONT := Vector3(2.20, 0.0, -2.45)
+const DOOR_RETREAT_BACK := Vector3(2.00, 0.0, 4.00)
+const EXPLORE_SPAWN_FRONT := Vector3(1.90, 0.0, -2.55)
+const EXPLORE_SPAWN_BACK := Vector3(1.90, 0.0, 3.85)
+## 3/2 早读前就座位置（主角靠窗第 3 排；夏栀相邻座位；周航第 4 排同列）
+const SEAT_SIT_POS := Vector3(-2.10, 0.0, 0.33)
+const XIA_ZHI_SEAT_POS := Vector3(-1.50, 0.0, 0.33)
+const ZHOU_SEAT_POS := Vector3(-1.50, 0.0, 1.23)
+
+## 6 列 = 3 组双人桌：列中心 -2.10/-1.50（组1）、-0.30/0.30（组2）、1.50/2.10（组3）
+const COL_X := [-2.10, -1.50, -0.30, 0.30, 1.50, 2.10]
+const ROW_Z := [-1.85, -0.95, -0.05, 0.85, 1.75, 2.65]
+const DESK_W := 0.60
+const DESK_D := 0.40
 const CHAIR_OFFSET := 0.38
 
 var npc_filter: Array = []   # 非空时只放指定 id 的可对话 NPC（第二/三天按剧情需要）
@@ -38,6 +66,7 @@ const C_METAL := Color(0.32, 0.34, 0.38)
 const C_CHAIR := Color(0.56, 0.44, 0.3)
 const C_BOARD := Color(0.16, 0.32, 0.24)
 const C_SKY := Color(0.74, 0.87, 0.98)
+const C_WIN_IN := Color(0.82, 0.9, 0.97)      # 走廊窗玻璃（借光）
 
 
 func _ready() -> void:
@@ -48,7 +77,7 @@ func _ready() -> void:
 	bgm = "bgm_town.mp3"
 	if spawn_point == Vector3.ZERO:
 		spawn_point = SEAT_POINT
-	walk_bounds = Rect2(-4.55, -3.55, 9.1, 7.55)
+	walk_bounds = Rect2(-3.28, -4.48, 6.56, 8.96)
 
 	add_env(Color(0.06, 0.07, 0.1), Color(1.0, 0.95, 0.86), 0.62)
 	var sun := DirectionalLight3D.new()
@@ -58,19 +87,19 @@ func _ready() -> void:
 	add_child(sun)
 
 	# 教室固定机位（区域镜头）：镜头锚在教室中心，整间教室尽收眼底
-	cam_offset = Vector3(0.0, 12.8, 6.1)
+	cam_offset = Vector3(0.0, 14.4, 7.0)
 	cam_look_offset = Vector3(0.0, 0.7, -0.5)
 	var anchor := Node3D.new()
 	anchor.name = "CamAnchor"
-	anchor.position = Vector3(0.0, 0.0, 0.25)
+	anchor.position = Vector3(0.0, 0.0, 0.0)
 	add_child(anchor)
 	cam_anchor = anchor
 
-	# 沙盘底座 + 地板
-	add_box(Vector3(0, -0.09, 0.2), Vector3(10.5, 0.16, 8.9), Color(0.12, 0.11, 0.10))
-	add_plane(Vector3(0, 0, 0.2), Vector2(9.6, 8.0), C_FLOOR)
+	# 沙盘底座 + 地板（地板铺到墙中心线：x ±3.4 / z ±4.6）
+	add_box(Vector3(0, -0.09, 0), Vector3(7.7, 0.16, 10.1), Color(0.12, 0.11, 0.10))
+	add_plane(Vector3(0, 0, 0), Vector2(6.8, 9.2), C_FLOOR)
 	# 讲台区地板（稍深）
-	add_plane(Vector3(0, 0.006, -2.9), Vector2(9.6, 1.8), Color(0.44, 0.35, 0.26))
+	add_plane(Vector3(0, 0.006, -3.72), Vector2(6.8, 1.5), Color(0.44, 0.35, 0.26))
 
 	_build_walls()
 	_build_board()
@@ -109,18 +138,18 @@ func _setup_runtime() -> void:
 	# 可对话 NPC
 	if phase == "class":
 		# 第一天上课中：只有讲台上的陈立（面向全班），目标同学要等下课才出现
-		add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.16, -2.75), 180.0, 2.2, "对话")
+		add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.20, -3.3), 180.0, 2.2, "对话")
 	elif phase == "class_sit":
 		# 3/2 早读前（作者要求：上课时学生都坐在位置上，主角也坐在自己座位上）：
 		# 讲台上的陈立 + 坐在邻近座位的周航（夏栀由剧情触发放在相邻座位，坐姿，近距离对话）
-		add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.16, -2.75), 180.0, 2.2, "对话")
+		add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.20, -3.3), 180.0, 2.2, "对话")
 		var zh := add_npc("zhou_hang", "周航", "student_c", Vector3(COL_X[1], 0.0, ROW_Z[3] + CHAIR_OFFSET), 180.0, 2.2, "对话")
 		var zh_rig := zh.get("rig") as CharacterRig
 		if zh_rig != null:
 			zh_rig.sitting = true
 	elif phase == "evening_study":
 		# 日常晚自习（v1.3）：没有老师；夏栀 / 顾清岚 / 周航坐在第 1 列三排，可走过去闲聊（好感 +1）
-		# 半径 2.35：主角站在西侧过道（x=-4.12）距第 1 列 2.07m 也能搭话，不必挤进课桌之间
+		# 半径 2.35：主角站在西侧过道（x=-2.85）距第 1 列 2.30m 也能搭话，不必挤进课桌之间
 		for def in [
 			["gu_qinglan", "顾清岚", "gu_qinglan", 0],
 			["zhou_hang", "周航", "student_c", 1],
@@ -133,13 +162,13 @@ func _setup_runtime() -> void:
 			add_npc_marker(en)
 	else:
 		if npc_filter.is_empty() or npc_filter.has("chen_li"):
-			add_npc_marker(add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.16, -2.75), 180.0, 2.2, "对话"))
+			add_npc_marker(add_npc("chen_li", "陈立", "chen_li", Vector3(1.0, 0.20, -3.3), 180.0, 2.2, "对话"))
 		if npc_filter.is_empty() or npc_filter.has("xia_zhi"):
-			add_npc_marker(add_npc("xia_zhi", "夏栀", "xia_zhi", Vector3(3.95, 0.0, 0.95), 270.0, 2.2, "对话"))
+			add_npc_marker(add_npc("xia_zhi", "夏栀", "xia_zhi", Vector3(2.85, 0.0, 0.30), 270.0, 2.2, "对话"))
 		if npc_filter.is_empty() or npc_filter.has("gu_qinglan"):
-			add_npc_marker(add_npc("gu_qinglan", "顾清岚", "gu_qinglan", Vector3(3.95, 0.0, 2.95), 270.0, 2.2, "对话"))
+			add_npc_marker(add_npc("gu_qinglan", "顾清岚", "gu_qinglan", Vector3(2.85, 0.0, 2.10), 270.0, 2.2, "对话"))
 		if npc_filter.is_empty() or npc_filter.has("zhou_hang"):
-			add_npc_marker(add_npc("zhou_hang", "周航", "zhou_hang", Vector3(-2.0, 0.0, -1.9), 180.0, 2.2, "对话"))
+			add_npc_marker(add_npc("zhou_hang", "周航", "zhou_hang", Vector3(-1.50, 0.0, -2.55), 180.0, 2.2, "对话"))
 
 
 ## 烘焙场景加载后：恢复运行期对象（坐姿同学 / NPC / 星标）
@@ -172,20 +201,27 @@ func start_break() -> void:
 			var r := _seated[i] as Node3D
 			if r != null:
 				r.visible = false
-	# 3) 下课后在过道里随意走动的同学（不可对话、有碰撞；会避开玩家和站着的同学）
-	var west := Rect2(-4.32, -3.0, 0.55, 6.6)
-	var east := Rect2(3.76, -3.0, 0.55, 6.6)
+	# 3) 下课后在教室后排横向空带（末排桌后沿 z=2.85 到南墙内面 z=4.54）走动的两位同学
+	#    纯氛围：不加入玩家动态碰撞（no_block），避免窄过道里与玩家互锁；后排有效中心带 z 3.38..4.0（r=0.24）
+	var back := Rect2(-2.2, 3.38, 4.0, 0.62)
 	var walkers: Array = []
-	walkers.append(add_wanderer("break_a", "student_a", Vector3(-4.05, 0.0, 0.2), west, 0.78))
-	walkers.append(add_wanderer("break_b", "student_b", Vector3(-4.05, 0.0, 2.6), west, 0.72))
-	walkers.append(add_wanderer("break_c", "student_c", Vector3(-4.05, 0.0, -1.6), west, 0.8))
-	walkers.append(add_wanderer("break_d", "student_a", Vector3(4.02, 0.0, -0.6), east, 0.74))
-	walkers.append(add_wanderer("break_e", "student_b", Vector3(4.02, 0.0, 1.9), east, 0.7))
-	walkers.append(add_wanderer("break_f", "student_c", Vector3(4.02, 0.0, 3.3), east, 0.76))
+	var wb_a := add_wanderer("break_a", "student_a", Vector3(-1.6, 0.0, 3.68), back, 0.62)
+	wb_a.radius = 0.24
+	wb_a.set_meta("no_block", true)
+	walkers.append(wb_a)
+	var wb_b := add_wanderer("break_b", "student_b", Vector3(1.2, 0.0, 3.68), back, 0.58)
+	wb_b.radius = 0.24
+	wb_b.set_meta("no_block", true)
+	walkers.append(wb_b)
+	# 过道里站着聊天的同学（纯装饰、无碰撞，不挡玩家）
+	add_decor_npc("break_c", "student_c", Vector3(-2.85, 0.0, -1.90), 160.0)
+	add_decor_npc("break_d", "student_a", Vector3(2.85, 0.0, -2.50), 200.0)
+	add_decor_npc("break_e", "student_b", Vector3(-2.85, 0.0, 1.55), 20.0)
+	add_decor_npc("break_f", "student_c", Vector3(2.85, 0.0, 1.20), 200.0)
 	# 4) 三个可对话的同学 + 头顶星标
-	add_npc_marker(add_npc("xia_zhi", "夏栀", "xia_zhi", Vector3(3.95, 0.0, 0.95), 270.0, 2.2, "对话"))
-	add_npc_marker(add_npc("gu_qinglan", "顾清岚", "gu_qinglan", Vector3(3.95, 0.0, 2.95), 270.0, 2.2, "对话"))
-	add_npc_marker(add_npc("zhou_hang", "周航", "student_c", Vector3(-2.0, 0.0, -1.9), 180.0, 2.2, "对话"))
+	add_npc_marker(add_npc("xia_zhi", "夏栀", "xia_zhi", Vector3(2.85, 0.0, 0.30), 270.0, 2.2, "对话"))
+	add_npc_marker(add_npc("gu_qinglan", "顾清岚", "gu_qinglan", Vector3(2.85, 0.0, 2.10), 270.0, 2.2, "对话"))
+	add_npc_marker(add_npc("zhou_hang", "周航", "student_c", Vector3(-1.50, 0.0, -2.55), 180.0, 2.2, "对话"))
 	# 走动的同学避开站着的三位同学
 	for w in walkers:
 		var wn := w as WandererNpc
@@ -284,6 +320,47 @@ func _process(delta: float) -> void:
 			back.rotation.z += delta * 1.6
 
 
+# ---------------------------------------------------------------- 通用构件（窗 / 门）
+
+## 东西向墙上的窗（墙沿 z 方向，位于墙中心 x_wall）：inward=+1 朝 +x（西墙室内侧），-1 朝 -x（东墙室内侧）
+func _window_z(x_wall: float, z: float, inward: float, width: float, height: float, sill: float, glass_col: Color, emission: float) -> void:
+	var ymid := sill + height * 0.5
+	var gx := x_wall + inward * (WALL_T * 0.5 + 0.005)
+	var fx := x_wall + inward * (WALL_T * 0.5 + 0.03)
+	var frame_col := Color(0.86, 0.88, 0.9)
+	add_box(Vector3(gx, ymid, z), Vector3(0.05, height, width), glass_col, emission)
+	add_box(Vector3(fx, ymid, z - width * 0.5 - 0.04), Vector3(0.06, height + 0.14, 0.08), frame_col)
+	add_box(Vector3(fx, ymid, z + width * 0.5 + 0.04), Vector3(0.06, height + 0.14, 0.08), frame_col)
+	add_box(Vector3(fx, sill + height + 0.04, z), Vector3(0.06, 0.08, width + 0.12), frame_col)
+	add_box(Vector3(fx, sill - 0.04, z), Vector3(0.06, 0.08, width + 0.12), frame_col)
+	add_box(Vector3(gx + inward * 0.02, ymid, z), Vector3(0.04, height, 0.05), frame_col)
+	add_box(Vector3(gx + inward * 0.02, sill + height * 0.62, z), Vector3(0.04, 0.05, width), frame_col)
+	add_box(Vector3(fx, sill - 0.09, z), Vector3(0.16, 0.07, width + 0.22), Color(0.82, 0.78, 0.7))
+
+
+## 西墙连续带形大窗（6.84m×1.92m，窗台 0.83，窗顶 2.75；框外沿距墙内面 1.00m）：4 根竖梃按 5 等分（每格 1.368m）+ 横梃 + 窗台板
+func _window_band_z(x_wall: float, z0: float, z1: float, inward: float, height: float, sill: float, glass_col: Color, emission: float) -> void:
+	var zmid := (z0 + z1) * 0.5
+	var width := z1 - z0
+	var ymid := sill + height * 0.5
+	var gx := x_wall + inward * (WALL_T * 0.5 + 0.005)
+	var fx := x_wall + inward * (WALL_T * 0.5 + 0.03)
+	var frame_col := Color(0.86, 0.88, 0.9)
+	add_box(Vector3(gx, ymid, zmid), Vector3(0.05, height, width), glass_col, emission)
+	add_box(Vector3(fx, ymid, z0 - 0.04), Vector3(0.06, height + 0.14, 0.08), frame_col)
+	add_box(Vector3(fx, ymid, z1 + 0.04), Vector3(0.06, height + 0.14, 0.08), frame_col)
+	add_box(Vector3(fx, sill + height + 0.04, zmid), Vector3(0.06, 0.08, width + 0.14), frame_col)
+	add_box(Vector3(fx, sill - 0.04, zmid), Vector3(0.06, 0.08, width + 0.14), frame_col)
+	# 竖梃（5 格，每格 1.4m）
+	for i in 4:
+		var mz := z0 + (z1 - z0) * float(i + 1) / 5.0
+		add_box(Vector3(gx + inward * 0.02, ymid, mz), Vector3(0.05, height, 0.05), frame_col)
+	# 横梃（下 1.2m / 上 0.7m）
+	add_box(Vector3(gx + inward * 0.02, sill + 1.2, zmid), Vector3(0.05, 0.05, width), frame_col)
+	# 窗台板
+	add_box(Vector3(fx, sill - 0.09, zmid), Vector3(0.16, 0.07, width + 0.22), Color(0.82, 0.78, 0.7))
+
+
 # ---------------------------------------------------------------- 墙体
 
 func _wall_x(z: float, x0: float, x1: float, h: float, thick: float, color: Color, cap := false) -> void:
@@ -303,108 +380,109 @@ func _wall_z(x: float, z0: float, z1: float, h: float, thick: float, color: Colo
 
 
 func _build_walls() -> void:
-	# 北墙（黑板墙）z=-3.8，高 2.8
-	_wall_x(-3.8, -4.8, 4.8, 2.8, 0.24, C_WALL_EXT)
-	add_box(Vector3(0, 2.84, -3.8), Vector3(9.84, 0.1, 0.34), Color(0.44, 0.38, 0.32))
-	# 西墙（窗墙）x=-4.8
-	_wall_z(-4.8, -3.8, 4.2, 2.8, 0.24, C_WALL_EXT)
-	add_box(Vector3(-4.8, 2.84, 0.2), Vector3(0.34, 0.1, 8.24), Color(0.44, 0.38, 0.32))
-	# 东墙 x=4.8
-	_wall_z(4.8, -3.8, 4.2, 2.8, 0.24, C_WALL_EXT)
-	add_box(Vector3(4.8, 2.84, 0.2), Vector3(0.34, 0.1, 8.24), Color(0.44, 0.38, 0.32))
-	# 南墙：矮剖切墙 1.05m
-	_wall_x(4.2, -4.8, 4.8, 1.05, 0.12, C_WALL, true)
-	add_box(Vector3(0, 0.98, 4.2), Vector3(9.6, 0.05, 0.18), C_CAP)
+	# 北墙（黑板墙）z=-4.6 中心（内表面 -4.5），高 2.8
+	_wall_x(-WALL_CZ, -WALL_CX, WALL_CX, 2.8, WALL_T, C_WALL_EXT)
+	add_box(Vector3(0, 2.84, -WALL_CZ), Vector3(6.94, 0.1, WALL_T + 0.12), Color(0.44, 0.38, 0.32))
+	# 西墙（外窗墙）x=-3.4 中心（内表面 -3.3）
+	_wall_z(-WALL_CX, -WALL_CZ, WALL_CZ, 2.8, WALL_T, C_WALL_EXT)
+	add_box(Vector3(-WALL_CX, 2.84, 0), Vector3(WALL_T + 0.12, 0.1, 9.34), Color(0.44, 0.38, 0.32))
+	# 东墙（走廊墙）x=3.4 中心（内表面 3.3）
+	_wall_z(WALL_CX, -WALL_CZ, WALL_CZ, 2.8, WALL_T, C_WALL_EXT)
+	add_box(Vector3(WALL_CX, 2.84, 0), Vector3(WALL_T + 0.12, 0.1, 9.34), Color(0.44, 0.38, 0.32))
+	# 南墙：矮剖切墙 1.05m（镜头同侧）
+	_wall_x(WALL_CZ, -WALL_CX, WALL_CX, 1.05, 0.12, C_WALL, true)
 
-	# 西墙三扇大窗（z=-2.0 / 0.3 / 2.6）+ 窗框 + 窗帘
-	for wz in [-2.0, 0.3, 2.6]:
-		add_box(Vector3(-4.65, 1.68, wz), Vector3(0.06, 1.42, 1.66), C_SKY, 0.45)
-		add_box(Vector3(-4.6, 1.68, wz), Vector3(0.05, 1.5, 0.07), Color(0.86, 0.88, 0.9))
-		add_box(Vector3(-4.6, 1.68, wz), Vector3(0.05, 0.07, 1.74), Color(0.86, 0.88, 0.9))
-		add_box(Vector3(-4.6, 1.68, wz - 0.42), Vector3(0.05, 1.42, 0.04), Color(0.86, 0.88, 0.9))
-		add_box(Vector3(-4.6, 1.68, wz + 0.42), Vector3(0.05, 1.42, 0.04), Color(0.86, 0.88, 0.9))
-		add_box(Vector3(-4.58, 0.95, wz), Vector3(0.14, 0.07, 1.86), Color(0.82, 0.78, 0.7))
-		# 窗帘（两侧收拢）
-		add_box(Vector3(-4.56, 1.7, wz - 0.95), Vector3(0.08, 1.7, 0.22), Color(0.78, 0.74, 0.64))
-		add_box(Vector3(-4.56, 1.7, wz + 0.95), Vector3(0.08, 1.7, 0.22), Color(0.78, 0.74, 0.64))
+	# 西墙连续带形大窗（7.0m×1.9m，窗台 0.85，窗顶 2.75；窗端墙各 1.0m）+ 窗帘
+	_window_band_z(-WALL_CX, BAND_Z0, BAND_Z1, 1.0, BAND_H, BAND_SILL, C_SKY, 0.45)
+	add_box(Vector3(-WALL_CX + 0.18, 1.72, BAND_Z0 - 0.12), Vector3(0.08, 1.84, 0.22), Color(0.78, 0.74, 0.64))
+	add_box(Vector3(-WALL_CX + 0.18, 1.72, BAND_Z1 + 0.12), Vector3(0.08, 1.84, 0.22), Color(0.78, 0.74, 0.64))
 
 
 # ---------------------------------------------------------------- 黑板 / 标语 / 挂钟 / 讲台
 
 func _build_board() -> void:
-	# 黑板（4.4m×1.15m，国标：中学黑板宽 ≥4m）
-	add_box(Vector3(0, 1.55, -3.66), Vector3(4.4, 1.15, 0.06), C_BOARD)
+	# 黑板（4.4m×1.15m，国标：中学黑板宽 ≥4m）；下沿 1.225m，讲台面 0.20m → 高差 1.025m
+	add_box(Vector3(0, 1.8, -4.46), Vector3(4.4, 1.15, 0.06), C_BOARD)
 	# 木框
-	add_box(Vector3(0, 2.15, -3.65), Vector3(4.56, 0.09, 0.1), C_WOOD)
-	add_box(Vector3(0, 0.95, -3.65), Vector3(4.56, 0.09, 0.1), C_WOOD)
-	add_box(Vector3(-2.24, 1.55, -3.65), Vector3(0.09, 1.24, 0.1), C_WOOD)
-	add_box(Vector3(2.24, 1.55, -3.65), Vector3(0.09, 1.24, 0.1), C_WOOD)
+	add_box(Vector3(0, 2.40, -4.45), Vector3(4.56, 0.09, 0.1), C_WOOD)
+	add_box(Vector3(0, 1.20, -4.45), Vector3(4.56, 0.09, 0.1), C_WOOD)
+	add_box(Vector3(-2.24, 1.8, -4.45), Vector3(0.09, 1.24, 0.1), C_WOOD)
+	add_box(Vector3(2.24, 1.8, -4.45), Vector3(0.09, 1.24, 0.1), C_WOOD)
 	# 粉笔槽 + 粉笔 + 黑板擦
-	add_box(Vector3(0, 0.9, -3.56), Vector3(3.8, 0.05, 0.14), Color(0.4, 0.3, 0.2))
-	add_box(Vector3(-1.2, 0.94, -3.56), Vector3(0.08, 0.04, 0.04), Color(0.95, 0.95, 0.92))
-	add_box(Vector3(-1.0, 0.94, -3.56), Vector3(0.08, 0.04, 0.04), Color(0.95, 0.95, 0.92))
-	add_box(Vector3(1.1, 0.95, -3.56), Vector3(0.22, 0.07, 0.08), Color(0.3, 0.32, 0.36))
+	add_box(Vector3(0, 1.15, -4.36), Vector3(3.8, 0.05, 0.14), Color(0.4, 0.3, 0.2))
+	add_box(Vector3(-1.2, 1.19, -4.36), Vector3(0.08, 0.04, 0.04), Color(0.95, 0.95, 0.92))
+	add_box(Vector3(-1.0, 1.19, -4.36), Vector3(0.08, 0.04, 0.04), Color(0.95, 0.95, 0.92))
+	add_box(Vector3(1.1, 1.2, -4.36), Vector3(0.22, 0.07, 0.08), Color(0.3, 0.32, 0.36))
 	# 板书（固定朝向镜头，非 billboard）
-	add_label(Vector3(0, 1.8, -3.61), "f(x) = ax² + bx + c", 40, Color(0.93, 0.95, 0.9), 0.0082, false)
-	add_label(Vector3(-1.05, 1.34, -3.61), "二次函数 · 顶点式", 28, Color(0.86, 0.92, 0.86), 0.0075, false)
-	add_label(Vector3(1.05, 1.34, -3.61), "y = a(x - h)² + k", 28, Color(0.92, 0.86, 0.6), 0.0075, false)
+	add_label(Vector3(0, 2.05, -4.39), "f(x) = ax² + bx + c", 40, Color(0.93, 0.95, 0.9), 0.0082, false)
+	add_label(Vector3(-1.05, 1.59, -4.39), "二次函数 · 顶点式", 28, Color(0.86, 0.92, 0.86), 0.0075, false)
+	add_label(Vector3(1.05, 1.59, -4.39), "y = a(x - h)² + k", 28, Color(0.92, 0.86, 0.6), 0.0075, false)
 	# 标语
-	add_label(Vector3(0, 2.42, -3.65), "好好学习  天天向上", 44, Color(1.0, 0.9, 0.66), 0.0095, false)
+	add_label(Vector3(0, 2.60, -4.39), "好好学习  天天向上", 44, Color(1.0, 0.9, 0.66), 0.0095, false)
 	# 挂钟（黑板右侧）
-	add_box(Vector3(3.5, 2.15, -3.65), Vector3(0.56, 0.56, 0.07), Color(0.9, 0.9, 0.88))
-	add_box(Vector3(3.5, 2.15, -3.61), Vector3(0.46, 0.46, 0.04), Color(0.96, 0.96, 0.94))
-	add_box(Vector3(3.5, 2.23, -3.58), Vector3(0.03, 0.2, 0.02), Color(0.12, 0.12, 0.14))
-	add_box(Vector3(3.58, 2.15, -3.58), Vector3(0.18, 0.03, 0.02), Color(0.12, 0.12, 0.14))
-	add_label(Vector3(3.5, 1.72, -3.6), "8:05", 28, Color(0.96, 0.94, 0.86), 0.0075, false)
+	add_box(Vector3(2.95, 2.15, -4.44), Vector3(0.56, 0.56, 0.07), Color(0.9, 0.9, 0.88))
+	add_box(Vector3(2.95, 2.15, -4.40), Vector3(0.46, 0.46, 0.04), Color(0.96, 0.96, 0.94))
+	add_box(Vector3(2.95, 2.23, -4.37), Vector3(0.03, 0.2, 0.02), Color(0.12, 0.12, 0.14))
+	add_box(Vector3(3.03, 2.15, -4.37), Vector3(0.18, 0.03, 0.02), Color(0.12, 0.12, 0.14))
+	add_label(Vector3(2.95, 1.72, -4.39), "8:05", 28, Color(0.96, 0.94, 0.86), 0.0075, false)
 
-	# 讲台（抬高 0.16m）+ 讲桌
-	add_solid_box(Vector3(0, 0.08, -3.0), Vector3(2.6, 0.16, 1.2), C_WOOD)
-	add_solid_box(Vector3(0, 0.55, -2.95), Vector3(1.2, 0.78, 0.5), C_WOOD_D)
-	add_box(Vector3(0, 0.96, -2.95), Vector3(1.3, 0.06, 0.58), Color(0.56, 0.42, 0.28))
+	# 讲台（5.2m×1.5m×0.20m，比 4.4m 黑板两端各宽 0.4m；整体西移 0.25m 给东侧前门留出 0.95m 出入通道）+ 讲桌（台面 0.98m）
+	add_solid_box(Vector3(-0.25, 0.10, -3.72), Vector3(5.2, 0.20, 1.5), C_WOOD)
+	add_solid_box(Vector3(0, 0.59, -3.52), Vector3(1.2, 0.78, 0.5), C_WOOD_D)
+	add_box(Vector3(0, 1.0, -3.52), Vector3(1.3, 0.06, 0.58), Color(0.56, 0.42, 0.28))
 	# 讲桌上：教案本 / 粉笔盒 / 保温杯
-	add_box(Vector3(-0.28, 1.02, -2.95), Vector3(0.34, 0.06, 0.26), Color(0.3, 0.48, 0.64))
-	add_box(Vector3(-0.28, 1.06, -2.95), Vector3(0.3, 0.03, 0.22), Color(0.9, 0.9, 0.86))
-	add_box(Vector3(0.12, 1.02, -2.98), Vector3(0.2, 0.07, 0.14), Color(0.86, 0.82, 0.7))
-	add_box(Vector3(0.42, 1.08, -2.9), Vector3(0.1, 0.2, 0.1), Color(0.78, 0.36, 0.3))
+	add_box(Vector3(-0.28, 1.06, -3.52), Vector3(0.34, 0.06, 0.26), Color(0.3, 0.48, 0.64))
+	add_box(Vector3(-0.28, 1.10, -3.52), Vector3(0.3, 0.03, 0.22), Color(0.9, 0.9, 0.86))
+	add_box(Vector3(0.12, 1.06, -3.55), Vector3(0.2, 0.07, 0.14), Color(0.86, 0.82, 0.7))
+	add_box(Vector3(0.42, 1.12, -3.48), Vector3(0.1, 0.2, 0.1), Color(0.78, 0.36, 0.3))
 	# 讲台边粉笔盒（地面）
-	add_box(Vector3(-1.7, 0.1, -2.9), Vector3(0.34, 0.2, 0.28), Color(0.62, 0.52, 0.4))
+	add_box(Vector3(-2.1, 0.1, -2.72), Vector3(0.34, 0.2, 0.28), Color(0.62, 0.52, 0.4))
 
 
-# ---------------------------------------------------------------- 东墙：前门 + 学习园地 + 后门 + 卫生角
+# ---------------------------------------------------------------- 东墙：前门 + 走廊窗 + 后门 + 卫生角
 
-## 一扇门（门板 + 门框 + 门把手，位于东墙 x=4.66 的 z 处）
+## 一扇门（门框 + 门扇 + 观察窗 + 上亮窗 + 把手，位于东墙内表面 x=3.3）
 func _door_visual(z: float) -> void:
-	add_box(Vector3(4.66, 1.05, z), Vector3(0.12, 2.1, 1.06), C_WOOD_D)
-	add_box(Vector3(4.6, 1.05, z), Vector3(0.04, 1.9, 0.86), Color(0.4, 0.28, 0.18))
-	add_box(Vector3(4.56, 1.02, z + 0.37), Vector3(0.06, 0.14, 0.06), Color(0.82, 0.72, 0.42))
-	add_box(Vector3(4.66, 2.24, z), Vector3(0.2, 0.16, 1.3), C_WOOD)
-	add_box(Vector3(4.66, 1.05, z - 0.63), Vector3(0.2, 2.2, 0.14), C_WOOD)
-	add_box(Vector3(4.66, 1.05, z + 0.63), Vector3(0.2, 2.2, 0.14), C_WOOD)
+	var inner := 3.3
+	var px := inner - 0.05
+	var fx := inner - 0.07
+	# 门框：立柱 + 门楣
+	add_box(Vector3(fx, 1.1, z - 0.545), Vector3(0.12, 2.2, 0.09), C_WOOD)
+	add_box(Vector3(fx, 1.1, z + 0.545), Vector3(0.12, 2.2, 0.09), C_WOOD)
+	add_box(Vector3(fx, 2.15, z), Vector3(0.12, 0.1, 1.18), C_WOOD)
+	# 上亮窗（门楣以上 0.5m）
+	add_box(Vector3(fx, 2.45, z), Vector3(0.05, 0.5, 0.96), C_WIN_IN, 0.35)
+	add_box(Vector3(fx, 2.72, z), Vector3(0.12, 0.07, 1.18), C_WOOD)
+	add_box(Vector3(fx, 2.45, z - 0.24), Vector3(0.08, 0.5, 0.04), C_WOOD)
+	add_box(Vector3(fx, 2.45, z + 0.24), Vector3(0.08, 0.5, 0.04), C_WOOD)
+	# 门扇 + 内嵌板
+	add_box(Vector3(px, 1.05, z), Vector3(0.07, 2.1, 0.96), C_WOOD_D)
+	add_box(Vector3(px - 0.04, 1.05, z), Vector3(0.025, 1.9, 0.82), Color(0.4, 0.28, 0.18))
+	# 观察窗（门扇上部）
+	add_box(Vector3(px - 0.055, 1.62, z + 0.20), Vector3(0.025, 0.62, 0.26), C_SKY, 0.4)
+	add_box(Vector3(px - 0.045, 1.62, z + 0.20), Vector3(0.015, 0.70, 0.34), C_WOOD)
+	# 把手
+	add_box(Vector3(px - 0.07, 1.02, z - 0.32), Vector3(0.05, 0.14, 0.06), Color(0.82, 0.72, 0.42))
 
 
 func _build_door_and_east() -> void:
-	# 教室前门（东墙 z -2.2..-1.1，靠讲台/黑板一侧）+ 门内脚垫
-	_door_visual(-1.65)
-	add_plane(Vector3(4.2, 0.012, -1.65), Vector2(0.7, 1.0), Color(0.34, 0.3, 0.27))
-	# 学习园地（东墙中部，前门与后门之间）
-	add_box(Vector3(4.66, 1.55, 0.5), Vector3(0.06, 1.1, 1.6), Color(0.22, 0.36, 0.28))
-	add_box(Vector3(4.64, 1.55, 0.5), Vector3(0.04, 1.0, 1.5), Color(0.3, 0.44, 0.34))
-	for i in 6:
-		var pz := -0.1 + (i % 3) * 0.5
-		var py: float = 1.32 + floorf(float(i) / 3.0) * 0.5
-		var pc: Color = [Color(0.92, 0.9, 0.82), Color(0.86, 0.78, 0.62), Color(0.8, 0.88, 0.92)][i % 3]
-		add_box(Vector3(4.61, py, pz), Vector3(0.03, 0.34, 0.36), pc)
-	# 教室后门（东墙 z 2.7..3.8，靠教室后部）+ 门内脚垫
-	_door_visual(3.25)
-	add_plane(Vector3(4.2, 0.012, 3.25), Vector2(0.7, 1.0), Color(0.34, 0.3, 0.27))
+	# 前门（东墙 z=-3.3，距前墙 1.2m）+ 门内脚垫
+	_door_visual(DOOR_Z[0])
+	add_plane(Vector3(2.80, 0.012, DOOR_Z[0]), Vector2(0.7, 1.0), Color(0.34, 0.3, 0.27))
+	# 走廊窗（东墙中部，前后门之间：2 扇 2.0m×1.6m，窗台 0.9，窗顶 2.5）
+	for cz in CORR_WINDOW_Z:
+		_window_z(WALL_CX, cz, -1.0, CORR_WIN_W, CORR_WIN_H, 0.9, C_WIN_IN, 0.35)
+	# 后门（东墙 z=3.3，距后墙 1.2m）+ 门内脚垫
+	_door_visual(DOOR_Z[1])
+	add_plane(Vector3(2.80, 0.012, DOOR_Z[1]), Vector2(0.7, 1.0), Color(0.34, 0.3, 0.27))
 	# 卫生角（西南角）：书柜 + 扫把 + 水桶
-	add_solid_box(Vector3(-4.38, 0.5, 3.78), Vector3(0.55, 1.0, 0.5), C_WOOD)
-	add_box(Vector3(-4.38, 1.02, 3.78), Vector3(0.59, 0.05, 0.54), Color(0.56, 0.42, 0.28))
-	add_box(Vector3(-4.3, 0.9, 3.72), Vector3(0.06, 0.7, 0.3), Color(0.3, 0.5, 0.66))
-	add_box(Vector3(-4.3, 0.86, 3.86), Vector3(0.06, 0.62, 0.24), Color(0.72, 0.42, 0.36))
-	add_box(Vector3(-4.12, 0.72, 3.98), Vector3(0.05, 1.2, 0.05), Color(0.62, 0.5, 0.34))
-	add_box(Vector3(-4.12, 0.1, 3.96), Vector3(0.3, 0.2, 0.3), Color(0.36, 0.52, 0.56))
-	add_box(Vector3(-4.12, 0.06, 3.86), Vector3(0.26, 0.12, 0.26), Color(0.5, 0.54, 0.58))
+	add_solid_box(Vector3(-3.0, 0.5, 4.15), Vector3(0.5, 1.0, 0.45), C_WOOD)
+	add_box(Vector3(-3.0, 1.02, 4.15), Vector3(0.54, 0.05, 0.49), Color(0.56, 0.42, 0.28))
+	add_box(Vector3(-3.06, 0.9, 4.08), Vector3(0.06, 0.7, 0.3), Color(0.3, 0.5, 0.66))
+	add_box(Vector3(-3.06, 0.86, 4.20), Vector3(0.06, 0.62, 0.24), Color(0.72, 0.42, 0.36))
+	add_box(Vector3(-2.90, 0.72, 4.30), Vector3(0.05, 1.2, 0.05), Color(0.62, 0.5, 0.34))
+	add_box(Vector3(-2.90, 0.1, 4.28), Vector3(0.28, 0.2, 0.28), Color(0.36, 0.52, 0.56))
+	add_box(Vector3(-2.90, 0.06, 4.18), Vector3(0.24, 0.12, 0.24), Color(0.5, 0.54, 0.58))
 
 
 # ---------------------------------------------------------------- 课桌椅（合并网格）
@@ -417,33 +495,33 @@ func _build_desks() -> void:
 		for ri in ROW_Z.size():
 			var x: float = COL_X[ci]
 			var z: float = ROW_Z[ri]
-			# 桌子：桌面 + 桌斗 + 4 腿
+			# 桌子：桌面 + 桌斗 + 4 腿（3 组双人桌，单桌 0.60×0.40m）
 			_mesh_box(st, Vector3(x, 0.74, z), Vector3(DESK_W, 0.04, DESK_D), C_DESK)
-			_mesh_box(st, Vector3(x, 0.62, z), Vector3(0.52, 0.14, 0.34), C_DESK_BOX)
-			for lx in [-0.26, 0.26]:
-				for lz in [-0.17, 0.17]:
+			_mesh_box(st, Vector3(x, 0.62, z), Vector3(0.48, 0.14, 0.32), C_DESK_BOX)
+			for lx in [-0.24, 0.24]:
+				for lz in [-0.16, 0.16]:
 					_mesh_box(st, Vector3(x + lx, 0.36, z + lz), Vector3(0.035, 0.72, 0.035), C_METAL)
 			# 椅子：座面 + 靠背 + 支撑 + 4 腿（在桌子南侧，学生面朝北）
 			var cz := z + CHAIR_OFFSET
-			_mesh_box(st, Vector3(x, 0.44, cz), Vector3(0.38, 0.035, 0.36), C_CHAIR)
-			_mesh_box(st, Vector3(x, 0.68, cz + 0.18), Vector3(0.38, 0.34, 0.035), C_CHAIR)
-			for lx in [-0.15, 0.15]:
+			_mesh_box(st, Vector3(x, 0.44, cz), Vector3(0.42, 0.035, 0.36), C_CHAIR)
+			_mesh_box(st, Vector3(x, 0.68, cz + 0.18), Vector3(0.42, 0.34, 0.035), C_CHAIR)
+			for lx in [-0.16, 0.16]:
 				_mesh_box(st, Vector3(x + lx, 0.58, cz + 0.18), Vector3(0.03, 0.3, 0.03), C_METAL)
 				for lz in [-0.15, 0.15]:
 					_mesh_box(st, Vector3(x + lx, 0.22, cz + lz), Vector3(0.03, 0.44, 0.03), C_METAL)
 			# 桌上的书本（部分座位）
 			if (ci + ri) % 3 == 0:
-				_mesh_box(st, Vector3(x - 0.12, 0.785, z), Vector3(0.22, 0.05, 0.3), Color(0.3, 0.5, 0.66))
+				_mesh_box(st, Vector3(x - 0.10, 0.785, z), Vector3(0.24, 0.05, 0.3), Color(0.3, 0.5, 0.66))
 			elif (ci + ri) % 3 == 1:
-				_mesh_box(st, Vector3(x + 0.1, 0.78, z + 0.02), Vector3(0.24, 0.04, 0.28), Color(0.72, 0.42, 0.36))
-				_mesh_box(st, Vector3(x + 0.1, 0.82, z + 0.02), Vector3(0.2, 0.04, 0.24), Color(0.9, 0.88, 0.8))
+				_mesh_box(st, Vector3(x + 0.08, 0.78, z + 0.02), Vector3(0.26, 0.04, 0.28), Color(0.72, 0.42, 0.36))
+				_mesh_box(st, Vector3(x + 0.08, 0.82, z + 0.02), Vector3(0.22, 0.04, 0.24), Color(0.9, 0.88, 0.8))
 			else:
-				_mesh_box(st, Vector3(x - 0.05, 0.785, z - 0.02), Vector3(0.3, 0.05, 0.24), Color(0.86, 0.84, 0.76))
+				_mesh_box(st, Vector3(x - 0.04, 0.785, z - 0.02), Vector3(0.32, 0.05, 0.24), Color(0.86, 0.84, 0.76))
 			# 碰撞：只给桌子（椅子不挡路）
 			obstacles.append(Rect2(x - DESK_W * 0.5, z - DESK_D * 0.5, DESK_W, DESK_D))
 
-	# 讲台抬高区域阻挡
-	obstacles.append(Rect2(-1.3, -3.6, 2.6, 1.2))
+	# 讲台抬高区域阻挡（5.2×1.5，西移 0.25m）
+	obstacles.append(Rect2(-2.85, -4.47, 5.2, 1.5))
 
 	var mesh := st.commit()
 	var mi := MeshInstance3D.new()
@@ -494,7 +572,7 @@ func _mesh_box(st: SurfaceTool, center: Vector3, size: Vector3, color: Color) ->
 # ---------------------------------------------------------------- 灯光
 
 func _build_lights() -> void:
-	for p in [Vector3(-2.6, 2.6, -1.6), Vector3(2.4, 2.6, -1.6), Vector3(-2.6, 2.6, 1.8), Vector3(2.4, 2.6, 1.8)]:
+	for p in [Vector3(-1.8, 2.65, -2.0), Vector3(1.8, 2.65, -2.0), Vector3(-1.8, 2.65, 1.6), Vector3(1.8, 2.65, 1.6)]:
 		add_omni(p, Color(1.0, 0.94, 0.84), 0.95, 9.0)
 	# 西窗透进来的天光
-	add_omni(Vector3(-4.0, 2.0, 0.3), Color(0.76, 0.88, 1.0), 0.55, 7.0)
+	add_omni(Vector3(-2.8, 2.0, 0.0), Color(0.76, 0.88, 1.0), 0.55, 7.0)

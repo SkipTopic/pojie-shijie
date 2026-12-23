@@ -1283,6 +1283,9 @@ func _bind_wanderers() -> void:
 		return
 	for w in stage_obj.wanderers:
 		w.player = player
+		# 纯氛围游走者（例如教室课间后排同学 no_block）不加入玩家碰撞，避免窄过道互锁
+		if w.has_meta("no_block") and bool(w.get_meta("no_block")):
+			continue
 		var found := false
 		for b in player.dynamic_blockers:
 			if b.get("node") == w:
@@ -3333,9 +3336,9 @@ func _on_evening_study_leave() -> void:
 		# 取消离开教室：往教室里面退一步，避免站在门口立刻再次触发
 		if player != null:
 			if player.position.distance_to(ClassroomStage.DOOR_POINT) < 1.2:
-				player.position = Vector3(3.15, 0.0, -1.65)
+				player.position = ClassroomStage.DOOR_RETREAT_FRONT
 			else:
-				player.position = Vector3(3.15, 0.0, 3.25)
+				player.position = ClassroomStage.DOOR_RETREAT_BACK
 		_unlock_player()
 		return
 	await hud.fade_to(1.0, 0.35)
@@ -3472,7 +3475,7 @@ func _enter_classroom_explore(side: String) -> void:
 	st.phase = "explore"
 	stage_obj = st
 	add_child(st)
-	var sp := Vector3(3.0, 0.0, -1.65) if side == "front" else Vector3(3.0, 0.0, 3.25)
+	var sp := ClassroomStage.EXPLORE_SPAWN_FRONT if side == "front" else ClassroomStage.EXPLORE_SPAWN_BACK
 	_setup_player(st, sp, st.player_model)
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -12.0)
@@ -4205,7 +4208,7 @@ func _daily3d_enter_classroom(slot: String) -> void:
 	st.phase = "class_sit"
 	stage_obj = st
 	add_child(st)
-	_setup_player(st, Vector3(-3.3, 0.0, 1.68), st.player_model)
+	_setup_player(st, ClassroomStage.SEAT_SIT_POS, st.player_model)
 	if player != null and player.model != null:
 		player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
 	if player != null and player.rig != null:
@@ -7345,14 +7348,14 @@ func _debug_enter_class_sit() -> void:
 	st.phase = "class_sit"
 	stage_obj = st
 	add_child(st)
-	_setup_player(st, Vector3(-3.3, 0.0, 1.68), st.player_model)
+	_setup_player(st, ClassroomStage.SEAT_SIT_POS, st.player_model)
 	if player != null:
 		if player.model != null:
 			player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
 		if player.rig != null:
 			player.rig.sitting = true
 		player.locked = true
-	var xz := st.add_npc("xia_zhi", "夏栀", "xia_zhi", Vector3(-2.05, 0.0, 1.68), 180.0, 2.2, "对话")
+	var xz := st.add_npc("xia_zhi", "夏栀", "xia_zhi", ClassroomStage.XIA_ZHI_SEAT_POS, 180.0, 2.2, "对话")
 	var xz_rig := xz.get("rig") as CharacterRig
 	if xz_rig != null:
 		xz_rig.sitting = true

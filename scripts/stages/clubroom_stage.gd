@@ -36,7 +36,7 @@ func _ready() -> void:
 	cam_anchor = anchor
 
 	# 地板 + 底座
-	add_box(Vector3(0, -0.08, -0.3), Vector3(8.2, 0.16, 6.8), Color(0.1, 0.09, 0.09))
+	add_box(Vector3(0, -0.09, -0.3), Vector3(8.2, 0.16, 6.8), Color(0.1, 0.09, 0.09))
 	add_plane(Vector3(0, 0, -0.3), Vector2(7.2, 5.8), Color(0.4, 0.3, 0.22))
 	# 地板木纹条
 	for i in 8:
@@ -57,16 +57,16 @@ func _build_walls() -> void:
 	add_box(Vector3(-2.2, 1.75, -3.02), Vector3(1.6, 0.06, 0.05), Color(0.74, 0.72, 0.66))
 	add_box(Vector3(-2.2, 2.38, -3.0), Vector3(1.76, 0.08, 0.12), Color(0.4, 0.34, 0.28))
 	add_box(Vector3(-2.2, 1.1, -3.0), Vector3(1.76, 0.08, 0.14), Color(0.4, 0.34, 0.28))
-	# 东/西墙：矮剖切 1.1m
-	add_solid_box(Vector3(-3.62, 0.55, -0.3), Vector3(0.24, 1.1, 5.84), Color(0.72, 0.68, 0.6))
-	add_box(Vector3(-3.62, 1.12, -0.3), Vector3(0.34, 0.06, 5.9), Color(0.3, 0.28, 0.24))
-	add_solid_box(Vector3(3.62, 0.55, -0.3), Vector3(0.24, 1.1, 5.84), Color(0.72, 0.68, 0.6))
-	add_box(Vector3(3.62, 1.12, -0.3), Vector3(0.34, 0.06, 5.9), Color(0.3, 0.28, 0.24))
-	# 南墙（矮剖切 + 门，主角从这进来）
-	add_solid_box(Vector3(0, 0.55, 2.62), Vector3(7.44, 1.1, 0.16), Color(0.72, 0.68, 0.6))
-	add_box(Vector3(0, 1.12, 2.62), Vector3(7.5, 0.06, 0.24), Color(0.3, 0.28, 0.24))
-	add_box(Vector3(0, 0.6, 2.52), Vector3(1.1, 1.1, 0.08), Color(0.38, 0.27, 0.18))
-	add_box(Vector3(0, 0.6, 2.47), Vector3(0.9, 0.95, 0.04), Color(0.44, 0.32, 0.21))
+	# 东/西墙：全高 2.8m（与普通教室一致；作者手改版曾把两侧墙加高，此处统一为标准墙高）
+	add_solid_box(Vector3(-3.62, 1.4, -0.3), Vector3(0.24, 2.8, 5.84), Color(0.72, 0.68, 0.6))
+	add_box(Vector3(-3.62, 2.84, -0.3), Vector3(0.34, 0.06, 5.9), Color(0.3, 0.28, 0.24))
+	add_solid_box(Vector3(3.62, 1.4, -0.3), Vector3(0.24, 2.8, 5.84), Color(0.72, 0.68, 0.6))
+	add_box(Vector3(3.62, 2.84, -0.3), Vector3(0.34, 0.06, 5.9), Color(0.3, 0.28, 0.24))
+	# 南墙（镜头同侧矮剖切 1.05m + 压顶；南门出口判定由 EXIT_Z 负责）
+	add_solid_box(Vector3(0, 0.525, 2.62), Vector3(7.44, 1.05, 0.16), Color(0.72, 0.68, 0.6))
+	add_box(Vector3(0, 1.08, 2.62), Vector3(7.5, 0.06, 0.24), Color(0.3, 0.28, 0.24))
+	# 南门口地垫（提示出口位置）
+	add_plane(Vector3(0, 0.012, 2.2), Vector2(1.4, 0.8), Color(0.3, 0.26, 0.24))
 
 
 func _build_mirror() -> void:
@@ -101,14 +101,18 @@ func _build_mirror() -> void:
 
 
 func _build_furniture() -> void:
-	# 课桌两张（推到西侧墙边）+ 椅子
-	add_solid_box(Vector3(-2.55, 0.36, -0.9), Vector3(0.7, 0.06, 1.5), Color(0.62, 0.48, 0.32))
-	add_box(Vector3(-2.55, 0.18, -0.9), Vector3(0.6, 0.3, 1.36), Color(0.42, 0.32, 0.22))
+	# 课桌（推到西侧墙边，台面顶 0.72m；作者手改版把桌子加高到 ~0.72m，此处按标准桌高落实）
+	add_solid_box(Vector3(-2.55, 0.69, -0.9), Vector3(0.7, 0.06, 1.5), Color(0.62, 0.48, 0.32))
+	add_box(Vector3(-2.55, 0.52, -0.9), Vector3(0.6, 0.28, 1.36), Color(0.42, 0.32, 0.22))
 	for lz in [-1.55, -0.25]:
-		add_box(Vector3(-2.85, 0.18, lz), Vector3(0.05, 0.36, 0.05), Color(0.3, 0.32, 0.36))
-		add_box(Vector3(-2.25, 0.18, lz), Vector3(0.05, 0.36, 0.05), Color(0.3, 0.32, 0.36))
+		add_box(Vector3(-2.85, 0.35, lz), Vector3(0.05, 0.7, 0.05), Color(0.3, 0.32, 0.36))
+		add_box(Vector3(-2.25, 0.35, lz), Vector3(0.05, 0.7, 0.05), Color(0.3, 0.32, 0.36))
+	# 椅子（座面 0.44m / 靠背 0.72m）
 	add_box(Vector3(-2.9, 0.44, 0.35), Vector3(0.4, 0.04, 0.4), Color(0.56, 0.44, 0.3))
-	add_box(Vector3(-3.1, 0.68, 0.35), Vector3(0.04, 0.36, 0.4), Color(0.56, 0.44, 0.3))
+	add_box(Vector3(-3.1, 0.72, 0.35), Vector3(0.04, 0.4, 0.4), Color(0.56, 0.44, 0.3))
+	for lx in [-0.16, 0.16]:
+		for lz in [-0.16, 0.16]:
+			add_box(Vector3(-2.9 + lx, 0.17, 0.35 + lz), Vector3(0.035, 0.34, 0.035), Color(0.3, 0.32, 0.36))
 	# 东侧储物柜 + 纸箱 + 海报
 	add_solid_box(Vector3(3.15, 0.8, -1.6), Vector3(0.6, 1.6, 1.6), Color(0.46, 0.36, 0.26))
 	for i in 3:

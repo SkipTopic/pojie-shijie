@@ -98,9 +98,9 @@ func _build_north_end() -> void:
 	_club_door_pivot.name = "ClubDoorPivot"
 	_club_door_pivot.position = Vector3(-0.55, 0.0, -7.56)
 	add_child(_club_door_pivot)
-	add_box(Vector3(0.55, 1.1, 0.0), Vector3(1.1, 2.2, 0.08), Color(0.36, 0.26, 0.17)).reparent(_club_door_pivot)
-	add_box(Vector3(0.55, 1.1, 0.05), Vector3(0.9, 1.7, 0.03), Color(0.42, 0.31, 0.2)).reparent(_club_door_pivot)
-	add_box(Vector3(1.0, 1.05, 0.07), Vector3(0.08, 0.16, 0.08), Color(0.84, 0.74, 0.44)).reparent(_club_door_pivot)
+	add_box(Vector3(0.55, 1.1, 0.0), Vector3(1.1, 2.2, 0.08), Color(0.36, 0.26, 0.17)).reparent(_club_door_pivot, false)
+	add_box(Vector3(0.55, 1.1, 0.05), Vector3(0.9, 1.7, 0.03), Color(0.42, 0.31, 0.2)).reparent(_club_door_pivot, false)
+	add_box(Vector3(1.0, 1.05, 0.07), Vector3(0.08, 0.16, 0.08), Color(0.84, 0.74, 0.44)).reparent(_club_door_pivot, false)
 	# 门缝暖光 + 门牌
 	_door_light = add_box(Vector3(0.0, 0.03, -7.46), Vector3(1.06, 0.05, 0.08), Color(1.0, 0.86, 0.55), 1.8)
 	_door_light.name = "DoorLight"
