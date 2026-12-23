@@ -948,5 +948,6 @@
   "ui.hall.teleport_label": "镜界传送装置",
   "ui.hall.teleport_sub_fmt": "可直达 · 第 {n} 层",
   "ui.hall.teleport_confirm_fmt": "传送装置已记录你的最高到达层。\n从第 {n} 层重新开始爬塔？",
-  "ui.hall.tower_exit_confirm": "从入口镜门离开镜界，回现实休息？"
+  "ui.hall.tower_exit_confirm": "从入口镜门离开镜界，回现实休息？",
+  "save.import_slot_fmt": "槽位 {n}"
 }

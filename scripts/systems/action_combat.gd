@@ -285,6 +285,7 @@ var cam: CameraRig = null
 var bounds := Rect2(-5.2, -4.0, 10.4, 8.2)
 var active := false
 var auto := false
+var ui_paused := false   # 右上角面板打开期间暂停战斗（由 main 设置）
 # 难度倍率（按层数/章节缩放；默认 1.0，不影响现有玩法与测试）
 var hp_scale := 1.0
 var atk_scale := 1.0
@@ -395,6 +396,7 @@ func _weapon_damage() -> float:
 func start_tutorial() -> void:
 	mode = "tutorial"
 	active = true
+	ui_paused = false
 	_load_weapon()
 	_player_hp = PLAYER_MAX_HP
 	_step = 0
@@ -417,6 +419,7 @@ func start_tutorial() -> void:
 func start_battle(teammate_ids: Array = []) -> void:
 	mode = "battle"
 	active = true
+	ui_paused = false
 	_battle_done = false
 	_load_weapon()
 	var gs := get_node_or_null("/root/GameState")
@@ -501,6 +504,21 @@ func heal_player(amount: int) -> void:
 	_update_party_hud()
 
 
+## 面板打开期间暂停战斗；恢复时把 GameState 的 HP（背包里使用绷带等）同步回战斗
+func set_ui_paused(paused: bool) -> void:
+	ui_paused = paused
+	if not paused:
+		sync_player_hp_from_state()
+
+
+func sync_player_hp_from_state() -> void:
+	var gs := get_node_or_null("/root/GameState")
+	if gs == null:
+		return
+	_player_hp = clampi(int(gs.stat("hp")), 0, PLAYER_MAX_HP)
+	_update_party_hud()
+
+
 ## 把离 pos 超过 radius 的存活队友挪到 pos 周围环形位置（并 clamp 进 bounds）
 func snap_teammates_near(pos: Vector3, radius := 2.2) -> void:
 	var alive_list: Array = []
@@ -548,6 +566,7 @@ func restart_battle() -> void:
 		gs.stats_changed.emit()
 	mode = "battle"
 	active = true
+	ui_paused = false
 	_attack_t = -1.0
 	_attack_cd = 0.0
 	_parry_t = -1.0
@@ -581,6 +600,7 @@ func restart_boss(kind: String, pos: Vector3 = Vector3.ZERO) -> void:
 
 func stop() -> void:
 	active = false
+	ui_paused = false
 	_battle_done = true   # 停止后不再发 battle_cleared，直到下一次 start_battle / restart_battle
 	if joystick != null:
 		joystick.value = Vector2.ZERO
@@ -675,7 +695,7 @@ func _sfx(file_name: String, volume_db := -6.0, pitch := 1.0) -> void:
 # ---------------------------------------------------------------- 输入（键盘）
 
 func _input(event: InputEvent) -> void:
-	if not active:
+	if not active or ui_paused:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode in [KEY_J, KEY_SPACE, KEY_Z]:
@@ -747,7 +767,7 @@ func _face_nearest_enemy(max_dist := 2.6) -> void:
 
 
 func try_attack() -> void:
-	if not active or player == null or _attack_t >= 0.0 or _attack_cd > 0.0 or _parry_t > 0.0:
+	if not active or ui_paused or player == null or _attack_t >= 0.0 or _attack_cd > 0.0 or _parry_t > 0.0:
 		return
 	if w_type == "ranged":
 		_try_shoot()
@@ -799,7 +819,7 @@ func _do_shoot_hit() -> void:
 
 
 func try_parry() -> void:
-	if not active or player == null or _parry_cd > 0.0 or _attack_t >= 0.0:
+	if not active or ui_paused or player == null or _parry_cd > 0.0 or _attack_t >= 0.0:
 		return
 	_face_nearest_enemy(2.8)
 	_parry_t = PARRY_WINDOW
@@ -1778,6 +1798,8 @@ func _update_teammates(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if ui_paused:
+		return
 	_t += delta
 	if not active:
 		return

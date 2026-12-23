@@ -786,6 +786,7 @@ func _on_menu_panel_requested(panel_name: String) -> void:
 		return
 	_active_panel = panel_name
 	top_menu.set_panel_open(true)
+	_set_action_combat_ui_paused(true)
 	if player != null:
 		player.locked = true
 	joystick.enabled = false
@@ -849,6 +850,7 @@ func _on_panel_closed() -> void:
 		return
 	_active_panel = ""
 	top_menu.set_panel_open(false)
+	_set_action_combat_ui_paused(false)
 	if current_stage == STAGE_TITLE:
 		return
 	if not busy:
@@ -881,6 +883,18 @@ func _back_to_title_from_game() -> void:
 func _on_return_hub_requested() -> void:
 	if current_stage == STAGE_HALL or current_stage == STAGE_TITLE or current_stage == STAGE_END:
 		return
+	# 关键日剧情（非地牢）进行中不能用返地灵脱离 StoryDirector 流程
+	if story != null and story.active and not (current_stage == STAGE_DUNGEON and _dungeon_active):
+		return
+	# 从「状态面板 → 背包」使用返地灵时，先收起残留的状态/背包面板，避免传送后仍盖在新场景上
+	if status_hub != null and status_hub.is_open():
+		status_hub.close()
+	if backpack_panel != null and backpack_panel.is_open():
+		backpack_panel.close()
+	if _active_panel != "":
+		_on_panel_closed()
+	if _stage_action_combat() != null:
+		_set_action_combat_ui_paused(true)   # 传送过场期间保持冻结，直到场景清空/战斗停止
 	if current_stage == STAGE_DUNGEON and _dungeon_active:
 		if _dungeon_context == "daily" or _dungeon_context == "hall":
 			_leave_dungeon_to_hall()
@@ -888,6 +902,7 @@ func _on_return_hub_requested() -> void:
 			_finish_dungeon_story("return")
 		return
 	if GameState.in_mirror_world:
+		_lock_player()
 		await hud.fade_to(1.0, 0.25)
 		_goto_hall()
 
@@ -897,13 +912,38 @@ func _menu_allowed() -> bool:
 		return false
 	if current_stage == STAGE_DAILY:
 		return false
-	if story != null and story.active:
-		return false
 	if dialogue.active or confirm.is_open() or _stealth_active:
 		return false
-	if action_hud != null and action_hud.visible:
+	# 镜中世界（镜界地牢 / 第 1 层 / 镜界教学战斗）全程显示战斗 HUD，
+	# 但右上角菜单必须可用（背包回血等）；关键日剧情战（current_stage="story" 的 StoryCombat）
+	# 与非镜中世界的战斗仍隐藏菜单（避免剧情战里用返地灵脱离 StoryDirector 流程）。
+	var in_mirror_combat := current_stage in [STAGE_DUNGEON, STAGE_FLOOR1, STAGE_ARENA] \
+		and GameState.in_mirror_world \
+		and _stage_action_combat() != null \
+		and action_hud != null and action_hud.visible
+	if story != null and story.active and not in_mirror_combat:
+		return false
+	if action_hud != null and action_hud.visible and not in_mirror_combat:
 		return false
 	return not busy
+
+
+## 当前场景上的实时动作战斗节点（MirrorArena / MirrorFloor1 / MirrorDungeon 的子节点 "ActionCombat"；
+## 关键日剧情战是 StoryDirector 挂的 "StoryCombat"）
+func _stage_action_combat() -> ActionCombat:
+	if stage_obj == null:
+		return null
+	var c := stage_obj.get_node_or_null("ActionCombat") as ActionCombat
+	if c != null:
+		return c
+	return stage_obj.get_node_or_null("StoryCombat") as ActionCombat
+
+
+## 右上角面板打开期间暂停实时战斗；关闭面板时把 GameState 的回血结果同步回战斗
+func _set_action_combat_ui_paused(paused: bool) -> void:
+	var c := _stage_action_combat()
+	if c != null:
+		c.set_ui_paused(paused)
 
 
 func _update_top_menu() -> void:
@@ -2227,6 +2267,8 @@ func _dungeon_update_objective(st: MirrorDungeonStage) -> void:
 
 func _dungeon_process(delta: float) -> void:
 	if not _dungeon_active or current_stage != STAGE_DUNGEON:
+		return
+	if _active_panel != "":
 		return
 	if busy or dialogue.active or player == null or stage_obj == null:
 		return
@@ -5227,7 +5269,7 @@ func _process(_delta: float) -> void:
 		else:
 			dialogue.advance()
 			_auto_advance -= 1
-	if current_stage != STAGE_DAILY:
+	if current_stage != STAGE_DAILY and _active_panel == "":
 		_update_near_npc()
 		_check_triggers()
 	_update_top_menu()
@@ -5539,6 +5581,10 @@ func _debug_run_ui_test(name: String) -> void:
 		return
 	if name == "dungeonflow":
 		await _debug_dungeon_flow_test()
+		get_tree().quit()
+		return
+	if name == "mirroruitest":
+		await _debug_mirror_ui_test()
 		get_tree().quit()
 		return
 	if name == "halltest":
@@ -6875,6 +6921,22 @@ func _debug_save_flow_test() -> void:
 		if not save_panel.is_open():
 			print("UI_TEST fail saveflow import panel closed unexpectedly")
 			ok = false
+		# v1.11：第 15 个槽位可正常写入/读取（临时写入，测试后恢复）
+		var p15 := SaveSystem.slot_path(15)
+		var had15 := FileAccess.file_exists(p15)
+		var bak15 := FileAccess.get_file_as_string(p15) if had15 else ""
+		var src15 := SaveSystem.read_slot(2)
+		if not src15.is_empty():
+			SaveSystem.delete_slot(15)
+			if not SaveSystem.write_slot(15, src15) or SaveSystem.read_slot(15).is_empty() or bool(SaveSystem.slot_summary(15).get("empty", true)):
+				print("UI_TEST fail saveflow slot15 write/read")
+				ok = false
+		SaveSystem.delete_slot(15)
+		if had15:
+			var f15 := FileAccess.open(p15, FileAccess.WRITE)
+			if f15 != null:
+				f15.store_string(bak15)
+				f15.close()
 		save_panel.close()
 		await _wait(0.2)
 		for it_v in new_exports:
@@ -6888,6 +6950,54 @@ func _debug_save_flow_test() -> void:
 		if fbak != null:
 			fbak.store_string(bak2)
 			fbak.close()
+	# F. v1.11：15 个槽位列表可上下滑动 + 导入界面 15 个槽位按钮
+	if SaveSystem.SLOTS != 15:
+		print("UI_TEST fail saveflow slots=", SaveSystem.SLOTS)
+		ok = false
+	save_panel.open("save")
+	await _wait(0.25)
+	var slot_scroll := save_panel.find_child("SlotScroll", true, false) as ScrollContainer
+	var slot_list := save_panel.find_child("SlotList", true, false) as VBoxContainer
+	if slot_scroll == null or slot_list == null or slot_list.get_child_count() != SaveSystem.SLOTS:
+		print("UI_TEST fail saveflow slot list scroll=", (slot_scroll != null), " cards=", (slot_list.get_child_count() if slot_list != null else -1))
+		ok = false
+	elif int(slot_list.get_child_count()) != 15:
+		print("UI_TEST fail saveflow slot cards=", slot_list.get_child_count())
+		ok = false
+	else:
+		var vs := slot_scroll.get_v_scroll_bar()
+		if vs.max_value <= vs.page + 1.0:
+			print("UI_TEST fail saveflow slot list not scrollable max=", vs.max_value, " page=", vs.page)
+			ok = false
+		slot_scroll.scroll_vertical = 500
+		await _wait(0.1)
+		if slot_scroll.scroll_vertical <= 0:
+			print("UI_TEST fail saveflow slot list scroll_vertical=", slot_scroll.scroll_vertical)
+			ok = false
+		# 滚动区域能接收 GUI 滚轮/触摸拖动输入（Android 上同一 ScrollContainer 走触摸拖动）
+		slot_scroll.scroll_vertical = 0
+		await _wait(0.05)
+		var gpos := slot_scroll.global_position + Vector2(40, 200)
+		var wheel := InputEventMouseButton.new()
+		wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+		wheel.pressed = true
+		wheel.position = gpos
+		wheel.global_position = gpos
+		get_viewport().push_input(wheel, true)
+		await _wait(0.1)
+		if slot_scroll.scroll_vertical <= 0:
+			print("UI_TEST fail saveflow slot list scroll input not working v=", slot_scroll.scroll_vertical)
+			ok = false
+	save_panel._importing = true
+	save_panel._msg = ""
+	save_panel._rebuild()
+	await _wait(0.15)
+	var imp_grid := save_panel.find_child("ImportSlotGrid", true, false) as GridContainer
+	if imp_grid == null or imp_grid.get_child_count() != SaveSystem.SLOTS:
+		print("UI_TEST fail saveflow import slot grid=", (imp_grid != null), " buttons=", (imp_grid.get_child_count() if imp_grid != null else -1))
+		ok = false
+	save_panel.close()
+	await _wait(0.1)
 	dialogue.auto_play = false
 	_auto_story = false
 	print("UI_TEST saveflow ", "OK" if ok else "FAIL")
@@ -7323,6 +7433,110 @@ func _debug_dungeon_flow_test() -> void:
 	_auto_story = false
 	_auto_combat = false
 	print("UI_TEST dungeonflow ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
+## 调试自测（v1.11）：--ui-test=mirroruitest
+##  - 镜界地牢里右上角三图标可见、可打开背包/状态面板（修复图标凭空消失）
+##  - 面板打开期间实时战斗暂停；背包使用绷带回血后关闭面板，ActionCombat 血量同步
+func _debug_mirror_ui_test() -> void:
+	var ok := true
+	dialogue.auto_play = false
+	_auto_story = false
+	_auto_combat = false
+	_debug_enter_dungeon(1)
+	var ready_ok := await _wait_until(func() -> bool:
+		return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked and action_hud != null and action_hud.visible, 45.0)
+	if not ready_ok:
+		print("UI_TEST fail mirroruitest enter stage=", current_stage, " active=", _dungeon_active, " busy=", busy, " hud=", (action_hud != null and action_hud.visible))
+		ok = false
+	else:
+		var c := _stage_action_combat()
+		if c == null:
+			print("UI_TEST fail mirroruitest no combat node")
+			ok = false
+		await _wait(0.25)
+		if not _menu_allowed() or top_menu == null or not top_menu.visible:
+			print("UI_TEST fail mirroruitest menu allowed=", _menu_allowed(), " visible=", (top_menu != null and top_menu.visible))
+			ok = false
+		var tb: Button = null
+		var ts: Button = null
+		var tg: Button = null
+		if top_menu != null:
+			tb = top_menu.get_node_or_null("TopMenuRoot/Btn_backpack") as Button
+			ts = top_menu.get_node_or_null("TopMenuRoot/Btn_status") as Button
+			tg = top_menu.get_node_or_null("TopMenuRoot/Btn_settings") as Button
+		if tb == null or not tb.visible or ts == null or not ts.visible or tg == null or not tg.visible:
+			print("UI_TEST fail mirroruitest top buttons missing")
+			ok = false
+		if c != null:
+			# 模拟受伤到 40 HP，背包里用绷带回血
+			GameState.stats["hp"] = 40
+			c._player_hp = 40
+			c._update_party_hud()
+			GameState.add_item("bandage", 1)
+			if not GameState.can_use_item("bandage") or not GameState.in_mirror_world:
+				print("UI_TEST fail mirroruitest bandage unusable in_mirror=", GameState.in_mirror_world)
+				ok = false
+			var t_before := c._t
+			_on_menu_panel_requested("backpack")
+			await _wait(0.2)
+			if not (backpack_panel.is_open() and _active_panel == "backpack" and c.ui_paused and not top_menu.visible and player != null and player.locked):
+				print("UI_TEST fail mirroruitest backpack open active=", _active_panel, " paused=", c.ui_paused, " top_vis=", top_menu.visible, " locked=", (player != null and player.locked))
+				ok = false
+			await _wait(0.3)
+			if absf(c._t - t_before) > 0.001:
+				print("UI_TEST fail mirroruitest combat not paused t=", t_before, "->", c._t)
+				ok = false
+			backpack_panel._on_use_item("bandage")
+			await _wait(0.1)
+			if GameState.stat("hp") != 80:
+				print("UI_TEST fail mirroruitest heal hp=", GameState.stat("hp"))
+				ok = false
+			backpack_panel.close()
+			await _wait(0.15)
+			if c.ui_paused or _active_panel != "" or not top_menu.visible or int(c._player_hp) != 80:
+				print("UI_TEST fail mirroruitest resume paused=", c.ui_paused, " active=", _active_panel, " top_vis=", top_menu.visible, " combat_hp=", c._player_hp)
+				ok = false
+			# 状态面板 → 子面板 → 返回状态面板 → 关闭：期间保持暂停，关闭后才恢复
+			_on_menu_panel_requested("status")
+			await _wait(0.2)
+			if not status_hub.is_open() or not c.ui_paused:
+				print("UI_TEST fail mirroruitest status open=", status_hub.is_open(), " paused=", c.ui_paused)
+				ok = false
+			_on_hub_tile_requested("backpack")
+			await _wait(0.2)
+			if _active_panel != "backpack" or not c.ui_paused:
+				print("UI_TEST fail mirroruitest sub open active=", _active_panel, " paused=", c.ui_paused)
+				ok = false
+			backpack_panel.close()
+			await _wait(0.2)
+			if _active_panel != "status" or not c.ui_paused or not status_hub.visible:
+				print("UI_TEST fail mirroruitest back hub active=", _active_panel, " paused=", c.ui_paused, " hub_vis=", status_hub.visible)
+				ok = false
+			status_hub.close()
+			await _wait(0.2)
+			if c.ui_paused or _active_panel != "":
+				print("UI_TEST fail mirroruitest hub close paused=", c.ui_paused, " active=", _active_panel)
+				ok = false
+			if int(c._player_hp) != 80:
+				print("UI_TEST fail mirroruitest hp after close=", c._player_hp)
+				ok = false
+			# 状态面板 → 背包使用返地灵：离开后不应残留状态/背包面板或 _active_panel
+			GameState.add_item("return_orb", 1)
+			_on_menu_panel_requested("status")
+			await _wait(0.2)
+			_on_hub_tile_requested("backpack")
+			await _wait(0.2)
+			backpack_panel._on_use_item("return_orb")
+			await _wait(1.9)
+			if _dungeon_active or _active_panel != "" or status_hub.is_open() or backpack_panel.is_open():
+				print("UI_TEST fail mirroruitest return orb leftovers active_dungeon=", _dungeon_active, " active=", _active_panel, " hub=", status_hub.is_open(), " bag=", backpack_panel.is_open())
+				ok = false
+	dialogue.auto_play = false
+	_auto_story = false
+	_auto_combat = false
+	print("UI_TEST mirroruitest ", "OK" if ok else "FAIL")
 	get_tree().quit()
 
 

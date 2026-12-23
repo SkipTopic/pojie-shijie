@@ -2266,5 +2266,9 @@
   "save.import_pick_hint": {
     "zh": "点击上面的导出文件选择要导入的存档",
     "en": "Click an exported file above to select it."
+  },
+  "save.import_slot_fmt": {
+    "zh": "槽位 {n}",
+    "en": "Slot {n}"
   }
 }

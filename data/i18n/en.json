@@ -948,5 +948,6 @@
   "ui.hall.teleport_label": "Mirror Teleporter",
   "ui.hall.teleport_sub_fmt": "Direct to Floor {n}",
   "ui.hall.teleport_confirm_fmt": "The teleporter has recorded your highest floor.\nStart climbing again from Floor {n}?",
-  "ui.hall.tower_exit_confirm": "Leave the Mirror World through the entrance mirror and rest?"
+  "ui.hall.tower_exit_confirm": "Leave the Mirror World through the entrance mirror and rest?",
+  "save.import_slot_fmt": "Slot {n}"
 }

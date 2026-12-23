@@ -1,5 +1,5 @@
 extends Node
-## 存档系统：只在存档点使用（镜中大厅终端 / 家里书桌 / 学校中间花园小猫 / 日常镜中大厅终端）；3 个槽位，存 user://save_N.json
+## 存档系统：只在存档点使用（镜中大厅终端 / 家里书桌 / 学校中间花园小猫 / 日常镜中大厅终端）；15 个槽位，存 user://save_N.json
 ## 设置面板里没有存档按钮（作者要求：不能随时自由存档）
 ## 明文存档：UTF-8 可读 JSON（2 空格缩进 + 换行，对应 Unity JsonUtility.ToJson(obj, true)），
 ## 不使用任何加密/二进制/混淆方式；可直接用记事本 / VS Code 打开查看或备份。
@@ -10,7 +10,7 @@ extends Node
 ##   桌面：user://exports/export_slot_<槽位>_<时间>.json
 ## 导入时扫描导出目录里的 export_*.json 文件，选中后导入指定槽位（校验版本与结构）。
 
-const SLOTS := 3
+const SLOTS := 15
 const PATH_FMT := "user://save_%d.json"
 const VERSION := 2                 # 存档结构版本（v1.7 及以前为 1）
 const MIN_READABLE_VERSION := 1
