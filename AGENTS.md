@@ -324,3 +324,10 @@
 
 ## 当前进度（2026-12-23 · v1.11）
 - 移动版 v1.11：存档槽位 3 → 15（存档列表可上下滑动、导入页 5×3 槽位按钮、旧 1–3 槽兼容）；修复镜中世界/镜界地牢右上角 3 图标消失（允许菜单 + 打开面板暂停 `ActionCombat` + 关闭时把背包回血的 HP 同步回战斗/队伍血条）；独立子代理验收通过并复核修复其指出的剧情战返地灵 P1 与 P2 边界（返地灵残留面板、导入刷新回顶、面板打开期间触发保护、start/stop 重置 ui_paused 等）；APK `build/android/pojie_shijie_v1.11.apk` 已导出校验；文档 `docs/design/游戏完整流程.md`、`交接文档.md`、`docs/handoff/2026-12-23-v1.11-15-saves-mirror-menu.md`、`README-手机版验收.md`；已 push 并发布 Pre-release `v1.11-beta`（APK + Windows x64 zip）；待作者试玩验收。测试：`pipeline.py check`（脚本/数据/i18n/冒烟通过；size 因 build 历史 1483.4MB 超 1GB 既有 FAIL）、`--ui-test=mirroruitest` OK、`--ui-test=saveflow` OK、`--ui-test=dungeonflow|halltest|nighttest|hubflow` OK、`--flow` `FLOW_OK stage=story` 95.9s（子代理复跑 91.9s）；截图 `docs/reports/v111_save_slots.png`、`v111_save_import.png`、`v111_dungeon_hud.png`。
+
+## 仓库整理（2026-12-23 晚 · 按作者 16:47 指令）
+
+- **分支合并为一条线**：`v1.0-preview` 已快进合并入 `main`（`origin/main` = 最新提交）；远程与本地 `v1.0-preview` 分支、旧本地 `master` 分支已删除。**以后直接提交并推送到 `main`**（不再使用 `v1.0-preview`）。
+- **`README.md` 重写**：按 v1.11 现状重写（游戏简介 / 特色 / 截图 / 下载 / 操作 / 运行与开发命令 / 项目结构 / 技术要点 / 制作初衷与纪念 / 文档 / 开源许可 / 已知限制）。
+- **新增 `LICENSE`（MIT License）**：`Copyright (c) 2026 海盗船长暗金 (GitHub: SkipTopic)`——允许个人与商业使用、修改、再发布，只需保留版权与许可声明（署名）。第三方素材（音频 CC0 / 字体 SIL OFL 1.1 / Godot MIT 等）遵循各自许可，见 `CREDITS.md`；README 纪念图片不在 MIT 范围内。`CREDITS.md` 顶部说明已同步改为 MIT。
+- 记录：`docs/handoff/2026-12-23-step43-merge-main-readme-license.md`。

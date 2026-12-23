@@ -1,6 +1,6 @@
 # CREDITS — 素材、工具与许可登记
 
-> 本项目为个人非商业作品；以下所有素材均为 CC0 / 开源许可，来源与许可原文留档于 `assets/_licenses/` 与 `tools/_downloads/`。
+> 本项目代码、剧情、设定与原创美术 / 低模以 **MIT License** 开源（见 `LICENSE`，署名「海盗船长暗金（GitHub: SkipTopic）」）；第三方素材均为 CC0 / 开源许可，遵循各自原有许可，来源与许可原文留档于 `assets/_licenses/` 与 `tools/_downloads/`。
 
 ## 引擎与工具
 
