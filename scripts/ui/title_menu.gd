@@ -9,6 +9,9 @@ signal load_requested
 signal chapter_requested(idx: int)
 signal settings_requested
 signal quit_requested
+signal debug_saturday_requested
+signal debug_sunday_requested
+signal debug_cheat_toggled(kind: String, on: bool)
 
 const VIEW_W := 1280.0
 const VIEW_H := 720.0
@@ -21,6 +24,7 @@ var _cam: Camera3D = null
 var _ui: Control = null
 var _mirrors: Array = []      # [{node, base, phase, amp, speed, rot, spin}]
 var _debug_open := false
+var _debug_menu: DebugMenu = null
 var _t := 0.0
 var _built_ui_locale := ""
 
@@ -172,6 +176,7 @@ func _on_locale_changed(_loc: String) -> void:
 
 func _build_ui() -> void:
 	_built_ui_locale = Loc.locale
+	_debug_menu = null
 	if _ui != null:
 		_ui.queue_free()
 	_ui = Control.new()
@@ -224,31 +229,32 @@ func _build_ui() -> void:
 
 
 func _build_debug_panel() -> void:
-	var panel := UiKit.make_panel(_ui, Vector2(24.0, 84.0), Vector2(640.0, 372.0), Color(0.04, 0.055, 0.10, 0.985), Color(0.55, 0.68, 0.92, 0.95))
-	UiKit.make_label(panel, Loc.t("ui.title.debug_hint"), Vector2(20.0, 14.0), 19, UiKit.C_DIM, 600)
-	var chapters := [
-		["ui.title.ch0", 0],
-		["ui.title.ch1", 1],
-		["ui.title.ch2", 2],
-		["ui.title.ch3", 3],
-		["ui.title.ch4", 4],
-		["ui.title.ch5", 5],
-	]
-	panel.size = Vector2(640.0, 470.0)
-	for i in chapters.size():
-		var col := i % 2
-		var row := i / 2
-		var b := _menu_button_in(panel, Loc.t(str(chapters[i][0])), Vector2(20.0 + col * 306.0, 50.0 + row * 62.0), Vector2(296.0, 54.0), 18)
-		b.clip_text = true
-		b.pressed.connect(func() -> void:
-			AudioManager.play_sfx("ui_confirm.ogg", -8.0)
-			_debug_open = false
-			chapter_requested.emit(int(chapters[i][1])))
-	var close_b := _menu_button_in(panel, Loc.t("ui.common.close"), Vector2(480.0, 404.0), Vector2(140.0, 46.0), 21, false)
-	close_b.pressed.connect(func() -> void:
-		AudioManager.play_sfx("ui_click.ogg", -12.0)
+	# 与游戏内设置「调试」共用同一套 DebugMenu 界面/功能
+	var dm := DebugMenu.new()
+	dm.name = "DebugMenu"
+	dm.in_game = false
+	_ui.add_child(dm)
+	_debug_menu = dm
+	dm.chapter_requested.connect(func(idx: int) -> void:
+		_debug_open = false
+		chapter_requested.emit(idx))
+	dm.jump_saturday_requested.connect(func() -> void:
+		_debug_open = false
+		debug_saturday_requested.emit())
+	dm.jump_sunday_requested.connect(func() -> void:
+		_debug_open = false
+		debug_sunday_requested.emit())
+	dm.cheat_toggled.connect(func(kind: String, on: bool) -> void:
+		debug_cheat_toggled.emit(kind, on))
+	dm.closed.connect(func() -> void:
 		_debug_open = false
 		_build_ui())
+
+
+## 刷新已打开的调试菜单（作弊开关状态/日期变化后）
+func refresh_debug() -> void:
+	if _debug_menu != null and is_instance_valid(_debug_menu):
+		_debug_menu.refresh()
 
 
 func _menu_button(text: String, pos: Vector2, sz: Vector2, fsize: int, align_left := true) -> Button:

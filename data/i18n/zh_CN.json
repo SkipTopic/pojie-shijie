@@ -949,5 +949,17 @@
   "ui.hall.teleport_sub_fmt": "可直达 · 第 {n} 层",
   "ui.hall.teleport_confirm_fmt": "传送装置已记录你的最高到达层。\n从第 {n} 层重新开始爬塔？",
   "ui.hall.tower_exit_confirm": "从入口镜门离开镜界，回现实休息？",
-  "save.import_slot_fmt": "槽位 {n}"
+  "save.import_slot_fmt": "槽位 {n}",
+  "ui.settings.debug": "调试",
+  "ui.debug.hint": "调试菜单：仅用于测试",
+  "ui.debug.jump_saturday": "跳到星期六",
+  "ui.debug.jump_sunday": "跳到星期日",
+  "ui.debug.skip_day_1": "跳过当前日期：明天",
+  "ui.debug.skip_day_2": "跳过当前日期：后天",
+  "ui.debug.infinite_money": "金钱无限",
+  "ui.debug.infinite_hp": "血量无限",
+  "ui.debug.toggle_fmt": "{name}：{state}",
+  "ui.debug.state_on": "开",
+  "ui.debug.state_off": "关",
+  "ui.debug.current_date_fmt": "当前日期：{date}"
 }

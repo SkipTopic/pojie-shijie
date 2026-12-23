@@ -2270,5 +2270,53 @@
   "save.import_slot_fmt": {
     "zh": "槽位 {n}",
     "en": "Slot {n}"
+  },
+  "ui.settings.debug": {
+    "zh": "调试",
+    "en": "Debug"
+  },
+  "ui.debug.hint": {
+    "zh": "调试菜单：仅用于测试",
+    "en": "Debug menu (testing only)"
+  },
+  "ui.debug.jump_saturday": {
+    "zh": "跳到星期六",
+    "en": "Jump to Saturday"
+  },
+  "ui.debug.jump_sunday": {
+    "zh": "跳到星期日",
+    "en": "Jump to Sunday"
+  },
+  "ui.debug.skip_day_1": {
+    "zh": "跳过当前日期：明天",
+    "en": "Skip Today: Tomorrow +1"
+  },
+  "ui.debug.skip_day_2": {
+    "zh": "跳过当前日期：后天",
+    "en": "Skip Today: Day After +2"
+  },
+  "ui.debug.infinite_money": {
+    "zh": "金钱无限",
+    "en": "Infinite Money"
+  },
+  "ui.debug.infinite_hp": {
+    "zh": "血量无限",
+    "en": "Infinite HP"
+  },
+  "ui.debug.toggle_fmt": {
+    "zh": "{name}：{state}",
+    "en": "{name}: {state}"
+  },
+  "ui.debug.state_on": {
+    "zh": "开",
+    "en": "ON"
+  },
+  "ui.debug.state_off": {
+    "zh": "关",
+    "en": "OFF"
+  },
+  "ui.debug.current_date_fmt": {
+    "zh": "当前日期：{date}",
+    "en": "Current date: {date}"
   }
 }

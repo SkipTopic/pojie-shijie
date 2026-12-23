@@ -8,6 +8,9 @@ const PATH := "user://settings.cfg"
 var bgm_volume := 80   # 0..100
 var sfx_volume := 80   # 0..100
 var locale := "zh_CN"
+# 调试作弊开关（主菜单 debug / 游戏内设置「调试」共用；仅测试用，持久化到 settings.cfg）
+var debug_infinite_money := false
+var debug_infinite_hp := false
 
 
 func _ready() -> void:
@@ -21,6 +24,8 @@ func load_settings() -> void:
 		bgm_volume = clampi(int(cf.get_value("audio", "bgm", 80)), 0, 100)
 		sfx_volume = clampi(int(cf.get_value("audio", "sfx", 80)), 0, 100)
 		locale = str(cf.get_value("general", "locale", "zh_CN"))
+		debug_infinite_money = bool(cf.get_value("debug", "infinite_money", false))
+		debug_infinite_hp = bool(cf.get_value("debug", "infinite_hp", false))
 	if not Loc.SUPPORTED.has(locale):
 		locale = "zh_CN"
 
@@ -30,6 +35,8 @@ func save_settings() -> void:
 	cf.set_value("audio", "bgm", bgm_volume)
 	cf.set_value("audio", "sfx", sfx_volume)
 	cf.set_value("general", "locale", locale)
+	cf.set_value("debug", "infinite_money", debug_infinite_money)
+	cf.set_value("debug", "infinite_hp", debug_infinite_hp)
 	cf.save(PATH)
 
 
@@ -60,6 +67,19 @@ func set_locale(loc: String) -> void:
 		return
 	locale = loc
 	Loc.set_locale(loc)
+	save_settings()
+	changed.emit()
+
+
+## 调试作弊开关：kind = "money"（金钱无限）/ "hp"（血量无限）
+func set_debug_cheat(kind: String, on: bool) -> void:
+	match kind:
+		"money":
+			debug_infinite_money = on
+		"hp":
+			debug_infinite_hp = on
+		_:
+			return
 	save_settings()
 	changed.emit()
 

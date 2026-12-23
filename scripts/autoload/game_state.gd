@@ -34,6 +34,8 @@ const CHAR_MODEL_OVERRIDE := {"zhou_hang": "student_c"}
 ## 大厅「队伍编成」可选队友（最多上阵 2 人；默认顾清岚 + 夏栀）
 const PARTY_CANDIDATES := ["gu_qinglan", "xia_zhi", "zhou_hang"]
 const PARTY_DEFAULT := ["gu_qinglan", "xia_zhi"]
+## 调试作弊（Settings.debug_infinite_money / debug_infinite_hp）：金钱无限时货币保持至少这个数且不会被扣到以下
+const DEBUG_INFINITE_MONEY := 99999
 
 var flags: Dictionary = {}
 var objective: String = ""
@@ -52,6 +54,9 @@ var currency := 0                   # 镜币
 var in_mirror_world := false        # 当前是否在镜世界（背包道具使用限制）
 var mirror_floor := 1               # 镜界已清理到第几层（第 1 层 = 第一天 3/1 已清）
 var party_ids: Array = []           # 当前上阵队友（大厅队伍编成选择，最多 2 人，入存档）
+# 调试作弊（从 Settings 同步；不进存档：开新游戏/读档时按 Settings 重新套用）
+var debug_infinite_money := false
+var debug_infinite_hp := false
 
 # ---- 数据表缓存 ----
 static var _items: Dictionary = {}
@@ -135,6 +140,26 @@ func reset() -> void:
 	_obj_key = ""
 	_obj_args = {}
 	_init_defaults()
+	sync_debug_cheats()
+
+
+## 按 Settings 的调试作弊开关同步到运行期状态（开始新游戏/读档/开关切换时调用）
+func sync_debug_cheats() -> void:
+	var st := get_node_or_null("/root/Settings")
+	if st == null:
+		debug_infinite_money = false
+		debug_infinite_hp = false
+		return
+	debug_infinite_money = bool(st.debug_infinite_money)
+	debug_infinite_hp = bool(st.debug_infinite_hp)
+	if debug_infinite_money and currency < DEBUG_INFINITE_MONEY:
+		currency = DEBUG_INFINITE_MONEY
+		currency_changed.emit()
+	if debug_infinite_hp:
+		var mh := stat("max_hp")
+		if stat("hp") != mh:
+			stats["hp"] = mh
+			stats_changed.emit()
 
 
 # ---------------------------------------------------------------- 目标提示
@@ -223,6 +248,10 @@ func stat(key: String) -> int:
 
 
 func add_stat(key: String, delta: int) -> void:
+	if key == "hp" and debug_infinite_hp:
+		stats[key] = stat("max_hp")
+		stats_changed.emit()
+		return
 	stats[key] = int(stats.get(key, 0)) + delta
 	if key == "hp":
 		stats[key] = clampi(int(stats[key]), 0, stat("max_hp"))
@@ -321,6 +350,10 @@ func char_profile(id: String) -> Dictionary:
 
 
 func damage_player(amount: int) -> int:
+	if debug_infinite_hp:
+		stats["hp"] = stat("max_hp")
+		stats_changed.emit()
+		return 0
 	# 防御力：def 10 为基准（不减免），超过 10 的部分按比例减伤
 	var d := maxi(0, stat("def") - 10)
 	var final_dmg := maxi(1, int(round(float(amount) * 100.0 / (100.0 + float(d)))))
@@ -591,6 +624,8 @@ func equip_weapon(id: String) -> bool:
 
 func add_currency(n: int) -> void:
 	currency = maxi(0, currency + n)
+	if debug_infinite_money:
+		currency = maxi(currency, DEBUG_INFINITE_MONEY)
 	currency_changed.emit()
 
 
@@ -709,6 +744,7 @@ func from_dict(d: Dictionary) -> void:
 	var saved_party: Variant = d.get("party_ids", [])
 	if saved_party is Array:
 		set_party(saved_party)
+	sync_debug_cheats()
 	objective_changed.emit(objective_text())
 	stats_changed.emit()
 	grades_changed.emit()

@@ -220,6 +220,7 @@ var _town_from_daily := false       # true = 从日常循环面板进入（离�
 
 func _ready() -> void:
 	_font = Loc.font()
+	GameState.sync_debug_cheats()
 	if not Loc.locale_changed.is_connected(_on_locale_changed):
 		Loc.locale_changed.connect(_on_locale_changed)
 	for a in OS.get_cmdline_user_args():
@@ -356,6 +357,11 @@ func _build_ui() -> void:
 	add_child(settings_panel)
 	settings_panel.closed.connect(_on_panel_closed)
 	settings_panel.return_to_title_requested.connect(_on_return_to_title_requested)
+	settings_panel.debug_chapter_requested.connect(_on_debug_chapter_requested)
+	settings_panel.debug_saturday_requested.connect(_on_debug_jump_saturday)
+	settings_panel.debug_sunday_requested.connect(_on_debug_jump_sunday)
+	settings_panel.debug_skip_days_requested.connect(_on_debug_skip_days)
+	settings_panel.debug_cheat_toggled.connect(_on_debug_cheat_toggled)
 
 	backpack_panel = BackpackPanel.new()
 	backpack_panel.name = "BackpackPanel"
@@ -564,6 +570,9 @@ func _build_title_screen() -> void:
 	title_menu.chapter_requested.connect(_on_chapter_selected)
 	title_menu.settings_requested.connect(_on_title_settings_pressed)
 	title_menu.quit_requested.connect(_on_quit_pressed)
+	title_menu.debug_saturday_requested.connect(_on_debug_jump_saturday)
+	title_menu.debug_sunday_requested.connect(_on_debug_jump_sunday)
+	title_menu.debug_cheat_toggled.connect(_on_debug_cheat_toggled)
 
 
 func _free_title_screen() -> void:
@@ -603,13 +612,20 @@ func _on_quit_pressed() -> void:
 func _on_chapter_selected(idx: int) -> void:
 	if busy or current_stage != STAGE_TITLE:
 		return
+	_free_title_screen()
+	await _start_chapter(idx)
+
+
+## 从主菜单 / 调试菜单进入指定章节起点（游戏内调试跳章节也走这里）
+func _start_chapter(idx: int) -> void:
 	busy = true
 	AudioManager.play_sfx("ui_confirm.ogg", -8.0)
-	_free_title_screen()
 	await hud.fade_to(1.0, 0.35)
 	busy = false
 	GameState.reset()
 	TimeSystem.reset()
+	_reset_daily_runtime_state()
+	_free_end_screen()
 	match idx:
 		0:
 			day = 1
@@ -630,6 +646,149 @@ func _on_chapter_selected(idx: int) -> void:
 			_enter_day("2009-11-01")
 		_:
 			_show_chapter2_teaser()
+
+
+## 重置日常 3D / 大厅 / 镜界等运行期标记（章节跳转、调试跳日期前调用；不触碰存档与 GameState 数值）
+func _reset_daily_runtime_state() -> void:
+	_daily_town_active = false
+	_daily3d_active = false
+	_daily3d_date = ""
+	_daily3d_phase = ""
+	_daily3d_night_mode = ""
+	_daily3d_awaiting_quiz = false
+	_daily3d_home_armed = false
+	_daily3d_pending_line = ""
+	_hall_daily_active = false
+	_hall_daily_floor = 1
+	_daily_campus_active = false
+	_evening_study_active = false
+	_daily_quiz_date = ""
+	_daily_quiz_subject = ""
+	_daily_quiz_q = {}
+	_daily_quiz_slot = "am"
+	_clear_night_patrols()
+	if top_menu != null:
+		top_menu.set_panel_open(false)
+
+
+## ---- 调试菜单（主菜单左上 debug / 游戏内设置「调试」共用）----
+
+## 调试菜单：章节直达（游戏内会先关掉设置面板、停止当前剧情，再按章节重开）
+func _on_debug_chapter_requested(idx: int) -> void:
+	if current_stage == STAGE_TITLE:
+		_on_chapter_selected(idx)
+		return
+	if busy:
+		return
+	_close_settings_for_debug()
+	if story != null:
+		story.stop()
+	if daily_loop != null and daily_loop.is_open():
+		daily_loop.close()
+	await _start_chapter(idx)
+
+
+## 调试菜单：无限金钱 / 无限血量开关（写入 Settings 并即时生效；新游戏/读档后仍生效）
+func _on_debug_cheat_toggled(kind: String, on: bool) -> void:
+	Settings.set_debug_cheat(kind, on)
+	GameState.sync_debug_cheats()
+	_refresh_debug_menus()
+
+
+func _refresh_debug_menus() -> void:
+	if title_menu != null:
+		title_menu.refresh_debug()
+	if settings_panel != null:
+		settings_panel.refresh_debug()
+
+
+## 调试菜单：跳到星期六 / 星期日（当前日期之后最近的一个周六/周日；主菜单从 3/1 之后找第一个）
+func _on_debug_jump_saturday() -> void:
+	await _debug_jump_to_weekday(6)
+
+
+func _on_debug_jump_sunday() -> void:
+	await _debug_jump_to_weekday(7)
+
+
+func _debug_jump_to_weekday(weekday: int) -> void:
+	if busy:
+		return
+	var in_title := current_stage == STAGE_TITLE
+	var base := "2009-03-01"
+	if not in_title and TimeSystem.active:
+		base = TimeSystem.date_str()
+	var target := _next_weekday_after(base, weekday)
+	if target == "":
+		return
+	if in_title:
+		if title_menu == null:
+			return
+		await _debug_goto_date(target, true)
+	else:
+		await _debug_goto_date(target, false)
+
+
+func _next_weekday_after(base_date: String, weekday: int) -> String:
+	for d in TimeSystem.days:
+		if not (d is Dictionary):
+			continue
+		var ds := str((d as Dictionary).get("date", ""))
+		if ds <= base_date or ds > "2009-11-09":
+			continue
+		if int((d as Dictionary).get("weekday", 0)) == weekday:
+			return ds
+	return ""
+
+
+## 调试菜单（游戏内）：跳过当前日期 —— days=1 到明天 / days=2 到后天
+func _on_debug_skip_days(days: int) -> void:
+	if busy or days <= 0:
+		return
+	if current_stage == STAGE_TITLE or current_stage == STAGE_END or not TimeSystem.active:
+		return
+	var end_idx := TimeSystem.days.size() - 1
+	for i in TimeSystem.days.size():
+		if TimeSystem.days[i] is Dictionary and str((TimeSystem.days[i] as Dictionary).get("date", "")) == "2009-11-09":
+			end_idx = i
+			break
+	var cur_idx := TimeSystem.date_index()
+	var ti := clampi(cur_idx + days, 0, end_idx)
+	if ti == cur_idx or ti < 0 or ti >= TimeSystem.days.size():
+		return
+	var target := str((TimeSystem.days[ti] as Dictionary).get("date", ""))
+	if target == "":
+		return
+	await _debug_goto_date(target, false)
+
+
+## 调试：跳到某天开头（fresh=true 重置 GameState 并套用章节起始状态，用于主菜单 debug 跳周末）
+func _debug_goto_date(target_date: String, fresh := false) -> void:
+	if busy or target_date < "2009-03-01" or target_date > "2009-11-09":
+		return
+	busy = true
+	_close_settings_for_debug()
+	if current_stage == STAGE_TITLE:
+		_free_title_screen()
+	if story != null:
+		story.stop()
+	if daily_loop != null and daily_loop.is_open():
+		daily_loop.close()
+	await hud.fade_to(1.0, 0.3)
+	busy = false
+	if fresh:
+		_prep_story_state(target_date)
+	_reset_daily_runtime_state()
+	TimeSystem.begin(target_date, "morning")
+	_clear_world()
+	_enter_day(target_date)
+
+
+func _close_settings_for_debug() -> void:
+	if settings_panel != null and settings_panel.is_open():
+		settings_panel.close()
+	if _active_panel != "":
+		_on_panel_closed()
 
 
 func _show_end_screen(mode := "ch1") -> void:
@@ -3963,6 +4122,7 @@ func _enter_day(date_str: String) -> void:
 	_daily3d_night_mode = ""
 	_daily3d_awaiting_quiz = false
 	_daily3d_home_armed = false
+	_daily3d_pending_line = ""
 	_hall_daily_active = false
 	_hall_daily_floor = 1
 	_clear_night_patrols()
@@ -5573,6 +5733,10 @@ func _debug_run_ui_test(name: String) -> void:
 		return
 	if name == "rigtest":
 		_debug_rig_test()
+		return
+	if name == "debugtest":
+		await _debug_debug_menu_test()
+		get_tree().quit()
 		return
 	if name == "nighttest":
 		await _debug_night_stealth_test()
@@ -7218,6 +7382,179 @@ func _debug_rig_test() -> void:
 	get_tree().quit()
 
 
+func _open_debug_panel_for_test() -> void:
+	if settings_panel == null:
+		return
+	if not settings_panel.is_open():
+		_on_menu_panel_requested("settings")
+	if settings_panel.is_open():
+		settings_panel.open_debug()
+
+
+## 调试菜单自检（--ui-test=debugtest）
+##  - 主菜单 debug：章节 / 跳到星期六 / 跳到星期日 / 无限金钱 / 无限血量 按钮；无「跳过当前日期」
+##  - 无限金钱 / 无限血量：开启即时生效（扣钱不减少、受伤为 0）；开始新游戏/重置后仍生效
+##  - 主菜单「跳到星期六」→ 2009-03-07（校历周六为上学日，进入 3D 清晨家）
+##  - 游戏内设置「调试」：同一套 DebugMenu（界面一致）+ 跳过当前日期（+1/+2）与当前日期
+##  - 跳过 +1 → 3/8 妇女节关键日剧情；再跳过 +2 → 3/10 普通上学日 3D；跳到星期日 → 3/15 自由周日（临江地图 town 选项可用）
+##  - 游戏内章节直达（重置到指定章节起点）；测试结束恢复 Settings 作弊开关原值
+func _debug_debug_menu_test() -> void:
+	var ok := true
+	var orig_money := Settings.debug_infinite_money
+	var orig_hp := Settings.debug_infinite_hp
+	var orig_auto := dialogue.auto_play
+	dialogue.auto_play = true
+	_on_debug_cheat_toggled("money", false)
+	_on_debug_cheat_toggled("hp", false)
+	show_title()
+	await _wait(0.5)
+	if title_menu == null:
+		print("UI_TEST fail debugtest title menu missing")
+		ok = false
+	else:
+		if not title_menu.is_debug_open():
+			title_menu._debug_open = true
+			title_menu._build_ui()
+			await _wait(0.15)
+		if not title_menu.is_debug_open() or title_menu._debug_menu == null:
+			print("UI_TEST fail debugtest title debug open")
+			ok = false
+		else:
+			var dm := title_menu._debug_menu
+			for bn in ["Btn_Chapter0", "Btn_Chapter5", "Btn_Saturday", "Btn_Sunday", "Btn_Money", "Btn_Hp", "Btn_Close"]:
+				if dm.find_child(bn, true, false) == null:
+					print("UI_TEST fail debugtest title missing ", bn)
+					ok = false
+			if dm.find_child("Btn_Skip1", true, false) != null:
+				print("UI_TEST fail debugtest title should not have skip buttons")
+				ok = false
+			var bm := dm.find_child("Btn_Money", true, false) as Button
+			if bm != null:
+				bm.pressed.emit()
+				await _wait(0.1)
+			var bh := title_menu._debug_menu.find_child("Btn_Hp", true, false) as Button
+			if bh != null:
+				bh.pressed.emit()
+				await _wait(0.1)
+			if not Settings.debug_infinite_money or not GameState.debug_infinite_money or GameState.currency < GameState.DEBUG_INFINITE_MONEY:
+				print("UI_TEST fail debugtest infinite money toggle cur=", GameState.currency)
+				ok = false
+			if not Settings.debug_infinite_hp or not GameState.debug_infinite_hp:
+				print("UI_TEST fail debugtest infinite hp toggle")
+				ok = false
+			var taken := GameState.damage_player(50)
+			if taken != 0 or GameState.stat("hp") != GameState.stat("max_hp"):
+				print("UI_TEST fail debugtest infinite hp damage taken=", taken, " hp=", GameState.stat("hp"))
+				ok = false
+			GameState.add_currency(-20)
+			if GameState.currency < GameState.DEBUG_INFINITE_MONEY:
+				print("UI_TEST fail debugtest infinite money spend cur=", GameState.currency)
+				ok = false
+			# 主菜单「跳到星期六」→ 2009-03-07（校历周六为上学日 → 3D 日常清晨家）
+			var sat := title_menu._debug_menu.find_child("Btn_Saturday", true, false) as Button
+			if sat != null:
+				sat.pressed.emit()
+			var got_sat := await _wait_until(func() -> bool:
+				return _daily3d_active and _daily3d_date == "2009-03-07" and not busy, 8.0)
+			if not got_sat or TimeSystem.date_str() != "2009-03-07" or current_stage != STAGE_HOME or _daily3d_phase != "home_morning":
+				print("UI_TEST fail debugtest jump saturday ok=", got_sat, " date=", TimeSystem.date_str(), " stage=", current_stage, " phase=", _daily3d_phase)
+				ok = false
+			if not GameState.debug_infinite_money or GameState.currency < GameState.DEBUG_INFINITE_MONEY or not GameState.debug_infinite_hp:
+				print("UI_TEST fail debugtest cheats after new state cur=", GameState.currency, " m=", GameState.debug_infinite_money, " h=", GameState.debug_infinite_hp)
+				ok = false
+	# 游戏内设置 → 调试子菜单
+	await _wait(0.2)
+	_open_debug_panel_for_test()
+	await _wait(0.2)
+	if settings_panel == null or not settings_panel.is_open() or not settings_panel.is_debug_open() or settings_panel._debug_menu == null:
+		print("UI_TEST fail debugtest settings debug open")
+		ok = false
+	else:
+		var sdm := settings_panel._debug_menu
+		if not sdm.in_game or sdm.find_child("Btn_Skip1", true, false) == null or sdm.find_child("Btn_Skip2", true, false) == null or sdm.find_child("DebugDate", true, false) == null:
+			print("UI_TEST fail debugtest settings debug buttons in_game=", sdm.in_game)
+			ok = false
+		# 跳过 +1 → 3/8 关键日（妇女节 c2_02）
+		var sk1 := sdm.find_child("Btn_Skip1", true, false) as Button
+		if sk1 != null:
+			sk1.pressed.emit()
+		var got_308 := await _wait_until(func() -> bool:
+			return TimeSystem.date_str() == "2009-03-08" and current_stage == STAGE_STORY, 8.0)
+		if not got_308 or story == null or not story.active:
+			print("UI_TEST fail debugtest skip+1 ok=", got_308, " date=", TimeSystem.date_str(), " stage=", current_stage)
+			ok = false
+		if settings_panel.is_open() or _active_panel != "":
+			print("UI_TEST fail debugtest settings still open after skip")
+			ok = false
+		await _wait_until(func() -> bool: return not busy, 6.0)
+		_open_debug_panel_for_test()
+		await _wait(0.2)
+		if settings_panel._debug_menu == null:
+			print("UI_TEST fail debugtest debug menu reopen (3/8)")
+			ok = false
+		else:
+			var sk2 := settings_panel._debug_menu.find_child("Btn_Skip2", true, false) as Button
+			if sk2 != null:
+				sk2.pressed.emit()
+			var got_310 := await _wait_until(func() -> bool:
+				return _daily3d_active and _daily3d_date == "2009-03-10" and not busy, 8.0)
+			if not got_310 or TimeSystem.date_str() != "2009-03-10" or current_stage != STAGE_HOME or _daily3d_phase != "home_morning":
+				print("UI_TEST fail debugtest skip+2 ok=", got_310, " date=", TimeSystem.date_str(), " stage=", current_stage, " phase=", _daily3d_phase)
+				ok = false
+			if story != null and story.active:
+				print("UI_TEST fail debugtest story still active after skip")
+				ok = false
+		await _wait(0.2)
+		_open_debug_panel_for_test()
+		await _wait(0.2)
+		if settings_panel._debug_menu == null:
+			print("UI_TEST fail debugtest debug menu reopen (3/10)")
+			ok = false
+		else:
+			# 跳到星期日 → 3/15 第一个非关键周日（自由活动；临江地图 town 选项可用）
+			var sun := settings_panel._debug_menu.find_child("Btn_Sunday", true, false) as Button
+			if sun != null:
+				sun.pressed.emit()
+			var got_315 := await _wait_until(func() -> bool:
+				return _daily3d_active and _daily3d_date == "2009-03-15" and not busy, 8.0)
+			if not got_315 or TimeSystem.date_str() != "2009-03-15" or _daily3d_phase != "weekend_morning" or TimeSystem.weekday() != 7:
+				print("UI_TEST fail debugtest jump sunday ok=", got_315, " date=", TimeSystem.date_str(), " phase=", _daily3d_phase, " wd=", TimeSystem.weekday())
+				ok = false
+			var has_town := false
+			if daily_loop != null:
+				for s in daily_loop.slots_for_date("2009-03-15"):
+					if s is Dictionary and str((s as Dictionary).get("id", "")) == "after_school":
+						for ch in (s as Dictionary).get("choices", []):
+							if ch is Dictionary and bool((ch as Dictionary).get("town", false)):
+								has_town = true
+			if not has_town:
+				print("UI_TEST fail debugtest 3/15 town option missing")
+				ok = false
+			# 游戏内章节直达：第一章（重置到 3/2 新队长第一天）
+			await _wait(0.2)
+			_open_debug_panel_for_test()
+			await _wait(0.2)
+			if settings_panel._debug_menu != null:
+				var ch2 := settings_panel._debug_menu.find_child("Btn_Chapter3", true, false) as Button
+				if ch2 != null:
+					ch2.pressed.emit()
+				await _wait(1.2)
+				if TimeSystem.date_str() != "2009-03-02" or _daily3d_active or current_stage == STAGE_TITLE:
+					print("UI_TEST fail debugtest in-game chapter date=", TimeSystem.date_str(), " daily3d=", _daily3d_active, " stage=", current_stage)
+					ok = false
+	# 恢复作弊开关原值
+	Settings.set_debug_cheat("money", orig_money)
+	Settings.set_debug_cheat("hp", orig_hp)
+	GameState.sync_debug_cheats()
+	_refresh_debug_menus()
+	GameState.reset()
+	dialogue.auto_play = orig_auto
+	if Settings.debug_infinite_money != orig_money or Settings.debug_infinite_hp != orig_hp:
+		print("UI_TEST fail debugtest restore cheats")
+		ok = false
+	print("UI_TEST debugtest ", "OK" if ok else "FAIL")
+
+
 ## 调试：直接打开某个面板（--panel=hub|settings|backpack|status|weapons|social|teammates|skills，--tab= 可指定人物/页面）
 func _debug_open_panel(panel_name: String) -> void:
 	match panel_name:
@@ -7225,6 +7562,8 @@ func _debug_open_panel(panel_name: String) -> void:
 			_on_menu_panel_requested("status")
 		"settings":
 			_on_menu_panel_requested("settings")
+			if _debug_tab == "debug" and settings_panel != null and settings_panel.is_open():
+				settings_panel.open_debug()
 		"backpack":
 			_on_menu_panel_requested("backpack")
 		_:

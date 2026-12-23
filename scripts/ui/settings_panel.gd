@@ -5,10 +5,17 @@ extends CanvasLayer
 
 signal closed
 signal return_to_title_requested
+signal debug_chapter_requested(idx: int)
+signal debug_saturday_requested
+signal debug_sunday_requested
+signal debug_skip_days_requested(days: int)
+signal debug_cheat_toggled(kind: String, on: bool)
 
 var _root: Control = null
 var _open := false
 var _from_title := false
+var _debug_open := false
+var _debug_menu: DebugMenu = null
 
 
 func _ready() -> void:
@@ -22,8 +29,26 @@ func is_open() -> bool:
 	return _open
 
 
+func is_debug_open() -> bool:
+	return _open and _debug_open
+
+
+## 直接打开设置里的调试子菜单（截图/调试用：--panel=settings --tab=debug）
+func open_debug() -> void:
+	if not _open:
+		return
+	_debug_open = true
+	_rebuild()
+
+
+func refresh_debug() -> void:
+	if _debug_menu != null and is_instance_valid(_debug_menu):
+		_debug_menu.refresh()
+
+
 func open(from_title := false) -> void:
 	_from_title = from_title
+	_debug_open = false
 	_open = true
 	visible = true
 	_rebuild()
@@ -32,6 +57,8 @@ func open(from_title := false) -> void:
 func close() -> void:
 	if not _open:
 		return
+	_debug_open = false
+	_debug_menu = null
 	_open = false
 	visible = false
 	closed.emit()
@@ -43,6 +70,7 @@ func _on_locale_changed(_loc: String) -> void:
 
 
 func _rebuild() -> void:
+	_debug_menu = null
 	if _root != null:
 		_root.queue_free()
 	_root = Control.new()
@@ -58,6 +86,11 @@ func _rebuild() -> void:
 	dim.size = Vector2(1280, 720)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dim)
+
+	# 调试子菜单打开时只显示同一套 DebugMenu 界面（与主菜单 debug 完全一致），设置面板内容先收起
+	if _debug_open:
+		_build_debug_menu()
+		return
 
 	var panel := UiKit.make_panel(_root, Vector2(250, 76), Vector2(780, 568))
 
@@ -103,6 +136,13 @@ func _rebuild() -> void:
 		b.pressed.connect(func() -> void:
 			AudioManager.play_sfx("ui_confirm.ogg", -9.0)
 			Settings.set_locale(loc))
+	# 调试菜单（与主菜单左上 debug 同一套界面/功能；游戏内额外包含跳过日期等）
+	var b_debug := UiKit.make_button(panel, Loc.t("ui.settings.debug"), Vector2(48 + locs.size() * 232, 288), Vector2(216, 56), 24, _debug_open)
+	b_debug.name = "Btn_Debug"
+	b_debug.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click.ogg", -9.0)
+		_debug_open = true
+		_rebuild())
 
 	# 状态占位符（血量 / 当前状态：全部走 key，随语言切换）
 	var state_text := Loc.tf("ui.settings.state_line", {
@@ -129,10 +169,34 @@ func _rebuild() -> void:
 			AudioManager.play_sfx("ui_click.ogg", -9.0)
 			close())
 
+func _build_debug_menu() -> void:
+	var dm := DebugMenu.new()
+	dm.name = "SettingsDebugMenu"
+	dm.in_game = not _from_title
+	_root.add_child(dm)
+	_debug_menu = dm
+	dm.chapter_requested.connect(func(idx: int) -> void:
+		debug_chapter_requested.emit(idx))
+	dm.jump_saturday_requested.connect(func() -> void:
+		debug_saturday_requested.emit())
+	dm.jump_sunday_requested.connect(func() -> void:
+		debug_sunday_requested.emit())
+	dm.skip_days_requested.connect(func(days: int) -> void:
+		debug_skip_days_requested.emit(days))
+	dm.cheat_toggled.connect(func(kind: String, on: bool) -> void:
+		debug_cheat_toggled.emit(kind, on))
+	dm.closed.connect(func() -> void:
+		_debug_open = false
+		_rebuild())
+
 
 func _input(event: InputEvent) -> void:
 	if not _open:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
+		if _debug_open:
+			_debug_open = false
+			_rebuild()
+		else:
+			close()
 		get_viewport().set_input_as_handled()

@@ -949,5 +949,17 @@
   "ui.hall.teleport_sub_fmt": "Direct to Floor {n}",
   "ui.hall.teleport_confirm_fmt": "The teleporter has recorded your highest floor.\nStart climbing again from Floor {n}?",
   "ui.hall.tower_exit_confirm": "Leave the Mirror World through the entrance mirror and rest?",
-  "save.import_slot_fmt": "Slot {n}"
+  "save.import_slot_fmt": "Slot {n}",
+  "ui.settings.debug": "Debug",
+  "ui.debug.hint": "Debug menu (testing only)",
+  "ui.debug.jump_saturday": "Jump to Saturday",
+  "ui.debug.jump_sunday": "Jump to Sunday",
+  "ui.debug.skip_day_1": "Skip Today: Tomorrow +1",
+  "ui.debug.skip_day_2": "Skip Today: Day After +2",
+  "ui.debug.infinite_money": "Infinite Money",
+  "ui.debug.infinite_hp": "Infinite HP",
+  "ui.debug.toggle_fmt": "{name}: {state}",
+  "ui.debug.state_on": "ON",
+  "ui.debug.state_off": "OFF",
+  "ui.debug.current_date_fmt": "Current date: {date}"
 }
