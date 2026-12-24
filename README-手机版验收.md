@@ -16,7 +16,7 @@
 > 验收重点：① 进大厅右侧商店翻页看三类商品并买一把 AK47 或霰弹枪，装备后进地牢试「站定射击 / 换铁管边走边砍」；② 看玩家和顾清岚/夏栀手上的 3D 武器；③ 让队友阵亡后上下一层楼确认不复活、用复活药剂救回（两人阵亡时确认弹选择框）；④ 让玩家阵亡确认直接进入 Game Over 结束画面；⑤ 观察队友经过走廊/房门不再穿墙。截图见 `docs/reports/v119_shop_weapons.png`、`v119_shop_medical.png`、`v119_dungeon_weapons.png`。
 >
 > **Windows 64 位（v1.19）**：`build/windows/pojie_shijie_v1.19_windows_x64.zip`（**49,284,467 字节**；解压后单文件 `pojie_shijie_v1.19.exe` 126,354,736 字节，内嵌 pck，SHA-256 `9b430b8fa221870d68cd15fbbb51c094a3562239320c2c1e68541767b9684b81`；zip SHA-256 `f591fc19b0965be10591045f42a8d1d559a649685f9b4885c25bdbcffe73b569`；`--headless --quit-after 60` 冒烟退出码 0）。
-> **GitHub 正式版 Release**：https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.19 （tag `v1.19`，正式版 / Latest，附件：`pojie_shijie_v1.19.apk` + `pojie_shijie_v1.19_windows_x64.zip`；来自 `main` 分支）。
+> **GitHub 正式版 Release**：https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.19 （tag `v1.19` → `552284a`，Release id `496325373`，正式版 / Latest，附件：`pojie_shijie_v1.19.apk` + `pojie_shijie_v1.19_windows_x64.zip`；来自 `main` 分支）。
 >
 > **v1.18（上一版本 · 地牢调试快速升/下一层 + 上学路途双车道/对向车/滚动房子/随机堵车）**：Android `build/android/pojie_shijie_v1.18.apk`（**43,730,736 字节 / 约 41.7 MB**；包名 `com.pojieshijie.mobile`，版本 `1.18`（versionCode 31）；arm64-v8a；SHA-256 `e28bf37461216f498fed9538b49c8892bdb13cd5a93665731e181210251a2404`；screenOrientation=11；v2+v3 debug 签名；zipalign 通过）
 >
