@@ -1469,302 +1469,304 @@ size = Vector3(0.34, 0.14, 0.1)
 [sub_resource type="BoxMesh" id="BoxMesh_j1f4r"]
 size = Vector3(0.34, 0.14, 0.1)
 
-[node name="LabEntrance" type="Node3D" unique_id=1441013766]
+[node name="LabEntrance" type="Node3D" unique_id=157695948]
 script = ExtResource("1_2soqq")
 baked = true
-spawn_point = Vector3(-8.6, 0, 0)
-spawn_yaw = 90.0
-walk_bounds = Rect2(-11, -3.2, 22, 10.6)
-obstacles = Array[Rect2]([Rect2(-11, -3.2, 9.49, 1.69), Rect2(1.51, -3.2, 9.49, 1.69), Rect2(-11, 1.51, 9.49, 5.89), Rect2(1.34, 1.51, 9.66, 5.89)])
+spawn_point = Vector3(0, 0, 8.6)
+walk_bounds = Rect2(-3.2, -11, 10.6, 22)
+obstacles = Array[Rect2]([Rect2(-3.2, 1.51, 1.69, 9.49), Rect2(-3.2, -11, 1.69, 9.49), Rect2(1.51, 1.51, 5.89, 9.49), Rect2(1.51, -11, 5.89, 9.66)])
 player_model = "res://assets/models/characters/xu_wen.glb"
 bgm = "bgm_rift.ogg"
-cam_offset = Vector3(0, 12.6, 6)
-cam_look_offset = Vector3(0, 0.7, -0.5)
+cam_offset = Vector3(0, 14.6, 7.8)
+cam_look_offset = Vector3(0, 0.7, -2.6)
 
-[node name="@WorldEnvironment@2" type="WorldEnvironment" parent="." unique_id=48830994]
+[node name="@WorldEnvironment@2" type="WorldEnvironment" parent="." unique_id=1645002794]
 environment = SubResource("Environment_k4ueq")
 
-[node name="@MeshInstance3D@3" type="MeshInstance3D" parent="." unique_id=305424768]
+[node name="GeoRoot" type="Node3D" parent="." unique_id=1025485273]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="@MeshInstance3D@3" type="MeshInstance3D" parent="GeoRoot" unique_id=1833774977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 2.5)
 material_override = SubResource("StandardMaterial3D_fycca")
 mesh = SubResource("PlaneMesh_epl66")
 
-[node name="@MeshInstance3D@4" type="MeshInstance3D" parent="." unique_id=53226407]
+[node name="@MeshInstance3D@4" type="MeshInstance3D" parent="GeoRoot" unique_id=792974415]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -4.6)
 material_override = SubResource("StandardMaterial3D_rotbb")
 mesh = SubResource("BoxMesh_rr1it")
 
-[node name="@MeshInstance3D@5" type="MeshInstance3D" parent="." unique_id=261741045]
+[node name="@MeshInstance3D@5" type="MeshInstance3D" parent="GeoRoot" unique_id=199529197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.66, -4.6)
 material_override = SubResource("StandardMaterial3D_p2q0c")
 mesh = SubResource("BoxMesh_6xyfx")
 
-[node name="@MeshInstance3D@6" type="MeshInstance3D" parent="." unique_id=1597733655]
+[node name="@MeshInstance3D@6" type="MeshInstance3D" parent="GeoRoot" unique_id=587016866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.9, -3.48)
 material_override = SubResource("StandardMaterial3D_gvsrd")
 mesh = SubResource("BoxMesh_2lir5")
 
-[node name="@MeshInstance3D@7" type="MeshInstance3D" parent="." unique_id=79077241]
+[node name="@MeshInstance3D@7" type="MeshInstance3D" parent="GeoRoot" unique_id=2087690385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2.9, -3.48)
 material_override = SubResource("StandardMaterial3D_gvsrd")
 mesh = SubResource("BoxMesh_0fi6f")
 
-[node name="@MeshInstance3D@8" type="MeshInstance3D" parent="." unique_id=1120027132]
+[node name="@MeshInstance3D@8" type="MeshInstance3D" parent="GeoRoot" unique_id=1380820953]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.9, -3.48)
 material_override = SubResource("StandardMaterial3D_gvsrd")
 mesh = SubResource("BoxMesh_82aip")
 
-[node name="@MeshInstance3D@9" type="MeshInstance3D" parent="." unique_id=1521820661]
+[node name="@MeshInstance3D@9" type="MeshInstance3D" parent="GeoRoot" unique_id=1964458481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.9, -3.48)
 material_override = SubResource("StandardMaterial3D_gvsrd")
 mesh = SubResource("BoxMesh_t4ylc")
 
-[node name="@MeshInstance3D@10" type="MeshInstance3D" parent="." unique_id=1386005257]
+[node name="@MeshInstance3D@10" type="MeshInstance3D" parent="GeoRoot" unique_id=520736322]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, -3.48)
 material_override = SubResource("StandardMaterial3D_gvsrd")
 mesh = SubResource("BoxMesh_2s0f1")
 
-[node name="@MeshInstance3D@11" type="MeshInstance3D" parent="." unique_id=763441608]
+[node name="@MeshInstance3D@11" type="MeshInstance3D" parent="GeoRoot" unique_id=277113021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.9, -3.48)
 material_override = SubResource("StandardMaterial3D_gvsrd")
 mesh = SubResource("BoxMesh_fuo0i")
 
-[node name="@MeshInstance3D@12" type="MeshInstance3D" parent="." unique_id=1926968905]
+[node name="@MeshInstance3D@12" type="MeshInstance3D" parent="GeoRoot" unique_id=262403694]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.9, -3.48)
 material_override = SubResource("StandardMaterial3D_gvsrd")
 mesh = SubResource("BoxMesh_wdppy")
 
-[node name="@MeshInstance3D@13" type="MeshInstance3D" parent="." unique_id=781080168]
+[node name="@MeshInstance3D@13" type="MeshInstance3D" parent="GeoRoot" unique_id=671013379]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2.9, -3.48)
 material_override = SubResource("StandardMaterial3D_gvsrd")
 mesh = SubResource("BoxMesh_w3tim")
 
-[node name="@MeshInstance3D@14" type="MeshInstance3D" parent="." unique_id=1990552484]
+[node name="@MeshInstance3D@14" type="MeshInstance3D" parent="GeoRoot" unique_id=1218007304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.9, -3.48)
 material_override = SubResource("StandardMaterial3D_gvsrd")
 mesh = SubResource("BoxMesh_bpmyl")
 
-[node name="@MeshInstance3D@15" type="MeshInstance3D" parent="." unique_id=689548286]
+[node name="@MeshInstance3D@15" type="MeshInstance3D" parent="GeoRoot" unique_id=577608309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 4.35, -3.46)
 material_override = SubResource("StandardMaterial3D_8ewv0")
 mesh = SubResource("BoxMesh_g6fso")
 
-[node name="@MeshInstance3D@16" type="MeshInstance3D" parent="." unique_id=413361459]
+[node name="@MeshInstance3D@16" type="MeshInstance3D" parent="GeoRoot" unique_id=1326653915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4.35, -3.46)
 material_override = SubResource("StandardMaterial3D_8ewv0")
 mesh = SubResource("BoxMesh_syej8")
 
-[node name="@MeshInstance3D@17" type="MeshInstance3D" parent="." unique_id=1052182087]
+[node name="@MeshInstance3D@17" type="MeshInstance3D" parent="GeoRoot" unique_id=1119087550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, -3.46)
 material_override = SubResource("StandardMaterial3D_8ewv0")
 mesh = SubResource("BoxMesh_ya8ee")
 
-[node name="@MeshInstance3D@18" type="MeshInstance3D" parent="." unique_id=545881482]
+[node name="@MeshInstance3D@18" type="MeshInstance3D" parent="GeoRoot" unique_id=1037419844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4.35, -3.46)
 material_override = SubResource("StandardMaterial3D_8ewv0")
 mesh = SubResource("BoxMesh_hifxw")
 
-[node name="@MeshInstance3D@19" type="MeshInstance3D" parent="." unique_id=1626709146]
+[node name="@MeshInstance3D@19" type="MeshInstance3D" parent="GeoRoot" unique_id=676027662]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 4.35, -3.46)
 material_override = SubResource("StandardMaterial3D_8ewv0")
 mesh = SubResource("BoxMesh_l40l1")
 
-[node name="@MeshInstance3D@20" type="MeshInstance3D" parent="." unique_id=576648776]
+[node name="@MeshInstance3D@20" type="MeshInstance3D" parent="GeoRoot" unique_id=1089201703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, -0.012, 4.9)
 material_override = SubResource("StandardMaterial3D_cxau7")
 mesh = SubResource("PlaneMesh_xdjm3")
 
-[node name="@MeshInstance3D@21" type="MeshInstance3D" parent="." unique_id=1789194790]
+[node name="@MeshInstance3D@21" type="MeshInstance3D" parent="GeoRoot" unique_id=1722766243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, 0.16, 3.15)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_7x4jc")
 
-[node name="@MeshInstance3D@22" type="MeshInstance3D" parent="." unique_id=1010311174]
+[node name="@MeshInstance3D@22" type="MeshInstance3D" parent="GeoRoot" unique_id=87494651]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 0.22, 3.15)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_npu2y")
 
-[node name="@MeshInstance3D@23" type="MeshInstance3D" parent="." unique_id=727700264]
+[node name="@MeshInstance3D@23" type="MeshInstance3D" parent="GeoRoot" unique_id=1774040617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.9, 0.13, 4.3)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_pbq1n")
 
-[node name="@MeshInstance3D@24" type="MeshInstance3D" parent="." unique_id=240865085]
+[node name="@MeshInstance3D@24" type="MeshInstance3D" parent="GeoRoot" unique_id=540246379]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 0.1, 5.45)
 material_override = SubResource("StandardMaterial3D_ovgdm")
 mesh = SubResource("BoxMesh_eifwo")
 
-[node name="@MeshInstance3D@25" type="MeshInstance3D" parent="." unique_id=1600416881]
+[node name="@MeshInstance3D@25" type="MeshInstance3D" parent="GeoRoot" unique_id=1802955838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 0.16, 3.15)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_ll33h")
 
-[node name="@MeshInstance3D@26" type="MeshInstance3D" parent="." unique_id=1593702070]
+[node name="@MeshInstance3D@26" type="MeshInstance3D" parent="GeoRoot" unique_id=1591073473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.2, 0.22, 3.15)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_mhc4a")
 
-[node name="@MeshInstance3D@27" type="MeshInstance3D" parent="." unique_id=1907684751]
+[node name="@MeshInstance3D@27" type="MeshInstance3D" parent="GeoRoot" unique_id=803942462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.13, 4.3)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_8o21t")
 
-[node name="@MeshInstance3D@28" type="MeshInstance3D" parent="." unique_id=1220643373]
+[node name="@MeshInstance3D@28" type="MeshInstance3D" parent="GeoRoot" unique_id=368975447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0.1, 5.45)
 material_override = SubResource("StandardMaterial3D_ovgdm")
 mesh = SubResource("BoxMesh_6ft4y")
 
-[node name="@MeshInstance3D@29" type="MeshInstance3D" parent="." unique_id=1388025409]
+[node name="@MeshInstance3D@29" type="MeshInstance3D" parent="GeoRoot" unique_id=1051219399]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.16, 3.15)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_8juxv")
 
-[node name="@MeshInstance3D@30" type="MeshInstance3D" parent="." unique_id=1018818456]
+[node name="@MeshInstance3D@30" type="MeshInstance3D" parent="GeoRoot" unique_id=110050059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0.22, 3.15)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_eegln")
 
-[node name="@MeshInstance3D@31" type="MeshInstance3D" parent="." unique_id=413484947]
+[node name="@MeshInstance3D@31" type="MeshInstance3D" parent="GeoRoot" unique_id=170010148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.13, 4.3)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_bgmfg")
 
-[node name="@MeshInstance3D@32" type="MeshInstance3D" parent="." unique_id=1414858385]
+[node name="@MeshInstance3D@32" type="MeshInstance3D" parent="GeoRoot" unique_id=1686765036]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.1, 5.45)
 material_override = SubResource("StandardMaterial3D_ovgdm")
 mesh = SubResource("BoxMesh_5ykhq")
 
-[node name="@MeshInstance3D@33" type="MeshInstance3D" parent="." unique_id=805388989]
+[node name="@MeshInstance3D@33" type="MeshInstance3D" parent="GeoRoot" unique_id=1803900683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, -0.012, 4.9)
 material_override = SubResource("StandardMaterial3D_cxau7")
 mesh = SubResource("PlaneMesh_nh51o")
 
-[node name="@MeshInstance3D@34" type="MeshInstance3D" parent="." unique_id=693988066]
+[node name="@MeshInstance3D@34" type="MeshInstance3D" parent="GeoRoot" unique_id=518181711]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.16, 3.15)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_mnupm")
 
-[node name="@MeshInstance3D@35" type="MeshInstance3D" parent="." unique_id=205182158]
+[node name="@MeshInstance3D@35" type="MeshInstance3D" parent="GeoRoot" unique_id=1056246006]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.22, 3.15)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_bxqeo")
 
-[node name="@MeshInstance3D@36" type="MeshInstance3D" parent="." unique_id=98726638]
+[node name="@MeshInstance3D@36" type="MeshInstance3D" parent="GeoRoot" unique_id=1745475640]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 0.13, 4.3)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_r3u5x")
 
-[node name="@MeshInstance3D@37" type="MeshInstance3D" parent="." unique_id=833220164]
+[node name="@MeshInstance3D@37" type="MeshInstance3D" parent="GeoRoot" unique_id=1749985169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0.1, 5.45)
 material_override = SubResource("StandardMaterial3D_ovgdm")
 mesh = SubResource("BoxMesh_tnnag")
 
-[node name="@MeshInstance3D@38" type="MeshInstance3D" parent="." unique_id=1502503490]
+[node name="@MeshInstance3D@38" type="MeshInstance3D" parent="GeoRoot" unique_id=169275872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0.16, 3.15)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_fuut5")
 
-[node name="@MeshInstance3D@39" type="MeshInstance3D" parent="." unique_id=2070786428]
+[node name="@MeshInstance3D@39" type="MeshInstance3D" parent="GeoRoot" unique_id=1020493761]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0.22, 3.15)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_trdaf")
 
-[node name="@MeshInstance3D@40" type="MeshInstance3D" parent="." unique_id=770993013]
+[node name="@MeshInstance3D@40" type="MeshInstance3D" parent="GeoRoot" unique_id=1956756226]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 0.13, 4.3)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_ua0uv")
 
-[node name="@MeshInstance3D@41" type="MeshInstance3D" parent="." unique_id=39339224]
+[node name="@MeshInstance3D@41" type="MeshInstance3D" parent="GeoRoot" unique_id=1308645749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 0.1, 5.45)
 material_override = SubResource("StandardMaterial3D_ovgdm")
 mesh = SubResource("BoxMesh_hq5kk")
 
-[node name="@MeshInstance3D@42" type="MeshInstance3D" parent="." unique_id=190504534]
+[node name="@MeshInstance3D@42" type="MeshInstance3D" parent="GeoRoot" unique_id=1019872189]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 0.16, 3.15)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_6jo26")
 
-[node name="@MeshInstance3D@43" type="MeshInstance3D" parent="." unique_id=1703442981]
+[node name="@MeshInstance3D@43" type="MeshInstance3D" parent="GeoRoot" unique_id=93593490]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.22, 3.15)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_hxce4")
 
-[node name="@MeshInstance3D@44" type="MeshInstance3D" parent="." unique_id=698402463]
+[node name="@MeshInstance3D@44" type="MeshInstance3D" parent="GeoRoot" unique_id=2116114998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.7, 0.13, 4.3)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_j1dwk")
 
-[node name="@MeshInstance3D@45" type="MeshInstance3D" parent="." unique_id=1296198198]
+[node name="@MeshInstance3D@45" type="MeshInstance3D" parent="GeoRoot" unique_id=230654225]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.1, 5.45)
 material_override = SubResource("StandardMaterial3D_ovgdm")
 mesh = SubResource("BoxMesh_w4y0h")
 
-[node name="@MeshInstance3D@46" type="MeshInstance3D" parent="." unique_id=1984940973]
+[node name="@MeshInstance3D@46" type="MeshInstance3D" parent="GeoRoot" unique_id=1856846125]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.1, -0.012, 0)
 material_override = SubResource("StandardMaterial3D_c27w7")
 mesh = SubResource("PlaneMesh_apv5a")
 
-[node name="@MeshInstance3D@47" type="MeshInstance3D" parent="." unique_id=1374569312]
+[node name="@MeshInstance3D@47" type="MeshInstance3D" parent="GeoRoot" unique_id=228707084]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.1, 1.4, -1.68)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_r2p37")
 
-[node name="@MeshInstance3D@48" type="MeshInstance3D" parent="." unique_id=151603241]
+[node name="@MeshInstance3D@48" type="MeshInstance3D" parent="GeoRoot" unique_id=813523165]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.1, 0.525, 1.68)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_py4le")
 
-[node name="@MeshInstance3D@49" type="MeshInstance3D" parent="." unique_id=1514167233]
+[node name="@MeshInstance3D@49" type="MeshInstance3D" parent="GeoRoot" unique_id=2057951127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.1, 1.1, 1.68)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_1337c")
 
-[node name="@MeshInstance3D@50" type="MeshInstance3D" parent="." unique_id=252264051]
+[node name="@MeshInstance3D@50" type="MeshInstance3D" parent="GeoRoot" unique_id=2056438587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 1.4, 0)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_bo56m")
 
-[node name="@MeshInstance3D@51" type="MeshInstance3D" parent="." unique_id=1147753128]
+[node name="@MeshInstance3D@51" type="MeshInstance3D" parent="GeoRoot" unique_id=79846516]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.8, 1.08, 0)
 material_override = SubResource("StandardMaterial3D_3oaug")
 mesh = SubResource("BoxMesh_hddjq")
 
-[node name="@MeshInstance3D@52" type="MeshInstance3D" parent="." unique_id=482100413]
+[node name="@MeshInstance3D@52" type="MeshInstance3D" parent="GeoRoot" unique_id=1753852411]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.74, 0.32, 0)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_jqi8v")
 
-[node name="@MeshInstance3D@53" type="MeshInstance3D" parent="." unique_id=1797518229]
+[node name="@MeshInstance3D@53" type="MeshInstance3D" parent="GeoRoot" unique_id=570590386]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.74, 0.7, 0)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_4cx51")
 
-[node name="@MeshInstance3D@54" type="MeshInstance3D" parent="." unique_id=659363583]
+[node name="@MeshInstance3D@54" type="MeshInstance3D" parent="GeoRoot" unique_id=725649823]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.74, 1.08, 0)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_dmp54")
 
-[node name="@MeshInstance3D@55" type="MeshInstance3D" parent="." unique_id=1162088105]
+[node name="@MeshInstance3D@55" type="MeshInstance3D" parent="GeoRoot" unique_id=609737597]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.74, 1.46, 0)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_2gpxk")
 
-[node name="@MeshInstance3D@56" type="MeshInstance3D" parent="." unique_id=1359494493]
+[node name="@MeshInstance3D@56" type="MeshInstance3D" parent="GeoRoot" unique_id=75239310]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.74, 1.84, 0)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_fxphv")
 
-[node name="@MeshInstance3D@57" type="MeshInstance3D" parent="." unique_id=977588732]
+[node name="@MeshInstance3D@57" type="MeshInstance3D" parent="GeoRoot" unique_id=878374449]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.72, 0.12, 0)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_pn73g")
 
-[node name="@MeshInstance3D@58" type="MeshInstance3D" parent="." unique_id=1609584709]
+[node name="@MeshInstance3D@58" type="MeshInstance3D" parent="GeoRoot" unique_id=508403911]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.7, 2.32, 0)
 material_override = SubResource("StandardMaterial3D_2tfr6")
 mesh = SubResource("BoxMesh_r7cnk")
 
-[node name="@Label3D@59" type="Label3D" parent="." unique_id=1404799517]
+[node name="@Label3D@59" type="Label3D" parent="GeoRoot" unique_id=1011654369]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 2.6, 0)
 pixel_size = 0.0075
 billboard = 1
@@ -1775,112 +1777,112 @@ font = ExtResource("2_vtd24")
 font_size = 34
 outline_size = 14
 
-[node name="@MeshInstance3D@60" type="MeshInstance3D" parent="." unique_id=86894508]
+[node name="@MeshInstance3D@60" type="MeshInstance3D" parent="GeoRoot" unique_id=2065966873]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 2.35, -1.44)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_esa1s")
 
-[node name="@MeshInstance3D@61" type="MeshInstance3D" parent="." unique_id=1827158433]
+[node name="@MeshInstance3D@61" type="MeshInstance3D" parent="GeoRoot" unique_id=1120809636]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 2.56, -1.44)
 material_override = SubResource("StandardMaterial3D_ovgdm")
 mesh = SubResource("BoxMesh_vtjw0")
 
-[node name="@MeshInstance3D@62" type="MeshInstance3D" parent="." unique_id=1226732869]
+[node name="@MeshInstance3D@62" type="MeshInstance3D" parent="GeoRoot" unique_id=478280554]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 1.15, -1.47)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_iwost")
 
-[node name="@MeshInstance3D@63" type="MeshInstance3D" parent="." unique_id=80799521]
+[node name="@MeshInstance3D@63" type="MeshInstance3D" parent="GeoRoot" unique_id=1612881722]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 1.3, -1.4)
 material_override = SubResource("StandardMaterial3D_livsb")
 mesh = SubResource("BoxMesh_gq3k8")
 
-[node name="@MeshInstance3D@64" type="MeshInstance3D" parent="." unique_id=584114299]
+[node name="@MeshInstance3D@64" type="MeshInstance3D" parent="GeoRoot" unique_id=1352376533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.74, 1.32, -1.38)
 material_override = SubResource("StandardMaterial3D_iv77t")
 mesh = SubResource("BoxMesh_5byrk")
 
-[node name="@MeshInstance3D@65" type="MeshInstance3D" parent="." unique_id=129844449]
+[node name="@MeshInstance3D@65" type="MeshInstance3D" parent="GeoRoot" unique_id=1559415503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.46, 1.32, -1.38)
 material_override = SubResource("StandardMaterial3D_s13xx")
 mesh = SubResource("BoxMesh_xkj1f")
 
-[node name="@MeshInstance3D@66" type="MeshInstance3D" parent="." unique_id=603997590]
+[node name="@MeshInstance3D@66" type="MeshInstance3D" parent="GeoRoot" unique_id=794090191]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 1.15, -1.47)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_ymapu")
 
-[node name="@MeshInstance3D@67" type="MeshInstance3D" parent="." unique_id=1762396154]
+[node name="@MeshInstance3D@67" type="MeshInstance3D" parent="GeoRoot" unique_id=2143033913]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 1.3, -1.4)
 material_override = SubResource("StandardMaterial3D_livsb")
 mesh = SubResource("BoxMesh_6na7j")
 
-[node name="@MeshInstance3D@68" type="MeshInstance3D" parent="." unique_id=584054935]
+[node name="@MeshInstance3D@68" type="MeshInstance3D" parent="GeoRoot" unique_id=1751925073]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.94, 1.32, -1.38)
 material_override = SubResource("StandardMaterial3D_iv77t")
 mesh = SubResource("BoxMesh_3eogb")
 
-[node name="@MeshInstance3D@69" type="MeshInstance3D" parent="." unique_id=437280503]
+[node name="@MeshInstance3D@69" type="MeshInstance3D" parent="GeoRoot" unique_id=238352734]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.66, 1.32, -1.38)
 material_override = SubResource("StandardMaterial3D_s13xx")
 mesh = SubResource("BoxMesh_uh3f6")
 
-[node name="@MeshInstance3D@70" type="MeshInstance3D" parent="." unique_id=736974025]
+[node name="@MeshInstance3D@70" type="MeshInstance3D" parent="GeoRoot" unique_id=847014525]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.1, -0.012, 0)
 material_override = SubResource("StandardMaterial3D_c27w7")
 mesh = SubResource("PlaneMesh_r7opf")
 
-[node name="@MeshInstance3D@71" type="MeshInstance3D" parent="." unique_id=288724202]
+[node name="@MeshInstance3D@71" type="MeshInstance3D" parent="GeoRoot" unique_id=1980991272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.1, 1.4, -1.68)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_8e5ke")
 
-[node name="@MeshInstance3D@72" type="MeshInstance3D" parent="." unique_id=745018183]
+[node name="@MeshInstance3D@72" type="MeshInstance3D" parent="GeoRoot" unique_id=319934347]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.1, 0.525, 1.68)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_adeb5")
 
-[node name="@MeshInstance3D@73" type="MeshInstance3D" parent="." unique_id=916361550]
+[node name="@MeshInstance3D@73" type="MeshInstance3D" parent="GeoRoot" unique_id=2039948278]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.1, 1.1, 1.68)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_domt4")
 
-[node name="@MeshInstance3D@74" type="MeshInstance3D" parent="." unique_id=2065970105]
+[node name="@MeshInstance3D@74" type="MeshInstance3D" parent="GeoRoot" unique_id=1618718745]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.4, 0)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_7acyj")
 
-[node name="@MeshInstance3D@75" type="MeshInstance3D" parent="." unique_id=2024853462]
+[node name="@MeshInstance3D@75" type="MeshInstance3D" parent="GeoRoot" unique_id=738708158]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.8, 1.08, 0)
 material_override = SubResource("StandardMaterial3D_3oaug")
 mesh = SubResource("BoxMesh_cam1e")
 
-[node name="@MeshInstance3D@76" type="MeshInstance3D" parent="." unique_id=1407471484]
+[node name="@MeshInstance3D@76" type="MeshInstance3D" parent="GeoRoot" unique_id=383697015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.74, 0.36, 0)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_5iijr")
 
-[node name="@MeshInstance3D@77" type="MeshInstance3D" parent="." unique_id=340534719]
+[node name="@MeshInstance3D@77" type="MeshInstance3D" parent="GeoRoot" unique_id=2077643924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.74, 0.8, 0)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_yph5c")
 
-[node name="@MeshInstance3D@78" type="MeshInstance3D" parent="." unique_id=1352480408]
+[node name="@MeshInstance3D@78" type="MeshInstance3D" parent="GeoRoot" unique_id=644976672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.74, 1.24, 0)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_thpcy")
 
-[node name="@MeshInstance3D@79" type="MeshInstance3D" parent="." unique_id=1639844733]
+[node name="@MeshInstance3D@79" type="MeshInstance3D" parent="GeoRoot" unique_id=1459395239]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.74, 1.68, 0)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_7hq35")
 
-[node name="@MeshInstance3D@80" type="MeshInstance3D" parent="." unique_id=217731764]
+[node name="@MeshInstance3D@80" type="MeshInstance3D" parent="GeoRoot" unique_id=1453429452]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.72, 2.38, 0)
 material_override = SubResource("StandardMaterial3D_2tfr6")
 mesh = SubResource("BoxMesh_8rq72")
 
-[node name="@Label3D@81" type="Label3D" parent="." unique_id=1210338191]
+[node name="@Label3D@81" type="Label3D" parent="GeoRoot" unique_id=138274387]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 2.62, 0)
 pixel_size = 0.0075
 billboard = 1
@@ -1891,97 +1893,97 @@ font = ExtResource("2_vtd24")
 font_size = 34
 outline_size = 14
 
-[node name="@MeshInstance3D@82" type="MeshInstance3D" parent="." unique_id=554336554]
+[node name="@MeshInstance3D@82" type="MeshInstance3D" parent="GeoRoot" unique_id=1344456871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 2.35, -1.44)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_hhcu8")
 
-[node name="@MeshInstance3D@83" type="MeshInstance3D" parent="." unique_id=916750633]
+[node name="@MeshInstance3D@83" type="MeshInstance3D" parent="GeoRoot" unique_id=1930737910]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 2.56, -1.44)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_bbomm")
 
-[node name="@MeshInstance3D@84" type="MeshInstance3D" parent="." unique_id=613413662]
+[node name="@MeshInstance3D@84" type="MeshInstance3D" parent="GeoRoot" unique_id=2079053531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.9, 1.15, -1.47)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_crek4")
 
-[node name="@MeshInstance3D@85" type="MeshInstance3D" parent="." unique_id=1061634811]
+[node name="@MeshInstance3D@85" type="MeshInstance3D" parent="GeoRoot" unique_id=1566783858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.9, 1.3, -1.4)
 material_override = SubResource("StandardMaterial3D_livsb")
 mesh = SubResource("BoxMesh_qofie")
 
-[node name="@MeshInstance3D@86" type="MeshInstance3D" parent="." unique_id=721906492]
+[node name="@MeshInstance3D@86" type="MeshInstance3D" parent="GeoRoot" unique_id=1423222631]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.76, 1.32, -1.38)
 material_override = SubResource("StandardMaterial3D_iv77t")
 mesh = SubResource("BoxMesh_xduce")
 
-[node name="@MeshInstance3D@87" type="MeshInstance3D" parent="." unique_id=660811087]
+[node name="@MeshInstance3D@87" type="MeshInstance3D" parent="GeoRoot" unique_id=1464296659]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.04, 1.32, -1.38)
 material_override = SubResource("StandardMaterial3D_iv77t")
 mesh = SubResource("BoxMesh_001cl")
 
-[node name="@MeshInstance3D@88" type="MeshInstance3D" parent="." unique_id=301718552]
+[node name="@MeshInstance3D@88" type="MeshInstance3D" parent="GeoRoot" unique_id=2112785656]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 1.15, -1.47)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_hc685")
 
-[node name="@MeshInstance3D@89" type="MeshInstance3D" parent="." unique_id=1658958384]
+[node name="@MeshInstance3D@89" type="MeshInstance3D" parent="GeoRoot" unique_id=2056624710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 1.3, -1.4)
 material_override = SubResource("StandardMaterial3D_livsb")
 mesh = SubResource("BoxMesh_bi6kp")
 
-[node name="@MeshInstance3D@90" type="MeshInstance3D" parent="." unique_id=593595696]
+[node name="@MeshInstance3D@90" type="MeshInstance3D" parent="GeoRoot" unique_id=1813405054]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.46, 1.32, -1.38)
 material_override = SubResource("StandardMaterial3D_iv77t")
 mesh = SubResource("BoxMesh_8f1aj")
 
-[node name="@MeshInstance3D@91" type="MeshInstance3D" parent="." unique_id=1031980169]
+[node name="@MeshInstance3D@91" type="MeshInstance3D" parent="GeoRoot" unique_id=682164669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.74, 1.32, -1.38)
 material_override = SubResource("StandardMaterial3D_iv77t")
 mesh = SubResource("BoxMesh_s211b")
 
-[node name="@MeshInstance3D@92" type="MeshInstance3D" parent="." unique_id=1585576606]
+[node name="@MeshInstance3D@92" type="MeshInstance3D" parent="GeoRoot" unique_id=802350167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.012, 10)
 material_override = SubResource("StandardMaterial3D_bab7x")
 mesh = SubResource("PlaneMesh_kgk6k")
 
-[node name="@MeshInstance3D@93" type="MeshInstance3D" parent="." unique_id=123007599]
+[node name="@MeshInstance3D@93" type="MeshInstance3D" parent="GeoRoot" unique_id=800142768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 1.1, 10)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_0xiht")
 
-[node name="@MeshInstance3D@94" type="MeshInstance3D" parent="." unique_id=985046338]
+[node name="@MeshInstance3D@94" type="MeshInstance3D" parent="GeoRoot" unique_id=354525202]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 1.1, 10)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_bcrph")
 
-[node name="@MeshInstance3D@95" type="MeshInstance3D" parent="." unique_id=1144643296]
+[node name="@MeshInstance3D@95" type="MeshInstance3D" parent="GeoRoot" unique_id=2005181499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 12.58)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_4x23c")
 
-[node name="@MeshInstance3D@96" type="MeshInstance3D" parent="." unique_id=1706668604]
+[node name="@MeshInstance3D@96" type="MeshInstance3D" parent="GeoRoot" unique_id=1872763718]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 12.58)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_w4i1q")
 
-[node name="@MeshInstance3D@97" type="MeshInstance3D" parent="." unique_id=1181335551]
+[node name="@MeshInstance3D@97" type="MeshInstance3D" parent="GeoRoot" unique_id=993128491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 12.38)
 material_override = SubResource("StandardMaterial3D_3oaug")
 mesh = SubResource("BoxMesh_muyu6")
 
-[node name="@MeshInstance3D@98" type="MeshInstance3D" parent="." unique_id=972151434]
+[node name="@MeshInstance3D@98" type="MeshInstance3D" parent="GeoRoot" unique_id=1457109604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 12.32)
 material_override = SubResource("StandardMaterial3D_07oug")
 mesh = SubResource("BoxMesh_ygw3s")
 
-[node name="@MeshInstance3D@99" type="MeshInstance3D" parent="." unique_id=1264517130]
+[node name="@MeshInstance3D@99" type="MeshInstance3D" parent="GeoRoot" unique_id=1105915205]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 12.36)
 material_override = SubResource("StandardMaterial3D_bteic")
 mesh = SubResource("BoxMesh_72cfb")
 
-[node name="@Label3D@100" type="Label3D" parent="." unique_id=2044087870]
+[node name="@Label3D@100" type="Label3D" parent="GeoRoot" unique_id=1780303245]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 12.2)
 pixel_size = 0.0072
 billboard = 1
@@ -1991,252 +1993,252 @@ text = "B3-02 · 设备机房"
 font = ExtResource("2_vtd24")
 outline_size = 14
 
-[node name="@MeshInstance3D@101" type="MeshInstance3D" parent="." unique_id=1721770498]
+[node name="@MeshInstance3D@101" type="MeshInstance3D" parent="GeoRoot" unique_id=878077824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.32, 9.1)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_nm16p")
 
-[node name="@MeshInstance3D@102" type="MeshInstance3D" parent="." unique_id=976904795]
+[node name="@MeshInstance3D@102" type="MeshInstance3D" parent="GeoRoot" unique_id=2008438807]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0.32, 9.1)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_1h8in")
 
-[node name="@MeshInstance3D@103" type="MeshInstance3D" parent="." unique_id=271454402]
+[node name="@MeshInstance3D@103" type="MeshInstance3D" parent="GeoRoot" unique_id=651575174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.32, 9.1)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_tvb1j")
 
-[node name="@MeshInstance3D@104" type="MeshInstance3D" parent="." unique_id=1654844225]
+[node name="@MeshInstance3D@104" type="MeshInstance3D" parent="GeoRoot" unique_id=1671332993]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.26, 10.5)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_yxobv")
 
-[node name="@MeshInstance3D@105" type="MeshInstance3D" parent="." unique_id=24234476]
+[node name="@MeshInstance3D@105" type="MeshInstance3D" parent="GeoRoot" unique_id=476071306]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.56, 10.5)
 material_override = SubResource("StandardMaterial3D_ovgdm")
 mesh = SubResource("BoxMesh_p1b10")
 
-[node name="@MeshInstance3D@106" type="MeshInstance3D" parent="." unique_id=647010001]
+[node name="@MeshInstance3D@106" type="MeshInstance3D" parent="GeoRoot" unique_id=564336749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.12, 10.9)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_gdbxg")
 
-[node name="@MeshInstance3D@107" type="MeshInstance3D" parent="." unique_id=1111119427]
+[node name="@MeshInstance3D@107" type="MeshInstance3D" parent="GeoRoot" unique_id=692295080]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0.12, 8.6)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_l1lik")
 
-[node name="@MeshInstance3D@108" type="MeshInstance3D" parent="." unique_id=125526243]
+[node name="@MeshInstance3D@108" type="MeshInstance3D" parent="GeoRoot" unique_id=1787434994]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085, 0)
 material_override = SubResource("StandardMaterial3D_nt01b")
 mesh = SubResource("BoxMesh_ai8ms")
 
-[node name="@MeshInstance3D@109" type="MeshInstance3D" parent="." unique_id=1164646299]
+[node name="@MeshInstance3D@109" type="MeshInstance3D" parent="GeoRoot" unique_id=1669107278]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085, 2.1)
 material_override = SubResource("StandardMaterial3D_nt01b")
 mesh = SubResource("BoxMesh_7bwhn")
 
-[node name="@MeshInstance3D@110" type="MeshInstance3D" parent="." unique_id=123415299]
+[node name="@MeshInstance3D@110" type="MeshInstance3D" parent="GeoRoot" unique_id=559345898]
 material_override = SubResource("StandardMaterial3D_65kv6")
 mesh = SubResource("PlaneMesh_rpjpq")
 
-[node name="@MeshInstance3D@111" type="MeshInstance3D" parent="." unique_id=252786079]
+[node name="@MeshInstance3D@111" type="MeshInstance3D" parent="GeoRoot" unique_id=1227307900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 2.1)
 material_override = SubResource("StandardMaterial3D_yydck")
 mesh = SubResource("PlaneMesh_iv0py")
 
-[node name="@MeshInstance3D@112" type="MeshInstance3D" parent="." unique_id=469278206]
+[node name="@MeshInstance3D@112" type="MeshInstance3D" parent="GeoRoot" unique_id=2037656889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 0.006, 0)
 material_override = SubResource("StandardMaterial3D_eq4bb")
 mesh = SubResource("PlaneMesh_5mnuq")
 
-[node name="@MeshInstance3D@113" type="MeshInstance3D" parent="." unique_id=1764666500]
+[node name="@MeshInstance3D@113" type="MeshInstance3D" parent="GeoRoot" unique_id=398185403]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0.006, 0)
 material_override = SubResource("StandardMaterial3D_eq4bb")
 mesh = SubResource("PlaneMesh_e7qy8")
 
-[node name="@MeshInstance3D@114" type="MeshInstance3D" parent="." unique_id=537100981]
+[node name="@MeshInstance3D@114" type="MeshInstance3D" parent="GeoRoot" unique_id=1389349949]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0.006, 0)
 material_override = SubResource("StandardMaterial3D_eq4bb")
 mesh = SubResource("PlaneMesh_5c7vi")
 
-[node name="@MeshInstance3D@115" type="MeshInstance3D" parent="." unique_id=1525374329]
+[node name="@MeshInstance3D@115" type="MeshInstance3D" parent="GeoRoot" unique_id=188649758]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.006, 0)
 material_override = SubResource("StandardMaterial3D_eq4bb")
 mesh = SubResource("PlaneMesh_oknhl")
 
-[node name="@MeshInstance3D@116" type="MeshInstance3D" parent="." unique_id=319675951]
+[node name="@MeshInstance3D@116" type="MeshInstance3D" parent="GeoRoot" unique_id=790164335]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.006, 0)
 material_override = SubResource("StandardMaterial3D_eq4bb")
 mesh = SubResource("PlaneMesh_3461q")
 
-[node name="@MeshInstance3D@117" type="MeshInstance3D" parent="." unique_id=666802929]
+[node name="@MeshInstance3D@117" type="MeshInstance3D" parent="GeoRoot" unique_id=1874215110]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0.006, 0)
 material_override = SubResource("StandardMaterial3D_eq4bb")
 mesh = SubResource("PlaneMesh_3s6ut")
 
-[node name="@MeshInstance3D@118" type="MeshInstance3D" parent="." unique_id=1478181735]
+[node name="@MeshInstance3D@118" type="MeshInstance3D" parent="GeoRoot" unique_id=629936772]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.006, 0)
 material_override = SubResource("StandardMaterial3D_eq4bb")
 mesh = SubResource("PlaneMesh_ptvv1")
 
-[node name="@MeshInstance3D@119" type="MeshInstance3D" parent="." unique_id=1898812792]
+[node name="@MeshInstance3D@119" type="MeshInstance3D" parent="GeoRoot" unique_id=1576504012]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 0.006, 0)
 material_override = SubResource("StandardMaterial3D_eq4bb")
 mesh = SubResource("PlaneMesh_4etra")
 
-[node name="@MeshInstance3D@120" type="MeshInstance3D" parent="." unique_id=1339708350]
+[node name="@MeshInstance3D@120" type="MeshInstance3D" parent="GeoRoot" unique_id=1316803038]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, -2.9)
 material_override = SubResource("StandardMaterial3D_eq4bb")
 mesh = SubResource("PlaneMesh_avl11")
 
-[node name="@MeshInstance3D@121" type="MeshInstance3D" parent="." unique_id=648800533]
+[node name="@MeshInstance3D@121" type="MeshInstance3D" parent="GeoRoot" unique_id=436029552]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, -0.5)
 material_override = SubResource("StandardMaterial3D_eq4bb")
 mesh = SubResource("PlaneMesh_u61dt")
 
-[node name="@MeshInstance3D@122" type="MeshInstance3D" parent="." unique_id=1887006165]
+[node name="@MeshInstance3D@122" type="MeshInstance3D" parent="GeoRoot" unique_id=1787304000]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, 1.9)
 material_override = SubResource("StandardMaterial3D_eq4bb")
 mesh = SubResource("PlaneMesh_qjtjx")
 
-[node name="@MeshInstance3D@123" type="MeshInstance3D" parent="." unique_id=1031100413]
+[node name="@MeshInstance3D@123" type="MeshInstance3D" parent="GeoRoot" unique_id=1337695055]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, 4.3)
 material_override = SubResource("StandardMaterial3D_eq4bb")
 mesh = SubResource("PlaneMesh_q7a5s")
 
-[node name="@MeshInstance3D@124" type="MeshInstance3D" parent="." unique_id=1833336342]
+[node name="@MeshInstance3D@124" type="MeshInstance3D" parent="GeoRoot" unique_id=222629057]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.45, 0.008, 1.34)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("PlaneMesh_e06rg")
 
-[node name="@MeshInstance3D@125" type="MeshInstance3D" parent="." unique_id=539945131]
+[node name="@MeshInstance3D@125" type="MeshInstance3D" parent="GeoRoot" unique_id=810647961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.45, 0.008, 1.34)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("PlaneMesh_gywau")
 
-[node name="@MeshInstance3D@126" type="MeshInstance3D" parent="." unique_id=162029398]
+[node name="@MeshInstance3D@126" type="MeshInstance3D" parent="GeoRoot" unique_id=10762666]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.45, 0.008, -1.34)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("PlaneMesh_fld6x")
 
-[node name="@MeshInstance3D@127" type="MeshInstance3D" parent="." unique_id=1134695240]
+[node name="@MeshInstance3D@127" type="MeshInstance3D" parent="GeoRoot" unique_id=1645284204]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.45, 0.008, -1.34)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("PlaneMesh_k8xa8")
 
-[node name="@MeshInstance3D@128" type="MeshInstance3D" parent="." unique_id=968817704]
+[node name="@MeshInstance3D@128" type="MeshInstance3D" parent="GeoRoot" unique_id=1761219144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.36, 0.008, 4.45)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("PlaneMesh_5lpc3")
 
-[node name="@MeshInstance3D@129" type="MeshInstance3D" parent="." unique_id=173453675]
+[node name="@MeshInstance3D@129" type="MeshInstance3D" parent="GeoRoot" unique_id=481770201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.34, 0.008, 4.45)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("PlaneMesh_x2byv")
 
-[node name="@MeshInstance3D@130" type="MeshInstance3D" parent="." unique_id=1734917366]
+[node name="@MeshInstance3D@130" type="MeshInstance3D" parent="GeoRoot" unique_id=1566548215]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.36, 0.008, -2.35)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("PlaneMesh_viqgs")
 
-[node name="@MeshInstance3D@131" type="MeshInstance3D" parent="." unique_id=1738011839]
+[node name="@MeshInstance3D@131" type="MeshInstance3D" parent="GeoRoot" unique_id=1720249260]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.36, 0.008, -2.35)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("PlaneMesh_1gy23")
 
-[node name="@MeshInstance3D@132" type="MeshInstance3D" parent="." unique_id=251500469]
+[node name="@MeshInstance3D@132" type="MeshInstance3D" parent="GeoRoot" unique_id=377173675]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.9, 0.009, 0)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_0w13p")
 
-[node name="@MeshInstance3D@133" type="MeshInstance3D" parent="." unique_id=664337294]
+[node name="@MeshInstance3D@133" type="MeshInstance3D" parent="GeoRoot" unique_id=260429540]
 transform = Transform3D(0.7880108, 0, -0.6156615, 0, 1, 0, 0.6156615, 0, 0.7880108, -7.35, 0.009, -0.1)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_ewpoa")
 
-[node name="@MeshInstance3D@134" type="MeshInstance3D" parent="." unique_id=1480851134]
+[node name="@MeshInstance3D@134" type="MeshInstance3D" parent="GeoRoot" unique_id=1819748369]
 transform = Transform3D(0.7880108, 0, 0.6156615, 0, 1, 0, -0.6156615, 0, 0.7880108, -7.35, 0.009, 0.1)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_oy7ur")
 
-[node name="@MeshInstance3D@135" type="MeshInstance3D" parent="." unique_id=1118457202]
+[node name="@MeshInstance3D@135" type="MeshInstance3D" parent="GeoRoot" unique_id=127887021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.009, 0)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_blvbr")
 
-[node name="@MeshInstance3D@136" type="MeshInstance3D" parent="." unique_id=1260252065]
+[node name="@MeshInstance3D@136" type="MeshInstance3D" parent="GeoRoot" unique_id=723271682]
 transform = Transform3D(0.7880108, 0, -0.6156615, 0, 1, 0, 0.6156615, 0, 0.7880108, -4.95, 0.009, -0.1)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_4scok")
 
-[node name="@MeshInstance3D@137" type="MeshInstance3D" parent="." unique_id=557785545]
+[node name="@MeshInstance3D@137" type="MeshInstance3D" parent="GeoRoot" unique_id=560280574]
 transform = Transform3D(0.7880108, 0, 0.6156615, 0, 1, 0, -0.6156615, 0, 0.7880108, -4.95, 0.009, 0.1)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_1quxi")
 
-[node name="@MeshInstance3D@138" type="MeshInstance3D" parent="." unique_id=1794777310]
+[node name="@MeshInstance3D@138" type="MeshInstance3D" parent="GeoRoot" unique_id=1170875453]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 0.009, 0)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_8b336")
 
-[node name="@MeshInstance3D@139" type="MeshInstance3D" parent="." unique_id=472724487]
+[node name="@MeshInstance3D@139" type="MeshInstance3D" parent="GeoRoot" unique_id=379754609]
 transform = Transform3D(0.7880108, 0, -0.6156615, 0, 1, 0, 0.6156615, 0, 0.7880108, -2.55, 0.009, -0.1)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_ya0us")
 
-[node name="@MeshInstance3D@140" type="MeshInstance3D" parent="." unique_id=724220386]
+[node name="@MeshInstance3D@140" type="MeshInstance3D" parent="GeoRoot" unique_id=916661583]
 transform = Transform3D(0.7880108, 0, 0.6156615, 0, 1, 0, -0.6156615, 0, 0.7880108, -2.55, 0.009, 0.1)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_ubxmm")
 
-[node name="@MeshInstance3D@141" type="MeshInstance3D" parent="." unique_id=386109460]
+[node name="@MeshInstance3D@141" type="MeshInstance3D" parent="GeoRoot" unique_id=1374165795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0.009, 0)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_w823k")
 
-[node name="@MeshInstance3D@142" type="MeshInstance3D" parent="." unique_id=576366745]
+[node name="@MeshInstance3D@142" type="MeshInstance3D" parent="GeoRoot" unique_id=516648086]
 transform = Transform3D(0.7880108, 0, -0.6156615, 0, 1, 0, 0.6156615, 0, 0.7880108, 4.35, 0.009, -0.1)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_1oije")
 
-[node name="@MeshInstance3D@143" type="MeshInstance3D" parent="." unique_id=1397379032]
+[node name="@MeshInstance3D@143" type="MeshInstance3D" parent="GeoRoot" unique_id=364355567]
 transform = Transform3D(0.7880108, 0, 0.6156615, 0, 1, 0, -0.6156615, 0, 0.7880108, 4.35, 0.009, 0.1)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_jyg7f")
 
-[node name="@MeshInstance3D@144" type="MeshInstance3D" parent="." unique_id=881283790]
+[node name="@MeshInstance3D@144" type="MeshInstance3D" parent="GeoRoot" unique_id=1770203043]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0.009, 0)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_dncxa")
 
-[node name="@MeshInstance3D@145" type="MeshInstance3D" parent="." unique_id=2035509421]
+[node name="@MeshInstance3D@145" type="MeshInstance3D" parent="GeoRoot" unique_id=1708790795]
 transform = Transform3D(0.7880108, 0, -0.6156615, 0, 1, 0, 0.6156615, 0, 0.7880108, 6.75, 0.009, -0.1)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_b5lfv")
 
-[node name="@MeshInstance3D@146" type="MeshInstance3D" parent="." unique_id=2046620642]
+[node name="@MeshInstance3D@146" type="MeshInstance3D" parent="GeoRoot" unique_id=916016311]
 transform = Transform3D(0.7880108, 0, 0.6156615, 0, 1, 0, -0.6156615, 0, 0.7880108, 6.75, 0.009, 0.1)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_2m4w1")
 
-[node name="@MeshInstance3D@147" type="MeshInstance3D" parent="." unique_id=1237709739]
+[node name="@MeshInstance3D@147" type="MeshInstance3D" parent="GeoRoot" unique_id=550916684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.009, 0)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_qbl0l")
 
-[node name="@MeshInstance3D@148" type="MeshInstance3D" parent="." unique_id=84150822]
+[node name="@MeshInstance3D@148" type="MeshInstance3D" parent="GeoRoot" unique_id=535214002]
 transform = Transform3D(0.7880108, 0, -0.6156615, 0, 1, 0, 0.6156615, 0, 0.7880108, 9.15, 0.009, -0.1)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_uf86h")
 
-[node name="@MeshInstance3D@149" type="MeshInstance3D" parent="." unique_id=1967022951]
+[node name="@MeshInstance3D@149" type="MeshInstance3D" parent="GeoRoot" unique_id=2129647063]
 transform = Transform3D(0.7880108, 0, 0.6156615, 0, 1, 0, -0.6156615, 0, 0.7880108, 9.15, 0.009, 0.1)
 material_override = SubResource("StandardMaterial3D_bsp4a")
 mesh = SubResource("PlaneMesh_wcqj1")
 
-[node name="@Label3D@150" type="Label3D" parent="." unique_id=1818794516]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -7.3, 0.02, 0.62)
+[node name="@Label3D@150" type="Label3D" parent="GeoRoot" unique_id=42128673]
+transform = Transform3D(-4.371139e-08, 1, 4.371139e-08, 0, -4.371139e-08, 1, 1, 4.371139e-08, 1.9106855e-15, -5.2, 0.02, 0.62)
 pixel_size = 0.0075
 no_depth_test = true
 modulate = Color(0.62, 0.78, 0.92, 0.78)
@@ -2246,19 +2248,19 @@ font = ExtResource("2_vtd24")
 font_size = 42
 outline_size = 8
 
-[node name="@Label3D@151" type="Label3D" parent="." unique_id=1810151704]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 6.4, 0.02, 0.62)
+[node name="@Label3D@151" type="Label3D" parent="GeoRoot" unique_id=478399784]
+transform = Transform3D(-4.371139e-08, 1, 4.371139e-08, 0, -4.371139e-08, 1, 1, 4.371139e-08, 1.9106855e-15, 6.4, 0.02, 0.62)
 pixel_size = 0.0075
 no_depth_test = true
 modulate = Color(0.62, 0.78, 0.92, 0.78)
 outline_modulate = Color(0.02, 0.03, 0.05, 0.7)
-text = "B3 · 实验区 →"
+text = "B3 · 实验区 ↑"
 font = ExtResource("2_vtd24")
 font_size = 42
 outline_size = 8
 
-[node name="@Label3D@152" type="Label3D" parent="." unique_id=555007603]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.02, 2.25)
+[node name="@Label3D@152" type="Label3D" parent="GeoRoot" unique_id=1143673002]
+transform = Transform3D(-4.371139e-08, 1, 4.371139e-08, 0, -4.371139e-08, 1, 1, 4.371139e-08, 1.9106855e-15, 0, 0.02, 2.25)
 pixel_size = 0.007
 no_depth_test = true
 modulate = Color(0.62, 0.78, 0.92, 0.72)
@@ -2268,420 +2270,420 @@ font = ExtResource("2_vtd24")
 font_size = 38
 outline_size = 8
 
-[node name="@MeshInstance3D@153" type="MeshInstance3D" parent="." unique_id=2108352751]
+[node name="@MeshInstance3D@153" type="MeshInstance3D" parent="GeoRoot" unique_id=713982027]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.45, 0.011, 0)
 material_override = SubResource("StandardMaterial3D_q7p3s")
 mesh = SubResource("PlaneMesh_wvccn")
 
-[node name="@MeshInstance3D@154" type="MeshInstance3D" parent="." unique_id=1621312811]
+[node name="@MeshInstance3D@154" type="MeshInstance3D" parent="GeoRoot" unique_id=1014483449]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.45, 0.013, 0.15)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("PlaneMesh_q6dui")
 
-[node name="@MeshInstance3D@155" type="MeshInstance3D" parent="." unique_id=1079338830]
+[node name="@MeshInstance3D@155" type="MeshInstance3D" parent="GeoRoot" unique_id=542831928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.42, 0.011, 0)
 material_override = SubResource("StandardMaterial3D_r6nn3")
 mesh = SubResource("PlaneMesh_6xuq0")
 
-[node name="@MeshInstance3D@156" type="MeshInstance3D" parent="." unique_id=377277694]
+[node name="@MeshInstance3D@156" type="MeshInstance3D" parent="GeoRoot" unique_id=908376923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.42, 0.013, 0)
 material_override = SubResource("StandardMaterial3D_tlk6j")
 mesh = SubResource("PlaneMesh_5irou")
 
-[node name="JunctionRing" type="Node3D" parent="." unique_id=272709689]
+[node name="JunctionRing" type="Node3D" parent="GeoRoot" unique_id=883268096]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, 0.35)
 
-[node name="@MeshInstance3D@158" type="MeshInstance3D" parent="JunctionRing" unique_id=637695264]
+[node name="@MeshInstance3D@158" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=1652971459]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.79, 0, 0)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_3ipj5")
 
-[node name="@MeshInstance3D@159" type="MeshInstance3D" parent="JunctionRing" unique_id=597969787]
+[node name="@MeshInstance3D@159" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=1039366149]
 transform = Transform3D(0.90096885, 0, -0.43388376, 0, 1, 0, 0.43388376, 0, 0.90096885, 0.7117654, 0, 0.34276816)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_qeg1k")
 
-[node name="@MeshInstance3D@160" type="MeshInstance3D" parent="JunctionRing" unique_id=845983801]
+[node name="@MeshInstance3D@160" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=690311407]
 transform = Transform3D(0.6234898, 0, -0.7818315, 0, 1, 0, 0.7818315, 0, 0.6234898, 0.49255693, 0, 0.6176469)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_bepyd")
 
-[node name="@MeshInstance3D@161" type="MeshInstance3D" parent="JunctionRing" unique_id=1783109602]
+[node name="@MeshInstance3D@161" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=604388227]
 transform = Transform3D(0.22252098, 0, -0.9749279, 0, 1, 0, 0.9749279, 0, 0.22252098, 0.17579153, 0, 0.77019304)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_4p8tm")
 
-[node name="@MeshInstance3D@162" type="MeshInstance3D" parent="JunctionRing" unique_id=1615257319]
+[node name="@MeshInstance3D@162" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=524264212]
 transform = Transform3D(-0.22252095, 0, -0.9749279, 0, 1, 0, 0.9749279, 0, -0.22252095, -0.17579153, 0, 0.77019304)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_jfayo")
 
-[node name="@MeshInstance3D@163" type="MeshInstance3D" parent="JunctionRing" unique_id=2051936874]
+[node name="@MeshInstance3D@163" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=1880714549]
 transform = Transform3D(-0.6234898, 0, -0.7818315, 0, 1, 0, 0.7818315, 0, -0.6234898, -0.49255693, 0, 0.6176469)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_to843")
 
-[node name="@MeshInstance3D@164" type="MeshInstance3D" parent="JunctionRing" unique_id=469799711]
+[node name="@MeshInstance3D@164" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=1461917743]
 transform = Transform3D(-0.90096885, 0, -0.43388382, 0, 1, 0, 0.43388382, 0, -0.90096885, -0.7117654, 0, 0.34276816)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_wi24b")
 
-[node name="@MeshInstance3D@165" type="MeshInstance3D" parent="JunctionRing" unique_id=1662100902]
+[node name="@MeshInstance3D@165" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=1625466480]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.79, 0, 9.67439e-17)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_h3cc1")
 
-[node name="@MeshInstance3D@166" type="MeshInstance3D" parent="JunctionRing" unique_id=760779642]
+[node name="@MeshInstance3D@166" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=532500183]
 transform = Transform3D(-0.90096885, 0, 0.43388376, 0, 1, 0, -0.43388376, 0, -0.90096885, -0.7117654, 0, -0.34276816)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_inxrs")
 
-[node name="@MeshInstance3D@167" type="MeshInstance3D" parent="JunctionRing" unique_id=260062230]
+[node name="@MeshInstance3D@167" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=656991995]
 transform = Transform3D(-0.6234896, 0, 0.7818316, 0, 1, 0, -0.7818316, 0, -0.6234896, -0.49255693, 0, -0.6176469)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_pekpm")
 
-[node name="@MeshInstance3D@168" type="MeshInstance3D" parent="JunctionRing" unique_id=343972971]
+[node name="@MeshInstance3D@168" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=2113107061]
 transform = Transform3D(-0.222521, 0, 0.9749279, 0, 1, 0, -0.9749279, 0, -0.222521, -0.17579153, 0, -0.77019304)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_60gto")
 
-[node name="@MeshInstance3D@169" type="MeshInstance3D" parent="JunctionRing" unique_id=1159363615]
+[node name="@MeshInstance3D@169" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=866632494]
 transform = Transform3D(0.22252104, 0, 0.9749279, 0, 1, 0, -0.9749279, 0, 0.22252104, 0.17579153, 0, -0.77019304)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_gqyi0")
 
-[node name="@MeshInstance3D@170" type="MeshInstance3D" parent="JunctionRing" unique_id=1626773368]
+[node name="@MeshInstance3D@170" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=1105439135]
 transform = Transform3D(0.6234897, 0, 0.7818316, 0, 1, 0, -0.7818316, 0, 0.6234897, 0.49255693, 0, -0.6176469)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_5tnq6")
 
-[node name="@MeshInstance3D@171" type="MeshInstance3D" parent="JunctionRing" unique_id=1020856490]
+[node name="@MeshInstance3D@171" type="MeshInstance3D" parent="GeoRoot/JunctionRing" unique_id=919728024]
 transform = Transform3D(0.90096885, 0, 0.43388376, 0, 1, 0, -0.43388376, 0, 0.90096885, 0.7117654, 0, -0.34276816)
 material_override = SubResource("StandardMaterial3D_og0ll")
 mesh = SubResource("BoxMesh_raevl")
 
-[node name="@MeshInstance3D@172" type="MeshInstance3D" parent="." unique_id=401224514]
+[node name="@MeshInstance3D@172" type="MeshInstance3D" parent="GeoRoot" unique_id=1850276881]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 1.4, -1.65)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_p26a8")
 
-[node name="@MeshInstance3D@173" type="MeshInstance3D" parent="." unique_id=2116496949]
+[node name="@MeshInstance3D@173" type="MeshInstance3D" parent="GeoRoot" unique_id=822217075]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 1.4, -1.65)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_6tf8h")
 
-[node name="@MeshInstance3D@174" type="MeshInstance3D" parent="." unique_id=2013246629]
+[node name="@MeshInstance3D@174" type="MeshInstance3D" parent="GeoRoot" unique_id=1452282353]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.45, -1.488)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_hqsf8")
 
-[node name="@MeshInstance3D@175" type="MeshInstance3D" parent="." unique_id=2000291413]
+[node name="@MeshInstance3D@175" type="MeshInstance3D" parent="GeoRoot" unique_id=112410410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.95, -1.482)
 material_override = SubResource("StandardMaterial3D_uen64")
 mesh = SubResource("BoxMesh_4q7g2")
 
-[node name="@MeshInstance3D@176" type="MeshInstance3D" parent="." unique_id=1080710151]
+[node name="@MeshInstance3D@176" type="MeshInstance3D" parent="GeoRoot" unique_id=497402754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 1.01, -1.478)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_n8aqt")
 
-[node name="@MeshInstance3D@177" type="MeshInstance3D" parent="." unique_id=1053258145]
+[node name="@MeshInstance3D@177" type="MeshInstance3D" parent="GeoRoot" unique_id=2035152342]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 1.55, -1.486)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_grmem")
 
-[node name="@MeshInstance3D@178" type="MeshInstance3D" parent="." unique_id=2093241650]
+[node name="@MeshInstance3D@178" type="MeshInstance3D" parent="GeoRoot" unique_id=1214985681]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1, 1.9, -1.482)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_0jq61")
 
-[node name="@MeshInstance3D@179" type="MeshInstance3D" parent="." unique_id=1965842497]
+[node name="@MeshInstance3D@179" type="MeshInstance3D" parent="GeoRoot" unique_id=289363402]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 1.9, -1.482)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_72hx1")
 
-[node name="@MeshInstance3D@180" type="MeshInstance3D" parent="." unique_id=1169118905]
+[node name="@MeshInstance3D@180" type="MeshInstance3D" parent="GeoRoot" unique_id=406263816]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 1.9, -1.482)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_kc8qm")
 
-[node name="@MeshInstance3D@181" type="MeshInstance3D" parent="." unique_id=1433605552]
+[node name="@MeshInstance3D@181" type="MeshInstance3D" parent="GeoRoot" unique_id=735408435]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.9, -1.482)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_btg6s")
 
-[node name="@MeshInstance3D@182" type="MeshInstance3D" parent="." unique_id=428420284]
+[node name="@MeshInstance3D@182" type="MeshInstance3D" parent="GeoRoot" unique_id=495404424]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 2.5, -1.445)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_wj624")
 
-[node name="@MeshInstance3D@183" type="MeshInstance3D" parent="." unique_id=1545881905]
+[node name="@MeshInstance3D@183" type="MeshInstance3D" parent="GeoRoot" unique_id=1055467697]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 2.35, -1.452)
 material_override = SubResource("StandardMaterial3D_ovgdm")
 mesh = SubResource("BoxMesh_4y50b")
 
-[node name="@MeshInstance3D@184" type="MeshInstance3D" parent="." unique_id=68401017]
+[node name="@MeshInstance3D@184" type="MeshInstance3D" parent="GeoRoot" unique_id=1626263941]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.45, -1.488)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_h4iwl")
 
-[node name="@MeshInstance3D@185" type="MeshInstance3D" parent="." unique_id=818985736]
+[node name="@MeshInstance3D@185" type="MeshInstance3D" parent="GeoRoot" unique_id=547839871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.95, -1.482)
 material_override = SubResource("StandardMaterial3D_uen64")
 mesh = SubResource("BoxMesh_v3y1f")
 
-[node name="@MeshInstance3D@186" type="MeshInstance3D" parent="." unique_id=179503035]
+[node name="@MeshInstance3D@186" type="MeshInstance3D" parent="GeoRoot" unique_id=55230774]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 1.01, -1.478)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_6jtt1")
 
-[node name="@MeshInstance3D@187" type="MeshInstance3D" parent="." unique_id=613767169]
+[node name="@MeshInstance3D@187" type="MeshInstance3D" parent="GeoRoot" unique_id=102982275]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 1.55, -1.486)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_tsbpg")
 
-[node name="@MeshInstance3D@188" type="MeshInstance3D" parent="." unique_id=1531068666]
+[node name="@MeshInstance3D@188" type="MeshInstance3D" parent="GeoRoot" unique_id=111207029]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 1.9, -1.482)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_5c4e7")
 
-[node name="@MeshInstance3D@189" type="MeshInstance3D" parent="." unique_id=756934762]
+[node name="@MeshInstance3D@189" type="MeshInstance3D" parent="GeoRoot" unique_id=1312890934]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 1.9, -1.482)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_p5sn6")
 
-[node name="@MeshInstance3D@190" type="MeshInstance3D" parent="." unique_id=1156484709]
+[node name="@MeshInstance3D@190" type="MeshInstance3D" parent="GeoRoot" unique_id=187340447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 1.9, -1.482)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_887ns")
 
-[node name="@MeshInstance3D@191" type="MeshInstance3D" parent="." unique_id=1428146604]
+[node name="@MeshInstance3D@191" type="MeshInstance3D" parent="GeoRoot" unique_id=1209438570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 1.9, -1.482)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_pc2cf")
 
-[node name="@MeshInstance3D@192" type="MeshInstance3D" parent="." unique_id=2082349185]
+[node name="@MeshInstance3D@192" type="MeshInstance3D" parent="GeoRoot" unique_id=1597465907]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 2.5, -1.445)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_jclm0")
 
-[node name="@MeshInstance3D@193" type="MeshInstance3D" parent="." unique_id=1078221011]
+[node name="@MeshInstance3D@193" type="MeshInstance3D" parent="GeoRoot" unique_id=242812737]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 2.35, -1.452)
 material_override = SubResource("StandardMaterial3D_ovgdm")
 mesh = SubResource("BoxMesh_2fen4")
 
-[node name="@MeshInstance3D@194" type="MeshInstance3D" parent="." unique_id=560103022]
+[node name="@MeshInstance3D@194" type="MeshInstance3D" parent="GeoRoot" unique_id=1467156177]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 2.83, -1.65)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_vogtj")
 
-[node name="@MeshInstance3D@195" type="MeshInstance3D" parent="." unique_id=942080825]
+[node name="@MeshInstance3D@195" type="MeshInstance3D" parent="GeoRoot" unique_id=1740700136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 2.83, -1.65)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_kgufu")
 
-[node name="@MeshInstance3D@196" type="MeshInstance3D" parent="." unique_id=32449795]
+[node name="@MeshInstance3D@196" type="MeshInstance3D" parent="GeoRoot" unique_id=682245587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.525, 1.65)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_yw7tr")
 
-[node name="@MeshInstance3D@197" type="MeshInstance3D" parent="." unique_id=1297990972]
+[node name="@MeshInstance3D@197" type="MeshInstance3D" parent="GeoRoot" unique_id=1877575467]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.525, 1.65)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_32moj")
 
-[node name="@MeshInstance3D@198" type="MeshInstance3D" parent="." unique_id=1110829301]
+[node name="@MeshInstance3D@198" type="MeshInstance3D" parent="GeoRoot" unique_id=1464652023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 1.08, 1.65)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_yorvh")
 
-[node name="@MeshInstance3D@199" type="MeshInstance3D" parent="." unique_id=1018954947]
+[node name="@MeshInstance3D@199" type="MeshInstance3D" parent="GeoRoot" unique_id=1449831415]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 1.08, 1.65)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_j5d06")
 
-[node name="@MeshInstance3D@200" type="MeshInstance3D" parent="." unique_id=850389039]
+[node name="@MeshInstance3D@200" type="MeshInstance3D" parent="GeoRoot" unique_id=871066136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.72, 1.815)
 material_override = SubResource("StandardMaterial3D_uen64")
 mesh = SubResource("BoxMesh_g715s")
 
-[node name="@MeshInstance3D@201" type="MeshInstance3D" parent="." unique_id=455505282]
+[node name="@MeshInstance3D@201" type="MeshInstance3D" parent="GeoRoot" unique_id=653989602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.14, 1.815)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_fwifb")
 
-[node name="@MeshInstance3D@202" type="MeshInstance3D" parent="." unique_id=393158798]
+[node name="@MeshInstance3D@202" type="MeshInstance3D" parent="GeoRoot" unique_id=2126707470]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.72, 1.815)
 material_override = SubResource("StandardMaterial3D_uen64")
 mesh = SubResource("BoxMesh_r3vte")
 
-[node name="@MeshInstance3D@203" type="MeshInstance3D" parent="." unique_id=300061961]
+[node name="@MeshInstance3D@203" type="MeshInstance3D" parent="GeoRoot" unique_id=154737569]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.14, 1.815)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_o8ch2")
 
-[node name="@MeshInstance3D@204" type="MeshInstance3D" parent="." unique_id=773708044]
+[node name="@MeshInstance3D@204" type="MeshInstance3D" parent="GeoRoot" unique_id=303443688]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 1.4, 4.6)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_lppp4")
 
-[node name="@MeshInstance3D@205" type="MeshInstance3D" parent="." unique_id=1958709153]
+[node name="@MeshInstance3D@205" type="MeshInstance3D" parent="GeoRoot" unique_id=2053204521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 2.83, 4.6)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_5c8m2")
 
-[node name="@MeshInstance3D@206" type="MeshInstance3D" parent="." unique_id=1355531986]
+[node name="@MeshInstance3D@206" type="MeshInstance3D" parent="GeoRoot" unique_id=29690840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.488, 0.45, 4.45)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_62y5d")
 
-[node name="@MeshInstance3D@207" type="MeshInstance3D" parent="." unique_id=431139919]
+[node name="@MeshInstance3D@207" type="MeshInstance3D" parent="GeoRoot" unique_id=507102846]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.482, 0.95, 4.45)
 material_override = SubResource("StandardMaterial3D_uen64")
 mesh = SubResource("BoxMesh_y0xwt")
 
-[node name="@MeshInstance3D@208" type="MeshInstance3D" parent="." unique_id=1337216599]
+[node name="@MeshInstance3D@208" type="MeshInstance3D" parent="GeoRoot" unique_id=1247975422]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.478, 1.01, 4.45)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_jrhat")
 
-[node name="@MeshInstance3D@209" type="MeshInstance3D" parent="." unique_id=151782756]
+[node name="@MeshInstance3D@209" type="MeshInstance3D" parent="GeoRoot" unique_id=1295055113]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.482, 1.9, 2.4)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_wwk75")
 
-[node name="@MeshInstance3D@210" type="MeshInstance3D" parent="." unique_id=2036533101]
+[node name="@MeshInstance3D@210" type="MeshInstance3D" parent="GeoRoot" unique_id=1656821877]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.482, 1.9, 4.45)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_syqj4")
 
-[node name="@MeshInstance3D@211" type="MeshInstance3D" parent="." unique_id=230318579]
+[node name="@MeshInstance3D@211" type="MeshInstance3D" parent="GeoRoot" unique_id=1238618381]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.482, 1.9, 6.5)
 material_override = SubResource("StandardMaterial3D_5do2o")
 mesh = SubResource("BoxMesh_cqc2h")
 
-[node name="@MeshInstance3D@212" type="MeshInstance3D" parent="." unique_id=2120785420]
+[node name="@MeshInstance3D@212" type="MeshInstance3D" parent="GeoRoot" unique_id=410280265]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.433, 2.5, 4.45)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_uulkh")
 
-[node name="@MeshInstance3D@213" type="MeshInstance3D" parent="." unique_id=1843608957]
+[node name="@MeshInstance3D@213" type="MeshInstance3D" parent="GeoRoot" unique_id=1900352767]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.44, 2.35, 4.45)
 material_override = SubResource("StandardMaterial3D_ovgdm")
 mesh = SubResource("BoxMesh_j1xyj")
 
-[node name="@MeshInstance3D@214" type="MeshInstance3D" parent="." unique_id=954705389]
+[node name="@MeshInstance3D@214" type="MeshInstance3D" parent="GeoRoot" unique_id=743735550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 1.4, 4.6)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_6ja0x")
 
-[node name="@MeshInstance3D@215" type="MeshInstance3D" parent="." unique_id=849005374]
+[node name="@MeshInstance3D@215" type="MeshInstance3D" parent="GeoRoot" unique_id=838147252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 2.83, 4.6)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_c6ypf")
 
-[node name="@MeshInstance3D@216" type="MeshInstance3D" parent="." unique_id=1121875717]
+[node name="@MeshInstance3D@216" type="MeshInstance3D" parent="GeoRoot" unique_id=1747118128]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 1.4, -2.5)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_fg7yj")
 
-[node name="@MeshInstance3D@217" type="MeshInstance3D" parent="." unique_id=587070627]
+[node name="@MeshInstance3D@217" type="MeshInstance3D" parent="GeoRoot" unique_id=14093130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 1.4, -2.5)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_2mf4w")
 
-[node name="@MeshInstance3D@218" type="MeshInstance3D" parent="." unique_id=2107632025]
+[node name="@MeshInstance3D@218" type="MeshInstance3D" parent="GeoRoot" unique_id=2016799923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 2.83, -2.5)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_rvsun")
 
-[node name="@MeshInstance3D@219" type="MeshInstance3D" parent="." unique_id=2112420354]
+[node name="@MeshInstance3D@219" type="MeshInstance3D" parent="GeoRoot" unique_id=271597510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 2.83, -2.5)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_7k14t")
 
-[node name="@MeshInstance3D@220" type="MeshInstance3D" parent="." unique_id=480837145]
+[node name="@MeshInstance3D@220" type="MeshInstance3D" parent="GeoRoot" unique_id=1002652968]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -3.35)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_i3y4o")
 
-[node name="@MeshInstance3D@221" type="MeshInstance3D" parent="." unique_id=1993796878]
+[node name="@MeshInstance3D@221" type="MeshInstance3D" parent="GeoRoot" unique_id=2471153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.83, -3.35)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_enyom")
 
-[node name="@MeshInstance3D@222" type="MeshInstance3D" parent="." unique_id=1587755401]
+[node name="@MeshInstance3D@222" type="MeshInstance3D" parent="GeoRoot" unique_id=1945578580]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -3.185)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_uy5g3")
 
-[node name="@MeshInstance3D@223" type="MeshInstance3D" parent="." unique_id=489592074]
+[node name="@MeshInstance3D@223" type="MeshInstance3D" parent="GeoRoot" unique_id=515040526]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -3.179)
 material_override = SubResource("StandardMaterial3D_uen64")
 mesh = SubResource("BoxMesh_fecoe")
 
-[node name="@MeshInstance3D@224" type="MeshInstance3D" parent="." unique_id=1484928841]
+[node name="@MeshInstance3D@224" type="MeshInstance3D" parent="GeoRoot" unique_id=1589850943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.01, -3.175)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_aou05")
 
-[node name="@MeshInstance3D@225" type="MeshInstance3D" parent="." unique_id=1128203374]
+[node name="@MeshInstance3D@225" type="MeshInstance3D" parent="GeoRoot" unique_id=1980704366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -3.125)
 material_override = SubResource("StandardMaterial3D_hk3ua")
 mesh = SubResource("BoxMesh_a6by5")
 
-[node name="@MeshInstance3D@226" type="MeshInstance3D" parent="." unique_id=217454913]
+[node name="@MeshInstance3D@226" type="MeshInstance3D" parent="GeoRoot" unique_id=455270076]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -3.136)
 material_override = SubResource("StandardMaterial3D_ovgdm")
 mesh = SubResource("BoxMesh_0bnfl")
 
-[node name="@MeshInstance3D@227" type="MeshInstance3D" parent="." unique_id=485922842]
+[node name="@MeshInstance3D@227" type="MeshInstance3D" parent="GeoRoot" unique_id=1875863186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 7.55)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_tc8hq")
 
-[node name="@MeshInstance3D@228" type="MeshInstance3D" parent="." unique_id=383331200]
+[node name="@MeshInstance3D@228" type="MeshInstance3D" parent="GeoRoot" unique_id=1717316554]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 7.55)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_3w8mr")
 
-[node name="@MeshInstance3D@229" type="MeshInstance3D" parent="." unique_id=417471513]
+[node name="@MeshInstance3D@229" type="MeshInstance3D" parent="GeoRoot" unique_id=812918663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 7.37)
 material_override = SubResource("StandardMaterial3D_3oaug")
 mesh = SubResource("BoxMesh_1pb2s")
 
-[node name="@MeshInstance3D@230" type="MeshInstance3D" parent="." unique_id=906712093]
+[node name="@MeshInstance3D@230" type="MeshInstance3D" parent="GeoRoot" unique_id=997171023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 7.33)
 material_override = SubResource("StandardMaterial3D_07oug")
 mesh = SubResource("BoxMesh_8e1f0")
 
-[node name="@MeshInstance3D@231" type="MeshInstance3D" parent="." unique_id=1161428704]
+[node name="@MeshInstance3D@231" type="MeshInstance3D" parent="GeoRoot" unique_id=1495243386]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 7.3)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_qxl6s")
 
-[node name="@MeshInstance3D@232" type="MeshInstance3D" parent="." unique_id=1314156386]
+[node name="@MeshInstance3D@232" type="MeshInstance3D" parent="GeoRoot" unique_id=48225016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 7.3)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_nyxy7")
 
-[node name="@MeshInstance3D@233" type="MeshInstance3D" parent="." unique_id=1689196527]
+[node name="@MeshInstance3D@233" type="MeshInstance3D" parent="GeoRoot" unique_id=229986838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 7.3)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_j2qu0")
 
-[node name="@MeshInstance3D@234" type="MeshInstance3D" parent="." unique_id=306220820]
+[node name="@MeshInstance3D@234" type="MeshInstance3D" parent="GeoRoot" unique_id=1147986462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.94, 0.62, 7.34)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_rsx2s")
 
-[node name="@MeshInstance3D@235" type="MeshInstance3D" parent="." unique_id=820665403]
+[node name="@MeshInstance3D@235" type="MeshInstance3D" parent="GeoRoot" unique_id=1986025092]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.94, 0.62, 7.34)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_bwf5y")
 
-[node name="@Label3D@236" type="Label3D" parent="." unique_id=226657070]
+[node name="@Label3D@236" type="Label3D" parent="GeoRoot" unique_id=368112222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 7.3)
 pixel_size = 0.0075
 billboard = 1
@@ -2692,138 +2694,127 @@ font = ExtResource("2_vtd24")
 font_size = 30
 outline_size = 14
 
-[node name="@MeshInstance3D@237" type="MeshInstance3D" parent="." unique_id=1806026029]
+[node name="@MeshInstance3D@237" type="MeshInstance3D" parent="GeoRoot" unique_id=694272236]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.15, 1.4, 0)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_7cgnr")
 
-[node name="@MeshInstance3D@238" type="MeshInstance3D" parent="." unique_id=637370182]
+[node name="@MeshInstance3D@238" type="MeshInstance3D" parent="GeoRoot" unique_id=220475869]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.15, 2.83, 0)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_eego6")
 
-[node name="@MeshInstance3D@239" type="MeshInstance3D" parent="." unique_id=213150711]
+[node name="@MeshInstance3D@239" type="MeshInstance3D" parent="GeoRoot" unique_id=962528560]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.97, 1.05, 0)
 material_override = SubResource("StandardMaterial3D_3oaug")
 mesh = SubResource("BoxMesh_g7vwd")
 
-[node name="@MeshInstance3D@240" type="MeshInstance3D" parent="." unique_id=905362689]
+[node name="@MeshInstance3D@240" type="MeshInstance3D" parent="GeoRoot" unique_id=362610502]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.935, 1.05, 0)
 material_override = SubResource("StandardMaterial3D_07oug")
 mesh = SubResource("BoxMesh_32gjv")
 
-[node name="@MeshInstance3D@241" type="MeshInstance3D" parent="." unique_id=264766912]
+[node name="@MeshInstance3D@241" type="MeshInstance3D" parent="GeoRoot" unique_id=1025535068]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.922, 1.6, 0)
 material_override = SubResource("StandardMaterial3D_82sba")
 mesh = SubResource("BoxMesh_v8yyr")
 
-[node name="@MeshInstance3D@242" type="MeshInstance3D" parent="." unique_id=1370802752]
+[node name="@MeshInstance3D@242" type="MeshInstance3D" parent="GeoRoot" unique_id=35404172]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.94, 0.22, 0)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_cuo1g")
 
-[node name="@MeshInstance3D@243" type="MeshInstance3D" parent="." unique_id=1746928061]
+[node name="@MeshInstance3D@243" type="MeshInstance3D" parent="GeoRoot" unique_id=117232497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.95, 1.16, -0.82)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_oudx6")
 
-[node name="@MeshInstance3D@244" type="MeshInstance3D" parent="." unique_id=907601395]
+[node name="@MeshInstance3D@244" type="MeshInstance3D" parent="GeoRoot" unique_id=1116272759]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.95, 1.16, 0.82)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_q2r28")
 
-[node name="@MeshInstance3D@245" type="MeshInstance3D" parent="." unique_id=724841353]
+[node name="@MeshInstance3D@245" type="MeshInstance3D" parent="GeoRoot" unique_id=81060253]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.95, 2.26, 0)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_mr78g")
 
-[node name="@MeshInstance3D@246" type="MeshInstance3D" parent="." unique_id=1570915869]
+[node name="@MeshInstance3D@246" type="MeshInstance3D" parent="GeoRoot" unique_id=1442895087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.95, 2.52, 0)
 material_override = SubResource("StandardMaterial3D_wc31p")
 mesh = SubResource("BoxMesh_7dq2k")
 
-[node name="@Label3D@247" type="Label3D" parent="." unique_id=1111144157]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.85, 2.74, 0)
-pixel_size = 0.008
-billboard = 1
-modulate = Color(0.86, 0.95, 1, 1)
-outline_modulate = Color(0, 0, 0, 0.9)
-text = "B3 · 外围通道"
-font = ExtResource("2_vtd24")
-font_size = 34
-outline_size = 14
-
-[node name="@MeshInstance3D@248" type="MeshInstance3D" parent="." unique_id=962446011]
+[node name="@MeshInstance3D@247" type="MeshInstance3D" parent="GeoRoot" unique_id=521068442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.45, 0)
 material_override = SubResource("StandardMaterial3D_ebull")
 mesh = SubResource("BoxMesh_rhdwr")
 
-[node name="@MeshInstance3D@249" type="MeshInstance3D" parent="." unique_id=319455152]
+[node name="@MeshInstance3D@248" type="MeshInstance3D" parent="GeoRoot" unique_id=1412633535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.994, 0.95, 0)
 material_override = SubResource("StandardMaterial3D_uen64")
 mesh = SubResource("BoxMesh_y5sq2")
 
-[node name="@MeshInstance3D@250" type="MeshInstance3D" parent="." unique_id=2086615228]
+[node name="@MeshInstance3D@249" type="MeshInstance3D" parent="GeoRoot" unique_id=1829937328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.99, 1.01, 0)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_0sx1y")
 
-[node name="@MeshInstance3D@251" type="MeshInstance3D" parent="." unique_id=2015919194]
+[node name="@MeshInstance3D@250" type="MeshInstance3D" parent="GeoRoot" unique_id=882237945]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.15, 1.4, 0)
 material_override = SubResource("StandardMaterial3D_r1cwa")
 mesh = SubResource("BoxMesh_a6j0f")
 
-[node name="@MeshInstance3D@252" type="MeshInstance3D" parent="." unique_id=211373244]
+[node name="@MeshInstance3D@251" type="MeshInstance3D" parent="GeoRoot" unique_id=1055697017]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.15, 2.83, 0)
 material_override = SubResource("StandardMaterial3D_1ncds")
 mesh = SubResource("BoxMesh_ho3dd")
 
-[node name="@MeshInstance3D@253" type="MeshInstance3D" parent="." unique_id=1943490342]
+[node name="@MeshInstance3D@252" type="MeshInstance3D" parent="GeoRoot" unique_id=2093771708]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -3.15)
 material_override = SubResource("StandardMaterial3D_3oaug")
 mesh = SubResource("BoxMesh_1tt3j")
 
-[node name="@MeshInstance3D@254" type="MeshInstance3D" parent="." unique_id=1035730517]
+[node name="@MeshInstance3D@253" type="MeshInstance3D" parent="GeoRoot" unique_id=2108523426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -3.115)
 material_override = SubResource("StandardMaterial3D_07oug")
 mesh = SubResource("BoxMesh_lh71b")
 
-[node name="@MeshInstance3D@255" type="MeshInstance3D" parent="." unique_id=2036657963]
+[node name="@MeshInstance3D@254" type="MeshInstance3D" parent="GeoRoot" unique_id=1350899546]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 1.62, -3.095)
 material_override = SubResource("StandardMaterial3D_dws0c")
 mesh = SubResource("BoxMesh_mqirc")
 
-[node name="@MeshInstance3D@256" type="MeshInstance3D" parent="." unique_id=871468197]
+[node name="@MeshInstance3D@255" type="MeshInstance3D" parent="GeoRoot" unique_id=2117089364]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 1.02, -3.09)
 material_override = SubResource("StandardMaterial3D_lwajn")
 mesh = SubResource("BoxMesh_fv1kx")
 
-[node name="@MeshInstance3D@257" type="MeshInstance3D" parent="." unique_id=1403609596]
+[node name="@MeshInstance3D@256" type="MeshInstance3D" parent="GeoRoot" unique_id=1378184984]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, -3.11)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_p7ftt")
 
-[node name="@MeshInstance3D@258" type="MeshInstance3D" parent="." unique_id=1952941759]
+[node name="@MeshInstance3D@257" type="MeshInstance3D" parent="GeoRoot" unique_id=398653257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.14, -3.14)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_xeuha")
 
-[node name="@MeshInstance3D@259" type="MeshInstance3D" parent="." unique_id=1086488835]
+[node name="@MeshInstance3D@258" type="MeshInstance3D" parent="GeoRoot" unique_id=1081107809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.14, -3.14)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_opw3u")
 
-[node name="@MeshInstance3D@260" type="MeshInstance3D" parent="." unique_id=1301504335]
+[node name="@MeshInstance3D@259" type="MeshInstance3D" parent="GeoRoot" unique_id=1346585940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.24, -3.14)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_xirfu")
 
-[node name="@MeshInstance3D@261" type="MeshInstance3D" parent="." unique_id=669472096]
+[node name="@MeshInstance3D@260" type="MeshInstance3D" parent="GeoRoot" unique_id=380102093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.56, -3.13)
 material_override = SubResource("StandardMaterial3D_bsjjp")
 mesh = SubResource("BoxMesh_lskb0")
 
-[node name="@Label3D@262" type="Label3D" parent="." unique_id=1606513608]
+[node name="@Label3D@261" type="Label3D" parent="GeoRoot" unique_id=902243273]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.84, -3.06)
 pixel_size = 0.0075
 billboard = 1
@@ -2833,82 +2824,82 @@ text = "设备间 · 非工作人员勿入"
 font = ExtResource("2_vtd24")
 outline_size = 14
 
-[node name="@MeshInstance3D@263" type="MeshInstance3D" parent="." unique_id=1655013073]
+[node name="@MeshInstance3D@262" type="MeshInstance3D" parent="GeoRoot" unique_id=730026517]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.965, 1.08, -0.5)
 material_override = SubResource("StandardMaterial3D_3oaug")
 mesh = SubResource("BoxMesh_1xwmn")
 
-[node name="@MeshInstance3D@264" type="MeshInstance3D" parent="." unique_id=533499883]
+[node name="@MeshInstance3D@263" type="MeshInstance3D" parent="GeoRoot" unique_id=1836470187]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.965, 1.08, 0.5)
 material_override = SubResource("StandardMaterial3D_3oaug")
 mesh = SubResource("BoxMesh_lqe50")
 
-[node name="@MeshInstance3D@265" type="MeshInstance3D" parent="." unique_id=2022317946]
+[node name="@MeshInstance3D@264" type="MeshInstance3D" parent="GeoRoot" unique_id=803662672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.915, 1.08, -0.5)
 material_override = SubResource("StandardMaterial3D_07oug")
 mesh = SubResource("BoxMesh_d1mtu")
 
-[node name="@MeshInstance3D@266" type="MeshInstance3D" parent="." unique_id=920145516]
+[node name="@MeshInstance3D@265" type="MeshInstance3D" parent="GeoRoot" unique_id=2093610072]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.915, 1.08, 0.5)
 material_override = SubResource("StandardMaterial3D_07oug")
 mesh = SubResource("BoxMesh_2egwt")
 
-[node name="@MeshInstance3D@267" type="MeshInstance3D" parent="." unique_id=1578314367]
+[node name="@MeshInstance3D@266" type="MeshInstance3D" parent="GeoRoot" unique_id=1495993004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.925, 1.08, 0)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_86wsr")
 
-[node name="@MeshInstance3D@268" type="MeshInstance3D" parent="." unique_id=1930124575]
+[node name="@MeshInstance3D@267" type="MeshInstance3D" parent="GeoRoot" unique_id=2054216020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 0.3, -0.5)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_xsooq")
 
-[node name="@MeshInstance3D@269" type="MeshInstance3D" parent="." unique_id=21276773]
+[node name="@MeshInstance3D@268" type="MeshInstance3D" parent="GeoRoot" unique_id=85765541]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 0.3, 0.5)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_krhxw")
 
-[node name="@MeshInstance3D@270" type="MeshInstance3D" parent="." unique_id=2050495336]
+[node name="@MeshInstance3D@269" type="MeshInstance3D" parent="GeoRoot" unique_id=64608433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 0.86, -0.5)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_v2wed")
 
-[node name="@MeshInstance3D@271" type="MeshInstance3D" parent="." unique_id=213201055]
+[node name="@MeshInstance3D@270" type="MeshInstance3D" parent="GeoRoot" unique_id=585564421]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 0.86, 0.5)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_ewlpo")
 
-[node name="@MeshInstance3D@272" type="MeshInstance3D" parent="." unique_id=1842950126]
+[node name="@MeshInstance3D@271" type="MeshInstance3D" parent="GeoRoot" unique_id=2066098585]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.93, 1.2, -1.12)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_8b0fe")
 
-[node name="@MeshInstance3D@273" type="MeshInstance3D" parent="." unique_id=1562236816]
+[node name="@MeshInstance3D@272" type="MeshInstance3D" parent="GeoRoot" unique_id=1729645277]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.93, 1.2, 1.12)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_pen1f")
 
-[node name="@MeshInstance3D@274" type="MeshInstance3D" parent="." unique_id=434718329]
+[node name="@MeshInstance3D@273" type="MeshInstance3D" parent="GeoRoot" unique_id=392931361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.93, 2.32, 0)
 material_override = SubResource("StandardMaterial3D_s57dp")
 mesh = SubResource("BoxMesh_s1q36")
 
-[node name="@MeshInstance3D@275" type="MeshInstance3D" parent="." unique_id=1100503770]
+[node name="@MeshInstance3D@274" type="MeshInstance3D" parent="GeoRoot" unique_id=1816337913]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.91, 2.6, 0)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_8r7f2")
 
-[node name="@MeshInstance3D@276" type="MeshInstance3D" parent="." unique_id=633831780]
+[node name="@MeshInstance3D@275" type="MeshInstance3D" parent="GeoRoot" unique_id=207578251]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.85, 2.6, -0.58)
 material_override = SubResource("StandardMaterial3D_16aju")
 mesh = SubResource("BoxMesh_vc6tu")
 
-[node name="@MeshInstance3D@277" type="MeshInstance3D" parent="." unique_id=1478258727]
+[node name="@MeshInstance3D@276" type="MeshInstance3D" parent="GeoRoot" unique_id=408850682]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.85, 2.6, 0.58)
 material_override = SubResource("StandardMaterial3D_16aju")
 mesh = SubResource("BoxMesh_h2e2q")
 
-[node name="@Label3D@278" type="Label3D" parent="." unique_id=784315027]
+[node name="@Label3D@277" type="Label3D" parent="GeoRoot" unique_id=358248454]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.35, 2.9, 0)
 pixel_size = 0.0085
 billboard = 1
@@ -2919,8 +2910,8 @@ font = ExtResource("2_vtd24")
 font_size = 40
 outline_size = 14
 
-[node name="@Label3D@279" type="Label3D" parent="." unique_id=342907717]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 1.74, 0)
+[node name="@Label3D@278" type="Label3D" parent="GeoRoot" unique_id=1041974996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 1.42, 0.62)
 pixel_size = 0.0075
 billboard = 1
 modulate = Color(0.82, 0.92, 1, 1)
@@ -2930,28 +2921,28 @@ font = ExtResource("2_vtd24")
 font_size = 30
 outline_size = 14
 
-[node name="@MeshInstance3D@280" type="MeshInstance3D" parent="." unique_id=1668399437]
+[node name="@MeshInstance3D@279" type="MeshInstance3D" parent="GeoRoot" unique_id=1261185772]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.29, 0.018, 2.65)
 material_override = SubResource("StandardMaterial3D_kc8l0")
 mesh = SubResource("BoxMesh_y7sym")
 
-[node name="@MeshInstance3D@281" type="MeshInstance3D" parent="." unique_id=1203141575]
+[node name="@MeshInstance3D@280" type="MeshInstance3D" parent="GeoRoot" unique_id=1578329569]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.27, 0.034, 2.65)
 material_override = SubResource("StandardMaterial3D_esbly")
 mesh = SubResource("BoxMesh_h0ggy")
 
-[node name="@MeshInstance3D@282" type="MeshInstance3D" parent="." unique_id=703383619]
+[node name="@MeshInstance3D@281" type="MeshInstance3D" parent="GeoRoot" unique_id=1860406798]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.29, 0.04, 2.01)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_pfj65")
 
-[node name="@MeshInstance3D@283" type="MeshInstance3D" parent="." unique_id=1965398362]
+[node name="@MeshInstance3D@282" type="MeshInstance3D" parent="GeoRoot" unique_id=746134905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.29, 0.04, 3.29)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_03ycv")
 
-[node name="@Label3D@284" type="Label3D" parent="." unique_id=1443986857]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1.24, 0.056, 2.65)
+[node name="@Label3D@283" type="Label3D" parent="GeoRoot" unique_id=2126467194]
+transform = Transform3D(-4.371139e-08, 1, 4.371139e-08, 0, -4.371139e-08, 1, 1, 4.371139e-08, 1.9106855e-15, 1.24, 0.056, 2.65)
 pixel_size = 0.0082
 modulate = Color(0.92, 0.96, 1, 1)
 outline_modulate = Color(0.02, 0.03, 0.05, 0.7)
@@ -2960,82 +2951,82 @@ font = ExtResource("2_vtd24")
 font_size = 46
 outline_size = 8
 
-[node name="@MeshInstance3D@285" type="MeshInstance3D" parent="." unique_id=1043290208]
+[node name="@MeshInstance3D@284" type="MeshInstance3D" parent="GeoRoot" unique_id=559144544]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.455, 1.28, 2.65)
 material_override = SubResource("StandardMaterial3D_kc8l0")
 mesh = SubResource("BoxMesh_0cc45")
 
-[node name="@MeshInstance3D@286" type="MeshInstance3D" parent="." unique_id=1233194180]
+[node name="@MeshInstance3D@285" type="MeshInstance3D" parent="GeoRoot" unique_id=666652488]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1.08, 2.65)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_cr3al")
 
-[node name="@MeshInstance3D@287" type="MeshInstance3D" parent="." unique_id=929933308]
+[node name="@MeshInstance3D@286" type="MeshInstance3D" parent="GeoRoot" unique_id=346533852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.415, 1.06, 2.415)
 material_override = SubResource("StandardMaterial3D_esbly")
 mesh = SubResource("BoxMesh_2mauw")
 
-[node name="@MeshInstance3D@288" type="MeshInstance3D" parent="." unique_id=1097919831]
+[node name="@MeshInstance3D@287" type="MeshInstance3D" parent="GeoRoot" unique_id=436564239]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.415, 1.06, 2.885)
 material_override = SubResource("StandardMaterial3D_esbly")
 mesh = SubResource("BoxMesh_wi7v3")
 
-[node name="@MeshInstance3D@289" type="MeshInstance3D" parent="." unique_id=1062094189]
+[node name="@MeshInstance3D@288" type="MeshInstance3D" parent="GeoRoot" unique_id=1838890106]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.405, 1.06, 2.65)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_fyhhv")
 
-[node name="@MeshInstance3D@290" type="MeshInstance3D" parent="." unique_id=1312648919]
+[node name="@MeshInstance3D@289" type="MeshInstance3D" parent="GeoRoot" unique_id=729610688]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.392, 1.38, 2.415)
 material_override = SubResource("StandardMaterial3D_4qjih")
 mesh = SubResource("BoxMesh_eh3ic")
 
-[node name="@MeshInstance3D@291" type="MeshInstance3D" parent="." unique_id=701654204]
+[node name="@MeshInstance3D@290" type="MeshInstance3D" parent="GeoRoot" unique_id=31272140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.392, 1.38, 2.885)
 material_override = SubResource("StandardMaterial3D_4qjih")
 mesh = SubResource("BoxMesh_llwok")
 
-[node name="@MeshInstance3D@292" type="MeshInstance3D" parent="." unique_id=757235527]
+[node name="@MeshInstance3D@291" type="MeshInstance3D" parent="GeoRoot" unique_id=2095536789]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 2.44, 2.65)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_ame0k")
 
-[node name="@MeshInstance3D@293" type="MeshInstance3D" parent="." unique_id=278838966]
+[node name="@MeshInstance3D@292" type="MeshInstance3D" parent="GeoRoot" unique_id=1290023714]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 2.555, 2.65)
 material_override = SubResource("StandardMaterial3D_q0g1x")
 mesh = SubResource("BoxMesh_0qk1t")
 
-[node name="@MeshInstance3D@294" type="MeshInstance3D" parent="." unique_id=1629844847]
+[node name="@MeshInstance3D@293" type="MeshInstance3D" parent="GeoRoot" unique_id=855887309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.355, 2.3, 2.65)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_rhk7c")
 
-[node name="@MeshInstance3D@295" type="MeshInstance3D" parent="." unique_id=801519228]
+[node name="@MeshInstance3D@294" type="MeshInstance3D" parent="GeoRoot" unique_id=954462916]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.34, 2.36, 2.65)
 material_override = SubResource("StandardMaterial3D_3t0i2")
 mesh = SubResource("BoxMesh_ieesw")
 
-[node name="@MeshInstance3D@296" type="MeshInstance3D" parent="." unique_id=1320088983]
+[node name="@MeshInstance3D@295" type="MeshInstance3D" parent="GeoRoot" unique_id=1727853127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.34, 2.36, 2.14)
 material_override = SubResource("StandardMaterial3D_ee8pq")
 mesh = SubResource("BoxMesh_c5nux")
 
-[node name="@MeshInstance3D@297" type="MeshInstance3D" parent="." unique_id=978742554]
+[node name="@MeshInstance3D@296" type="MeshInstance3D" parent="GeoRoot" unique_id=1812204844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.47, 1.2, 3.47)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_2ptfo")
 
-[node name="@MeshInstance3D@298" type="MeshInstance3D" parent="." unique_id=1215241060]
+[node name="@MeshInstance3D@297" type="MeshInstance3D" parent="GeoRoot" unique_id=2063652112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1.27, 3.47)
 material_override = SubResource("StandardMaterial3D_vbapc")
 mesh = SubResource("BoxMesh_62dla")
 
-[node name="@MeshInstance3D@299" type="MeshInstance3D" parent="." unique_id=395751567]
+[node name="@MeshInstance3D@298" type="MeshInstance3D" parent="GeoRoot" unique_id=1384713790]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1.14, 3.47)
 material_override = SubResource("StandardMaterial3D_4v3gi")
 mesh = SubResource("BoxMesh_r7lrc")
 
-[node name="@Label3D@300" type="Label3D" parent="." unique_id=1891173302]
+[node name="@Label3D@299" type="Label3D" parent="GeoRoot" unique_id=68835622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.75, 2.65)
 pixel_size = 0.0068
 billboard = 1
@@ -3046,28 +3037,28 @@ font = ExtResource("2_vtd24")
 font_size = 28
 outline_size = 14
 
-[node name="@MeshInstance3D@301" type="MeshInstance3D" parent="." unique_id=432173739]
+[node name="@MeshInstance3D@300" type="MeshInstance3D" parent="GeoRoot" unique_id=200753450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.29, 0.018, 4.45)
 material_override = SubResource("StandardMaterial3D_kc8l0")
 mesh = SubResource("BoxMesh_a3dcn")
 
-[node name="@MeshInstance3D@302" type="MeshInstance3D" parent="." unique_id=185946259]
+[node name="@MeshInstance3D@301" type="MeshInstance3D" parent="GeoRoot" unique_id=1113162918]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.27, 0.034, 4.45)
 material_override = SubResource("StandardMaterial3D_esbly")
 mesh = SubResource("BoxMesh_x8cjy")
 
-[node name="@MeshInstance3D@303" type="MeshInstance3D" parent="." unique_id=1894846120]
+[node name="@MeshInstance3D@302" type="MeshInstance3D" parent="GeoRoot" unique_id=1143968052]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.29, 0.04, 3.81)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_baopu")
 
-[node name="@MeshInstance3D@304" type="MeshInstance3D" parent="." unique_id=205185964]
+[node name="@MeshInstance3D@303" type="MeshInstance3D" parent="GeoRoot" unique_id=952143800]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.29, 0.04, 5.09)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_0uf3a")
 
-[node name="@Label3D@305" type="Label3D" parent="." unique_id=1581644483]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1.24, 0.056, 4.45)
+[node name="@Label3D@304" type="Label3D" parent="GeoRoot" unique_id=793392953]
+transform = Transform3D(-4.371139e-08, 1, 4.371139e-08, 0, -4.371139e-08, 1, 1, 4.371139e-08, 1.9106855e-15, 1.24, 0.056, 4.45)
 pixel_size = 0.0082
 modulate = Color(0.92, 0.96, 1, 1)
 outline_modulate = Color(0.02, 0.03, 0.05, 0.7)
@@ -3076,82 +3067,82 @@ font = ExtResource("2_vtd24")
 font_size = 46
 outline_size = 8
 
-[node name="@MeshInstance3D@306" type="MeshInstance3D" parent="." unique_id=498210550]
+[node name="@MeshInstance3D@305" type="MeshInstance3D" parent="GeoRoot" unique_id=1442537964]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.455, 1.28, 4.45)
 material_override = SubResource("StandardMaterial3D_kc8l0")
 mesh = SubResource("BoxMesh_g64gj")
 
-[node name="@MeshInstance3D@307" type="MeshInstance3D" parent="." unique_id=681422167]
+[node name="@MeshInstance3D@306" type="MeshInstance3D" parent="GeoRoot" unique_id=1452865505]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1.08, 4.45)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_ib5rf")
 
-[node name="@MeshInstance3D@308" type="MeshInstance3D" parent="." unique_id=1159492412]
+[node name="@MeshInstance3D@307" type="MeshInstance3D" parent="GeoRoot" unique_id=1934741321]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.415, 1.06, 4.215)
 material_override = SubResource("StandardMaterial3D_esbly")
 mesh = SubResource("BoxMesh_6e1gx")
 
-[node name="@MeshInstance3D@309" type="MeshInstance3D" parent="." unique_id=309034668]
+[node name="@MeshInstance3D@308" type="MeshInstance3D" parent="GeoRoot" unique_id=628538464]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.415, 1.06, 4.685)
 material_override = SubResource("StandardMaterial3D_esbly")
 mesh = SubResource("BoxMesh_1aica")
 
-[node name="@MeshInstance3D@310" type="MeshInstance3D" parent="." unique_id=908322046]
+[node name="@MeshInstance3D@309" type="MeshInstance3D" parent="GeoRoot" unique_id=1294006906]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.405, 1.06, 4.45)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_ms1rq")
 
-[node name="@MeshInstance3D@311" type="MeshInstance3D" parent="." unique_id=566870621]
+[node name="@MeshInstance3D@310" type="MeshInstance3D" parent="GeoRoot" unique_id=1336172317]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.392, 1.38, 4.215)
 material_override = SubResource("StandardMaterial3D_4qjih")
 mesh = SubResource("BoxMesh_dp3xa")
 
-[node name="@MeshInstance3D@312" type="MeshInstance3D" parent="." unique_id=608089457]
+[node name="@MeshInstance3D@311" type="MeshInstance3D" parent="GeoRoot" unique_id=378637759]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.392, 1.38, 4.685)
 material_override = SubResource("StandardMaterial3D_4qjih")
 mesh = SubResource("BoxMesh_dgdgf")
 
-[node name="@MeshInstance3D@313" type="MeshInstance3D" parent="." unique_id=877835405]
+[node name="@MeshInstance3D@312" type="MeshInstance3D" parent="GeoRoot" unique_id=1502242308]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 2.44, 4.45)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_a7sdm")
 
-[node name="@MeshInstance3D@314" type="MeshInstance3D" parent="." unique_id=536790918]
+[node name="@MeshInstance3D@313" type="MeshInstance3D" parent="GeoRoot" unique_id=1367068916]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 2.555, 4.45)
 material_override = SubResource("StandardMaterial3D_q0g1x")
 mesh = SubResource("BoxMesh_rxarm")
 
-[node name="@MeshInstance3D@315" type="MeshInstance3D" parent="." unique_id=115094730]
+[node name="@MeshInstance3D@314" type="MeshInstance3D" parent="GeoRoot" unique_id=656745320]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.355, 2.3, 4.45)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_b2i7g")
 
-[node name="@MeshInstance3D@316" type="MeshInstance3D" parent="." unique_id=1046311964]
+[node name="@MeshInstance3D@315" type="MeshInstance3D" parent="GeoRoot" unique_id=451034411]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.34, 2.36, 4.45)
 material_override = SubResource("StandardMaterial3D_3t0i2")
 mesh = SubResource("BoxMesh_vwob3")
 
-[node name="@MeshInstance3D@317" type="MeshInstance3D" parent="." unique_id=1825934526]
+[node name="@MeshInstance3D@316" type="MeshInstance3D" parent="GeoRoot" unique_id=1331323886]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.34, 2.36, 3.94)
 material_override = SubResource("StandardMaterial3D_ee8pq")
 mesh = SubResource("BoxMesh_70adr")
 
-[node name="@MeshInstance3D@318" type="MeshInstance3D" parent="." unique_id=849841106]
+[node name="@MeshInstance3D@317" type="MeshInstance3D" parent="GeoRoot" unique_id=573098797]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.47, 1.2, 5.27)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_gp6nc")
 
-[node name="@MeshInstance3D@319" type="MeshInstance3D" parent="." unique_id=1605606099]
+[node name="@MeshInstance3D@318" type="MeshInstance3D" parent="GeoRoot" unique_id=711098710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1.27, 5.27)
 material_override = SubResource("StandardMaterial3D_vbapc")
 mesh = SubResource("BoxMesh_8ovx1")
 
-[node name="@MeshInstance3D@320" type="MeshInstance3D" parent="." unique_id=434556847]
+[node name="@MeshInstance3D@319" type="MeshInstance3D" parent="GeoRoot" unique_id=913304474]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1.14, 5.27)
 material_override = SubResource("StandardMaterial3D_4v3gi")
 mesh = SubResource("BoxMesh_k2x76")
 
-[node name="@Label3D@321" type="Label3D" parent="." unique_id=337927119]
+[node name="@Label3D@320" type="Label3D" parent="GeoRoot" unique_id=289479408]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.75, 4.45)
 pixel_size = 0.0068
 billboard = 1
@@ -3162,28 +3153,28 @@ font = ExtResource("2_vtd24")
 font_size = 28
 outline_size = 14
 
-[node name="@MeshInstance3D@322" type="MeshInstance3D" parent="." unique_id=930481882]
+[node name="@MeshInstance3D@321" type="MeshInstance3D" parent="GeoRoot" unique_id=310951776]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.29, 0.018, 6.25)
 material_override = SubResource("StandardMaterial3D_kc8l0")
 mesh = SubResource("BoxMesh_g0lke")
 
-[node name="@MeshInstance3D@323" type="MeshInstance3D" parent="." unique_id=935096206]
+[node name="@MeshInstance3D@322" type="MeshInstance3D" parent="GeoRoot" unique_id=681478790]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.27, 0.034, 6.25)
 material_override = SubResource("StandardMaterial3D_esbly")
 mesh = SubResource("BoxMesh_14ria")
 
-[node name="@MeshInstance3D@324" type="MeshInstance3D" parent="." unique_id=1485847216]
+[node name="@MeshInstance3D@323" type="MeshInstance3D" parent="GeoRoot" unique_id=142450765]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.29, 0.04, 5.61)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_0hch8")
 
-[node name="@MeshInstance3D@325" type="MeshInstance3D" parent="." unique_id=1788759671]
+[node name="@MeshInstance3D@324" type="MeshInstance3D" parent="GeoRoot" unique_id=743761987]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.29, 0.04, 6.89)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_gs0us")
 
-[node name="@Label3D@326" type="Label3D" parent="." unique_id=1843005107]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1.24, 0.056, 6.25)
+[node name="@Label3D@325" type="Label3D" parent="GeoRoot" unique_id=1691669981]
+transform = Transform3D(-4.371139e-08, 1, 4.371139e-08, 0, -4.371139e-08, 1, 1, 4.371139e-08, 1.9106855e-15, 1.24, 0.056, 6.25)
 pixel_size = 0.0082
 modulate = Color(0.92, 0.96, 1, 1)
 outline_modulate = Color(0.02, 0.03, 0.05, 0.7)
@@ -3192,82 +3183,82 @@ font = ExtResource("2_vtd24")
 font_size = 46
 outline_size = 8
 
-[node name="@MeshInstance3D@327" type="MeshInstance3D" parent="." unique_id=1605730329]
+[node name="@MeshInstance3D@326" type="MeshInstance3D" parent="GeoRoot" unique_id=678685136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.455, 1.28, 6.25)
 material_override = SubResource("StandardMaterial3D_kc8l0")
 mesh = SubResource("BoxMesh_r7e35")
 
-[node name="@MeshInstance3D@328" type="MeshInstance3D" parent="." unique_id=582232847]
+[node name="@MeshInstance3D@327" type="MeshInstance3D" parent="GeoRoot" unique_id=927385691]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1.08, 6.25)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_wkrt3")
 
-[node name="@MeshInstance3D@329" type="MeshInstance3D" parent="." unique_id=1474116276]
+[node name="@MeshInstance3D@328" type="MeshInstance3D" parent="GeoRoot" unique_id=1257001671]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.415, 1.06, 6.015)
 material_override = SubResource("StandardMaterial3D_esbly")
 mesh = SubResource("BoxMesh_aq0e3")
 
-[node name="@MeshInstance3D@330" type="MeshInstance3D" parent="." unique_id=1033437475]
+[node name="@MeshInstance3D@329" type="MeshInstance3D" parent="GeoRoot" unique_id=2112701395]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.415, 1.06, 6.485)
 material_override = SubResource("StandardMaterial3D_esbly")
 mesh = SubResource("BoxMesh_ryosj")
 
-[node name="@MeshInstance3D@331" type="MeshInstance3D" parent="." unique_id=766634528]
+[node name="@MeshInstance3D@330" type="MeshInstance3D" parent="GeoRoot" unique_id=1233570564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.405, 1.06, 6.25)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_0y11c")
 
-[node name="@MeshInstance3D@332" type="MeshInstance3D" parent="." unique_id=472196769]
+[node name="@MeshInstance3D@331" type="MeshInstance3D" parent="GeoRoot" unique_id=1119264330]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.392, 1.38, 6.015)
 material_override = SubResource("StandardMaterial3D_4qjih")
 mesh = SubResource("BoxMesh_0l82n")
 
-[node name="@MeshInstance3D@333" type="MeshInstance3D" parent="." unique_id=375932381]
+[node name="@MeshInstance3D@332" type="MeshInstance3D" parent="GeoRoot" unique_id=1599196819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.392, 1.38, 6.485)
 material_override = SubResource("StandardMaterial3D_4qjih")
 mesh = SubResource("BoxMesh_p35v5")
 
-[node name="@MeshInstance3D@334" type="MeshInstance3D" parent="." unique_id=195804997]
+[node name="@MeshInstance3D@333" type="MeshInstance3D" parent="GeoRoot" unique_id=1158783415]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 2.44, 6.25)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_qk018")
 
-[node name="@MeshInstance3D@335" type="MeshInstance3D" parent="." unique_id=1390331098]
+[node name="@MeshInstance3D@334" type="MeshInstance3D" parent="GeoRoot" unique_id=442104895]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 2.555, 6.25)
 material_override = SubResource("StandardMaterial3D_q0g1x")
 mesh = SubResource("BoxMesh_qyojy")
 
-[node name="@MeshInstance3D@336" type="MeshInstance3D" parent="." unique_id=32814960]
+[node name="@MeshInstance3D@335" type="MeshInstance3D" parent="GeoRoot" unique_id=244556550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.355, 2.3, 6.25)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_hbay1")
 
-[node name="@MeshInstance3D@337" type="MeshInstance3D" parent="." unique_id=230954369]
+[node name="@MeshInstance3D@336" type="MeshInstance3D" parent="GeoRoot" unique_id=1375956665]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.34, 2.36, 6.25)
 material_override = SubResource("StandardMaterial3D_3t0i2")
 mesh = SubResource("BoxMesh_ng2y6")
 
-[node name="@MeshInstance3D@338" type="MeshInstance3D" parent="." unique_id=685906779]
+[node name="@MeshInstance3D@337" type="MeshInstance3D" parent="GeoRoot" unique_id=491735716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.34, 2.36, 5.74)
 material_override = SubResource("StandardMaterial3D_ee8pq")
 mesh = SubResource("BoxMesh_sp8qb")
 
-[node name="@MeshInstance3D@339" type="MeshInstance3D" parent="." unique_id=715170574]
+[node name="@MeshInstance3D@338" type="MeshInstance3D" parent="GeoRoot" unique_id=318363997]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.47, 1.2, 7.07)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_36sss")
 
-[node name="@MeshInstance3D@340" type="MeshInstance3D" parent="." unique_id=464863598]
+[node name="@MeshInstance3D@339" type="MeshInstance3D" parent="GeoRoot" unique_id=1521289465]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1.27, 7.07)
 material_override = SubResource("StandardMaterial3D_vbapc")
 mesh = SubResource("BoxMesh_wtghk")
 
-[node name="@MeshInstance3D@341" type="MeshInstance3D" parent="." unique_id=2012695605]
+[node name="@MeshInstance3D@340" type="MeshInstance3D" parent="GeoRoot" unique_id=1971646282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.43, 1.14, 7.07)
 material_override = SubResource("StandardMaterial3D_4v3gi")
 mesh = SubResource("BoxMesh_crt1v")
 
-[node name="@Label3D@342" type="Label3D" parent="." unique_id=2126837182]
+[node name="@Label3D@341" type="Label3D" parent="GeoRoot" unique_id=102347025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.75, 6.25)
 pixel_size = 0.0068
 billboard = 1
@@ -3278,27 +3269,27 @@ font = ExtResource("2_vtd24")
 font_size = 28
 outline_size = 14
 
-[node name="@MeshInstance3D@343" type="MeshInstance3D" parent="." unique_id=1370268351]
+[node name="@MeshInstance3D@342" type="MeshInstance3D" parent="GeoRoot" unique_id=2032958889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 1.92, -1.475)
 material_override = SubResource("StandardMaterial3D_mkq5l")
 mesh = SubResource("BoxMesh_yalfo")
 
-[node name="@MeshInstance3D@344" type="MeshInstance3D" parent="." unique_id=1394043500]
+[node name="@MeshInstance3D@343" type="MeshInstance3D" parent="GeoRoot" unique_id=1020520604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 2.555, -1.462)
 material_override = SubResource("StandardMaterial3D_d5cm4")
 mesh = SubResource("BoxMesh_l8n1a")
 
-[node name="@MeshInstance3D@345" type="MeshInstance3D" parent="." unique_id=1372189051]
+[node name="@MeshInstance3D@344" type="MeshInstance3D" parent="GeoRoot" unique_id=2059688257]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -7.28, 1.94, -1.435)
 material_override = SubResource("StandardMaterial3D_rgayx")
 mesh = SubResource("TorusMesh_q8tq8")
 
-[node name="@MeshInstance3D@346" type="MeshInstance3D" parent="." unique_id=1103888645]
+[node name="@MeshInstance3D@345" type="MeshInstance3D" parent="GeoRoot" unique_id=1507558209]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.28, 1.94, -1.432)
 material_override = SubResource("StandardMaterial3D_hrvr0")
 mesh = SubResource("BoxMesh_na5up")
 
-[node name="@Label3D@347" type="Label3D" parent="." unique_id=1784379104]
+[node name="@Label3D@346" type="Label3D" parent="GeoRoot" unique_id=165757776]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.88, 2.16, -1.4)
 pixel_size = 0.0085
 billboard = 1
@@ -3309,7 +3300,7 @@ font = ExtResource("2_vtd24")
 font_size = 44
 outline_size = 14
 
-[node name="@Label3D@348" type="Label3D" parent="." unique_id=427622630]
+[node name="@Label3D@347" type="Label3D" parent="GeoRoot" unique_id=1787653544]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.88, 1.6, -1.4)
 pixel_size = 0.0072
 billboard = 1
@@ -3320,32 +3311,32 @@ font = ExtResource("2_vtd24")
 font_size = 22
 outline_size = 14
 
-[node name="@MeshInstance3D@349" type="MeshInstance3D" parent="." unique_id=182354931]
+[node name="@MeshInstance3D@348" type="MeshInstance3D" parent="GeoRoot" unique_id=896992419]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.72, -1.475)
 material_override = SubResource("StandardMaterial3D_mkq5l")
 mesh = SubResource("BoxMesh_qtmem")
 
-[node name="@MeshInstance3D@350" type="MeshInstance3D" parent="." unique_id=1468641321]
+[node name="@MeshInstance3D@349" type="MeshInstance3D" parent="GeoRoot" unique_id=499907792]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.72, -1.44)
 material_override = SubResource("StandardMaterial3D_dea24")
 mesh = SubResource("BoxMesh_sjers")
 
-[node name="@MeshInstance3D@351" type="MeshInstance3D" parent="." unique_id=2090175285]
+[node name="@MeshInstance3D@350" type="MeshInstance3D" parent="GeoRoot" unique_id=1137660911]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.85, -1.428)
 material_override = SubResource("StandardMaterial3D_7u13p")
 mesh = SubResource("BoxMesh_h7tca")
 
-[node name="@MeshInstance3D@352" type="MeshInstance3D" parent="." unique_id=1006830042]
+[node name="@MeshInstance3D@351" type="MeshInstance3D" parent="GeoRoot" unique_id=632938015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.32, 1.66, -1.428)
 material_override = SubResource("StandardMaterial3D_qyxos")
 mesh = SubResource("BoxMesh_sclck")
 
-[node name="@MeshInstance3D@353" type="MeshInstance3D" parent="." unique_id=1141455840]
+[node name="@MeshInstance3D@352" type="MeshInstance3D" parent="GeoRoot" unique_id=65725608]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.85, 1.5, -1.428)
 material_override = SubResource("StandardMaterial3D_htnag")
 mesh = SubResource("BoxMesh_jebt6")
 
-[node name="@Label3D@354" type="Label3D" parent="." unique_id=1974697669]
+[node name="@Label3D@353" type="Label3D" parent="GeoRoot" unique_id=1838536076]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2.3, -1.4)
 pixel_size = 0.0075
 billboard = 1
@@ -3356,127 +3347,127 @@ font = ExtResource("2_vtd24")
 font_size = 30
 outline_size = 14
 
-[node name="@MeshInstance3D@355" type="MeshInstance3D" parent="." unique_id=1525792061]
+[node name="@MeshInstance3D@354" type="MeshInstance3D" parent="GeoRoot" unique_id=285986261]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 2.1, -1.47)
 material_override = SubResource("StandardMaterial3D_0anb7")
 mesh = SubResource("BoxMesh_y04e2")
 
-[node name="@MeshInstance3D@356" type="MeshInstance3D" parent="." unique_id=1681623262]
+[node name="@MeshInstance3D@355" type="MeshInstance3D" parent="GeoRoot" unique_id=856973853]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1.9799999, -1.445)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_gn3a3")
 
-[node name="@MeshInstance3D@357" type="MeshInstance3D" parent="." unique_id=796001008]
+[node name="@MeshInstance3D@356" type="MeshInstance3D" parent="GeoRoot" unique_id=1177666698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 2.1, -1.445)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_mg3er")
 
-[node name="@MeshInstance3D@358" type="MeshInstance3D" parent="." unique_id=1800815426]
+[node name="@MeshInstance3D@357" type="MeshInstance3D" parent="GeoRoot" unique_id=1600825101]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 2.2199998, -1.445)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_iiq74")
 
-[node name="@MeshInstance3D@359" type="MeshInstance3D" parent="." unique_id=1686162287]
+[node name="@MeshInstance3D@358" type="MeshInstance3D" parent="GeoRoot" unique_id=1147713147]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 2.1, -1.47)
 material_override = SubResource("StandardMaterial3D_0anb7")
 mesh = SubResource("BoxMesh_uony5")
 
-[node name="@MeshInstance3D@360" type="MeshInstance3D" parent="." unique_id=1316973635]
+[node name="@MeshInstance3D@359" type="MeshInstance3D" parent="GeoRoot" unique_id=1969570475]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 1.9799999, -1.445)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_ufnvd")
 
-[node name="@MeshInstance3D@361" type="MeshInstance3D" parent="." unique_id=790645986]
+[node name="@MeshInstance3D@360" type="MeshInstance3D" parent="GeoRoot" unique_id=1684998804]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 2.1, -1.445)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_vpkns")
 
-[node name="@MeshInstance3D@362" type="MeshInstance3D" parent="." unique_id=988730683]
+[node name="@MeshInstance3D@361" type="MeshInstance3D" parent="GeoRoot" unique_id=2046230224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 2.2199998, -1.445)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_p3k4d")
 
-[node name="@MeshInstance3D@363" type="MeshInstance3D" parent="." unique_id=182116783]
+[node name="@MeshInstance3D@362" type="MeshInstance3D" parent="GeoRoot" unique_id=916448830]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.47, 2.1, 3.4)
 material_override = SubResource("StandardMaterial3D_0anb7")
 mesh = SubResource("BoxMesh_126wt")
 
-[node name="@MeshInstance3D@364" type="MeshInstance3D" parent="." unique_id=1962290317]
+[node name="@MeshInstance3D@363" type="MeshInstance3D" parent="GeoRoot" unique_id=1818805802]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.445, 1.98, 3.4)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_ykuft")
 
-[node name="@MeshInstance3D@365" type="MeshInstance3D" parent="." unique_id=394840004]
+[node name="@MeshInstance3D@364" type="MeshInstance3D" parent="GeoRoot" unique_id=1135333101]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.445, 2.1, 3.4)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_luwkk")
 
-[node name="@MeshInstance3D@366" type="MeshInstance3D" parent="." unique_id=1630529758]
+[node name="@MeshInstance3D@365" type="MeshInstance3D" parent="GeoRoot" unique_id=1135252645]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.445, 2.22, 3.4)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_j1bkn")
 
-[node name="@MeshInstance3D@367" type="MeshInstance3D" parent="." unique_id=697313495]
+[node name="@MeshInstance3D@366" type="MeshInstance3D" parent="GeoRoot" unique_id=111956373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 2.6, -1.42)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_lsktg")
 
-[node name="@MeshInstance3D@368" type="MeshInstance3D" parent="." unique_id=1695230367]
+[node name="@MeshInstance3D@367" type="MeshInstance3D" parent="GeoRoot" unique_id=993937391]
 transform = Transform3D(0.81915206, 0.17724487, 0.5455036, 0, 0.95105654, -0.309017, -0.57357645, 0.25313193, 0.77905995, -2.4, 2.42, -1.42)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_7kw64")
 
-[node name="@MeshInstance3D@369" type="MeshInstance3D" parent="." unique_id=760993073]
+[node name="@MeshInstance3D@368" type="MeshInstance3D" parent="GeoRoot" unique_id=1804058907]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 2.36, -1.37)
 material_override = SubResource("StandardMaterial3D_pwnup")
 mesh = SubResource("BoxMesh_jphnt")
 
-[node name="@MeshInstance3D@370" type="MeshInstance3D" parent="." unique_id=1200928049]
+[node name="@MeshInstance3D@369" type="MeshInstance3D" parent="GeoRoot" unique_id=1511110350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 2.6, -1.42)
 material_override = SubResource("StandardMaterial3D_cjqu6")
 mesh = SubResource("BoxMesh_cx562")
 
-[node name="@MeshInstance3D@371" type="MeshInstance3D" parent="." unique_id=1338402053]
+[node name="@MeshInstance3D@370" type="MeshInstance3D" parent="GeoRoot" unique_id=1179244240]
 transform = Transform3D(0.81915206, -0.17724487, -0.5455036, 0, 0.95105654, -0.309017, 0.57357645, 0.25313193, 0.77905995, 2.6, 2.42, -1.42)
 material_override = SubResource("StandardMaterial3D_l02aj")
 mesh = SubResource("BoxMesh_58q82")
 
-[node name="@MeshInstance3D@372" type="MeshInstance3D" parent="." unique_id=1377195336]
+[node name="@MeshInstance3D@371" type="MeshInstance3D" parent="GeoRoot" unique_id=1841387351]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 2.36, -1.37)
 material_override = SubResource("StandardMaterial3D_pwnup")
 mesh = SubResource("BoxMesh_hjpjk")
 
-[node name="@MeshInstance3D@373" type="MeshInstance3D" parent="." unique_id=206483753]
+[node name="@MeshInstance3D@372" type="MeshInstance3D" parent="GeoRoot" unique_id=2045028584]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 1.62, -1.47)
 material_override = SubResource("StandardMaterial3D_1uahk")
 mesh = SubResource("BoxMesh_e6ugw")
 
-[node name="@MeshInstance3D@374" type="MeshInstance3D" parent="." unique_id=2110672873]
+[node name="@MeshInstance3D@373" type="MeshInstance3D" parent="GeoRoot" unique_id=832317586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 1.62, -1.42)
 material_override = SubResource("StandardMaterial3D_mpx4j")
 mesh = SubResource("BoxMesh_w7iur")
 
-[node name="@MeshInstance3D@375" type="MeshInstance3D" parent="." unique_id=751025091]
+[node name="@MeshInstance3D@374" type="MeshInstance3D" parent="GeoRoot" unique_id=1417802840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 1.86, -1.405)
 material_override = SubResource("StandardMaterial3D_ahs0e")
 mesh = SubResource("BoxMesh_6fyse")
 
-[node name="@MeshInstance3D@376" type="MeshInstance3D" parent="." unique_id=1975352379]
+[node name="@MeshInstance3D@375" type="MeshInstance3D" parent="GeoRoot" unique_id=1764397542]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.52, 1.54, -1.405)
 material_override = SubResource("StandardMaterial3D_50tun")
 mesh = SubResource("BoxMesh_tk3ij")
 
-[node name="@MeshInstance3D@377" type="MeshInstance3D" parent="." unique_id=757078824]
+[node name="@MeshInstance3D@376" type="MeshInstance3D" parent="GeoRoot" unique_id=100495336]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 1.34, -1.47)
 material_override = SubResource("StandardMaterial3D_xx226")
 mesh = SubResource("BoxMesh_y51a6")
 
-[node name="@MeshInstance3D@378" type="MeshInstance3D" parent="." unique_id=1831440569]
+[node name="@MeshInstance3D@377" type="MeshInstance3D" parent="GeoRoot" unique_id=422886731]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 1.34, -1.41)
 material_override = SubResource("StandardMaterial3D_s73sv")
 mesh = SubResource("BoxMesh_etju6")
 
-[node name="@Label3D@379" type="Label3D" parent="." unique_id=623952572]
+[node name="@Label3D@378" type="Label3D" parent="GeoRoot" unique_id=1233487826]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 1.86, -1.38)
 pixel_size = 0.007
 billboard = 1
@@ -3487,17 +3478,17 @@ font = ExtResource("2_vtd24")
 font_size = 26
 outline_size = 14
 
-[node name="@MeshInstance3D@380" type="MeshInstance3D" parent="." unique_id=1324512408]
+[node name="@MeshInstance3D@379" type="MeshInstance3D" parent="GeoRoot" unique_id=1538881876]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.47, 1.72, 2.95)
 material_override = SubResource("StandardMaterial3D_mkq5l")
 mesh = SubResource("BoxMesh_lwqa0")
 
-[node name="@MeshInstance3D@381" type="MeshInstance3D" parent="." unique_id=350144614]
+[node name="@MeshInstance3D@380" type="MeshInstance3D" parent="GeoRoot" unique_id=1985327875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.435, 1.72, 2.95)
 material_override = SubResource("StandardMaterial3D_x512w")
 mesh = SubResource("BoxMesh_yq0wj")
 
-[node name="@Label3D@382" type="Label3D" parent="." unique_id=1627736505]
+[node name="@Label3D@381" type="Label3D" parent="GeoRoot" unique_id=220364182]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 1.94, 2.95)
 pixel_size = 0.0072
 billboard = 1
@@ -3508,7 +3499,7 @@ font = ExtResource("2_vtd24")
 font_size = 30
 outline_size = 14
 
-[node name="@Label3D@383" type="Label3D" parent="." unique_id=1526913372]
+[node name="@Label3D@382" type="Label3D" parent="GeoRoot" unique_id=674837725]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 1.63, 2.95)
 pixel_size = 0.007
 billboard = 1
@@ -3519,12 +3510,12 @@ font = ExtResource("2_vtd24")
 font_size = 24
 outline_size = 14
 
-[node name="@MeshInstance3D@384" type="MeshInstance3D" parent="." unique_id=589673517]
+[node name="@MeshInstance3D@383" type="MeshInstance3D" parent="GeoRoot" unique_id=1053962084]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.44, 1.42, 5.6)
 material_override = SubResource("StandardMaterial3D_31uvg")
 mesh = SubResource("BoxMesh_nbjaa")
 
-[node name="@Label3D@385" type="Label3D" parent="." unique_id=25611514]
+[node name="@Label3D@384" type="Label3D" parent="GeoRoot" unique_id=1041778828]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 1.42, 5.6)
 pixel_size = 0.0065
 billboard = 1
@@ -3535,101 +3526,101 @@ font = ExtResource("2_vtd24")
 font_size = 24
 outline_size = 14
 
-[node name="@MeshInstance3D@386" type="MeshInstance3D" parent="." unique_id=301716703]
+[node name="@MeshInstance3D@385" type="MeshInstance3D" parent="GeoRoot" unique_id=587661668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.035, 1.42)
 material_override = SubResource("StandardMaterial3D_gqlfi")
 mesh = SubResource("BoxMesh_7p1ux")
 
-[node name="@MeshInstance3D@387" type="MeshInstance3D" parent="." unique_id=1007027271]
+[node name="@MeshInstance3D@386" type="MeshInstance3D" parent="GeoRoot" unique_id=1553668973]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0.035, 1.42)
 material_override = SubResource("StandardMaterial3D_gqlfi")
 mesh = SubResource("BoxMesh_lhva7")
 
-[node name="@MeshInstance3D@388" type="MeshInstance3D" parent="." unique_id=2126064669]
+[node name="@MeshInstance3D@387" type="MeshInstance3D" parent="GeoRoot" unique_id=32220306]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.42, 0.035, 4.9)
 material_override = SubResource("StandardMaterial3D_gqlfi")
 mesh = SubResource("BoxMesh_wrt8j")
 
-[node name="BlinkLamp_0" type="MeshInstance3D" parent="." unique_id=1824689684]
+[node name="BlinkLamp_0" type="MeshInstance3D" parent="GeoRoot" unique_id=1153235197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 2.42, -1.45)
 material_override = SubResource("StandardMaterial3D_6u4xw")
 mesh = SubResource("BoxMesh_0wr74")
 
-[node name="BlinkLamp_1" type="MeshInstance3D" parent="." unique_id=1166585184]
+[node name="BlinkLamp_1" type="MeshInstance3D" parent="GeoRoot" unique_id=604184016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.42, -1.45)
 material_override = SubResource("StandardMaterial3D_6u4xw")
 mesh = SubResource("BoxMesh_kpe0x")
 
-[node name="BlinkLamp_2" type="MeshInstance3D" parent="." unique_id=1723309559]
+[node name="BlinkLamp_2" type="MeshInstance3D" parent="GeoRoot" unique_id=234754403]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 2.42, -1.45)
 material_override = SubResource("StandardMaterial3D_6u4xw")
 mesh = SubResource("BoxMesh_qiv7b")
 
-[node name="BlinkLamp_3" type="MeshInstance3D" parent="." unique_id=418738814]
+[node name="BlinkLamp_3" type="MeshInstance3D" parent="GeoRoot" unique_id=325392309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 2.42, -1.45)
 material_override = SubResource("StandardMaterial3D_6u4xw")
 mesh = SubResource("BoxMesh_4lv5v")
 
-[node name="BlinkLamp_4" type="MeshInstance3D" parent="." unique_id=848239428]
+[node name="BlinkLamp_4" type="MeshInstance3D" parent="GeoRoot" unique_id=1742632542]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.43, 2.66, 4.45)
 material_override = SubResource("StandardMaterial3D_6u4xw")
 mesh = SubResource("BoxMesh_j1f4r")
 
-[node name="@OmniLight3D@389" type="OmniLight3D" parent="." unique_id=455350938]
+[node name="@OmniLight3D@388" type="OmniLight3D" parent="GeoRoot" unique_id=2071969831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 2.55, 0)
 light_color = Color(0.78, 0.86, 1, 1)
 light_energy = 0.86
 omni_range = 9.0
 
-[node name="@OmniLight3D@390" type="OmniLight3D" parent="." unique_id=1772307799]
+[node name="@OmniLight3D@389" type="OmniLight3D" parent="GeoRoot" unique_id=1677913031]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 2.55, 0)
 light_color = Color(0.78, 0.86, 1, 1)
 light_energy = 0.86
 omni_range = 9.0
 
-[node name="@OmniLight3D@391" type="OmniLight3D" parent="." unique_id=384204886]
+[node name="@OmniLight3D@390" type="OmniLight3D" parent="GeoRoot" unique_id=153639871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
 light_color = Color(0.78, 0.86, 1, 1)
 light_energy = 0.86
 omni_range = 9.0
 
-[node name="@OmniLight3D@392" type="OmniLight3D" parent="." unique_id=1070748683]
+[node name="@OmniLight3D@391" type="OmniLight3D" parent="GeoRoot" unique_id=696359193]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 2.55, 0)
 light_color = Color(0.78, 0.86, 1, 1)
 light_energy = 0.86
 omni_range = 9.0
 
-[node name="@OmniLight3D@393" type="OmniLight3D" parent="." unique_id=298272411]
+[node name="@OmniLight3D@392" type="OmniLight3D" parent="GeoRoot" unique_id=1115847630]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 2.55, 0)
 light_color = Color(0.78, 0.86, 1, 1)
 light_energy = 0.86
 omni_range = 9.0
 
-[node name="@OmniLight3D@394" type="OmniLight3D" parent="." unique_id=1134416027]
+[node name="@OmniLight3D@393" type="OmniLight3D" parent="GeoRoot" unique_id=1121478612]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -2.45)
 light_color = Color(0.76, 0.86, 1, 1)
 light_energy = 0.82
 omni_range = 8.0
 
-[node name="@OmniLight3D@395" type="OmniLight3D" parent="." unique_id=633808055]
+[node name="@OmniLight3D@394" type="OmniLight3D" parent="GeoRoot" unique_id=1101627482]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 3.3)
 light_color = Color(0.76, 0.86, 1, 1)
 light_energy = 0.82
 omni_range = 8.0
 
-[node name="@OmniLight3D@396" type="OmniLight3D" parent="." unique_id=1466394990]
+[node name="@OmniLight3D@395" type="OmniLight3D" parent="GeoRoot" unique_id=1563634618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 5.9)
 light_color = Color(0.76, 0.86, 1, 1)
 light_energy = 0.82
 omni_range = 8.0
 
-[node name="@OmniLight3D@397" type="OmniLight3D" parent="." unique_id=222986754]
+[node name="@OmniLight3D@396" type="OmniLight3D" parent="GeoRoot" unique_id=28652077]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 2.3, 0)
 light_color = Color(1, 0.86, 0.62, 1)
 light_energy = 0.5
 omni_range = 5.5
 
-[node name="@OmniLight3D@398" type="OmniLight3D" parent="." unique_id=672172850]
+[node name="@OmniLight3D@397" type="OmniLight3D" parent="GeoRoot" unique_id=930658343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 2.2, 4.45)
 light_color = Color(0.62, 0.82, 1, 1)
 light_energy = 0.45

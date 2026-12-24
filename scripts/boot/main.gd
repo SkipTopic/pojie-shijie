@@ -1437,7 +1437,7 @@ func _on_lab_bump_triggered() -> void:
 	if not is_instance_valid(st) or stage_obj != st or current_stage != STAGE_LAB_ENTRANCE or player == null:
 		return
 	if player.model != null:
-		player.model.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+		player.model.rotation_degrees = Vector3(0.0, st.spawn_yaw, 0.0)   # 撞人后转回面向北（继续向上走）
 	_unlock_player()
 
 
@@ -5954,19 +5954,19 @@ func _debug_prologue_test() -> void:
 			print("UI_TEST fail prologuetest exit point unreachable from spawn=", player.position)
 			ok = false
 		else:
-			# 负向回归（P0）：贴北墙走路口（旧 1.35m 圆半径外）也必须触发撞人，不能绕过
-			player.position = Vector3(0.0, 0.0, -1.20)
+			# 负向回归（P0）：贴走廊西墙走路口（旧 1.35m 圆半径外）也必须触发撞人，不能绕过
+			player.position = Vector3(-1.20, 0.0, 0.0)
 			var b_ok := await _wait_until(func() -> bool: return not busy and player != null and not player.locked and stage_obj is LabEntranceStage and (stage_obj as LabEntranceStage).bump_done, 30.0)
 			if not b_ok:
-				print("UI_TEST fail prologuetest bump not triggered at north wall lane busy=", busy, " locked=", (player.locked if player != null else true))
+				print("UI_TEST fail prologuetest bump not triggered at side wall lane busy=", busy, " locked=", (player.locked if player != null else true))
 				ok = false
 			else:
 				var est2 := stage_obj as LabEntranceStage
 				if est2.man_in_black == null or est2.man_in_black.visible:
 					print("UI_TEST fail prologuetest man_in_black visible after leave=", (est2.man_in_black.visible if est2.man_in_black != null else true))
 					ok = false
-				# 出口角落回归（P1）：贴走廊东南角（旧 1.15m 圆半径外）也要触发进场景 2
-				player.position = Vector3(10.6, 0.0, 1.15)
+				# 出口角落回归（P1）：贴走廊东北角（旧 1.15m 圆半径外）也要触发进场景 2
+				player.position = Vector3(1.15, 0.0, -10.6)
 				var c_ok := await _wait_until(func() -> bool: return current_stage == STAGE_LAB_CORRIDOR and not busy and player != null and not player.locked, 25.0)
 				if not c_ok:
 					print("UI_TEST fail prologuetest goto lab_corridor (corner exit) stage=", current_stage, " pos=", (player.position if player != null else Vector3.ZERO))

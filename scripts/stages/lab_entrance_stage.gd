@@ -2,26 +2,40 @@ class_name LabEntranceStage
 extends StageBase
 ## 序章 · 七年前镜界研究所 场景 1：T 形通道 / 电梯厅（黑衣人撞人过场）
 ##
-## 布局（参考作者手绘 `人手工画的示意素材/研究所7年前/第一个场景.png`）：
-##  - 横向主走廊（东西向）：西端 = 起点，东端 = 实验区气密门（EXIT_POINT）
-##  - 路口向南分叉的电梯厅：东侧 3 部电梯（电梯1/2/3），南端一扇密封门，北端一条短通道 + 一扇门
-##  - 路口附近 BUMP_POINT：黑衣人从电梯侧快步走来撞到玩家 → 对白后经北端小门快步离开
+## 布局（参考作者手绘 `人手工画的示意素材/研究所7年前/第一个场景.png`；v1.15 按作者要求整体向左（逆时针）旋转 90°）：
+##  - 纵向主走廊（南北向）：画面下方（南端）= 起点，向上走（北）到实验区气密门（EXIT_POINT，画面上方）
+##  - 路口向右（东）分叉的电梯厅：分支北侧 3 部电梯（电梯1/2/3），分支东端一扇密封门；路口左侧（西）短通道 + 「设备间」门
+##  - 路口附近 BUMP_POINT：黑衣人从电梯侧快步走来撞到玩家 → 对白后经西侧小门快步离开
+##  - 实现：所有静态几何用旧横向布局的本地坐标搭建在 GeoRoot 下，GeoRoot 绕 Y +90°（世界 (x,z) = 本地 (z,-x)）；
+##    外部接口（SPAWN_POINT / EXIT_POINT / BUMP_POINT / BUMP_RECT / obstacles / walk_bounds）全部为世界坐标。
 ## 视觉参考《生化危机1》电影地下实验室 The Hive 气质（冷白/蓝灰墙板 + 金属压条 + 红色警示带 + 应急灯 +
 ## 管线/通风口/监控摄像头 + 地面导向线/区域编号 + 气密门 + 电梯），全部为原创机构名（镜界研究所 / 镜环集团 / 镜界计划）。
 ##
 ## 接口（main.gd 依赖，勿改签名）：
 ##  const EXIT_POINT / EXIT_RADIUS / BUMP_POINT / BUMP_RADIUS / BUMP_RECT
 ##  var bump_done / var man_in_black
-##  func bump_walk_in(target_pos) / func bump_walk_away(from_target)
+##  func bump_walk_in(target_pos) / func bump_walk_away(from_target)   # target_pos 为世界坐标
 
-const EXIT_POINT := Vector3(10.1, 0.0, 0.0)
+const EXIT_POINT := Vector3(0.0, 0.0, -10.1)      # 北端（画面上方）实验区气密门内侧
 const EXIT_RADIUS := 1.45          # ≥ 走廊角落到出口点距离 1.38：贴墙走也能触发
-const BUMP_POINT := Vector3(0.0, 0.0, 0.35)
+const BUMP_POINT := Vector3(0.35, 0.0, 0.0)       # 路口（世界坐标，视觉圆环中心）
 const BUMP_RADIUS := 1.35
-const BUMP_RECT := Rect2(-1.55, -1.65, 3.1, 3.3)   # 路口整幅触发区（覆盖走廊全宽 + 分支口，贴北墙/走分支侧都绕不过）
-const MAN_START_POS := Vector3(0.45, 0.0, 3.9)   # 电梯厅东侧（电梯 1/2 之间）出发
+const BUMP_RECT := Rect2(-1.65, -1.55, 3.3, 3.1)  # 路口整幅触发区（世界坐标；覆盖走廊全宽 + 分支口，贴墙也绕不过）
+const SPAWN_POINT := Vector3(0.0, 0.0, 8.6)       # 南端（画面下方）起点
+const SPAWN_YAW := 180.0                          # 面向北（画面上方）
+const WALK_BOUNDS := Rect2(-3.2, -11.0, 10.6, 22.0)
+# 碰撞（世界坐标，对应 GeoRoot 旋转后的 T 形）：主走廊 x∈[-1.51,1.51] 贯通南北；东分支 z∈[-1.34,1.51]、x∈[1.51,7.4]
+const WORLD_OBSTACLES := [
+	Rect2(-3.2, 1.51, 1.69, 9.49),     # 主走廊西侧（南段）
+	Rect2(-3.2, -11.0, 1.69, 9.49),    # 主走廊西侧（北段）
+	Rect2(1.51, 1.51, 5.89, 9.49),     # 东分支南侧
+	Rect2(1.51, -11.0, 5.89, 9.66),    # 东分支北侧（电梯门框在 z≈-1.34，贴齐不穿模）
+]
+# GeoRoot 绕 Y +90°（向左/逆时针旋转 90°）：旧横向布局本地 (x,z) → 世界 (z,-x)
+const GEO_ROT := PI * 0.5
+const BUMP_LOCAL := Vector3(0.0, 0.0, 0.35)       # 路口地贴中心（GeoRoot 本地坐标）
+const MAN_START_POS := Vector3(0.45, 0.0, 3.9)    # GeoRoot 本地坐标（旧布局电梯厅东侧、电梯 1/2 之间）
 const MAN_MODEL := "res://assets/models/characters/man_in_black.glb"
-const SPAWN_POINT := Vector3(-8.6, 0.0, 0.0)
 
 const FLOOR_Y := 0.0
 const WALL_H := 2.8
@@ -63,6 +77,7 @@ var man_in_black: CharacterRig = null
 var _blink_mat: StandardMaterial3D
 var _t := 0.0
 var _man_busy := false
+var _geo_root: Node3D = null   # 旋转容器：静态几何/灯光/黑衣人都在旧横向本地坐标下挂在这里（绕 Y +90°）
 
 
 func _ready() -> void:
@@ -72,10 +87,11 @@ func _ready() -> void:
 	player_model = "res://assets/models/characters/xu_wen.glb"
 	bgm = "bgm_rift.ogg"
 	spawn_point = SPAWN_POINT
-	spawn_yaw = 90.0
-	walk_bounds = Rect2(CORRIDOR_X0, BRANCH_NORTH_Z, CORRIDOR_X1 - CORRIDOR_X0, BRANCH_SOUTH_Z - BRANCH_NORTH_Z)
-	cam_offset = Vector3(0.0, 12.6, 6.0)
-	cam_look_offset = Vector3(0.0, 0.7, -0.5)
+	spawn_yaw = SPAWN_YAW
+	walk_bounds = WALK_BOUNDS
+	# 纵向走廊机位：镜头略抬高并往前（北）看，主角在画面下半部、前方路口与电梯厅进入同一屏
+	cam_offset = Vector3(0.0, 14.6, 7.8)
+	cam_look_offset = Vector3(0.0, 0.7, -2.6)
 	bump_done = false
 	_man_busy = false
 	_t = 0.0
@@ -86,15 +102,78 @@ func _ready() -> void:
 		_setup_runtime()
 
 
+func _ensure_geo_root() -> void:
+	if _geo_root != null and is_instance_valid(_geo_root):
+		return
+	_geo_root = Node3D.new()
+	_geo_root.name = "GeoRoot"
+	_geo_root.rotation.y = GEO_ROT
+	add_child(_geo_root)
+
+
+# ---------------------------------------------------------------- 搭建辅助（全部挂到旋转后的 GeoRoot 下，使用旧横向本地坐标）
+
+func add_box(pos: Vector3, size: Vector3, color: Color, emission := 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = make_mat(color, emission)
+	mi.position = pos
+	_geo_root.add_child(mi)
+	return mi
+
+
+func add_plane(pos: Vector3, size: Vector2, color: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = size
+	mi.mesh = pm
+	mi.material_override = make_mat(color)
+	mi.position = pos
+	_geo_root.add_child(mi)
+	return mi
+
+
+func add_label(pos: Vector3, text: String, font_size := 64, color := Color(1, 1, 1), pixel_size := 0.012, billboard := true) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.font = font()
+	l.font_size = font_size
+	l.pixel_size = pixel_size
+	l.modulate = color
+	l.outline_size = 14
+	l.outline_modulate = Color(0, 0, 0, 0.9)
+	if billboard:
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.position = pos
+	_geo_root.add_child(l)
+	return l
+
+
+func add_omni(pos: Vector3, color: Color, energy := 1.2, light_range := 9.0) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.position = pos
+	l.light_color = color
+	l.light_energy = energy
+	l.omni_range = light_range
+	_geo_root.add_child(l)
+	return l
+
+
+## 世界坐标 → GeoRoot 本地 XZ（世界 (x,z) = 本地 (z,-x) ⇒ 本地 (x,z) = (-世界z, 世界x)）
+func _world_to_local_xz(p: Vector3) -> Vector3:
+	return Vector3(-p.z, 0.0, p.x)
+
+
 func _build() -> void:
 	add_env(Color(0.025, 0.035, 0.06), Color(0.52, 0.60, 0.74), 0.56, true, Color(0.04, 0.06, 0.10), 0.016)
+	_ensure_geo_root()
 
-	# ---- 碰撞：T 形可行走区域（横向走廊 + 南北分支）之外的四个角全部封死 ----
-	# 可行走中心：横向走廊 z ∈ [-1.23, 1.23]；分支 x ∈ [-1.23, 1.06]（电梯门框在 x≈1.34–1.50，贴齐不穿模）
-	obstacles.append(Rect2(CORRIDOR_X0, BRANCH_NORTH_Z, 9.49, 1.69))          # 西北角（x -11..-1.51, z -3.2..-1.51）
-	obstacles.append(Rect2(1.51, BRANCH_NORTH_Z, 9.49, 1.69))                 # 东北角
-	obstacles.append(Rect2(CORRIDOR_X0, 1.51, 9.49, 5.89))                    # 西南角
-	obstacles.append(Rect2(1.34, 1.51, 9.66, 5.89))                           # 东南角（电梯门框在 x≈1.34–1.50，贴齐不穿模）
+	# ---- 碰撞（世界坐标）：T 形可行走区域之外的四角封死；内部坐标见 WORLD_OBSTACLES 注释 ----
+	obstacles.clear()
+	for r in WORLD_OBSTACLES:
+		obstacles.append(r)
 
 	_build_surroundings()
 	_build_floors()
@@ -228,8 +307,8 @@ func _build_floors() -> void:
 			tip.rotation_degrees = Vector3(0.0, sgn * 38.0, 0.0)
 
 	# 地板标识（平铺）
-	_floor_label(Vector3(-7.3, 0.02, 0.62), "B3 · 外围通道", 42, Color(0.62, 0.78, 0.92, 0.78), 0.0075)
-	_floor_label(Vector3(6.4, 0.02, 0.62), "B3 · 实验区 →", 42, Color(0.62, 0.78, 0.92, 0.78), 0.0075)
+	_floor_label(Vector3(-5.2, 0.02, 0.62), "B3 · 外围通道", 42, Color(0.62, 0.78, 0.92, 0.78), 0.0075)
+	_floor_label(Vector3(6.4, 0.02, 0.62), "B3 · 实验区 ↑", 42, Color(0.62, 0.78, 0.92, 0.78), 0.0075)
 	_floor_label(Vector3(0.0, 0.02, 2.25), "电梯厅  B3-01", 38, Color(0.62, 0.78, 0.92, 0.72), 0.0070)
 
 	# 起点地垫（西端）与出口气密门地垫（东端）
@@ -239,15 +318,15 @@ func _build_floors() -> void:
 	add_plane(Vector3(10.42, 0.013, 0.0), Vector2(0.42, 1.7), Color(0.14, 0.15, 0.18))
 
 	# 路口撞人点地贴（淡淡的圆形感应区，不写「撞人」）
-	var ring := _flat_ring(Vector3(BUMP_POINT.x, 0.014, BUMP_POINT.z), 0.85, 0.12, Color(0.34, 0.46, 0.58))
+	var ring := _flat_ring(Vector3(BUMP_LOCAL.x, 0.014, BUMP_LOCAL.z), 0.85, 0.12, Color(0.34, 0.46, 0.58))
 	ring.name = "JunctionRing"
 
 
-## 平铺在地面的环形标线（由 12 段弧条拼成）
+## 平铺在地面的环形标线（由 14 段弧条拼成；GeoRoot 本地坐标）
 func _flat_ring(center: Vector3, radius: float, width: float, color: Color) -> Node3D:
 	var root := Node3D.new()
 	root.position = center
-	add_child(root)
+	_geo_root.add_child(root)
 	var n := 14
 	for i in n:
 		var ang := float(i) / float(n) * TAU
@@ -265,7 +344,8 @@ func _flat_ring(center: Vector3, radius: float, width: float, color: Color) -> N
 
 func _floor_label(pos: Vector3, text: String, font_size := 40, color := Color(0.8, 0.86, 0.94), pixel_size := 0.007, no_depth := true) -> Label3D:
 	var l := add_label(pos, text, font_size, color, pixel_size, false)
-	l.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	# GeoRoot 已绕 Y +90°：本地先绕 Y -90° 抵消，让平铺地贴在世界里仍横向左→右可读（平躺 Rx(-90)）
+	l.rotation_degrees = Vector3(-90.0, -90.0, 0.0)
 	l.no_depth_test = no_depth
 	l.outline_size = 8
 	l.outline_modulate = Color(0.02, 0.03, 0.05, 0.7)
@@ -412,9 +492,8 @@ func _west_end_finish() -> void:
 	for sz in [-0.82, 0.82]:
 		add_box(Vector3(xf + 0.05, 1.16, sz), Vector3(0.12, 2.32, 0.12), C_STEEL)
 	add_box(Vector3(xf + 0.05, 2.26, 0.0), Vector3(0.12, 0.14, 1.76), C_STEEL)
-	# 门上方：安全出口小灯 + 区域牌
+	# 门上方：安全出口小灯（区域牌在地面：B3 · 外围通道）
 	add_box(Vector3(xf + 0.05, 2.52, 0.0), Vector3(0.06, 0.18, 0.62), Color(0.30, 0.86, 0.56), 1.4)
-	add_label(Vector3(xf + 1.15, 2.74, 0.0), "B3 · 外围通道", 34, Color(0.86, 0.95, 1.0), 0.008)
 	# 墙裙/腰线沿 z
 	add_box(Vector3(xf, 0.45, 0.0), Vector3(0.026, 0.9, 3.6), C_WALL_DARK)
 	add_box(Vector3(xf + 0.006, 0.95, 0.0), Vector3(0.038, 0.09, 3.6), C_RED_DIM)
@@ -454,7 +533,7 @@ func _build_doors() -> void:
 	for sz in [-0.58, 0.58]:
 		add_box(Vector3(wf - 0.15, 2.60, sz), Vector3(0.10, 0.16, 0.30), C_RED, 1.6)
 	add_label(Vector3(wf - 1.65, 2.90, 0.0), "B3 · 实验区通道", 40, Color(1.0, 0.88, 0.56), 0.0085)
-	add_label(Vector3(wf - 0.60, 1.74, 0.0), "气密门", 30, Color(0.82, 0.92, 1.0), 0.0075)
+	add_label(Vector3(wf - 0.60, 1.42, 0.62), "气密门", 30, Color(0.82, 0.92, 1.0), 0.0075)
 
 
 # ---------------------------------------------------------------- 电梯（分支东侧 3 部）
@@ -513,7 +592,7 @@ func _build_props() -> void:
 	torus.material_override = make_mat(Color(0.38, 0.78, 0.90), 0.75)
 	torus.position = Vector3(lx - 0.98, 1.94, -1.435)
 	torus.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	add_child(torus)
+	_geo_root.add_child(torus)
 	add_box(Vector3(lx - 0.98, 1.94, -1.432), Vector3(0.055, 0.42, 0.03), Color(0.65, 0.94, 1.0), 1.4)
 	add_label(Vector3(lx + 0.42, 2.16, -1.40), "镜界研究所", 44, Color(0.90, 0.96, 1.0), 0.0085)
 	add_label(Vector3(lx + 0.42, 1.60, -1.40), "镜环集团 · 镜界计划", 22, Color(0.56, 0.84, 0.94), 0.0072)
@@ -595,7 +674,7 @@ func _build_lamps() -> void:
 		lamp.position = lamp_pos[i]
 		if i == 4:
 			lamp.rotation_degrees = Vector3(0.0, 90.0, 0.0)
-		add_child(lamp)
+		_geo_root.add_child(lamp)
 
 
 func _build_lights() -> void:
@@ -618,11 +697,12 @@ func _setup_runtime() -> void:
 
 
 func _create_man_in_black() -> void:
+	_ensure_geo_root()
 	var rig := CharacterRig.new()
 	rig.name = "ManInBlack"
-	rig.position = MAN_START_POS
+	rig.position = MAN_START_POS   # GeoRoot 本地坐标（随 GeoRoot 旋转到世界）
 	rig.rotation.y = 0.0
-	add_child(rig)
+	_geo_root.add_child(rig)
 	var ps: PackedScene = load(MAN_MODEL)
 	var inst: Node3D = ps.instantiate() if ps != null else Node3D.new()
 	rig.setup(inst)
@@ -631,14 +711,17 @@ func _create_man_in_black() -> void:
 	man_in_black = rig
 
 
-## 烘焙场景加载后：重新绑定闪烁灯材质 + 创建隐藏黑衣人
+## 烘焙场景加载后：重新绑定旋转容器/闪烁灯材质 + 创建隐藏黑衣人
 func bind_baked() -> void:
 	super.bind_baked()
 	bump_done = false
 	_man_busy = false
 	_t = 0.0
 	_blink_mat = null
-	var l0 := get_node_or_null("BlinkLamp_0") as MeshInstance3D
+	_geo_root = get_node_or_null("GeoRoot") as Node3D
+	var l0: MeshInstance3D = null
+	if _geo_root != null:
+		l0 = _geo_root.get_node_or_null("BlinkLamp_0") as MeshInstance3D
 	if l0 != null:
 		_blink_mat = l0.material_override as StandardMaterial3D
 	man_in_black = null
@@ -664,7 +747,8 @@ func bump_walk_in(target_pos: Vector3) -> void:
 	if _man_busy:
 		return
 	_man_busy = true
-	var tgt := Vector3(target_pos.x, 0.0, target_pos.z)
+	# 外部传入世界坐标；黑衣人挂在旋转后的 GeoRoot 下，路径计算用本地坐标
+	var tgt := _world_to_local_xz(target_pos)
 	var start := MAN_START_POS
 	var dirv := tgt - start
 	dirv.y = 0.0
@@ -706,7 +790,7 @@ func bump_walk_away(from_target: Vector3) -> void:
 	if _man_busy:
 		return
 	_man_busy = true
-	var from := Vector3(from_target.x, 0.0, from_target.z)
+	var from := _world_to_local_xz(from_target)
 	# 从玩家另一侧绕过（避免从玩家身上穿过）
 	var lane_x := -0.85 if from.x > 0.15 else 0.85
 	var cur_z := maxf(man_in_black.position.z, 1.60)
