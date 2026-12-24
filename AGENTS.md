@@ -444,7 +444,12 @@
 - **测试/调试**：`--ui-test=ridetest`（车道/朝向/房子移动/堵车停复/台词/强制事件）、`--ui-test=floortest`（地牢调试楼层 3→4→3、1/200 边界、非地牢隐藏）；`debugtest` 增补主菜单/非地牢无楼层按钮断言；`--ride-jam` 强制堵车；`pipeline.py` 的 `UI_TESTS/UI_PASS` 含 `ridetest|floortest`。
 - **环境注意**：`mirroruitest` 依赖 `settings.cfg` 的 `infinite_hp/money=false`；若本机残留作弊开=true 会回血断言失败（`--ui-test=debugtest` 会原样恢复旧值），测试前先把调试作弊关掉；`--locale=en` 测完复位 `zh_CN`。
 - **验证（v1.18）**：`pipeline.py check` PASS（52.3s）；`ridetest`（zh + en）OK、`floortest`（zh + en）OK、`debugtest` OK、`daily3dflow` OK、`mirroruitest` OK；`--story-test=2009-03-02 --ride-jam` `STORY_TEST OK elapsed=58.2s`；截图 `docs/reports/v118_ride.png`、`v118_ride_jam.png`、`v118_debug_floor.png`、`v118_debug_floor_en.png`。
-- **APK（v1.18）**：`build/android/pojie_shijie_v1.18.apk`（**43,730,736 字节 / 约 41.7 MB**；v1.18(31)；arm64-v8a；SHA-256 `e28bf37461216f498fed9538b49c8892bdb13cd5a93665731e181210251a2404`；screenOrientation=11；v2+v3 debug 签名；zipalign 通过；`pipeline.py apk` PASS）；`project.godot config/version="1.18"`、`export_presets.cfg` 1.18(31)；旧 v1.17 APK/idsig 已清理；未 push、未发 Release、未导出 Windows v1.18。
+- **APK（v1.18）**：`build/android/pojie_shijie_v1.18.apk`（**43,730,736 字节 / 约 41.7 MB**；v1.18(31)；arm64-v8a；SHA-256 `e28bf37461216f498fed9538b49c8892bdb13cd5a93665731e181210251a2404`；screenOrientation=11；v2+v3 debug 签名；zipalign 通过；`pipeline.py apk` PASS）；`project.godot config/version="1.18"`、`export_presets.cfg` 1.18(31)；旧 v1.17 APK/idsig 已清理。**已按作者 2026-12-24 22:06 指令推送 `main` 并发布正式版 Release `v1.18`**（「v1.18 正式版」，`prerelease=false`、Latest；Windows `build/windows/pojie_shijie_v1.18_windows_x64.zip` 49,211,355 字节 SHA-256 `f4ea8b2b…2a61`，内含 `pojie_shijie_v1.18.exe` 126,274,480 字节，冒烟退出码 0；本地旧 Windows v1.16.1 包已删除）；记录 `docs/handoff/2026-12-24-step57-v1.18-release.md`。
 
 ## 当前进度（2026-12-24 · v1.18）
 - 移动版 v1.18 已交付：调试菜单在镜界地牢内新增「快速升一层楼 / 快速下一层楼」（保持上下文、1/200 边界禁用）；上学路途重做为双向两车道靠右 + 同车道/对向车流 + 两层滚动房子街景；固定剧情/日常车聊之后约 35% 概率随机堵车（爸爸抱怨 + 最后赶上，中英双语）；APK `build/android/pojie_shijie_v1.18.apk` 已导出校验；文档 `docs/design/游戏完整流程.md`、`交接文档.md`、`README-手机版验收.md`、`docs/handoff/2026-12-24-step56-v1.18-ride-traffic-debug-floor.md`；待作者真机验收。
+
+## 正式版发布（2026-12-24 22:06 · v1.18）
+
+- 按作者指令推送 `main`（`3df0a04` + 发布文档提交）+ 补导出 Windows v1.18 + 创建 GitHub **正式版 Release `v1.18`**（标题「v1.18 正式版」，`prerelease=false`、`make_latest=true`，附件 `pojie_shijie_v1.18.apk` + `pojie_shijie_v1.18_windows_x64.zip`）；本地 `build/` 只保留 v1.18 产物（旧 Windows v1.16.1 包已删除）。
+- 同步更新 `README.md`（v1.18 正式版、下载表、新特色、新增 4 张截图共 21 张、开发命令）、`README-手机版验收.md`（Windows + 正式版 Release 链接）、`交接文档.md`（顶部 v1.18 条目、规则⑦、版本索引 54–57、环境速查当前发布）。记录：`docs/handoff/2026-12-24-step57-v1.18-release.md`。

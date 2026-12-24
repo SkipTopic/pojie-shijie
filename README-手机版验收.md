@@ -12,6 +12,9 @@
 >
 > 验收重点：① 在地牢里点右上角设置 → 调试：应看到「快速升一层楼 / 快速下一层楼」，试试点一层再点回来；第 1 层「下一层楼」灰掉、非地牢场景不显示按钮；② 3/2 去上学/日常上学路途：观察两车道靠右、对向车迎面驶来、房子和树一起向后移动；多走几次上学路途可遇到随机堵车（或看截图 `docs/reports/v118_ride.png`、`v118_ride_jam.png`、`v118_debug_floor.png`）。
 >
+> **Windows 64 位正式版（v1.18）**：`build/windows/pojie_shijie_v1.18_windows_x64.zip`（**49,211,355 字节**；解压后单文件 `pojie_shijie_v1.18.exe` 126,274,480 字节，内嵌 pck，SHA-256 `b280a13bbce09c70a9e2b2e8392ae0de1c1f25e9c44dad7c904e79c6326a207f`；zip SHA-256 `f4ea8b2b4f73d5606d57ad2005d8cc2453b3420c87f973cbf9792b39b7002a61`；`--headless --quit-after 60` 冒烟退出码 0）。
+> **GitHub 正式版 Release**：https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.18 （tag `v1.18`，正式版 / Latest，附件：`pojie_shijie_v1.18.apk` + `pojie_shijie_v1.18_windows_x64.zip`；来自 `main` 分支）。
+>
 > **v1.17（上一版本 · 课堂抽问 P3 口头点名问答 + 旧 DialogueUI 底框/分页 + 点击报错修复）**：Android `build/android/pojie_shijie_v1.17.apk`（**43,706,160 字节 / 约 41.7 MB**；包名 `com.pojieshijie.mobile`，版本 `1.17`（versionCode 30）；arm64-v8a；SHA-256 `832e14982a052b0e220ea72aac57f1ed259f0f21e235129f4d5067e57070a53d`；screenOrientation=11；v2+v3 debug 签名；zipalign 通过）
 >
 > **v1.17 相对 v1.16.1 的变化**：
