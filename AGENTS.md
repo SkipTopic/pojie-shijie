@@ -27,7 +27,7 @@
 - 三角面预算：角色 300–800；单场景 < 5 万；贴图 ≤128px（少量 256）。
 
 ## 禁止项
-- 不手改 `.godot/`；不提交 `build/`、`tools/_downloads/`、`.workbuddy-ai/`；不提交 >5MB 的二进制（大素材放 `assets/` 并登记 CREDITS）。
+- 不手改 `.godot/`；**不提交 `build/`（已 gitignore；严禁 `git add -f` 把 APK/zip 加进仓库——发布产物只作为 GitHub Release 附件上传）**、`tools/_downloads/`、`.workbuddy-ai/`；不提交 >5MB 的二进制（大素材放 `assets/` 并登记 CREDITS）；本地 `build/` 只保留最新版本产物，旧包及时删除（否则 validate 包体统计会因历史包超 1GB 报 FAIL）。
 - 不用 .NET/C#；不用 d3d12/Forward+；不引入未登记许可的素材。
 - API 不确定时先查 `docs/class_ref/`（`godot --doctool` 导出）或本地文档，不靠猜。
 
@@ -331,6 +331,12 @@
 - **`README.md` 重写**：按 v1.11 现状重写（游戏简介 / 特色 / 截图 / 下载 / 操作 / 运行与开发命令 / 项目结构 / 技术要点 / 制作初衷与纪念 / 文档 / 开源许可 / 已知限制）。
 - **新增 `LICENSE`（MIT License）**：`Copyright (c) 2026 海盗船长暗金 (GitHub: SkipTopic)`——允许个人与商业使用、修改、再发布，只需保留版权与许可声明（署名）。第三方素材（音频 CC0 / 字体 SIL OFL 1.1 / Godot MIT 等）遵循各自许可，见 `CREDITS.md`；README 纪念图片不在 MIT 范围内。`CREDITS.md` 顶部说明已同步改为 MIT。
 - 记录：`docs/handoff/2026-12-23-step43-merge-main-readme-license.md`。
+
+## 仓库整洁（2026-12-24 晚 · 按作者指令：垃圾不要推到 GitHub）
+
+- **`build/` 永不进 git**：2026-12-24 已 `git rm -r --cached build/` 移除早期 `git add -f` 跟踪的 7 个旧构建产物（`build/android/pojie_shijie_v0.7/v0.8/v1.0/v1.1/v1.2/v1.3.apk` + `build/windows/pojie_shijie_v0.8_windows_x64.zip`）；`.gitignore` 的 `build/` 生效，GitHub 仓库 `main` 不再有 `build/` 目录。**以后发布产物只作为 GitHub Release 附件上传，绝不提交/强制跟踪 APK、exe、zip、idsig 到仓库。**
+- **本地 `build/` 只保留最新版**：已删除 v0.2–v1.16 的历史 APK / idsig / exe / zip，只保留 v1.16.1 的 APK(+idsig)、exe、zip（约 220MB）；`tools/validate.py` 包体统计步骤（assets+build ≤ 1GB）恢复 PASS。
+- 历史提交中的旧构建对象未重写（GitHub 仓库体积不会立刻变小）；如要彻底瘦身需作者明确同意后做历史重写 + 强推。记录：`docs/handoff/2026-12-24-step53-untrack-build.md`。
 
 ## v1.11 修复 · 人物绕肚脐旋转 90°（2026-12-23 · CharacterRig 偏移累积）
 
