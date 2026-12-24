@@ -185,7 +185,7 @@ func _build_unlocked() -> void:
 	vs.add_theme_stylebox_override("grabber_highlight", sb_grab)
 	vs.add_theme_stylebox_override("grabber_pressed", sb_grab)
 
-	# ---- 右侧：选中怪物详情
+	# ---- 右侧：选中怪物详情（右上为怪物 3D 形象）
 	var detail := UiKit.make_panel(_root, Vector2(652, 112), Vector2(592, 576), C_BOX, C_BOX_BORDER)
 	var accent := ColorRect.new()
 	accent.color = _monster_color(_selected)
@@ -195,22 +195,36 @@ func _build_unlocked() -> void:
 	detail.add_child(accent)
 	var seen_sel := GameState.monster_seen(_selected)
 	var dname := _monster_name(_selected) if seen_sel else Loc.t("ui.bestiary.unknown")
-	var name_l := UiKit.make_label(detail, dname, Vector2(28, 28), 42, Color(1, 1, 1), 536)
+	var name_l := UiKit.make_wrap_label(detail, dname, Vector2(28, 26), 34, Color(1, 1, 1), 310, 88)
 	name_l.name = "DetailName"
+	# 右上：3D 形象框（已遭遇显示旋转模型，未遭遇显示占位「？」）
+	var preview_box := UiKit.make_panel(detail, Vector2(356, 24), Vector2(212, 212), Color(0.025, 0.038, 0.075, 0.94), Color(0.3, 0.4, 0.62, 0.85))
+	preview_box.name = "PreviewBox"
+	if seen_sel:
+		var mdef := GameState.monster_def(_selected)
+		var mpath := str(mdef.get("model", ""))
+		var pv := MonsterPreview.new()
+		pv.name = "MonsterPreview"
+		pv.setup(mpath, Vector2(200, 200), 0.45)
+		pv.position = Vector2(6, 6)
+		preview_box.add_child(pv)
+	else:
+		var q_l := UiKit.make_label(preview_box, "？", Vector2(0, 30), 96, Color(0.55, 0.62, 0.76), 212, HORIZONTAL_ALIGNMENT_CENTER)
+		q_l.name = "PreviewPlaceholder"
 	if seen_sel:
 		var role := _monster_text(_selected, "role")
 		var weak := _monster_text(_selected, "weak")
-		var role_l := UiKit.make_label(detail, Loc.tf("ui.bestiary.role_fmt", {"role": role}), Vector2(28, 92), 23, UiKit.C_DIM, 536)
+		var role_l := UiKit.make_label(detail, Loc.tf("ui.bestiary.role_fmt", {"role": role}), Vector2(28, 122), 22, UiKit.C_DIM, 310)
 		role_l.name = "DetailRole"
-		var weak_l := UiKit.make_label(detail, Loc.tf("ui.bestiary.weak_fmt", {"weak": weak}), Vector2(28, 128), 23, UiKit.C_GOLD, 536)
+		var weak_l := UiKit.make_label(detail, Loc.tf("ui.bestiary.weak_fmt", {"weak": weak}), Vector2(28, 156), 22, UiKit.C_GOLD, 310)
 		weak_l.name = "DetailWeak"
-		var cnt_l := UiKit.make_label(detail, Loc.tf("ui.bestiary.seen_fmt", {"n": GameState.monster_seen_count(_selected)}), Vector2(28, 164), 21, Color(0.66, 0.78, 0.96), 536)
+		var cnt_l := UiKit.make_label(detail, Loc.tf("ui.bestiary.seen_fmt", {"n": GameState.monster_seen_count(_selected)}), Vector2(28, 190), 20, Color(0.66, 0.78, 0.96), 310)
 		cnt_l.name = "DetailSeen"
 		var bio := _monster_text(_selected, "bio")
-		var bio_l := UiKit.make_wrap_label(detail, bio, Vector2(28, 218), 25, UiKit.C_TEXT, 536, 260)
+		var bio_l := UiKit.make_wrap_label(detail, bio, Vector2(28, 252), 24, UiKit.C_TEXT, 536, 250)
 		bio_l.name = "DetailBio"
 	else:
-		var bio_l2 := UiKit.make_wrap_label(detail, Loc.t("ui.bestiary.unknown_bio"), Vector2(28, 110), 24, UiKit.C_DIM, 520, 180)
+		var bio_l2 := UiKit.make_wrap_label(detail, Loc.t("ui.bestiary.unknown_bio"), Vector2(28, 252), 24, UiKit.C_DIM, 520, 180)
 		bio_l2.name = "DetailBio"
 	UiKit.make_label(detail, Loc.t("ui.bestiary.detail_hint"), Vector2(28, 530), 18, Color(0.55, 0.62, 0.78), 536)
 

@@ -8328,11 +8328,14 @@ func _debug_open_panel(panel_name: String) -> void:
 		"backpack":
 			_on_menu_panel_requested("backpack")
 		_:
-			if panel_name == "compendium" and _debug_tab == "demo":
-				# 截图/调试：模拟已获得图鉴并记录了几种怪物
+			if panel_name == "compendium" and _debug_tab.begins_with("demo"):
+				# 截图/调试：模拟已获得图鉴并记录了几种怪物；--tab=demo:<怪物id> 可指定选中项
 				GameState.apply_effect({"flag": "monster_compendium"})
 				for mid_v in ["mirror_shard", "mirror_wisp", "cracked_mask", "echo_bat", "shard_guardian"]:
 					GameState.mark_monster_seen(str(mid_v))
+				var ci := _debug_tab.find(":")
+				if ci >= 0:
+					compendium_panel._selected = _debug_tab.substr(ci + 1)
 			if panel_name == "social" and _debug_tab != "":
 				social_panel._selected = _debug_tab
 			elif panel_name == "teammates":
@@ -8946,11 +8949,18 @@ func _debug_bestiary_test() -> void:
 		if dn == null or dn.text != Loc.t("mon.shard_guardian.name") or db == null or db.text == "" or ds == null or ds.text != Loc.tf("ui.bestiary.seen_fmt", {"n": 1}):
 			print("UI_TEST fail bestiary seen detail name=", (dn.text if dn != null else "?"), " seen=", (ds.text if ds != null else "?"))
 			ok = false
+		var pv := compendium_panel.find_child("MonsterPreview", true, false) as MonsterPreview
+		if pv == null or pv.model_path != str(GameState.monster_def("shard_guardian").get("model", "")) or compendium_panel.find_child("PreviewPlaceholder", true, false) != null:
+			print("UI_TEST fail bestiary seen 3d preview missing pv=", (pv != null), " path=", (pv.model_path if pv != null else "?"))
+			ok = false
 		compendium_panel.select_monster("shadow_hand")
 		await _wait(0.1)
 		dn = compendium_panel.find_child("DetailName", true, false) as Label
 		if dn == null or dn.text != Loc.t("ui.bestiary.unknown"):
 			print("UI_TEST fail bestiary unknown detail name=", (dn.text if dn != null else "?"))
+			ok = false
+		if compendium_panel.find_child("MonsterPreview", true, false) != null or compendium_panel.find_child("PreviewPlaceholder", true, false) == null:
+			print("UI_TEST fail bestiary unseen preview should show placeholder only")
 			ok = false
 	compendium_panel.close()
 	await _wait(0.1)
