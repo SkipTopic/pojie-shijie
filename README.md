@@ -5,7 +5,7 @@
 
 ![标题画面](docs/reports/v10_title_zh.png)
 
-**当前版本：v1.11**（2026-12-23）· 最新测试版：[`v1.11-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.11-beta) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
+**当前版本：v1.16.1 正式版**（2026-12-24）· 最新发布：[`v1.16.1`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.16.1) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
 
 ---
 
@@ -31,9 +31,9 @@
 - **类型**：校园日常 + 镜中世界探索 + 实时动作战斗（PS1 低模 3D、上帝俯视 2.5D 微缩沙盘、固定 / 跟随机位）
 - **引擎**：Godot 4.7.2-stable（纯 GDScript，无 C#、无插件依赖）
 - **画面**：640×360 内部渲染放大到 1280×720，低模 + 顶点色 / 纯色材质
-- **体量**：40 个独立地图场景（`scenes/maps/*.tscn`）、66 个 GDScript 文件、约 3700 条双语对白
+- **体量**：41 个独立地图场景（`scenes/maps/*.tscn`）、70 个 GDScript 文件（`scripts/`）、约 3700 条双语对白（3674 key）
 - **语言**：简体中文 / English（UI 与对白全量双语，设置内即时切换）
-- **版本**：v1.11，Android APK 约 40.9 MB，另提供 Windows 64 位包
+- **版本**：v1.16.1 正式版，Android APK 约 41.7 MB，另提供 Windows 64 位包
 
 ### 故事背景
 
@@ -55,7 +55,10 @@
 - **12 种普通怪 + 2 个 Boss**：镜屑、镜灵、镜蛛、影手、窥眼、裂面、回音蝠、映法师、镜甲骑士、镜祷者、伪镜匣、镜晶巨像；按层数池解锁、每房至少 2 种混编、随层数提升难度。
 - **实时动作战斗**：近战扇形判定（铁管 / 短刀 / 砍刀 / 斧 / 长剑 / 裂镜）、手枪锁定射击、震刀弹反、2 名队友 AI；大厅「队伍编成」可从顾清岚 / 夏栀 / 周航中选 2 人上阵（选择入存档）。
 - **凌晨家内潜行**：噪音条 + 警觉条 + 带视野锥的巡逻父母；摸到浴室镜后先进入镜中大厅（存档点 / 商店 / 队伍编成 / 镜界阶梯 / 传送装置）整备，再进地牢。
-- **校园与城镇**：按真实中学教室模数重做的 1 楼 9 分区 + 教室 + 社团教室（12 张场景）；临江超市 / 中心广场 / 河滨公园 / 教学楼走廊 3D 生活场景（城镇仅周日开放）；NPC 日期对话（24 个 NPC 档案，按 2009 年日期与日期区间取台词）。
+- **校园与城镇**：按真实中学教室模数重做的 1 楼 9 分区 + 教室 + 社团教室（12 张场景）；临江超市（社区生鲜超市重做）/ 市政广场（市政府大楼、升旗台、音乐喷泉重做）/ 河滨公园 / 教学楼走廊 3D 生活场景（城镇仅周日开放）；NPC 日期对话（24 个 NPC 档案，按 2009 年日期与日期区间取台词）。
+- **序章重制**：七年前镜界研究所 3 张地图——`lab_entrance`（被黑衣人撞到）→ `lab_corridor`（玻璃观察走廊）→ `lab_room`（大镜厅同步实验事故），新增黑衣人低模。
+- **怪物图鉴**：3/2 博士赠予、3/3 起自动解锁，收录全部 14 种怪物；未遭遇显示「？？？」，已遭遇记录名称 / 分类 / 弱点 / 遭遇次数 / 描述，并在右上显示可旋转的 **3D 怪物形象**；遭遇记录随存档保存。
+- **调试菜单**：主菜单 `debug` 与游戏内「设置 → 调试」共用——章节直达、跳到周六 / 周日、跳过当前日期 +1 / +2、无限金钱 / 无限血量、传送到 60 个场景（城镇 / 校园 / 家与日常 / 主线 / 剧情地图）。
 - **课堂与考试**：5 科 170 题课堂抽问、4/19 期中卷 40 题、期末与月考；254 天城市气息 / 今日校园 / 闲聊。
 - **存档**：15 个槽位（列表可滑动）、`user://save_N.json` 明文可读 JSON（2 空格缩进、无加密）；存档面板可把存档**导出**到 `Android/data/com.pojieshijie.mobile/files/export_slot_<槽位>_<时间>.json`（桌面 `user://exports/`），导入页扫描目录列表导入；高版本兼容低版本、低版本拒绝高版本。
 - **界面**：3D 漂浮镜子标题菜单、右上角三图标（背包 / 状态 / 设置）、虚拟摇杆 + 触屏动作按钮；镜中世界 / 地牢中打开面板时战斗自动暂停，关闭时同步背包回血到战斗血条。
@@ -71,6 +74,8 @@
 | ![镜中大厅](docs/reports/v17_daily_hall.png) 镜中大厅 · 整备（存档点 / 商店 / 队伍编成 / 镜界阶梯） | ![队伍编成](docs/reports/v17_daily_party.png) 队伍编成（顾清岚 / 夏栀 / 周航） |
 | ![镜界地牢](docs/reports/v111_dungeon_hud.png) 镜界地牢（右上角三图标可用） | ![地牢清房](docs/reports/v16_dungeon_15_combat.png) 地牢清房 · 获得镜币 |
 | ![凌晨家内潜行](docs/reports/v15_night_stealth.png) 凌晨 2:47 · 家内潜行（噪音条） | ![存档 15 槽](docs/reports/v111_save_slots.png) 存档点 · 15 个槽位可滑动 |
+| ![序章 · 实验室入口](docs/reports/v115_lab_entrance_spawn.png) 序章 · 实验室入口（从下往上走） | ![市政广场](docs/reports/v113_plaza.png) 市政广场（升旗台 / 音乐喷泉 / 面摊） |
+| ![临江超市](docs/reports/v114_supermarket_01.png) 临江超市（社区生鲜超市重做） | ![怪物图鉴 3D 形象](docs/reports/v1161_bestiary_3d.png) 怪物图鉴 · 3D 怪物形象 |
 
 更多截图见 [`docs/reports/`](docs/reports/)。
 
@@ -80,15 +85,15 @@
 
 ### GitHub Releases（推荐）
 
-最新测试版：[**v1.11-beta · v1.11 测试版（Beta）**](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.11-beta)
+最新正式版：[**v1.16.1 · v1.16.1 正式版**](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.16.1)
 
 | 平台 | 文件 | 说明 |
 |---|---|---|
-| Android | `pojie_shijie_v1.11.apk` | 约 40.9 MB；`com.pojieshijie.mobile` 1.11(23)；Android 7.0+；arm64-v8a；横屏；debug 签名（v2+v3） |
-| Windows 64 位 | `pojie_shijie_v1.11_windows_x64.zip` | 约 46.6 MB；解压后运行单文件 `pojie_shijie_v1.11.exe`（内嵌 pck） |
+| Android | `pojie_shijie_v1.16.1.apk` | 约 41.7 MB；`com.pojieshijie.mobile` 1.16.1(29)；Android 7.0+；arm64-v8a；横屏；debug 签名（v2+v3） |
+| Windows 64 位 | `pojie_shijie_v1.16.1_windows_x64.zip` | 约 46.9 MB；解压后运行单文件 `pojie_shijie_v1.16.1.exe`（内嵌 pck） |
 
-- Android 安装时如提示「未知来源」，允许安装即可；与之前测试版同一签名，可直接覆盖安装，主存档在应用内部目录、升级不丢档。
-- 历史版本见 [Releases](https://github.com/SkipTopic/pojie-shijie/releases)（v1.11-beta / v1.8.1-beta / v1.6-beta / v1.1-beta / v0.8）。
+- Android 安装时如提示「未知来源」，允许安装即可；与之前版本同一签名，可直接覆盖安装，主存档在应用内部目录、升级不丢档。
+- 历史版本见 [Releases](https://github.com/SkipTopic/pojie-shijie/releases)（v1.16.1 正式版 / v1.11-beta / v1.8.1-beta / v1.6-beta / v1.1-beta / v0.8）。
 - 手机端更详细的安装与验收说明见 [`README-手机版验收.md`](README-手机版验收.md)。
 
 ### 用 Godot 编辑器打开
@@ -129,6 +134,10 @@ python tools/validate.py
 "$GODOT" --headless --path . -- --ui-test=halltest        # 镜中大厅 / 传送装置 / 返回大厅
 "$GODOT" --headless --path . -- --ui-test=dungeonflow     # 200 层地牢数据 + 自动通关第 15 层
 "$GODOT" --headless --path . -- --ui-test=nighttest       # 凌晨潜行 → 大厅 → 地牢 → 次日
+"$GODOT" --headless --path . -- --ui-test=bestiarytest    # 怪物图鉴（含 3D 怪物形象）
+"$GODOT" --headless --path . -- --ui-test=prologuetest    # 序章三地图 + 黑衣人撞人过场
+"$GODOT" --headless --path . -- --ui-test=maptest         # 全地图出生点审计
+"$GODOT" --headless --path . -- --ui-test=debugtest       # 调试菜单（跳周末 / 跳过日期 / 作弊）
 "$GODOT" --headless --path . -- --story-test=2009-03-02   # 3/2 关键日全天
 "$GODOT" --headless --path . -- --flow                    # 主线自动回归（约 90–100 秒）
 "$GODOT" --headless --path . -- --check-spawns            # 全量出生点审计
@@ -137,10 +146,12 @@ python tools/validate.py
 "$GODOT" --headless --path . -- --stage=day1_class        # 第一天上课中的教室
 "$GODOT" --headless --path . -- --stage=dungeon_15        # 镜界地牢第 15 层
 "$GODOT" --headless --path . -- --stage=daily_hall        # 3/3 日常镜中大厅
+"$GODOT" --headless --path . -- --stage=lab_entrance      # 序章 · 实验室入口
+"$GODOT" --headless --path . -- --stage=home --panel=compendium --tab=demo:shard_guardian   # 怪物图鉴
 
 # 导出（版本号在 export_presets.cfg；Android 需要 JDK 17 + Android SDK + debug keystore）
-"$GODOT" --headless --path . --export-debug "Android" "build/android/pojie_shijie_v1.11.apk"
-"$GODOT" --headless --path . --export-release "Windows Desktop" "build/windows/pojie_shijie_v1.11.exe"
+"$GODOT" --headless --path . --export-debug "Android" "build/android/pojie_shijie_v1.16.1.apk"
+"$GODOT" --headless --path . --export-release "Windows Desktop" "build/windows/pojie_shijie_v1.16.1.exe"
 ```
 
 - 改校园地图（1 楼 9 分区 / 教室 / 值日教室 / 社团教室）：改 `scripts/stages/school_zone_stage.gd` 等舞台脚本后运行 `tools/bake_school_zones.gd` 重烘 12 张场景。
@@ -157,13 +168,13 @@ python tools/validate.py
 ├── export_presets.cfg         # Android / Windows 导出预设
 ├── scenes/
 │   ├── boot/main.tscn         # 游戏入口（UI + 流程控制器）
-│   └── maps/                  # ★ 一个地图一个场景（40 个独立 .tscn）
+│   └── maps/                  # ★ 一个地图一个场景（41 个独立 .tscn）
 ├── scripts/
 │   ├── boot/main.gd           # 主流程控制器（标题 / 日常 / 剧情 / 地牢 / 存档 / 调试）
 │   ├── autoload/              # GameState、SaveSystem、TimeSystem、Loc、AudioManager 等
 │   ├── story/                 # StoryDirector（关键日流程导演）
 │   ├── systems/               # 动作战斗、角色关节动画、相机、潜行、NPC 对话、每日变化等
-│   ├── stages/                # 40 个地图舞台脚本
+│   ├── stages/                # 41 个地图舞台脚本
 │   └── ui/                    # 标题、面板、HUD、对白、抽问 / 考试、存档等界面
 ├── data/
 │   ├── story/flow_vol1..5.json# 51 个关键日的可走 3D 剧情流程
@@ -205,7 +216,7 @@ python tools/validate.py
 
 ## 制作初衷与纪念
 
-**本游戏全程由 AI 制作**：作者负责口述需求、给反馈与验收；设计文档、代码、场景、对白与翻译、截图、打包与发布均由 AI 助手完成（2026-12-18 立项，至 2026-12-23 已迭代到 v1.11）。
+**本游戏全程由 AI 制作**：作者负责口述需求、给反馈与验收；设计文档、代码、场景、对白与翻译、截图、打包与发布均由 AI 助手完成（2026-12-18 立项，至 2026-12-24 已迭代到 v1.16.1 正式版）。
 
 制作这个游戏，有两个原因：
 
@@ -251,7 +262,7 @@ python tools/validate.py
 
 ## 已知限制
 
-1. **测试版**：当前发布为 Pre-release（`v1.11-beta`），欢迎试玩后反馈；Android APK 为 debug 签名，仅适合试玩安装，不能上架应用商店，仅 arm64-v8a、Android 7.0+。
+1. **正式版**：当前发布为正式版 `v1.16.1`（v0.8 之后的首个正式版，不再标注 Beta）；Android APK 为 debug 签名，仅适合试玩安装，不能上架应用商店，仅 arm64-v8a、Android 7.0+。
 2. **Godot 版本**：工程按 Godot 4.7.x（GDScript）编写，使用 4.7.2-stable 导出；更低版本可能不兼容。
 3. **地牢无小地图 / 无存档点**：镜界地牢靠俯视镜头、门牌与目标提示寻路；存档只在镜中大厅终端 / 学校花园小猫 / 家里书桌。
 4. **部分剧情镜界场面仍为手工地图**：关键日里的镜界对白与 Boss 演出使用 `mirror_floor1` / `mirror_lake` 等场景，日常与大厅爬塔走 200 层地牢。

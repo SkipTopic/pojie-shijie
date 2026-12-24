@@ -12,6 +12,9 @@
 >
 > 验收重点：① 3/3 后任选凌晨 2:47（含周末 3/7）应看到主角站在自己卧室床边，而非客厅中央；② 点击右上角小人 →「怪物图鉴」：3/2 博士赠予前显示「尚未获得」，之后显示 14 条图鉴；选中已遭遇怪物时右上出现旋转的 3D 怪物模型，未遭遇显示「？」；打怪记录随存档保留；③ 进入家里室内墙应为完整高墙，走进厨房/卧室靠墙时相机侧墙自动降低不挡人。截图：`docs/reports/v1161_bestiary_3d.png`、`v1161_bestiary_3d_en.png`、`v116_night_bedroom.png`、`v116_home_walls.png`、`v116_home_cutaway.png`；交接见 `docs/handoff/2026-12-24-step51-v1.16.1-bestiary-3d.md`。
 >
+> **Windows 64 位正式版（v1.16.1）**：`build/windows/pojie_shijie_v1.16.1_windows_x64.zip`（**49,166,187 字节**；解压后单文件 `pojie_shijie_v1.16.1.exe` 126,222,576 字节，内嵌 pck，SHA-256 `8ab0e252338461cab2439ed31b3197d76e96f3c5dc95af52b35e84e145062db4`；zip SHA-256 `bea002673a85148a532ae1a44b573594538f97b32d01569d573a4346f3b26b3e`；`--headless --quit-after 60` 冒烟退出码 0）。
+> **GitHub 正式版 Release**：https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.16.1 （tag `v1.16.1`，正式版 / Latest，附件：`pojie_shijie_v1.16.1.apk` + `pojie_shijie_v1.16.1_windows_x64.zip`；来自 `main` 分支）。
+>
 > 交付日期：2026-12-24（v1.15 更新）　｜　目标机型：红米 K90 至尊版（全面屏 · 横屏 · 720P · 16:9 居中 + 左右黑边）
 >
 > **v1.15（当前版本 · 序章场景 1 整体向左旋转 90°：人从下往上走）**：Android `build/android/pojie_shijie_v1.15.apk`（**43,648,472 字节 / 约 41.6 MB**；包名 `com.pojieshijie.mobile`，版本 `1.15`（versionCode 27）；arm64-v8a；SHA-256 `943d1d2bc438055e87887ede95cf18afeb554297cbea42cc40d49aad87556638`；screenOrientation=11；v2+v3 debug 签名；zipalign 通过）
