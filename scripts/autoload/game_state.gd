@@ -14,6 +14,7 @@ const WEAPONS_PATH := "res://data/weapons.json"
 const AFFECTION_PATH := "res://data/affection.json"
 const SHOPS_PATH := "res://data/shops.json"
 const CHARACTERS_PATH := "res://data/characters.json"
+const MONSTERS_PATH := "res://data/monsters.json"
 
 ## 个人状态栏五项评级（默认值按手绘示意图：成绩 C+ / 勇气 D+ / 手工 C+ / 自我 C+ / 睡眠 B）
 const GRADE_KEYS := ["study", "courage", "hand", "self", "sleep"]
@@ -54,6 +55,7 @@ var currency := 0                   # 镜币
 var in_mirror_world := false        # 当前是否在镜世界（背包道具使用限制）
 var mirror_floor := 1               # 镜界已清理到第几层（第 1 层 = 第一天 3/1 已清）
 var party_ids: Array = []           # 当前上阵队友（大厅队伍编成选择，最多 2 人，入存档）
+var monsters_seen: Dictionary = {}  # 怪物图鉴：怪物 id -> 遭遇次数（入存档）
 # 调试作弊（从 Settings 同步；不进存档：开新游戏/读档时按 Settings 重新套用）
 var debug_infinite_money := false
 var debug_infinite_hp := false
@@ -64,6 +66,8 @@ static var _weapons: Dictionary = {}
 static var _affection_cfg: Dictionary = {}
 static var _shops: Dictionary = {}
 static var _characters: Dictionary = {}
+static var _monsters: Dictionary = {}
+static var _monster_order: Array = []
 static var _tables_loaded := false
 
 
@@ -98,6 +102,14 @@ func _load_tables() -> void:
 		for c in d.get("characters", []):
 			if c is Dictionary:
 				_characters[str(c.get("id", ""))] = c
+	d = _read_json(MONSTERS_PATH)
+	if d is Dictionary:
+		for m in d.get("monsters", []):
+			if m is Dictionary:
+				var mid := str(m.get("id", ""))
+				if mid != "" and not _monsters.has(mid):
+					_monsters[mid] = m
+					_monster_order.append(mid)
 
 
 func _read_json(path: String) -> Variant:
@@ -131,6 +143,7 @@ func _init_defaults() -> void:
 	in_mirror_world = false
 	mirror_floor = 1
 	party_ids = PARTY_DEFAULT.duplicate()
+	monsters_seen = {}
 
 
 func reset() -> void:
@@ -290,6 +303,52 @@ func char_model_path(id: String) -> String:
 	if m == "":
 		m = "res://assets/models/characters/" + id + ".glb"
 	return m
+
+
+# ---------------------------------------------------------------- 怪物图鉴
+
+func monster_def(id: String) -> Dictionary:
+	_load_tables()
+	return _monsters.get(id, {})
+
+
+func monster_ids() -> Array:
+	_load_tables()
+	return _monster_order.duplicate()
+
+
+func monster_seen(id: String) -> bool:
+	return int(monsters_seen.get(id, 0)) > 0
+
+
+func monster_seen_count(id: String) -> int:
+	return int(monsters_seen.get(id, 0))
+
+
+## 记录一次怪物遭遇（由 ActionCombat._spawn_enemy 在怪物实际生成时调用；随存档保存）
+func mark_monster_seen(id: String, n: int = 1) -> void:
+	_load_tables()
+	if id == "" or n <= 0 or not _monsters.has(id):
+		return
+	monsters_seen[id] = int(monsters_seen.get(id, 0)) + n
+
+
+func monsters_seen_total() -> int:
+	var c := 0
+	for k in monsters_seen.keys():
+		if int(monsters_seen[k]) > 0:
+			c += 1
+	return c
+
+
+## 怪物图鉴是否已由钟博士交给主角：3/2 镜中大厅对话结尾设置 flag；3/3 起（含旧存档/调试章节）自动解锁
+func compendium_unlocked() -> bool:
+	if bool(get_flag("monster_compendium", false)):
+		return true
+	var ts := get_node_or_null("/root/TimeSystem")
+	if ts != null and bool(ts.active) and str(ts.date_str()) >= "2009-03-03":
+		return true
+	return false
 
 
 func _aff_relation(id: String) -> String:
@@ -704,6 +763,7 @@ func to_dict() -> Dictionary:
 		"mirror_floor": mirror_floor,
 		"in_mirror_world": in_mirror_world,
 		"party_ids": party_ids_effective(),
+		"monsters_seen": monsters_seen.duplicate(true),
 	}
 
 
@@ -744,6 +804,16 @@ func from_dict(d: Dictionary) -> void:
 	var saved_party: Variant = d.get("party_ids", [])
 	if saved_party is Array:
 		set_party(saved_party)
+	monsters_seen = {}
+	if d.get("monsters_seen") is Dictionary:
+		var msaved: Dictionary = d.get("monsters_seen", {})
+		for mk in msaved.keys():
+			var mcnt := int(msaved[mk])
+			if mcnt > 0 and _monsters.has(str(mk)):
+				monsters_seen[str(mk)] = mcnt
+	elif mirror_floor >= 2 or bool(flags.get("ch1_done", false)) or bool(flags.get("stealth_tutorial_done", false)):
+		# 旧存档迁移：至少已经遭遇过教学/前两层必出现的镜屑
+		monsters_seen["mirror_shard"] = 1
 	sync_debug_cheats()
 	objective_changed.emit(objective_text())
 	stats_changed.emit()

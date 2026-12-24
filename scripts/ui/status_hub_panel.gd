@@ -1,7 +1,7 @@
 class_name StatusHubPanel
 extends CanvasLayer
 ## 状态面板（手绘「状态面板」示意图）：七块悬浮框像水缸里的鱼一样在屏幕里无规律游走
-## 背包 / 状态 / 武器 / 社交 / 队友状态 / 技能 / ??? —— 点击进入对应子面板；右上「返回」关闭
+## 背包 / 状态 / 武器 / 社交 / 队友状态 / 技能 / 怪物图鉴 —— 点击进入对应子面板；右上「返回」关闭
 
 signal closed
 signal tile_requested(tile_id: String)
@@ -14,7 +14,7 @@ const TILES := [
 	{"id": "social", "key": "ui.hub.social", "rect": Rect2(884, 158, 176, 164), "fsize": 30},
 	{"id": "teammates", "key": "ui.hub.teammates", "rect": Rect2(618, 332, 296, 134), "fsize": 32},
 	{"id": "skills", "key": "ui.hub.skills", "rect": Rect2(956, 338, 182, 186), "fsize": 30},
-	{"id": "mystery", "key": "ui.hub.mystery", "rect": Rect2(156, 242, 182, 336), "fsize": 34},
+	{"id": "compendium", "key": "ui.hub.compendium", "rect": Rect2(156, 242, 182, 336), "fsize": 34},
 ]
 const VIEW_W := 1280.0
 const VIEW_H := 720.0
@@ -24,7 +24,6 @@ const BACK_RECT := Rect2(1044, 36, 160, 70)
 var _root: Control = null
 var _open := false
 var _tiles: Array = []      # [{id, node: Button, pos, vel, dir, speed, wander, size}]
-var _overlay: Control = null
 var _rng := RandomNumberGenerator.new()
 
 
@@ -52,7 +51,6 @@ func close() -> void:
 		return
 	_open = false
 	visible = false
-	_overlay = null
 	closed.emit()
 
 
@@ -64,7 +62,6 @@ func hide_for_sub() -> void:
 func show_again() -> void:
 	if _open:
 		visible = true
-		_overlay = null
 		_rebuild()
 
 
@@ -185,7 +182,7 @@ func _rebuild() -> void:
 	UiKit.make_label(_root, Loc.t("ui.hub.hint"), Vector2(24.0, 684.0), 18, Color(0.62, 0.7, 0.86), 700)
 
 	# 右上「返回」
-	var back := _tile_button(Loc.t("ui.common.back"), Vector2(1048.0, 40.0), Vector2(150.0, 64.0), 28, false)
+	var back := _tile_button(Loc.t("ui.common.back"), Vector2(1048.0, 40.0), Vector2(150.0, 64.0), 28)
 	back.position = Vector2(1048.0, 40.0)
 	back.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
@@ -199,18 +196,14 @@ func _rebuild() -> void:
 			if str(d.id) == str(t.id):
 				def = d
 				break
-		var is_mystery := str(t.id) == "mystery"
 		var size: Vector2 = t.size
-		var b := _tile_button(Loc.t(str(def.key)), t.pos, size, int(def.fsize), is_mystery)
+		var b := _tile_button(Loc.t(str(def.key)), t.pos, size, int(def.fsize))
 		b.name = "Tile_" + str(t.id)
 		b.pressed.connect(_on_tile_pressed.bind(str(t.id)))
 		t.node = b
 
-	if _overlay != null:
-		_build_overlay()
 
-
-func _tile_button(text: String, pos: Vector2, sz: Vector2, fsize: int, dim_text := false) -> Button:
+func _tile_button(text: String, pos: Vector2, sz: Vector2, fsize: int) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.position = pos
@@ -233,7 +226,7 @@ func _tile_button(text: String, pos: Vector2, sz: Vector2, fsize: int, dim_text 
 	b.add_theme_stylebox_override("hover", sbh)
 	b.add_theme_stylebox_override("pressed", sbh)
 	b.add_theme_stylebox_override("focus", sbh)
-	b.add_theme_color_override("font_color", Color(0.62, 0.68, 0.8) if dim_text else Color(0.95, 0.97, 1.0))
+	b.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
 	b.add_theme_color_override("font_hover_color", Color(1.0, 0.95, 0.72))
 	b.add_theme_color_override("font_pressed_color", Color(1.0, 0.95, 0.72))
 	_root.add_child(b)
@@ -242,46 +235,12 @@ func _tile_button(text: String, pos: Vector2, sz: Vector2, fsize: int, dim_text 
 
 func _on_tile_pressed(tile_id: String) -> void:
 	AudioManager.play_sfx("ui_click.ogg", -10.0)
-	if tile_id == "mystery":
-		_overlay = Control.new()
-		_overlay.name = "MysteryOverlay"
-		_overlay.position = Vector2.ZERO
-		_overlay.size = Vector2(VIEW_W, VIEW_H)
-		_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-		_root.add_child(_overlay)
-		_build_overlay()
-		return
 	tile_requested.emit(tile_id)
-
-
-func _build_overlay() -> void:
-	if _overlay == null:
-		return
-	for c in _overlay.get_children():
-		c.queue_free()
-	var dim := ColorRect.new()
-	dim.color = Color(0.0, 0.0, 0.0, 0.6)
-	dim.position = Vector2.ZERO
-	dim.size = Vector2(VIEW_W, VIEW_H)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_overlay.add_child(dim)
-	var panel := UiKit.make_panel(_overlay, Vector2(420.0, 200.0), Vector2(440.0, 320.0), Color(0.05, 0.07, 0.13, 0.97), Color(0.62, 0.76, 0.98, 0.95))
-	UiKit.make_label(panel, Loc.t("ui.hub.mystery"), Vector2(0.0, 48.0), 64, Color(0.85, 0.88, 0.95), 440.0, HORIZONTAL_ALIGNMENT_CENTER)
-	UiKit.make_label(panel, Loc.t("ui.hub.mystery_desc"), Vector2(0.0, 150.0), 26, UiKit.C_DIM, 440.0, HORIZONTAL_ALIGNMENT_CENTER)
-	var b := UiKit.make_button(panel, Loc.t("ui.common.back"), Vector2(145.0, 226.0), Vector2(150.0, 56.0), 26)
-	b.pressed.connect(func() -> void:
-		AudioManager.play_sfx("ui_click.ogg", -9.0)
-		_overlay.queue_free()
-		_overlay = null)
 
 
 func _input(event: InputEvent) -> void:
 	if not _open or not visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		if _overlay != null:
-			_overlay.queue_free()
-			_overlay = null
-		else:
-			close()
+		close()
 		get_viewport().set_input_as_handled()

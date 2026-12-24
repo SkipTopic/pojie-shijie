@@ -97,6 +97,7 @@ var weapon_panel: WeaponPanel = null
 var social_panel: SocialPanel = null
 var teammate_panel: TeammatePanel = null
 var skills_panel: SkillsPanel = null
+var compendium_panel: CompendiumPanel = null
 var _active_panel := ""
 var _hub_sub := ""
 var _end_mode := "ch1"
@@ -419,6 +420,11 @@ func _build_ui() -> void:
 	skills_panel.name = "SkillsPanel"
 	add_child(skills_panel)
 	skills_panel.closed.connect(_on_sub_panel_closed.bind("skills"))
+
+	compendium_panel = CompendiumPanel.new()
+	compendium_panel.name = "CompendiumPanel"
+	add_child(compendium_panel)
+	compendium_panel.closed.connect(_on_sub_panel_closed.bind("compendium"))
 
 	stealth_hud = StealthHUD.new()
 	stealth_hud.name = "StealthHUD"
@@ -889,7 +895,7 @@ func _on_debug_teleport_requested(stage_id: String) -> void:
 
 func _close_all_panels_for_teleport() -> void:
 	for p_v in [settings_panel, town_map, save_panel, shop_panel, party_panel, quiz_panel, exam_panel,
-			status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel]:
+			status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, compendium_panel]:
 		if p_v == null or not is_instance_valid(p_v):
 			continue
 		var p := p_v as Node
@@ -995,7 +1001,7 @@ func show_title() -> void:
 	if party_panel != null and party_panel.is_open():
 		party_panel.close()
 	_hub_sub = ""
-	for p in [status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, settings_panel]:
+	for p in [status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, compendium_panel, settings_panel]:
 		if p != null and p.is_open():
 			p.close()
 	_clear_world()
@@ -1084,6 +1090,8 @@ func _sub_panel_by_id(id: String) -> CanvasLayer:
 			return teammate_panel
 		"skills":
 			return skills_panel
+		"compendium":
+			return compendium_panel
 	return null
 
 
@@ -4802,7 +4810,8 @@ func _daily3d_enter_night_home() -> void:
 	if _night_tint != null:
 		_night_tint.color = Color(0.03, 0.05, 0.14, 0.5)
 		_night_tint.visible = true
-	_setup_player(st, HomeStage.LIVING_POINT, st.player_model)
+	# 凌晨 2:47 从林昼自己的卧室出来（床侧空地），不从客厅中间开始
+	_setup_player(st, HomeStage.BED_SIDE_POINT, st.player_model)
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -14.0)
 	GameState.set_objective_key("obj.daily.night_home")
@@ -5133,7 +5142,20 @@ func _daily3d_weekend_night_choice() -> void:
 	_daily3d_phase = "night_home"
 	_daily3d_home_armed = false
 	GameState.set_objective_key("obj.daily.night_home")
+	# 周末夜晚活动结束后到凌晨 2:47：把玩家从客厅挪回自己的卧室，再从卧室出来
+	_move_player_to_bedroom()
 	_daily3d_night_choice()
+
+
+## 凌晨 2:47 出生/站位：林昼自己的卧室床边（床侧安全空地）
+func _move_player_to_bedroom() -> void:
+	if player == null:
+		return
+	player.position = HomeStage.BED_SIDE_POINT
+	if player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+	if cam != null:
+		cam.snap()
 
 
 ## StoryDirector 完成某关键日流程后回调：推进到下一天
@@ -6067,6 +6089,12 @@ func _debug_run_ui_test(name: String) -> void:
 		await _debug_mirror_ui_test()
 		get_tree().quit()
 		return
+	if name == "hometest":
+		await _debug_home_test()
+		return
+	if name == "bestiarytest":
+		await _debug_bestiary_test()
+		return
 	if name == "halltest":
 		await _debug_hall_return_test()
 		return
@@ -6081,6 +6109,9 @@ func _debug_run_ui_test(name: String) -> void:
 	await get_tree().create_timer(0.25).timeout
 	if not (status_hub.is_open() and status_hub.visible and _active_panel == "status"):
 		print("UI_TEST fail step1 hub open active=", _active_panel)
+		ok = false
+	if status_hub.find_child("Tile_compendium", true, false) == null or status_hub.find_child("Tile_mystery", true, false) != null:
+		print("UI_TEST fail step1b hub compendium tile missing / mystery still present")
 		ok = false
 	_on_hub_tile_requested("backpack")
 	await get_tree().create_timer(0.25).timeout
@@ -6116,6 +6147,16 @@ func _debug_run_ui_test(name: String) -> void:
 	await get_tree().create_timer(0.25).timeout
 	if not (status_hub.visible and _active_panel == "status"):
 		print("UI_TEST fail step8 back to hub active=", _active_panel)
+		ok = false
+	_on_hub_tile_requested("compendium")
+	await get_tree().create_timer(0.25).timeout
+	if not (compendium_panel.is_open() and not status_hub.visible and _active_panel == "compendium"):
+		print("UI_TEST fail step8b compendium open active=", _active_panel, " open=", compendium_panel.is_open())
+		ok = false
+	compendium_panel.close()
+	await get_tree().create_timer(0.25).timeout
+	if not (status_hub.visible and _active_panel == "status" and not compendium_panel.is_open()):
+		print("UI_TEST fail step8c back to hub from compendium active=", _active_panel)
 		ok = false
 	status_hub.close()
 	await get_tree().create_timer(0.25).timeout
@@ -6498,6 +6539,9 @@ func _debug_daily3d_flow_test() -> void:
 				if not nh_ok or not dialogue.is_choices_visible() or TimeSystem.slot != "late_night":
 					print("UI_TEST fail daily3d night choice ok=", nh_ok, " stage=", current_stage, " phase=", _daily3d_phase, " slot=", TimeSystem.slot)
 					ok = false
+				if player == null or player.position.distance_to(HomeStage.BED_SIDE_POINT) > 0.35:
+					print("UI_TEST fail daily3d night spawn not bedroom pos=", (player.position if player != null else Vector3.ZERO))
+					ok = false
 				if str(GameState.get_flag("daily_slot_2009-03-03_after_school", "")) != "campus" or str(GameState.get_flag("daily_slot_2009-03-03_evening_study", "")) != "leave":
 					print("UI_TEST fail daily3d slot flags after=", GameState.get_flag("daily_slot_2009-03-03_after_school", ""), " evening=", GameState.get_flag("daily_slot_2009-03-03_evening_study", ""))
 					ok = false
@@ -6592,6 +6636,9 @@ func _debug_night_stealth_test() -> void:
 	_daily3d_phase = "night_home"
 	_daily3d_enter_night_home()
 	var ch_ok := await _wait_until(func() -> bool: return dialogue.active, 30.0)
+	if player == null or player.position.distance_to(HomeStage.BED_SIDE_POINT) > 0.35:
+		print("UI_TEST fail nighttest spawn not bedroom pos=", (player.position if player != null else Vector3.ZERO))
+		ok = false
 	for _k in 8:
 		if dialogue.is_choices_visible():
 			break
@@ -8281,6 +8328,11 @@ func _debug_open_panel(panel_name: String) -> void:
 		"backpack":
 			_on_menu_panel_requested("backpack")
 		_:
+			if panel_name == "compendium" and _debug_tab == "demo":
+				# 截图/调试：模拟已获得图鉴并记录了几种怪物
+				GameState.apply_effect({"flag": "monster_compendium"})
+				for mid_v in ["mirror_shard", "mirror_wisp", "cracked_mask", "echo_bat", "shard_guardian"]:
+					GameState.mark_monster_seen(str(mid_v))
 			if panel_name == "social" and _debug_tab != "":
 				social_panel._selected = _debug_tab
 			elif panel_name == "teammates":
@@ -8736,6 +8788,226 @@ func _debug_mirror_ui_test() -> void:
 	get_tree().quit()
 
 
+## 调试自测：凌晨 2:47 卧室出生 + 家里全高墙自动剖切（--ui-test=hometest）
+func _debug_home_test() -> void:
+	var ok := true
+	dialogue.auto_play = false
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	_daily3d_active = true
+	_daily3d_date = "2009-03-03"
+	_daily3d_phase = "night_home"
+	_daily3d_enter_night_home()
+	var arr_ok := await _wait_until(func() -> bool: return current_stage == STAGE_HOME and stage_obj is HomeStage and dialogue.active and player != null, 30.0)
+	if not arr_ok:
+		print("UI_TEST fail hometest night home enter stage=", current_stage, " phase=", _daily3d_phase)
+		ok = false
+	else:
+		if player.position.distance_to(HomeStage.BED_SIDE_POINT) > 0.35:
+			print("UI_TEST fail hometest night spawn pos=", player.position, " want=", HomeStage.BED_SIDE_POINT)
+			ok = false
+		var home := stage_obj as HomeStage
+		var up_m := home.get_node_or_null("CutUpper_m24") as Node3D
+		var cap_m := home.get_node_or_null("CutCap_m24") as Node3D
+		var up_z := home.get_node_or_null("CutUpper_z00") as Node3D
+		var cap_z := home.get_node_or_null("CutCap_z00") as Node3D
+		if up_m == null or cap_m == null or up_z == null or cap_z == null:
+			print("UI_TEST fail hometest cutaway groups missing")
+			ok = false
+		else:
+			if not up_m.visible or cap_m.visible or not up_z.visible or cap_z.visible:
+				print("UI_TEST fail hometest initial wall state m=", up_m.visible, "/", cap_m.visible, " z=", up_z.visible, "/", cap_z.visible)
+				ok = false
+			# 玩家在厨房贴近 z=-2.4 墙北侧 → 自动剖切
+			player.position = Vector3(-3.25, 0.0, -3.2)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			if up_m.visible or not cap_m.visible:
+				print("UI_TEST fail hometest m24 cutaway not applied")
+				ok = false
+			# 玩家在卧室深处（距 z=0 墙 2m）→ 两处墙都恢复全高
+			player.position = Vector3(3.5, 0.0, -2.0)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			if not up_m.visible or cap_m.visible or not up_z.visible or cap_z.visible:
+				print("UI_TEST fail hometest cutaway not restored m=", up_m.visible, "/", cap_m.visible, " z=", up_z.visible, "/", cap_z.visible)
+				ok = false
+			# 玩家在卧室南侧贴近 z=0 墙北侧 → z00 自动剖切
+			player.position = Vector3(2.55, 0.0, -0.9)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			if up_z.visible or not cap_z.visible:
+				print("UI_TEST fail hometest z00 cutaway not applied")
+				ok = false
+			# 周末夜晚活动结束后把玩家挪回卧室
+			player.position = HomeStage.LIVING_POINT
+			_move_player_to_bedroom()
+			if player.position.distance_to(HomeStage.BED_SIDE_POINT) > 0.05:
+				print("UI_TEST fail hometest move bedroom pos=", player.position)
+				ok = false
+	_daily3d_active = false
+	_daily3d_phase = ""
+	if dialogue.active:
+		dialogue.cancel()
+	await _wait(0.1)
+	_unlock_player()
+	GameState.set_objective("")
+	print("UI_TEST hometest ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
+## 调试自测：怪物图鉴（--ui-test=bestiarytest）
+## 锁定/解锁、状态面板替换 ???、博士赠予 flag、ActionCombat 遭遇记录、详情/未解锁显示、随存档往返与明文写入、旧档迁移
+func _debug_bestiary_test() -> void:
+	var ok := true
+	dialogue.auto_play = false
+	_prep_story_state("2009-03-02")
+	TimeSystem.begin("2009-03-02", "morning")
+	GameState.flags.erase("monster_compendium")
+	GameState.monsters_seen.clear()
+	if GameState.compendium_unlocked():
+		print("UI_TEST fail bestiary unlocked on 3/2 before doctor")
+		ok = false
+	var sc := DialogueDB.scene("c2_01_05b")
+	var found_gift := false
+	for ln_v in sc.get("lines", []):
+		if ln_v is Dictionary:
+			var eff: Variant = (ln_v as Dictionary).get("effect", {})
+			if eff is Dictionary and str((eff as Dictionary).get("flag", "")) == "monster_compendium":
+				found_gift = true
+	if not found_gift:
+		print("UI_TEST fail bestiary doctor gift flag missing in c2_01_05b")
+		ok = false
+	if GameState.monster_ids().size() < 14:
+		print("UI_TEST fail bestiary monster count=", GameState.monster_ids().size())
+		ok = false
+	# 3/2 尚未获得：图鉴面板显示锁定页
+	_debug_jump("home")
+	await _wait(0.3)
+	_on_menu_panel_requested("status")
+	await _wait(0.15)
+	if status_hub == null or status_hub.find_child("Tile_compendium", true, false) == null or status_hub.find_child("Tile_mystery", true, false) != null:
+		print("UI_TEST fail bestiary hub tile missing / mystery still present")
+		ok = false
+	_on_hub_tile_requested("compendium")
+	await _wait(0.15)
+	if not compendium_panel.is_open() or _active_panel != "compendium" or not compendium_panel.is_locked():
+		print("UI_TEST fail bestiary locked open=", compendium_panel.is_open(), " active=", _active_panel, " locked=", compendium_panel.is_locked())
+		ok = false
+	compendium_panel.close()
+	await _wait(0.15)
+	if not status_hub.visible or _active_panel != "status":
+		print("UI_TEST fail bestiary close locked back to hub active=", _active_panel)
+		ok = false
+	status_hub.close()
+	await _wait(0.15)
+	# 博士赠予（flag）后解锁；3/3 起日期本身也会自动解锁
+	GameState.apply_effect({"flag": "monster_compendium"})
+	if not GameState.compendium_unlocked():
+		print("UI_TEST fail bestiary still locked after doctor gift")
+		ok = false
+	# 真实生成怪物 → 图鉴自动记录（ActionCombat._spawn_enemy）
+	var c := ActionCombat.new()
+	c.name = "BestiaryTestCombat"
+	c._font = load("res://assets/fonts/fusion-pixel-12px-zh_hans.woff2")
+	c.bounds = Rect2(-5.0, -5.0, 10.0, 10.0)
+	add_child(c)
+	c.spawn_enemy_kind(Vector3(0.0, 0.0, 0.0), "echo_bat")
+	c.spawn_enemy_kind(Vector3(1.0, 0.0, 0.0), "echo_bat")
+	c.spawn_boss("shard_guardian", Vector3(2.0, 0.0, 0.0))
+	await _wait(0.1)
+	if GameState.monster_seen_count("echo_bat") != 2 or GameState.monster_seen_count("shard_guardian") != 1 or not GameState.monster_seen("echo_bat") or GameState.monsters_seen_total() != 2:
+		print("UI_TEST fail bestiary spawn record echo=", GameState.monster_seen_count("echo_bat"), " guardian=", GameState.monster_seen_count("shard_guardian"), " total=", GameState.monsters_seen_total())
+		ok = false
+	remove_child(c)
+	c.queue_free()
+	# 打开图鉴：14 条、进度、已记录详情 / 未记录 ???
+	_on_menu_panel_requested("status")
+	await _wait(0.15)
+	_on_hub_tile_requested("compendium")
+	await _wait(0.2)
+	if not compendium_panel.is_open() or compendium_panel.is_locked():
+		print("UI_TEST fail bestiary unlocked panel open=", compendium_panel.is_open(), " locked=", compendium_panel.is_locked())
+		ok = false
+	else:
+		var grid := compendium_panel.find_child("MonsterGrid", true, false) as GridContainer
+		if grid == null or grid.get_child_count() < 14:
+			print("UI_TEST fail bestiary grid count=", (grid.get_child_count() if grid != null else -1))
+			ok = false
+		var prog := compendium_panel.find_child("ProgressLabel", true, false) as Label
+		if prog == null or prog.text != Loc.tf("ui.bestiary.progress_fmt", {"n": 2, "total": GameState.monster_ids().size()}):
+			print("UI_TEST fail bestiary progress=", (prog.text if prog != null else "?"))
+			ok = false
+		compendium_panel.select_monster("shard_guardian")
+		await _wait(0.1)
+		var dn := compendium_panel.find_child("DetailName", true, false) as Label
+		var db := compendium_panel.find_child("DetailBio", true, false) as Label
+		var ds := compendium_panel.find_child("DetailSeen", true, false) as Label
+		if dn == null or dn.text != Loc.t("mon.shard_guardian.name") or db == null or db.text == "" or ds == null or ds.text != Loc.tf("ui.bestiary.seen_fmt", {"n": 1}):
+			print("UI_TEST fail bestiary seen detail name=", (dn.text if dn != null else "?"), " seen=", (ds.text if ds != null else "?"))
+			ok = false
+		compendium_panel.select_monster("shadow_hand")
+		await _wait(0.1)
+		dn = compendium_panel.find_child("DetailName", true, false) as Label
+		if dn == null or dn.text != Loc.t("ui.bestiary.unknown"):
+			print("UI_TEST fail bestiary unknown detail name=", (dn.text if dn != null else "?"))
+			ok = false
+	compendium_panel.close()
+	await _wait(0.1)
+	if status_hub.visible and _active_panel == "status":
+		status_hub.close()
+	await _wait(0.15)
+	# 随存档：to_dict / from_dict 往返 + 明文写入含 monsters_seen
+	var d := GameState.to_dict()
+	if not (d.get("monsters_seen") is Dictionary) or int((d["monsters_seen"] as Dictionary).get("echo_bat", 0)) != 2:
+		print("UI_TEST fail bestiary to_dict monsters_seen=", d.get("monsters_seen", "?"))
+		ok = false
+	GameState.reset()
+	if GameState.monster_seen("echo_bat"):
+		print("UI_TEST fail bestiary reset did not clear monsters_seen")
+		ok = false
+	GameState.from_dict(d)
+	if not GameState.monster_seen("echo_bat") or GameState.monster_seen_count("echo_bat") != 2 or not bool(GameState.get_flag("monster_compendium", false)):
+		print("UI_TEST fail bestiary from_dict roundtrip seen=", GameState.monster_seen_count("echo_bat"), " flag=", GameState.get_flag("monster_compendium", false))
+		ok = false
+	var slot := 15
+	var slot_path := SaveSystem.slot_path(slot)
+	var had_slot := FileAccess.file_exists(slot_path)
+	var bak_slot := FileAccess.get_file_as_string(slot_path) if had_slot else ""
+	if had_slot:
+		SaveSystem.delete_slot(slot)
+	var save_data := {"game": GameState.to_dict(), "time": TimeSystem.to_dict(), "date_text": TimeSystem.date_str(), "stage": "hall"}
+	if not SaveSystem.write_slot(slot, save_data):
+		print("UI_TEST fail bestiary write_slot")
+		ok = false
+	else:
+		var raw := FileAccess.get_file_as_string(slot_path)
+		if not raw.contains("\"monsters_seen\"") or not raw.contains("\"echo_bat\""):
+			print("UI_TEST fail bestiary saved json missing monsters_seen")
+			ok = false
+	SaveSystem.delete_slot(slot)
+	if had_slot:
+		var fbak := FileAccess.open(slot_path, FileAccess.WRITE)
+		if fbak != null:
+			fbak.store_string(bak_slot)
+			fbak.close()
+	# 旧存档迁移：没有 monsters_seen 的存档至少迁移出镜屑
+	GameState.reset()
+	GameState.from_dict({"flags": {"ch1_done": true}, "mirror_floor": 2})
+	if not GameState.monster_seen("mirror_shard"):
+		print("UI_TEST fail bestiary legacy migration")
+		ok = false
+	# 3/3 日期自动解锁（旧存档/调试章节起点）
+	GameState.reset()
+	TimeSystem.begin("2009-03-03", "morning")
+	if not GameState.compendium_unlocked():
+		print("UI_TEST fail bestiary 3/3 date auto unlock")
+		ok = false
+	_daily3d_active = false
+	print("UI_TEST bestiarytest ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
 ## 调试/截图：3/3 凌晨日常镜中大厅（--stage=daily_hall / daily_party 直接打开队伍编成面板）
 func _debug_enter_daily_hall(open_party := false) -> void:
 	_prep_story_state("2009-03-03")
@@ -8768,7 +9040,7 @@ func _debug_enter_daily_stealth() -> void:
 	if _night_tint != null:
 		_night_tint.color = Color(0.03, 0.05, 0.14, 0.5)
 		_night_tint.visible = true
-	_setup_player(st, HomeStage.LIVING_POINT, st.player_model)
+	_setup_player(st, HomeStage.BED_SIDE_POINT, st.player_model)
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -14.0)
 	GameState.set_objective_key("obj.daily.night_stealth")

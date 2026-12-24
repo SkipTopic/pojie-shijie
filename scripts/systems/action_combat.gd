@@ -1021,6 +1021,10 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 	if not known:
 		push_warning("ActionCombat._spawn_enemy: unknown kind '%s', fallback to mirror_shard" % kind)
 	var real_kind := kind if known else "mirror_shard"
+	# 怪物图鉴：实际生成怪物时记录一次遭遇（随 GameState 入存档）
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("mark_monster_seen"):
+		gs.mark_monster_seen(real_kind)
 	var cfg := _enemy_config(real_kind)
 	var ambush := bool(cfg.get("ambush", false))
 	_enemy_uid += 1

@@ -28,6 +28,17 @@ var _win_color := Color(0.66, 0.8, 0.94)
 var _win_emit := 0.9
 var _night := false
 
+## 室内墙体：默认全高 2.6m（与外墙一致）；东西向隔墙（镜头同侧）在玩家贴近墙后
+## 1.5m 内时自动剖切上半截，避免 61° 俯视相机挡住玩家（不再全屋统一 1.05m 矮墙）
+const WALL_H := 2.6
+const CUT_H := 1.05
+const DOOR_H := 2.1
+const CUT_LINES := {
+	"m24": {"z": -2.4, "x0": -4.8, "x1": 0.3},   # 厨房/卫生间南墙（z=-2.4）
+	"z00": {"z": 0.0, "x0": 0.3, "x1": 4.8},    # 林昼卧室/主卧隔墙（z=0.0）
+}
+var _cut_groups: Array = []   # [{key, z, x0, x1, upper: Node3D, cap: Node3D, cut: bool}]
+
 const C_FLOOR := Color(0.44, 0.33, 0.23)
 const C_FLOOR_BAL := Color(0.6, 0.6, 0.56)
 const C_WALL_EXT := Color(0.74, 0.68, 0.58)
@@ -113,6 +124,7 @@ func bind_baked() -> void:
 	var ms := get_node_or_null("BathMirror") as MeshInstance3D
 	if ms != null:
 		_mirror_mat = ms.material_override as StandardMaterial3D
+	_bind_cut_groups()
 	_setup_runtime()
 
 
@@ -123,7 +135,7 @@ func _obstacle(x0: float, z0: float, x1: float, z1: float) -> void:
 
 
 ## 沿 X 的墙（东西向）：z 为中心线，x0..x1 为范围
-func _wall_x(z: float, x0: float, x1: float, h := 1.05, thick := 0.12, color := C_WALL_IN, cap := true) -> void:
+func _wall_x(z: float, x0: float, x1: float, h := WALL_H, thick := 0.12, color := C_WALL_IN, cap := true) -> void:
 	if x1 - x0 < 0.01:
 		return
 	add_solid_box(Vector3((x0 + x1) * 0.5, h * 0.5, z), Vector3(x1 - x0, h, thick), color)
@@ -132,12 +144,101 @@ func _wall_x(z: float, x0: float, x1: float, h := 1.05, thick := 0.12, color := 
 
 
 ## 沿 Z 的墙（南北向）：x 为中心线，z0..z1 为范围
-func _wall_z(x: float, z0: float, z1: float, h := 1.05, thick := 0.12, color := C_WALL_IN, cap := true) -> void:
+func _wall_z(x: float, z0: float, z1: float, h := WALL_H, thick := 0.12, color := C_WALL_IN, cap := true) -> void:
 	if z1 - z0 < 0.01:
 		return
 	add_solid_box(Vector3(x, h * 0.5, (z0 + z1) * 0.5), Vector3(thick, h, z1 - z0), color)
 	if cap:
 		add_box(Vector3(x, h + 0.02, (z0 + z1) * 0.5), Vector3(thick + 0.06, 0.05, z1 - z0), C_WALL_CAP)
+
+
+## 往指定父节点加一个盒子（用于可剖切墙的上半截/压顶分组）
+func _box_in(parent: Node, pos: Vector3, size: Vector3, color: Color, emission := 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = make_mat(color, emission)
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+func _setup_cut_groups() -> void:
+	_cut_groups.clear()
+	for key_v in CUT_LINES.keys():
+		var key := str(key_v)
+		var d: Dictionary = CUT_LINES[key]
+		var upper := Node3D.new()
+		upper.name = "CutUpper_" + key
+		add_child(upper)
+		var cap := Node3D.new()
+		cap.name = "CutCap_" + key
+		cap.visible = false
+		add_child(cap)
+		_cut_groups.append({
+			"key": key, "z": float(d.z), "x0": float(d.x0), "x1": float(d.x1),
+			"upper": upper, "cap": cap, "cut": false,
+		})
+
+
+## 烘焙场景加载后：按名称重新绑定可剖切墙分组节点
+func _bind_cut_groups() -> void:
+	_cut_groups.clear()
+	for key_v in CUT_LINES.keys():
+		var key := str(key_v)
+		var d: Dictionary = CUT_LINES[key]
+		var upper := get_node_or_null("CutUpper_" + key) as Node3D
+		var cap := get_node_or_null("CutCap_" + key) as Node3D
+		if upper == null or cap == null:
+			continue
+		_cut_groups.append({
+			"key": key, "z": float(d.z), "x0": float(d.x0), "x1": float(d.x1),
+			"upper": upper, "cap": cap, "cut": false,
+		})
+
+
+func _cut_group(key: String) -> Dictionary:
+	for g in _cut_groups:
+		if str(g.get("key", "")) == key:
+			return g
+	return {}
+
+
+## 可剖切的东西向内墙（下段 1.05m 实心 + 上段 1.05..2.6m 可隐藏 + 剖切压顶）
+func _cut_wall_x(key: String, x0: float, x1: float, thick := 0.12) -> void:
+	if x1 - x0 < 0.01:
+		return
+	var g := _cut_group(key)
+	if g.is_empty():
+		return
+	var z := float(g.z)
+	var cx := (x0 + x1) * 0.5
+	add_solid_box(Vector3(cx, CUT_H * 0.5, z), Vector3(x1 - x0, CUT_H, thick), C_WALL_IN)
+	_box_in(g.upper as Node3D, Vector3(cx, (CUT_H + WALL_H) * 0.5, z), Vector3(x1 - x0, WALL_H - CUT_H, thick), C_WALL_IN)
+	_box_in(g.upper as Node3D, Vector3(cx, WALL_H + 0.02, z), Vector3(x1 - x0, 0.05, thick + 0.06), C_WALL_CAP)
+	_box_in(g.cap as Node3D, Vector3(cx, CUT_H + 0.02, z), Vector3(x1 - x0, 0.05, thick + 0.06), C_WALL_CAP)
+
+
+## 可剖切的东西向内墙上的门洞过梁（2.1m 以上与墙同高，随上段一起剖切）
+func _cut_header_x(key: String, x0: float, x1: float, thick := 0.12) -> void:
+	if x1 - x0 < 0.01:
+		return
+	var g := _cut_group(key)
+	if g.is_empty():
+		return
+	var z := float(g.z)
+	var cx := (x0 + x1) * 0.5
+	_box_in(g.upper as Node3D, Vector3(cx, (DOOR_H + WALL_H) * 0.5, z), Vector3(x1 - x0, WALL_H - DOOR_H, thick), C_WALL_IN)
+	_box_in(g.upper as Node3D, Vector3(cx, WALL_H + 0.02, z), Vector3(x1 - x0, 0.05, thick + 0.06), C_WALL_CAP)
+
+
+## 南北向内墙门洞过梁（无剖切：不让镜头到玩家之间出现遮挡）
+func _header_z(x: float, z0: float, z1: float, thick := 0.12) -> void:
+	if z1 - z0 < 0.01:
+		return
+	add_box(Vector3(x, (DOOR_H + WALL_H) * 0.5, (z0 + z1) * 0.5), Vector3(thick, WALL_H - DOOR_H, z1 - z0), C_WALL_IN)
+	add_box(Vector3(x, WALL_H + 0.02, (z0 + z1) * 0.5), Vector3(thick + 0.06, 0.05, z1 - z0), C_WALL_CAP)
 
 
 ## 北墙上的窗（内墙面 z=-4.08）
@@ -193,24 +294,28 @@ func _build_exterior() -> void:
 
 
 func _build_interior_walls() -> void:
-	# z=-2.4：厨房南墙（开口 x -3.7..-2.5）
-	_wall_x(-2.4, -4.8, -3.7)
-	_wall_x(-2.4, -2.5, -1.7)
-	# z=-2.4：卫生间南墙（门洞 x -1.55..-0.45）
-	_wall_x(-2.4, -1.7, -1.55)
-	_wall_x(-2.4, -0.45, 0.3)
-	# x=-1.7：厨房 / 卫生间隔墙
+	_setup_cut_groups()
+	# z=-2.4：厨房/卫生间南墙（全高；门洞上方过梁；玩家贴近北侧时自动剖切）
+	_cut_wall_x("m24", -4.8, -3.7)
+	_cut_wall_x("m24", -2.5, -1.7)
+	_cut_wall_x("m24", -1.7, -1.55)
+	_cut_wall_x("m24", -0.45, 0.3)
+	_cut_header_x("m24", -3.7, -2.5)     # 厨房门洞
+	_cut_header_x("m24", -1.55, -0.45)   # 卫生间门洞
+	# x=-1.7：厨房 / 卫生间隔墙（南北向全高）
 	_wall_z(-1.7, -4.2, -2.4)
-	# x=0.3：卫生间 / 玄关隔墙
+	# x=0.3：卫生间 / 玄关隔墙（南北向全高）
 	_wall_z(0.3, -4.2, -2.4)
-	# x=0.3：客厅 / 主卧隔墙（电视墙）
+	# x=0.3：客厅 / 主卧隔墙（电视墙，南北向全高）
 	_wall_z(0.3, 0.0, 4.4)
 	# x=1.8：玄关+过道 / 林昼卧室隔墙（门洞 z -1.6..-0.5）
 	_wall_z(1.8, -4.2, -1.6)
 	_wall_z(1.8, -0.5, 0.0)
-	# z=0.0：过道+林昼卧室 / 主卧隔墙（主卧门洞 x 0.55..1.65）
-	_wall_x(0.0, 0.3, 0.55)
-	_wall_x(0.0, 1.65, 4.8)
+	_header_z(1.8, -1.6, -0.5)           # 林昼卧室门洞
+	# z=0.0：过道+林昼卧室 / 主卧隔墙（主卧门洞 x 0.55..1.65；玩家在北侧时自动剖切）
+	_cut_wall_x("z00", 0.3, 0.55)
+	_cut_wall_x("z00", 1.65, 4.8)
+	_cut_header_x("z00", 0.55, 1.65)     # 主卧门洞
 
 
 # ---------------------------------------------------------------- 厨房（x -4.8..-1.7, z -4.2..-2.4）
@@ -453,3 +558,29 @@ func _process(delta: float) -> void:
 			_mirror_mat.emission_energy_multiplier = 0.5 + 0.15 * sin(_t * 1.6) + _mirror_boost
 		else:
 			_mirror_mat.emission_energy_multiplier = 0.12 + _mirror_boost
+	_update_cutaway()
+
+
+## 玩家贴近东西向内墙北侧（墙在镜头与玩家之间）时隐藏该墙上半截并显示剖切压顶；
+## 离开后恢复全高墙。南北向墙不影响玩家视线，始终保持全高。
+func _update_cutaway() -> void:
+	if _cut_groups.is_empty():
+		return
+	var p := get_node_or_null("../Player") as Node3D
+	if p == null:
+		return
+	for g in _cut_groups:
+		var upper := g.get("upper") as Node3D
+		var cap := g.get("cap") as Node3D
+		if upper == null or cap == null:
+			continue
+		var z := float(g.get("z", 0.0))
+		var x0 := float(g.get("x0", 0.0))
+		var x1 := float(g.get("x1", 0.0))
+		var dz := p.position.z - z
+		var in_x := p.position.x >= x0 - 0.25 and p.position.x <= x1 + 0.25
+		var want_cut := in_x and dz < 0.0 and dz > -1.5
+		if want_cut != bool(g.get("cut", false)):
+			g["cut"] = want_cut
+			upper.visible = not want_cut
+			cap.visible = want_cut

@@ -433,6 +433,22 @@
      "speaker": "lin_zhou",
      "text": "最后一枚。……这东西比我想的还值钱。",
      "think": true
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "对了，这本《怪物图鉴》你拿着。以后在镜界遇到的怪物，它都会自动记录下来。",
+     "effect": {
+      "flag": "monster_compendium"
+     }
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……它会自己更新？",
+     "think": true
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "嗯。见过的、没见过的，都先记着——总有一天用得上。"
     }
    ],
    "base": "c2_01"

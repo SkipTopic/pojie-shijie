@@ -1760,8 +1760,8 @@
     "en": "If you see me walk into a door frame, give me a pull."
   },
   "ui.daily.night.choice_prompt": {
-    "zh": "凌晨 2:47，客厅里一片漆黑，浴室镜那边隐约透着微光。\n今晚要去镜界吗？",
-    "en": "2:47 AM. The living room is pitch dark, and a faint glow seeps from the bathroom mirror.\nHead into the Mirror World tonight?"
+    "zh": "凌晨 2:47，卧室里一片漆黑，浴室镜那边隐约透着微光。\n今晚要去镜界吗？",
+    "en": "2:47 AM. The bedroom is pitch dark, and a faint glow seeps from the bathroom mirror.\nHead into the Mirror World tonight?"
   },
   "ui.daily.night.choice_go": {
     "zh": "去打怪（潜入镜界）",
@@ -2602,5 +2602,225 @@
   "title.lab_corridor_sub": {
     "zh": "玻璃廊道 · 通往三号镜室",
     "en": "Glass Passage · To Mirror Room 3"
+  },
+  "ui.hub.compendium": {
+    "zh": "怪物图鉴",
+    "en": "Bestiary"
+  },
+  "ui.bestiary.title": {
+    "zh": "怪物图鉴",
+    "en": "Monster Compendium"
+  },
+  "ui.bestiary.hint": {
+    "zh": "点击左侧条目查看怪物资料",
+    "en": "Tap an entry on the left to view its details"
+  },
+  "ui.bestiary.progress_fmt": {
+    "zh": "已记录 {n} / {total}",
+    "en": "Recorded {n} / {total}"
+  },
+  "ui.bestiary.locked_title": {
+    "zh": "尚未获得",
+    "en": "Not Yet Obtained"
+  },
+  "ui.bestiary.locked": {
+    "zh": "还没有拿到怪物图鉴。\n继续推进主线，钟博士会把它交给你。",
+    "en": "You don't have the Monster Compendium yet.\nKeep following the story — Dr. Zhong will give it to you."
+  },
+  "ui.bestiary.unknown": {
+    "zh": "？？？",
+    "en": "???"
+  },
+  "ui.bestiary.unknown_bio": {
+    "zh": "尚未遭遇的怪物。\n在镜界遇到它之后，这里会自动记录。",
+    "en": "A monster you haven't encountered yet.\nOnce you meet it in the Mirror World, it will be recorded here automatically."
+  },
+  "ui.bestiary.role_fmt": {
+    "zh": "分类：{role}",
+    "en": "Type: {role}"
+  },
+  "ui.bestiary.weak_fmt": {
+    "zh": "弱点：{weak}",
+    "en": "Weakness: {weak}"
+  },
+  "ui.bestiary.seen_fmt": {
+    "zh": "遭遇次数：{n}",
+    "en": "Encounters: {n}"
+  },
+  "ui.bestiary.entry_fmt": {
+    "zh": "{n}. {name}",
+    "en": "{n}. {name}"
+  },
+  "ui.bestiary.detail_hint": {
+    "zh": "在镜界遭遇怪物后会自动记录",
+    "en": "Recorded automatically upon encounter"
+  },
+  "mon.mirror_shard.role": {
+    "zh": "小怪",
+    "en": "Common"
+  },
+  "mon.mirror_shard.weak": {
+    "zh": "斩",
+    "en": "Slash"
+  },
+  "mon.mirror_shard.bio": {
+    "zh": "漂浮的三角碎镜片，中心一只红眼。镜界最常见的小怪，成群出现。",
+    "en": "A floating triangular shard of mirror with a single red eye at its center. The most common monster in the Mirror World, appearing in swarms."
+  },
+  "mon.shadow_hand.role": {
+    "zh": "小怪",
+    "en": "Common"
+  },
+  "mon.shadow_hand.weak": {
+    "zh": "火",
+    "en": "Fire"
+  },
+  "mon.shadow_hand.bio": {
+    "zh": "从地面裂缝伸出的黑手，指尖滴着黑雾。会抓人、束缚。",
+    "en": "A black hand reaching out from cracks in the ground, its fingertips dripping with dark mist. It grabs and binds its prey."
+  },
+  "mon.watcher_eye.role": {
+    "zh": "小怪",
+    "en": "Common"
+  },
+  "mon.watcher_eye.weak": {
+    "zh": "雷",
+    "en": "Thunder"
+  },
+  "mon.watcher_eye.bio": {
+    "zh": "悬浮的大眼球，虹膜像镜头。监视恐惧的具象，会放光弹。",
+    "en": "A floating eyeball whose iris looks like a camera lens. A manifestation of the fear of being watched, it fires light bolts."
+  },
+  "mon.cracked_mask.role": {
+    "zh": "小怪",
+    "en": "Common"
+  },
+  "mon.cracked_mask.weak": {
+    "zh": "冰",
+    "en": "Ice"
+  },
+  "mon.cracked_mask.bio": {
+    "zh": "悬浮的破裂面具，裂缝里透出金光。会嘲讽、分裂。",
+    "en": "A floating cracked mask with golden light leaking through the fissures. It taunts and splits apart."
+  },
+  "mon.mirror_wisp.role": {
+    "zh": "小怪",
+    "en": "Common"
+  },
+  "mon.mirror_wisp.weak": {
+    "zh": "斩",
+    "en": "Slash"
+  },
+  "mon.mirror_wisp.bio": {
+    "zh": "由碎镜灵气凝成的小型光团，动作轻快，会成群扑上来纠缠。",
+    "en": "A small orb of light condensed from mirror energy. Quick and nimble, it swarms and harasses in groups."
+  },
+  "mon.glass_spider.role": {
+    "zh": "小怪",
+    "en": "Common"
+  },
+  "mon.glass_spider.weak": {
+    "zh": "雷",
+    "en": "Thunder"
+  },
+  "mon.glass_spider.bio": {
+    "zh": "从镜面裂纹里爬出的玻璃蜘蛛，会突然加速突进，从侧面扑咬。",
+    "en": "A glass spider crawling out of cracks in the mirror. It suddenly accelerates and lunges in from the side to bite."
+  },
+  "mon.echo_bat.role": {
+    "zh": "小怪",
+    "en": "Common"
+  },
+  "mon.echo_bat.weak": {
+    "zh": "光",
+    "en": "Light"
+  },
+  "mon.echo_bat.bio": {
+    "zh": "在镜界回廊里盘旋的蝙蝠，会保持距离，发出一枚枚回声光弹。",
+    "en": "A bat circling the corridors of the Mirror World. It keeps its distance and fires volleys of echo bolts."
+  },
+  "mon.reflect_mage.role": {
+    "zh": "精英",
+    "en": "Elite"
+  },
+  "mon.reflect_mage.weak": {
+    "zh": "斩",
+    "en": "Slash"
+  },
+  "mon.reflect_mage.bio": {
+    "zh": "披着镜面长袍的施法者，会拉开距离连发三枚扇形光弹，逼近时要小心。",
+    "en": "A spellcaster in mirror-patterned robes. It keeps its distance and fires three fan-shaped bolts — be careful when closing in."
+  },
+  "mon.shard_knight.role": {
+    "zh": "精英",
+    "en": "Elite"
+  },
+  "mon.shard_knight.weak": {
+    "zh": "雷",
+    "en": "Thunder"
+  },
+  "mon.shard_knight.bio": {
+    "zh": "碎镜重甲拼成的骑士，护甲极厚；蓄力重斩之前会露出明显破绽。",
+    "en": "A knight armored in shards of broken mirror with heavy defense; its charged slash leaves an obvious opening."
+  },
+  "mon.mirror_priest.role": {
+    "zh": "精英",
+    "en": "Elite"
+  },
+  "mon.mirror_priest.weak": {
+    "zh": "火",
+    "en": "Fire"
+  },
+  "mon.mirror_priest.bio": {
+    "zh": "低声祷告的镜界祭司，会不断召唤镜灵，必须优先击倒。",
+    "en": "A Mirror World priest muttering prayers. It keeps summoning Mirror Wisps — take it down first."
+  },
+  "mon.mimic_chest.role": {
+    "zh": "小怪",
+    "en": "Common"
+  },
+  "mon.mimic_chest.weak": {
+    "zh": "斩",
+    "en": "Slash"
+  },
+  "mon.mimic_chest.bio": {
+    "zh": "伪装成宝箱的怪物，靠近或受击后会突然张开利齿扑咬。",
+    "en": "A monster disguised as a treasure chest. When you get close or strike it, it suddenly opens its fanged maw and lunges."
+  },
+  "mon.crystal_golem.role": {
+    "zh": "精英",
+    "en": "Elite"
+  },
+  "mon.crystal_golem.weak": {
+    "zh": "雷",
+    "en": "Thunder"
+  },
+  "mon.crystal_golem.bio": {
+    "zh": "由镜晶块垒成的巨像，行动缓慢但护甲厚重，一记重拳能把人砸退。",
+    "en": "A colossus built from blocks of mirror crystal. Slow but heavily armored; one punch can knock you back."
+  },
+  "mon.shard_guardian.role": {
+    "zh": "中 Boss（第二幕）",
+    "en": "Mid Boss (Act 2)"
+  },
+  "mon.shard_guardian.weak": {
+    "zh": "雷",
+    "en": "Thunder"
+  },
+  "mon.shard_guardian.bio": {
+    "zh": "由碎镜拼成的盔甲人形，肩部凸出镜片，手持镜盾。第二幕深层守门。",
+    "en": "An armored humanoid pieced together from broken mirrors, with shards jutting from its shoulders and a mirror shield in hand. Guards the deep floors of Act 2."
+  },
+  "mon.reflection_linzhou.role": {
+    "zh": "最终 Boss（第三幕）",
+    "en": "Final Boss (Act 3)"
+  },
+  "mon.reflection_linzhou.weak": {
+    "zh": "暗",
+    "en": "Dark"
+  },
+  "mon.reflection_linzhou.bio": {
+    "zh": "主角的镜中倒影：全黑校服、白脸、反手短刀。镜中的另一个你，想取代你过正常生活。",
+    "en": "The protagonist's reflection in the mirror: all-black uniform, pale face, reverse-grip dagger. Another you inside the mirror who wants to take your place and live a normal life."
   }
 }
