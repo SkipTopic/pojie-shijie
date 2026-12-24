@@ -5,7 +5,7 @@
 
 ![标题画面](docs/reports/v10_title_zh.png)
 
-**当前版本：v1.18 正式版**（2026-12-24）· 最新发布：[`v1.18`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.18) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
+**当前版本：v1.19 正式版**（2026-12-24）· 最新发布：[`v1.19`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.19) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
 
 ---
 
@@ -33,7 +33,7 @@
 - **画面**：640×360 内部渲染放大到 1280×720，低模 + 顶点色 / 纯色材质
 - **体量**：41 个独立地图场景（`scenes/maps/*.tscn`）、70 个 GDScript 文件（`scripts/`）、约 3700 条双语对白（3674 key）
 - **语言**：简体中文 / English（UI 与对白全量双语，设置内即时切换）
-- **版本**：v1.18 正式版，Android APK 约 41.7 MB，另提供 Windows 64 位包
+- **版本**：v1.19 正式版，Android APK 约 41.8 MB，另提供 Windows 64 位包
 
 ### 故事背景
 
@@ -87,15 +87,15 @@
 
 ### GitHub Releases（推荐）
 
-最新正式版：[**v1.18 · v1.18 正式版**](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.18)
+最新正式版：[**v1.19 · v1.19 正式版**](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.19)
 
 | 平台 | 文件 | 说明 |
 |---|---|---|
-| Android | `pojie_shijie_v1.18.apk` | 约 41.7 MB；`com.pojieshijie.mobile` 1.18(31)；Android 7.0+；arm64-v8a；横屏；debug 签名（v2+v3） |
-| Windows 64 位 | `pojie_shijie_v1.18_windows_x64.zip` | 约 46.9 MB；解压后运行单文件 `pojie_shijie_v1.18.exe`（内嵌 pck） |
+| Android | `pojie_shijie_v1.19.apk` | 约 41.8 MB；`com.pojieshijie.mobile` 1.19(32)；Android 7.0+；arm64-v8a；横屏；debug 签名（v2+v3） |
+| Windows 64 位 | `pojie_shijie_v1.19_windows_x64.zip` | 约 47.0 MB；解压后运行单文件 `pojie_shijie_v1.19.exe`（内嵌 pck） |
 
 - Android 安装时如提示「未知来源」，允许安装即可；与之前版本同一签名，可直接覆盖安装，主存档在应用内部目录、升级不丢档。
-- 历史版本见 [Releases](https://github.com/SkipTopic/pojie-shijie/releases)（v1.18 正式版 / v1.16.1 正式版 / v1.11-beta / v1.8.1-beta / v1.6-beta / v1.1-beta / v0.8）。
+- 历史版本见 [Releases](https://github.com/SkipTopic/pojie-shijie/releases)（v1.19 正式版 / v1.18 正式版 / v1.16.1 正式版 / v1.11-beta / v1.8.1-beta / v1.6-beta / v1.1-beta / v0.8）。
 - 手机端更详细的安装与验收说明见 [`README-手机版验收.md`](README-手机版验收.md)。
 
 ### 用 Godot 编辑器打开
@@ -156,8 +156,8 @@ python tools/validate.py
 "$GODOT" --headless --path . -- --stage=home --panel=compendium --tab=demo:shard_guardian   # 怪物图鉴
 
 # 导出（版本号在 export_presets.cfg；Android 需要 JDK 17 + Android SDK + debug keystore）
-"$GODOT" --headless --path . --export-debug "Android" "build/android/pojie_shijie_v1.18.apk"
-"$GODOT" --headless --path . --export-release "Windows Desktop" "build/windows/pojie_shijie_v1.18.exe"
+"$GODOT" --headless --path . --export-debug "Android" "build/android/pojie_shijie_v1.19.apk"
+"$GODOT" --headless --path . --export-release "Windows Desktop" "build/windows/pojie_shijie_v1.19.exe"
 ```
 
 - 改校园地图（1 楼 9 分区 / 教室 / 值日教室 / 社团教室）：改 `scripts/stages/school_zone_stage.gd` 等舞台脚本后运行 `tools/bake_school_zones.gd` 重烘 12 张场景。
@@ -222,7 +222,7 @@ python tools/validate.py
 
 ## 制作初衷与纪念
 
-**本游戏全程由 AI 制作**：作者负责口述需求、给反馈与验收；设计文档、代码、场景、对白与翻译、截图、打包与发布均由 AI 助手完成（2026-12-18 立项，至 2026-12-24 已迭代到 v1.18 正式版）。
+**本游戏全程由 AI 制作**：作者负责口述需求、给反馈与验收；设计文档、代码、场景、对白与翻译、截图、打包与发布均由 AI 助手完成（2026-12-18 立项，至 2026-12-24 已迭代到 v1.19 正式版）。
 
 制作这个游戏，有两个原因：
 
@@ -268,7 +268,7 @@ python tools/validate.py
 
 ## 已知限制
 
-1. **正式版**：当前发布为正式版 `v1.18`（不再标注 Beta）；Android APK 为 debug 签名，仅适合试玩安装，不能上架应用商店，仅 arm64-v8a、Android 7.0+。
+1. **正式版**：当前发布为正式版 `v1.19`（不再标注 Beta）；Android APK 为 debug 签名，仅适合试玩安装，不能上架应用商店，仅 arm64-v8a、Android 7.0+。
 2. **Godot 版本**：工程按 Godot 4.7.x（GDScript）编写，使用 4.7.2-stable 导出；更低版本可能不兼容。
 3. **地牢无小地图 / 无存档点**：镜界地牢靠俯视镜头、门牌与目标提示寻路；存档只在镜中大厅终端 / 学校花园小猫 / 家里书桌。
 4. **部分剧情镜界场面仍为手工地图**：关键日里的镜界对白与 Boss 演出使用 `mirror_floor1` / `mirror_lake` 等场景，日常与大厅爬塔走 200 层地牢。

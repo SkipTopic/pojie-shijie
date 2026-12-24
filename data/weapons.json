@@ -1,9 +1,10 @@
 {
-  "version": 1,
+  "version": 2,
   "weapons": [
     {
       "id": "iron_pipe",
       "type": "melee",
+      "model": "iron_pipe",
       "atk": 20,
       "range": 1.75,
       "half_angle": 1.187,
@@ -17,6 +18,7 @@
     {
       "id": "knife",
       "type": "melee",
+      "model": "knife",
       "atk": 16,
       "range": 1.55,
       "half_angle": 1.047,
@@ -30,6 +32,7 @@
     {
       "id": "machete",
       "type": "melee",
+      "model": "machete",
       "atk": 24,
       "range": 1.8,
       "half_angle": 1.222,
@@ -43,6 +46,7 @@
     {
       "id": "axe",
       "type": "melee",
+      "model": "axe",
       "atk": 34,
       "range": 1.85,
       "half_angle": 1.309,
@@ -56,6 +60,7 @@
     {
       "id": "sword",
       "type": "melee",
+      "model": "sword",
       "atk": 28,
       "range": 2.0,
       "half_angle": 1.134,
@@ -67,8 +72,23 @@
       "initial": false
     },
     {
+      "id": "spear",
+      "type": "melee",
+      "model": "spear",
+      "atk": 30,
+      "range": 2.5,
+      "half_angle": 0.55,
+      "cooldown": 0.62,
+      "dur": 0.34,
+      "hit_t0": 0.12,
+      "stagger_bonus": 1.6,
+      "price": 620,
+      "initial": false
+    },
+    {
       "id": "pistol",
       "type": "ranged",
+      "model": "pistol",
       "atk": 22,
       "range": 8.0,
       "cooldown": 0.6,
@@ -79,8 +99,49 @@
       "projectile_speed": 16.0
     },
     {
+      "id": "shotgun",
+      "type": "ranged",
+      "model": "shotgun",
+      "atk": 20,
+      "range": 5.2,
+      "cooldown": 0.85,
+      "dur": 0.32,
+      "hit_t0": 0.08,
+      "price": 700,
+      "initial": false,
+      "projectile_speed": 22.0,
+      "spread": 0.36
+    },
+    {
+      "id": "ak47",
+      "type": "ranged",
+      "model": "ak47",
+      "atk": 26,
+      "range": 10.0,
+      "cooldown": 0.22,
+      "dur": 0.16,
+      "hit_t0": 0.05,
+      "price": 1800,
+      "initial": false,
+      "projectile_speed": 24.0
+    },
+    {
+      "id": "sniper",
+      "type": "ranged",
+      "model": "sniper",
+      "atk": 80,
+      "range": 14.0,
+      "cooldown": 1.3,
+      "dur": 0.42,
+      "hit_t0": 0.1,
+      "price": 1400,
+      "initial": false,
+      "projectile_speed": 40.0
+    },
+    {
       "id": "cracked_mirror",
       "type": "melee",
+      "model": "knife",
       "atk": 26,
       "range": 1.7,
       "half_angle": 1.15,
@@ -96,6 +157,7 @@
     {
       "id": "frost_line",
       "type": "melee",
+      "model": "sword",
       "atk": 28,
       "range": 2.0,
       "half_angle": 0.9,
@@ -111,6 +173,7 @@
     {
       "id": "orange_flame",
       "type": "melee",
+      "model": "iron_pipe",
       "atk": 24,
       "range": 1.55,
       "half_angle": 1.25,
@@ -126,6 +189,7 @@
     {
       "id": "raven",
       "type": "melee",
+      "model": "spear",
       "atk": 26,
       "range": 1.85,
       "half_angle": 1.1,

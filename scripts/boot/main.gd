@@ -208,6 +208,8 @@ var _dungeon_auto_t := 0.0
 var _dungeon_auto_leg_to := ""
 var _dungeon_auto_leg_phase := 0
 var _dungeon_finish_notified := false
+# v1.19：地牢内队伍状态跨层保持 {member_id: {alive, hp, max_hp}}（阵亡不会因上楼/换房复活；离开迷宫才重置）
+var _dungeon_party_state: Dictionary = {}
 # ---- 学校 1 楼探索（新分区地图：最南部/南部/中部/办公室/北部/东部上/东下/社团部门/中间花园）----
 var _zone_guard := 0.0          # 切换分区后的短暂保护时间（避免出生点立刻再次触发出口）
 var _near_door: Dictionary = {} # 当前靠近的门（提示/进入）
@@ -397,6 +399,8 @@ func _build_ui() -> void:
 	add_child(backpack_panel)
 	backpack_panel.closed.connect(_on_sub_panel_closed.bind("backpack"))
 	backpack_panel.return_hub_requested.connect(_on_return_hub_requested)
+	backpack_panel.effect_applied.connect(_on_item_effect_applied)
+	backpack_panel.revive_requested.connect(_on_revive_potion_requested)
 
 	# 状态面板（七块悬浮框游走）→ 子面板：个人状态栏 / 武器 / 社交 / 队友状态 / 技能
 	status_hub = StatusHubPanel.new()
@@ -874,6 +878,7 @@ func _on_debug_teleport_requested(stage_id: String) -> void:
 	var was_story_dungeon := _dungeon_active and _dungeon_context == "story"
 	_dungeon_active = false
 	_dungeon_context = ""
+	_dungeon_party_state = {}
 	if was_story_dungeon:
 		dungeon_run_finished.emit("teleport")
 	if stealth != null:
@@ -966,6 +971,13 @@ func _show_end_screen(mode := "ch1") -> void:
 		var stats := Loc.tf("ui.end.stats_fmt", {"dad": GameState.aff_value("lin_yue"), "mom": GameState.aff_value("su_qing"), "floor": GameState.mirror_floor})
 		_make_label(root, stats, Vector2(0, 396), 21, Color(0.7, 0.82, 0.95))
 		_make_label(root, Loc.t("ui.end.thanks"), Vector2(0, 438), 20, Color(0.6, 0.66, 0.78))
+	elif mode == "game_over":
+		# v1.19：镜界地牢中玩家阵亡 → 游戏直接结束（只能返回标题重新开始）
+		_make_label(root, Loc.t("ui.end.game_over_title"), Vector2(0, 140), 88, Color(1.0, 0.74, 0.68))
+		_make_label(root, Loc.t("ui.end.game_over_sub"), Vector2(0, 286), 36, Color(0.95, 0.9, 0.92))
+		_make_label(root, Loc.t("ui.end.game_over_line1"), Vector2(0, 370), 26, Color(0.86, 0.9, 1.0))
+		_make_label(root, Loc.t("ui.end.game_over_line2"), Vector2(0, 418), 22, Color(0.72, 0.78, 0.9))
+		_make_label(root, Loc.t("ui.end.thanks"), Vector2(0, 466), 20, Color(0.6, 0.66, 0.78))
 	elif mode == "ch2":
 		_make_label(root, Loc.t("ui.end.ch2_title"), Vector2(0, 150), 80, Color(1, 1, 1))
 		_make_label(root, Loc.t("ui.end.ch2_tbd"), Vector2(0, 286), 40, Color(1.0, 0.9, 0.6))
@@ -977,7 +989,7 @@ func _show_end_screen(mode := "ch1") -> void:
 		_make_label(root, Loc.t("ui.end.ch1_line2"), Vector2(0, 306), 26, Color(0.76, 0.84, 0.98))
 		_make_label(root, Loc.t("ui.end.ch1_next"), Vector2(0, 384), 28, Color(1.0, 0.9, 0.62))
 		_make_label(root, Loc.t("ui.end.thanks"), Vector2(0, 440), 20, Color(0.6, 0.66, 0.78))
-	var by := 548.0 if ending_modes.has(mode) else 516.0
+	var by := 548.0 if (ending_modes.has(mode) or mode == "game_over") else 516.0
 	var btn := _make_button(root, Loc.t("ui.end.back"), Vector2(540, by), Vector2(200, 64), 26)
 	btn.pressed.connect(_on_restart_pressed)
 
@@ -1216,6 +1228,78 @@ func _on_return_hub_requested() -> void:
 		_lock_player()
 		await hud.fade_to(1.0, 0.25)
 		_goto_hall()
+
+
+## v1.19：背包使用道具后的战斗内效果（奇异药品 5 秒无敌 / 不知名的药剂 10 秒无敌）
+func _on_item_effect_applied(id: String, eff: Dictionary) -> void:
+	if not eff.has("invincible"):
+		return
+	var secs := float(eff.get("invincible", 0.0))
+	var c := _stage_action_combat()
+	if c == null or not c.active:
+		# 不在战斗中：退还道具并提示（无敌只在战斗里生效）
+		GameState.add_item(id, 1)
+		call_deferred("_show_backpack_message", Loc.t("ui.backpack.combat_only"), false)
+		return
+	c.grant_invincible(secs)
+	if action_hud != null:
+		action_hud.toast(Loc.tf("combat.toast.invincible_start_fmt", {"t": str(int(round(secs)))}), Color(0.6, 0.95, 1.0))
+
+
+func _show_backpack_message(text: String, ok: bool) -> void:
+	if backpack_panel != null and backpack_panel.is_open():
+		backpack_panel.show_message(text, ok)
+
+
+## v1.19：背包使用复活药剂——只复活队友（玩家阵亡直接 Game Over，不能自救）
+## 1 名队友阵亡直接复活；2 名同时阵亡弹出选项询问复活哪一位；无人阵亡不消耗道具
+func _on_revive_potion_requested() -> void:
+	var c := _stage_action_combat()
+	if c == null or not c.active:
+		if backpack_panel != null and backpack_panel.is_open():
+			backpack_panel.show_message(Loc.t("ui.backpack.no_dead_teammate"), false)
+		AudioManager.play_sfx("ui_error.ogg", -10.0)
+		return
+	var dead := c.get_dead_teammates()
+	if dead.is_empty():
+		if backpack_panel != null and backpack_panel.is_open():
+			backpack_panel.show_message(Loc.t("ui.backpack.no_dead_teammate"), false)
+		AudioManager.play_sfx("ui_error.ogg", -10.0)
+		return
+	if dead.size() == 1:
+		_consume_revive_potion(c, str((dead[0] as Dictionary).get("id", "")))
+		return
+	# 多名队友阵亡：先收起背包，弹出选项询问要复活哪一位
+	if backpack_panel != null and backpack_panel.is_open():
+		backpack_panel.close()
+	_lock_player()
+	_set_action_combat_ui_paused(true)
+	var choices: Array = []
+	for d_v in dead:
+		var d: Dictionary = d_v
+		var did := str(d.get("id", ""))
+		choices.append({"id": did, "text": Loc.tf("ui.revive.pick_fmt", {"name": str(d.get("name", ""))}), "effect": {"dungeon_choice_pick": did}})
+	choices.append({"id": "cancel", "text": Loc.t("ui.revive.cancel"), "effect": {"dungeon_choice_pick": ""}})
+	var picked := await _dungeon_play_choice("ui.revive.pick_prompt", choices)
+	_set_action_combat_ui_paused(false)
+	if current_stage != STAGE_DUNGEON or not _dungeon_active:
+		return
+	if picked != "" and c != null and c.active:
+		_consume_revive_potion(c, picked)
+
+
+func _consume_revive_potion(c: ActionCombat, id: String) -> void:
+	if c == null or id == "" or GameState.item_count("revive_potion") <= 0:
+		return
+	if not c.revive_teammate(id):
+		return
+	GameState.add_item("revive_potion", -1)
+	var nm := Loc.char_name(id)
+	if action_hud != null:
+		action_hud.toast(Loc.tf("ui.revive.ok_fmt", {"name": nm}), Color(0.62, 0.95, 1.0))
+	if backpack_panel != null and backpack_panel.is_open():
+		backpack_panel.show_message(Loc.tf("ui.revive.ok_fmt", {"name": nm}), true)
+	_dungeon_party_state = c.get_party_state()
 
 
 func _menu_allowed() -> bool:
@@ -2362,6 +2446,7 @@ func _setup_floor1_combat(st: MirrorFloor1Stage) -> void:
 	if st == null or st.combat == null:
 		return
 	st.combat.setup(player, action_hud, joystick, cam, st.walk_bounds)
+	st.combat.set_obstacles(st.obstacles)
 	st.combat.auto = _auto_combat
 	if not st.combat.player_died.is_connected(_on_floor_player_died):
 		st.combat.player_died.connect(_on_floor_player_died)
@@ -2424,6 +2509,14 @@ func _dungeon_apply_difficulty(combat: ActionCombat) -> void:
 
 ## 进入镜界第 floor_no 层（context：daily=日常凌晨 / hall=大厅镜梯 / story=关键日剧情 / debug / test）
 func _enter_mirror_dungeon(floor_no: int, context: String) -> void:
+	# v1.19：判断是否同一轮爬塔的续层（上楼/调试跳层）——阵亡队友必须保持阵亡
+	var continuing := _dungeon_active and current_stage == STAGE_DUNGEON
+	if continuing:
+		var old_st := stage_obj as MirrorDungeonStage
+		if old_st != null and old_st.combat != null:
+			var pstate := old_st.combat.get_party_state()
+			if not pstate.is_empty():
+				_dungeon_party_state = pstate
 	_lock_player()
 	await hud.fade_to(1.0, 0.3)
 	_clear_world()
@@ -2438,6 +2531,14 @@ func _enter_mirror_dungeon(floor_no: int, context: String) -> void:
 	_dungeon_auto_leg_to = ""
 	_dungeon_auto_leg_phase = 0
 	_dungeon_finish_notified = false
+	if not continuing:
+		_dungeon_party_state = {}
+	else:
+		# 续层：活着的队友在镜梯处休整回满血；阵亡的保持阵亡（需要复活药剂或离开迷宫）
+		for pid in _dungeon_party_state.keys():
+			var pst: Dictionary = _dungeon_party_state[pid]
+			if bool(pst.get("alive", true)):
+				pst["hp"] = int(pst.get("max_hp", 80))
 	GameState.in_mirror_world = true
 	current_stage = STAGE_DUNGEON
 	if _night_tint != null:
@@ -2485,13 +2586,15 @@ func _setup_dungeon_combat(st: MirrorDungeonStage) -> void:
 		return
 	var combat := st.combat
 	combat.setup(player, action_hud, joystick, cam, st.walk_bounds)
+	combat.set_obstacles(st.obstacles)
 	_dungeon_apply_difficulty(combat)
 	combat.auto = _dungeon_auto_enabled()
 	if not combat.player_died.is_connected(_on_dungeon_player_died):
 		combat.player_died.connect(_on_dungeon_player_died)
 	if not combat.battle_cleared.is_connected(_on_dungeon_room_cleared):
 		combat.battle_cleared.connect(_on_dungeon_room_cleared)
-	combat.start_battle(_party_ids())
+	combat.start_battle(_party_ids(), _dungeon_party_state)
+	_dungeon_party_state = combat.get_party_state()
 	if player != null:
 		player.bounds = st.walk_bounds
 
@@ -2536,11 +2639,17 @@ func _dungeon_start_room_combat(rid: String) -> void:
 	if room.is_empty():
 		return
 	var combat := st.combat
+	# 换房重开战斗前，先保存当前队伍状态（阵亡的队友不会因换房复活）
+	var cur_state := combat.get_party_state()
+	if not cur_state.is_empty():
+		_dungeon_party_state = cur_state
 	_dungeon_apply_difficulty(combat)
 	combat.auto = _dungeon_auto_enabled()
 	var crect := st.room_combat_rect(rid)
 	combat.set_bounds(crect)
-	combat.start_battle(_party_ids())
+	combat.set_obstacles(st.obstacles)
+	combat.start_battle(_party_ids(), _dungeon_party_state)
+	_dungeon_party_state = combat.get_party_state()
 	player.bounds = crect
 	player.position = Vector3(
 		clampf(player.position.x, crect.position.x + 0.5, crect.end.x - 0.5),
@@ -2569,31 +2678,29 @@ func _dungeon_start_room_combat(rid: String) -> void:
 
 
 func _on_dungeon_player_died() -> void:
+	# v1.19：玩家自己阵亡 = 游戏直接结束（不再原地重来），显示 Game Over 画面 → 返回标题
 	if not _dungeon_active:
 		return
+	_dungeon_active = false
+	_dungeon_party_state = {}
 	_lock_player()
-	action_hud.set_active(false)
-	await hud.black_text(Loc.t("black.defeated1"), 0.8)
-	await hud.black_text(Loc.t("black.defeated2"), 0.5)
-	if not _dungeon_active:
-		return
-	GameState.stats["hp"] = GameState.stat("max_hp")
-	GameState.stats_changed.emit()
 	var st := stage_obj as MirrorDungeonStage
-	if st == null or player == null:
+	if st != null and st.combat != null:
+		st.combat.stop()
+	action_hud.set_active(false)
+	AudioManager.play_sfx("ui_error.ogg", -6.0)
+	await hud.black_text(Loc.t("black.dungeon_dead1"), 0.9)
+	await hud.black_text(Loc.t("black.dungeon_dead2"), 0.7)
+	if current_stage != STAGE_DUNGEON:
 		return
-	var rid := _dungeon_room_id
-	var room: Dictionary = st.get_room(rid)
-	if room.is_empty():
-		rid = st.spawn_room_id
-		_dungeon_room_id = rid
-		room = st.get_room(rid)
-	if not room.is_empty():
-		player.position = st.room_entry_pos(rid, "")
-		if player.model != null:
-			player.model.rotation_degrees = Vector3(0.0, 180.0, 0.0)
-		_dungeon_start_room_combat(rid)
-	_unlock_player()
+	await hud.fade_to(1.0, 0.35)
+	_clear_world()
+	current_stage = STAGE_END
+	joystick.visible = false
+	joystick.enabled = false
+	_show_end_screen("game_over")
+	await hud.fade_to(0.0, 0.4)
+	busy = false
 
 
 func _on_dungeon_room_cleared() -> void:
@@ -2615,6 +2722,7 @@ func _on_dungeon_room_cleared() -> void:
 	st.combat.set_bounds(st.walk_bounds)
 	if player != null:
 		st.combat.snap_teammates_near(player.position, 3.2)
+	_dungeon_party_state = st.combat.get_party_state()
 	var rtype := str(room.get("type", "combat"))
 	var reward := 8 + _dungeon_floor / 2 + int(room.get("depth", 0)) * 2
 	if rtype == "elite":
@@ -2796,6 +2904,7 @@ func _finish_dungeon_daily(reason: String) -> void:
 	if not _dungeon_active or _dungeon_context != "daily":
 		return
 	_dungeon_active = false
+	_dungeon_party_state = {}
 	_lock_player()
 	await _wait(0.36)
 	var st := stage_obj as MirrorDungeonStage
@@ -2824,6 +2933,7 @@ func _finish_dungeon_story(reason: String) -> void:
 		return
 	_dungeon_finish_notified = true
 	_dungeon_active = false
+	_dungeon_party_state = {}
 	_lock_player()
 	await _wait(0.36)
 	var st := stage_obj as MirrorDungeonStage
@@ -2845,6 +2955,7 @@ func _leave_dungeon_to_hall() -> void:
 		return
 	var was_daily := _dungeon_context == "daily"
 	_dungeon_active = false
+	_dungeon_party_state = {}
 	_lock_player()
 	await _wait(0.36)
 	var st := stage_obj as MirrorDungeonStage
@@ -6195,6 +6306,10 @@ func _debug_run_ui_test(name: String) -> void:
 	if name == "floortest":
 		await _debug_floor_jump_test()
 		return
+	if name == "weapontest":
+		await _debug_weapon_test()
+		get_tree().quit()
+		return
 	if name != "hubflow":
 		print("UI_TEST unknown ", name)
 		get_tree().quit()
@@ -8979,6 +9094,12 @@ func _debug_jump(stage_id: String) -> void:
 		"shop":
 			_debug_enter_hall()
 			_open_shop_panel()
+			if _debug_tab != "" and shop_panel != null:
+				# 截图/调试：--stage=shop --tab=weapon:1（分类:页码，页码可省略）
+				var sp_parts := _debug_tab.split(":")
+				shop_panel._on_tab(sp_parts[0])
+				if sp_parts.size() > 1:
+					shop_panel._flip(int(sp_parts[1]))
 		"save":
 			_debug_enter_hall()
 			_open_save_panel()
@@ -10318,3 +10439,313 @@ func _flow_talk_all() -> void:
 		_talk_to(npc)
 		await _wait_until(func() -> bool: return not busy, 60.0)
 	await _wait(0.1)
+
+
+## 调试自测（v1.19）：--ui-test=weapontest
+## 覆盖：10 把武器/模型数据、商店翻书式分页（分类/翻页/购买）、角色挂载 3D 武器、
+## 冷兵器可移动攻击 / 热武器射击锁移动、霰弹枪扇形多目标、无敌药剂、队友碰撞（不穿墙）、
+## 队友阵亡跨层保持 + 复活药剂、离开迷宫重置、玩家阵亡 Game Over。
+func _debug_weapon_test() -> void:
+	var ok := true
+	dialogue.auto_play = false
+	_auto_story = false
+	_auto_combat = false
+
+	# ---- 1) 数据：10 把商店武器 + 模型文件 + 医疗/道具
+	var shop := GameState.shop_def("hall_shop")
+	var cats: Array = shop.get("categories", [])
+	var w_ids: Array = []
+	var cat_ids: Array = []
+	for c_v in cats:
+		if not (c_v is Dictionary):
+			continue
+		var c: Dictionary = c_v
+		cat_ids.append(str(c.get("id", "")))
+		for e_v in c.get("entries", []):
+			if e_v is Dictionary and str((e_v as Dictionary).get("type", "")) == "weapon":
+				w_ids.append(str((e_v as Dictionary).get("id", "")))
+	if w_ids.size() != 10:
+		print("UI_TEST fail weapontest shop weapons=", w_ids.size())
+		ok = false
+	for cid in ["medical", "weapon", "item"]:
+		if not cat_ids.has(cid):
+			print("UI_TEST fail weapontest shop category missing ", cid)
+			ok = false
+	for wid_v in w_ids:
+		var wd := GameState.weapon_def(str(wid_v))
+		var model := str(wd.get("model", ""))
+		if model == "" or not ResourceLoader.exists("res://assets/models/weapons/" + model + ".glb"):
+			print("UI_TEST fail weapontest weapon model missing ", wid_v, " model=", model)
+			ok = false
+	for iid in ["low_heal", "small_heal", "bandage", "high_heal", "big_heal", "strange_medicine", "unknown_potion", "revive_potion", "return_orb"]:
+		if GameState.item_def(iid).is_empty():
+			print("UI_TEST fail weapontest item missing ", iid)
+			ok = false
+
+	# ---- 2) 大厅商店翻书式面板
+	_debug_jump("hall")
+	var hall_ok := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and player != null and not busy, 20.0)
+	if not hall_ok:
+		print("UI_TEST fail weapontest hall not ready")
+		ok = false
+	else:
+		GameState.add_currency(5000)
+		_open_shop_panel()
+		await _wait(0.2)
+		if not shop_panel.is_open():
+			print("UI_TEST fail weapontest shop not open")
+			ok = false
+		else:
+			shop_panel._on_tab("weapon")
+			await _wait(0.15)
+			if shop_panel._cat != "weapon" or shop_panel._page != 0 or shop_panel._page_count() != 2:
+				print("UI_TEST fail weapontest weapon pages cat=", shop_panel._cat, " page=", shop_panel._page, " count=", shop_panel._page_count())
+				ok = false
+			shop_panel._flip(1)
+			await _wait(0.25)
+			if shop_panel._page != 1:
+				print("UI_TEST fail weapontest flip page=", shop_panel._page)
+				ok = false
+			shop_panel._on_select("ak47")
+			await _wait(0.08)
+			var cur0 := GameState.currency
+			shop_panel._on_buy("ak47", true)
+			await _wait(0.08)
+			if not GameState.own_weapon("ak47") or GameState.currency != cur0 - 1800:
+				print("UI_TEST fail weapontest buy ak47 owned=", GameState.own_weapon("ak47"), " cur=", GameState.currency, " before=", cur0)
+				ok = false
+			shop_panel._on_tab("medical")
+			await _wait(0.1)
+			if shop_panel._page_count() != 2:
+				print("UI_TEST fail weapontest medical pages=", shop_panel._page_count())
+				ok = false
+			shop_panel._on_select("strange_medicine")
+			shop_panel._on_buy("strange_medicine", false)
+			await _wait(0.08)
+			shop_panel._on_tab("item")
+			await _wait(0.1)
+			shop_panel._on_select("revive_potion")
+			shop_panel._on_buy("revive_potion", false)
+			await _wait(0.08)
+			if GameState.item_count("strange_medicine") != 1 or GameState.item_count("revive_potion") != 1:
+				print("UI_TEST fail weapontest buy items strange=", GameState.item_count("strange_medicine"), " revive=", GameState.item_count("revive_potion"))
+				ok = false
+			shop_panel.close()
+			await _wait(0.2)
+
+	# ---- 3) 进入地牢：武器挂载 / 移动规则 / 霰弹枪 / 无敌 / 队友碰撞
+	_debug_enter_dungeon(1)
+	var ready := await _wait_until(func() -> bool:
+		return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked and _stage_action_combat() != null, 45.0)
+	if not ready:
+		print("UI_TEST fail weapontest dungeon not ready stage=", current_stage, " active=", _dungeon_active, " busy=", busy)
+		ok = false
+	else:
+		var c := _stage_action_combat()
+		await _wait(0.2)
+		# 3.1 武器挂载：玩家 + 2 队友
+		GameState.equip_weapon("iron_pipe")
+		c._load_weapon()
+		if player.rig == null or not player.rig.has_weapon() or player.rig.weapon_ranged:
+			print("UI_TEST fail weapontest pipe not attached has=", (player.rig != null and player.rig.has_weapon()))
+			ok = false
+		for tm_v in c._teammates:
+			var tm := tm_v as TeammateAI
+			if tm == null or tm.rig == null or not tm.rig.has_weapon():
+				print("UI_TEST fail weapontest teammate weapon missing")
+				ok = false
+		# 3.2 冷兵器：攻击不锁移动，可在挥砍中移动
+		c._clear_enemies()
+		c.spawn_enemy_at(player.position + Vector3(0.0, 0.0, -1.25))
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c.try_attack()
+		if player.locked or c._attack_t < 0.0:
+			print("UI_TEST fail weapontest melee locked=", player.locked, " atk_t=", c._attack_t)
+			ok = false
+		var p0 := player.position
+		joystick.value = Vector2(1.0, 0.0)
+		await _wait(0.12)
+		joystick.value = Vector2.ZERO
+		if player.position.distance_to(p0) < 0.05:
+			print("UI_TEST fail weapontest melee cannot move while attacking dist=", player.position.distance_to(p0))
+			ok = false
+		await _wait(0.45)
+		# 3.3 热武器（AK47）：射击时锁移动，收枪后解锁
+		GameState.add_weapon("ak47")
+		GameState.equip_weapon("ak47")
+		c._load_weapon()
+		if not player.rig.weapon_ranged:
+			print("UI_TEST fail weapontest ak47 not ranged model")
+			ok = false
+		c._clear_enemies()
+		c.spawn_enemy_at(player.position + Vector3(0.0, 0.0, -3.0))
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c.try_attack()
+		if not player.locked:
+			print("UI_TEST fail weapontest ranged did not lock player")
+			ok = false
+		var p1 := player.position
+		joystick.value = Vector2(1.0, 0.0)
+		await _wait(0.08)
+		joystick.value = Vector2.ZERO
+		if player.position.distance_to(p1) > 0.01:
+			print("UI_TEST fail weapontest ranged moved while shooting dist=", player.position.distance_to(p1))
+			ok = false
+		await _wait(0.25)
+		if player.locked:
+			print("UI_TEST fail weapontest ranged still locked after shot")
+			ok = false
+		# 3.4 霰弹枪扇形同时命中两个敌人（测试期间让队友停手，避免干扰）
+		for tm_v in c._teammates:
+			var tmx := tm_v as TeammateAI
+			if tmx != null:
+				tmx.attack_cd = 5.0
+		GameState.add_weapon("shotgun")
+		GameState.equip_weapon("shotgun")
+		c._load_weapon()
+		c._clear_enemies()
+		var yaw := c._face_yaw()
+		var fwd := c._forward(yaw)
+		var right := Vector3(fwd.z, 0.0, -fwd.x)
+		var e1: Dictionary = c._spawn_enemy(player.position + fwd * 2.0, "mirror_shard")
+		var e2: Dictionary = c._spawn_enemy(player.position + fwd * 2.6 + right * 0.2, "mirror_shard")
+		var hp1 := float(e1.hp)
+		var hp2 := float(e2.hp)
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c.try_attack()
+		await _wait(0.14)
+		if float(e1.hp) >= hp1 or float(e2.hp) >= hp2:
+			print("UI_TEST fail weapontest shotgun spread hp1=", e1.hp, "/", hp1, " hp2=", e2.hp, "/", hp2)
+			ok = false
+		c._clear_enemies()
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		await _wait(0.3)
+		# 3.5 无敌药剂：期间不受伤害，结束后恢复受伤
+		GameState.equip_weapon("iron_pipe")
+		c._load_weapon()
+		GameState.stats["hp"] = 100
+		c._player_hp = 100
+		c._update_party_hud()
+		c.grant_invincible(5.0)
+		c._damage_player(30, Vector3(1.0, 0.0, 0.0))
+		if c._player_hp != 100 or not c.is_invincible():
+			print("UI_TEST fail weapontest invincible took damage hp=", c._player_hp, " inv=", c.is_invincible())
+			ok = false
+		c._invincible_t = 0.04
+		await _wait(0.15)
+		c._damage_player(10, Vector3(1.0, 0.0, 0.0))
+		if c._player_hp >= 100:
+			print("UI_TEST fail weapontest invincible did not expire hp=", c._player_hp)
+			ok = false
+		GameState.stats["hp"] = 100
+		c._player_hp = 100
+		c._update_party_hud()
+		# 3.6 队友碰撞：不能穿墙，snap 只落到空位
+		if c.obstacles.is_empty():
+			print("UI_TEST fail weapontest combat obstacles empty")
+			ok = false
+		else:
+			var tm0: TeammateAI = c._teammates[0] as TeammateAI
+			var wall_r := Rect2()
+			var found_wall := false
+			for r_v in c.obstacles:
+				var r: Rect2 = r_v
+				if r.size.x >= 2.0 and r.size.y <= 1.0:
+					wall_r = r
+					found_wall = true
+					break
+			if found_wall and tm0 != null:
+				var start := Vector3(wall_r.position.x - 0.4, 0.0, wall_r.position.y + wall_r.size.y * 0.5)
+				if c._is_free(start, tm0.body_radius):
+					tm0.position = start
+					c._move_teammate(tm0, 3.0, 0.0)
+					if not c._is_free(tm0.position, tm0.body_radius) or tm0.position.x > wall_r.position.x - tm0.body_radius + 0.01:
+						print("UI_TEST fail weapontest teammate entered wall pos=", tm0.position, " wall=", wall_r)
+						ok = false
+				else:
+					print("UI_TEST note weapontest wall test start not free, skipped")
+			if tm0 != null and found_wall:
+				tm0.position = Vector3(wall_r.position.x + wall_r.size.x * 0.5, 0.0, wall_r.position.y + wall_r.size.y * 0.5)
+				c.snap_teammates_near(player.position, 2.2)
+				if not c._is_free(tm0.position, tm0.body_radius):
+					print("UI_TEST fail weapontest snap left teammate in wall pos=", tm0.position)
+					ok = false
+
+		# ---- 4) 队友阵亡跨层保持 + 复活药剂 + 离开迷宫重置
+		c._clear_enemies()
+		var victim: TeammateAI = c._teammates[0] as TeammateAI
+		var victim_id := victim.member_id
+		c._damage_teammate(victim, 999)
+		if victim.alive or c.get_dead_teammates().size() != 1:
+			print("UI_TEST fail weapontest teammate not dead alive=", victim.alive, " dead_n=", c.get_dead_teammates().size())
+			ok = false
+		await _enter_mirror_dungeon(_dungeon_floor + 1, _dungeon_context)
+		var ready2 := await _wait_until(func() -> bool: return _dungeon_active and not busy and _stage_action_combat() != null and player != null and not player.locked, 30.0)
+		if not ready2:
+			print("UI_TEST fail weapontest floor2 not ready")
+			ok = false
+		else:
+			var c2 := _stage_action_combat()
+			var v2: TeammateAI = null
+			var other_alive := true
+			for tm_v in c2._teammates:
+				var tm := tm_v as TeammateAI
+				if tm == null:
+					continue
+				if tm.member_id == victim_id:
+					v2 = tm
+				elif not tm.alive:
+					other_alive = false
+			if v2 == null or v2.alive or (v2.rig != null and v2.rig.visible):
+				print("UI_TEST fail weapontest dead teammate revived on next floor v2=", (v2 != null and v2.alive))
+				ok = false
+			if not other_alive:
+				print("UI_TEST fail weapontest alive teammate died across floor")
+				ok = false
+			# 复活药剂
+			GameState.add_item("revive_potion", 1)
+			var rv_before := GameState.item_count("revive_potion")
+			_consume_revive_potion(c2, victim_id)
+			if v2 == null or not v2.alive or v2.hp <= 0 or not v2.rig.visible or GameState.item_count("revive_potion") != rv_before - 1:
+				print("UI_TEST fail weapontest revive potion failed alive=", (v2 != null and v2.alive), " hp=", (v2.hp if v2 != null else -1), " count=", GameState.item_count("revive_potion"))
+				ok = false
+			# 离开迷宫后重置（再次进入全部存活）
+			await _leave_dungeon_to_hall()
+			var hall2 := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and player != null, 30.0)
+			if not hall2:
+				print("UI_TEST fail weapontest leave dungeon to hall failed")
+				ok = false
+			else:
+				if not _dungeon_party_state.is_empty():
+					print("UI_TEST fail weapontest party state not cleared on leave")
+					ok = false
+				_debug_enter_dungeon(1)
+				var ready3 := await _wait_until(func() -> bool: return _dungeon_active and not busy and _stage_action_combat() != null and player != null and not player.locked, 40.0)
+				if not ready3:
+					print("UI_TEST fail weapontest reenter dungeon failed")
+					ok = false
+				else:
+					var c3 := _stage_action_combat()
+					for tm_v in c3._teammates:
+						var tm := tm_v as TeammateAI
+						if tm != null and not tm.alive:
+							print("UI_TEST fail weapontest teammate still dead after leaving dungeon")
+							ok = false
+					# ---- 5) 玩家阵亡 → Game Over 结束画面
+					c3._clear_enemies()
+					GameState.stats["hp"] = 5
+					c3._player_hp = 5
+					c3._update_party_hud()
+					c3._damage_player(999, Vector3(0.0, 0.0, 1.0))
+					var over_ok := await _wait_until(func() -> bool: return current_stage == STAGE_END and end_layer != null and _end_mode == "game_over", 15.0)
+					if not over_ok:
+						print("UI_TEST fail weapontest game over screen missing stage=", current_stage, " mode=", _end_mode, " end_layer=", (end_layer != null))
+						ok = false
+					elif _dungeon_active:
+						print("UI_TEST fail weapontest dungeon still active after game over")
+						ok = false
+	print("UI_TEST weapontest ", "OK" if ok else "FAIL")

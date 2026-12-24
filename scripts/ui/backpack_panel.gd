@@ -7,6 +7,8 @@ extends CanvasLayer
 
 signal closed
 signal return_hub_requested
+signal effect_applied(id: String, effect: Dictionary)   # 使用道具后的战斗内效果（如无敌药剂）
+signal revive_requested                                 # 使用复活药剂（由 main 判断阵亡队友并扣道具）
 
 const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
@@ -198,7 +200,21 @@ func _build_item_detail(icon_box: Control, parent: Control, id: String) -> void:
 			UiKit.make_wrap_label(parent, Loc.t("ui.backpack.mirror_only"), Vector2(26, 272), 17, Color(1.0, 0.72, 0.5), 146, 46)
 
 
+## 由 main 调用：在背包详情页显示一条提示（如「没有阵亡的队友」）
+func show_message(text: String, ok := true) -> void:
+	_msg = text
+	_msg_ok = ok
+	if _open:
+		_rebuild()
+
+
 func _on_use_item(id: String) -> void:
+	var d := GameState.item_def(id)
+	var eff_pre: Dictionary = d.get("effect", {})
+	if eff_pre.has("revive_teammate"):
+		_msg = ""
+		revive_requested.emit()
+		return
 	var res := GameState.use_item(id)
 	if not bool(res.get("ok", false)):
 		_msg = Loc.t(str(res.get("reason", "ui.common.error")))
@@ -211,6 +227,7 @@ func _on_use_item(id: String) -> void:
 		close()
 		return_hub_requested.emit()
 		return
+	effect_applied.emit(id, eff)
 	_msg = Loc.tf("ui.backpack.used_fmt", {"name": Loc.t("item." + id + ".name")})
 	_msg_ok = true
 	_pick_default()

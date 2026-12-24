@@ -1,14 +1,36 @@
 class_name ShopPanel
 extends CanvasLayer
-## 镜中大厅商店：用镜币购买武器 / 道具（绷带、返地灵、咖啡）
+## 镜中大厅商店（v1.19 翻书式分页）
+##  - 一本书：左页商品清单（每页 5 项），右页选中商品详情 + 购买 / 装备
+##  - 分类页签：医疗用品 / 武器 / 道具；每类可多页，底部「上一页 / 下一页」或键盘 ←/→ 像翻书一样翻页
+##  - 武器 10 种（冷兵器可移动攻击 / 热武器射击时需站定），医疗用品（伤药 / 无敌药剂），道具（返地灵 / 复活药剂 / 咖啡）
 
 signal closed
 
+const C_COVER := Color(0.115, 0.085, 0.135, 0.985)
+const C_COVER_BORDER := Color(0.82, 0.66, 0.36, 0.95)
+const C_PAGE_L := Color(0.07, 0.082, 0.135, 0.98)
+const C_PAGE_R := Color(0.085, 0.098, 0.16, 0.98)
+const C_PAGE_BORDER := Color(0.46, 0.56, 0.82, 0.85)
+const C_TAB_BG := Color(0.14, 0.12, 0.2, 0.96)
+
+const PAGE_TOP := 120.0
+const LEFT_PAGE_X := 36.0
+const RIGHT_PAGE_X := 604.0
+const PAGE_W := 500.0
+const PAGE_H := 432.0
+const ROW_H := 66.0
+const ROW_GAP := 8.0
+
 var _root: Control = null
+var _page_root: Control = null
 var _open := false
+var _cat := ""
+var _page := 0
 var _selected := ""
 var _msg := ""
 var _msg_ok := true
+var _flip_dir := 0
 
 
 func _ready() -> void:
@@ -30,8 +52,12 @@ func open() -> void:
 	_open = true
 	visible = true
 	_msg = ""
-	if _selected == "":
-		_selected = "knife"
+	_flip_dir = 0
+	var cats := _categories()
+	if _cat_index(_cat) < 0:
+		_cat = str((cats[0] as Dictionary).get("id", "")) if not cats.is_empty() else ""
+	_page = clampi(_page, 0, _page_count() - 1)
+	_ensure_selected()
 	_rebuild()
 
 
@@ -53,9 +79,70 @@ func _on_changed() -> void:
 		_rebuild()
 
 
+# ---------------------------------------------------------------- 数据
+
+func _shop() -> Dictionary:
+	return GameState.shop_def("hall_shop")
+
+
+func _categories() -> Array:
+	var s := _shop()
+	return s.get("categories", [])
+
+
+func _cat_index(cat_id: String) -> int:
+	var cats := _categories()
+	for i in cats.size():
+		if cats[i] is Dictionary and str((cats[i] as Dictionary).get("id", "")) == cat_id:
+			return i
+	return -1
+
+
+func _cat_def() -> Dictionary:
+	var i := _cat_index(_cat)
+	if i < 0:
+		return {}
+	return _categories()[i]
+
+
 func _entries() -> Array:
-	var s := GameState.shop_def("hall_shop")
-	return s.get("entries", [])
+	return _cat_def().get("entries", [])
+
+
+func _page_size() -> int:
+	return maxi(1, int(_shop().get("page_size", 5)))
+
+
+func _page_count() -> int:
+	return maxi(1, int(ceil(float(_entries().size()) / float(_page_size()))))
+
+
+func _page_entries() -> Array:
+	var all := _entries()
+	var ps := _page_size()
+	var out: Array = []
+	for i in range(_page * ps, mini(all.size(), (_page + 1) * ps)):
+		if all[i] is Dictionary:
+			out.append(all[i])
+	return out
+
+
+func _find_entry(id: String) -> Dictionary:
+	for e_v in _entries():
+		if e_v is Dictionary and str((e_v as Dictionary).get("id", "")) == id:
+			return e_v
+	return {}
+
+
+func _ensure_selected() -> void:
+	if _selected != "" and not _find_entry(_selected).is_empty():
+		return
+	var pe := _page_entries()
+	if not pe.is_empty():
+		_selected = str((pe[0] as Dictionary).get("id", ""))
+		return
+	var all := _entries()
+	_selected = str((all[0] as Dictionary).get("id", "")) if not all.is_empty() else ""
 
 
 func _def_of(e: Dictionary) -> Dictionary:
@@ -69,6 +156,8 @@ func _name_of(e: Dictionary) -> String:
 	return Loc.t(("weapon." if str(e.get("type", "")) == "weapon" else "item.") + id + ".name")
 
 
+# ---------------------------------------------------------------- 构建
+
 func _rebuild() -> void:
 	if _root != null:
 		_root.queue_free()
@@ -80,82 +169,275 @@ func _rebuild() -> void:
 	add_child(_root)
 
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.58)
+	dim.color = Color(0, 0, 0, 0.6)
 	dim.position = Vector2.ZERO
 	dim.size = Vector2(1280, 720)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dim)
 
-	var panel := UiKit.make_panel(_root, Vector2(130, 60), Vector2(1020, 600))
-	UiKit.make_label(panel, Loc.t("shop.hall.name"), Vector2(40, 20), 36, Color(1, 1, 1), 500)
-	UiKit.make_label(panel, Loc.tf("shop.currency", {"n": GameState.currency}), Vector2(680, 28), 24, UiKit.C_GOLD, 300, HORIZONTAL_ALIGNMENT_RIGHT)
+	# 书壳
+	var cover := Panel.new()
+	cover.name = "BookCover"
+	cover.position = Vector2(64, 38)
+	cover.size = Vector2(1152, 644)
+	var csb := UiKit.panel_style(C_COVER, C_COVER_BORDER, 16, 4)
+	cover.add_theme_stylebox_override("panel", csb)
+	cover.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.add_child(cover)
+	# 书壳内侧金色细线
+	var inner := Panel.new()
+	inner.position = Vector2(9, 9)
+	inner.size = Vector2(1134, 626)
+	inner.add_theme_stylebox_override("panel", UiKit.panel_style(Color(0, 0, 0, 0), Color(0.82, 0.66, 0.36, 0.32), 10, 2))
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(inner)
 
-	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(40, 84)
-	scroll.size = Vector2(460, 440)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scroll.scroll_deadzone = 10
-	scroll.add_theme_stylebox_override("panel", UiKit.panel_style(Color(0.06, 0.08, 0.14, 0.9), Color(0.35, 0.45, 0.66, 0.8), 8, 2))
-	panel.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.custom_minimum_size = Vector2(426, 0)
-	list.add_theme_constant_override("separation", 6)
-	scroll.add_child(list)
-
-	for e_v in _entries():
-		if not (e_v is Dictionary):
-			continue
-		var e: Dictionary = e_v
-		var id := str(e.get("id", ""))
-		var d := _def_of(e)
-		var label := "%s  ·  %s" % [_name_of(e), Loc.tf("shop.price", {"n": int(d.get("price", 0))})]
-		var owned := false
-		if str(e.get("type", "")) == "weapon":
-			owned = GameState.own_weapon(id)
-		if owned:
-			label += "  ·  " + Loc.t("shop.owned")
-		var b := UiKit.make_button(list, label, Vector2.ZERO, Vector2(422, 50), 21, id == _selected)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.pressed.connect(func() -> void:
-			_selected = id
-			_msg = ""
-			AudioManager.play_sfx("ui_click.ogg", -12.0)
-			_rebuild())
-
-	var detail := UiKit.make_panel(panel, Vector2(524, 84), Vector2(456, 440), Color(0.055, 0.075, 0.13, 0.92), Color(0.35, 0.45, 0.66, 0.8))
-	var sel_e := {}
-	for e_v in _entries():
-		if e_v is Dictionary and str((e_v as Dictionary).get("id", "")) == _selected:
-			sel_e = e_v
-			break
-	if not sel_e.is_empty():
-		var id := str(sel_e.get("id", ""))
-		var is_w := str(sel_e.get("type", "")) == "weapon"
-		var d := _def_of(sel_e)
-		UiKit.make_label(detail, _name_of(sel_e), Vector2(24, 20), 30, Color(1, 1, 1), 400)
-		UiKit.make_label(detail, Loc.t("ui.backpack.type.melee" if is_w and str(d.get("type", "melee")) == "melee" else ("ui.backpack.type.ranged" if is_w else "ui.backpack.cat." + str(d.get("category", "consumable")))), Vector2(24, 64), 19, UiKit.C_DIM, 400)
-		var desc := UiKit.make_label(detail, Loc.t(("weapon." if is_w else "item.") + id + ".desc"), Vector2(24, 102), 21, UiKit.C_TEXT, 400, HORIZONTAL_ALIGNMENT_LEFT, 130)
-		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if is_w:
-			var stats := Loc.tf("ui.backpack.weapon_stats", {"atk": int(d.get("atk", 0)), "range": "%.2f" % float(d.get("range", 0.0)), "cd": "%.2f" % float(d.get("cooldown", 0.0))})
-			UiKit.make_label(detail, stats, Vector2(24, 246), 19, UiKit.C_GOLD, 400)
-		else:
-			var ek := ("item." + id + ".effect")
-			if Loc.has_key(ek):
-				UiKit.make_label(detail, Loc.t(ek), Vector2(24, 246), 19, UiKit.C_GOLD, 400)
-		UiKit.make_label(detail, Loc.tf("shop.price", {"n": int(d.get("price", 0))}), Vector2(24, 296), 24, UiKit.C_GOLD, 200)
-		var owned := is_w and GameState.own_weapon(id)
-		var buy := UiKit.make_button(detail, Loc.t("shop.owned") if owned else Loc.t("shop.buy"), Vector2(286, 286), Vector2(146, 50), 24)
-		buy.disabled = owned
-		buy.pressed.connect(func() -> void: _on_buy(id, is_w))
-
-	if _msg != "":
-		UiKit.make_label(panel, _msg, Vector2(40, 534), 22, Color(0.55, 0.95, 0.65) if _msg_ok else Color(1.0, 0.55, 0.45), 700)
-	var close_btn := UiKit.make_button(panel, Loc.t("ui.common.close"), Vector2(838, 532), Vector2(150, 52), 24)
+	UiKit.make_label(cover, Loc.t("shop.hall.name"), Vector2(36, 16), 32, UiKit.C_GOLD, 440)
+	UiKit.make_label(cover, Loc.tf("shop.currency", {"n": GameState.currency}), Vector2(740, 24), 23, UiKit.C_GOLD, 270, HORIZONTAL_ALIGNMENT_RIGHT)
+	var close_btn := UiKit.make_button(cover, Loc.t("ui.common.close"), Vector2(1026, 14), Vector2(110, 44), 22)
 	close_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
 		close())
+
+	# 分类页签
+	var cats := _categories()
+	for i in cats.size():
+		if not (cats[i] is Dictionary):
+			continue
+		var c: Dictionary = cats[i]
+		var cid := str(c.get("id", ""))
+		var cname := Loc.t(str(c.get("name_key", "shop.cat.item")))
+		var centries: Array = c.get("entries", [])
+		var tab := UiKit.make_button(cover, "%s（%d）" % [cname, centries.size()], Vector2(36 + i * 204, 72), Vector2(192, 44), 21, cid == _cat)
+		tab.name = "Tab_" + cid
+		tab.pressed.connect(func() -> void: _on_tab(cid))
+
+	_page_root = Control.new()
+	_page_root.name = "BookPages"
+	_page_root.position = Vector2.ZERO
+	_page_root.size = Vector2(1152, 644)
+	_page_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(_page_root)
+
+	# 书脊
+	var spine := ColorRect.new()
+	spine.color = Color(0.03, 0.025, 0.05, 0.75)
+	spine.position = Vector2(LEFT_PAGE_X + PAGE_W + 4.0, PAGE_TOP - 4.0)
+	spine.size = Vector2(RIGHT_PAGE_X - (LEFT_PAGE_X + PAGE_W) - 8.0, PAGE_H + 8.0)
+	spine.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_page_root.add_child(spine)
+	var spine_line := ColorRect.new()
+	spine_line.color = Color(0.82, 0.66, 0.36, 0.45)
+	spine_line.position = Vector2(570.0, PAGE_TOP)
+	spine_line.size = Vector2(2.0, PAGE_H)
+	spine_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_page_root.add_child(spine_line)
+
+	_build_left_page()
+	_build_right_page()
+	_build_footer(cover)
+
+	# 翻页动画：新页从翻页方向滑入并淡入
+	if _flip_dir != 0 and _page_root != null:
+		var dir := _flip_dir
+		_flip_dir = 0
+		_page_root.modulate = Color(1, 1, 1, 0.0)
+		_page_root.position.x = 56.0 * float(dir)
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(_page_root, "modulate:a", 1.0, 0.16)
+		tw.tween_property(_page_root, "position:x", 0.0, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _build_left_page() -> void:
+	var page := Panel.new()
+	page.name = "LeftPage"
+	page.position = Vector2(LEFT_PAGE_X, PAGE_TOP)
+	page.size = Vector2(PAGE_W, PAGE_H)
+	page.add_theme_stylebox_override("panel", UiKit.panel_style(C_PAGE_L, C_PAGE_BORDER, 10, 2))
+	page.mouse_filter = Control.MOUSE_FILTER_STOP
+	_page_root.add_child(page)
+
+	var cname := Loc.t(str(_cat_def().get("name_key", "shop.cat.item")))
+	UiKit.make_label(page, cname, Vector2(22, 10), 22, UiKit.C_DIM, 300)
+	UiKit.make_label(page, Loc.tf("shop.page_fmt", {"p": _page + 1, "n": _page_count()}), Vector2(300, 12), 19, UiKit.C_DIM, 178, HORIZONTAL_ALIGNMENT_RIGHT)
+	var sep := ColorRect.new()
+	sep.color = Color(0.46, 0.56, 0.82, 0.35)
+	sep.position = Vector2(22, 44)
+	sep.size = Vector2(456, 2)
+	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(sep)
+
+	var rows := _page_entries()
+	if rows.is_empty():
+		UiKit.make_label(page, Loc.t("shop.empty"), Vector2(22, 180), 24, UiKit.C_DIM, 456, HORIZONTAL_ALIGNMENT_CENTER)
+		return
+	for i in rows.size():
+		_make_entry_row(page, rows[i] as Dictionary, 54.0 + float(i) * (ROW_H + ROW_GAP))
+
+
+func _make_entry_row(page: Control, e: Dictionary, y: float) -> void:
+	var id := str(e.get("id", ""))
+	var is_w := str(e.get("type", "")) == "weapon"
+	var d := _def_of(e)
+	var b := UiKit.make_button(page, "", Vector2(22, y), Vector2(456, ROW_H), 22, id == _selected)
+	b.name = "Row_" + id
+	b.pressed.connect(func() -> void: _on_select(id))
+	var ic := TextureRect.new()
+	ic.texture = _entry_icon(e, d)
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ic.position = Vector2(12, 14)
+	ic.size = Vector2(38, 38)
+	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(ic)
+	var nm := UiKit.make_label(b, _name_of(e), Vector2(60, 6), 22, Color(1, 1, 1), 250)
+	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sub := ""
+	if is_w:
+		sub = Loc.tf("ui.backpack.weapon_stats", {"atk": int(d.get("atk", 0)), "range": "%.2f" % float(d.get("range", 0.0)), "cd": "%.2f" % float(d.get("cooldown", 0.0))})
+	else:
+		var ek := "item." + id + ".effect"
+		sub = Loc.t(ek) if Loc.has_key(ek) else ""
+	var sl := UiKit.make_label(b, sub, Vector2(60, 36), 15, UiKit.C_DIM, 280)
+	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var right_text := ""
+	var right_col := UiKit.C_GOLD
+	if is_w and GameState.own_weapon(id):
+		right_text = Loc.t("shop.owned")
+		right_col = Color(0.62, 0.92, 0.7)
+	elif not is_w and GameState.item_count(id) > 0:
+		right_text = "×%d  ·  %s" % [GameState.item_count(id), Loc.tf("shop.price", {"n": int(d.get("price", 0))})]
+	else:
+		right_text = Loc.tf("shop.price", {"n": int(d.get("price", 0))})
+	var rl := UiKit.make_label(b, right_text, Vector2(292, 19), 19, right_col, 150, HORIZONTAL_ALIGNMENT_RIGHT)
+	rl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _build_right_page() -> void:
+	var page := Panel.new()
+	page.name = "RightPage"
+	page.position = Vector2(RIGHT_PAGE_X, PAGE_TOP)
+	page.size = Vector2(PAGE_W, PAGE_H)
+	page.add_theme_stylebox_override("panel", UiKit.panel_style(C_PAGE_R, C_PAGE_BORDER, 10, 2))
+	page.mouse_filter = Control.MOUSE_FILTER_STOP
+	_page_root.add_child(page)
+
+	var sel := _find_entry(_selected)
+	if sel.is_empty():
+		UiKit.make_label(page, Loc.t("shop.empty"), Vector2(24, 190), 24, UiKit.C_DIM, 452, HORIZONTAL_ALIGNMENT_CENTER)
+		return
+	var id := str(sel.get("id", ""))
+	var is_w := str(sel.get("type", "")) == "weapon"
+	var d := _def_of(sel)
+	UiKit.make_label(page, _name_of(sel), Vector2(24, 16), 29, Color(1, 1, 1), 452)
+	var wtype := str(d.get("type", "melee"))
+	var kind_text := ""
+	if is_w:
+		kind_text = Loc.t("ui.backpack.type.ranged" if wtype == "ranged" else "ui.backpack.type.melee")
+	else:
+		kind_text = Loc.t("ui.backpack.cat." + str(d.get("category", "consumable")))
+	UiKit.make_label(page, kind_text, Vector2(24, 56), 19, UiKit.C_DIM, 452)
+	var desc := UiKit.make_wrap_label(page, Loc.t(("weapon." if is_w else "item.") + id + ".desc"), Vector2(24, 88), 20, UiKit.C_TEXT, 452, 88)
+	desc.name = "DetailDesc"
+	var div := ColorRect.new()
+	div.color = Color(0.46, 0.56, 0.82, 0.35)
+	div.position = Vector2(24, 182)
+	div.size = Vector2(452, 2)
+	div.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(div)
+
+	if is_w:
+		var stats := Loc.tf("ui.backpack.weapon_stats", {"atk": int(d.get("atk", 0)), "range": "%.2f" % float(d.get("range", 0.0)), "cd": "%.2f" % float(d.get("cooldown", 0.0))})
+		UiKit.make_label(page, stats, Vector2(24, 194), 20, UiKit.C_GOLD, 452)
+		var trait_col := Color(0.62, 0.95, 0.72) if wtype != "ranged" else Color(1.0, 0.72, 0.45)
+		UiKit.make_label(page, Loc.t("shop.trait.ranged" if wtype == "ranged" else "shop.trait.melee"), Vector2(24, 224), 19, trait_col, 452)
+		if wtype == "ranged" and float(d.get("spread", 0.0)) > 0.0:
+			UiKit.make_label(page, Loc.t("shop.trait.spread"), Vector2(24, 250), 17, UiKit.C_DIM, 452)
+	else:
+		var ek := "item." + id + ".effect"
+		if Loc.has_key(ek):
+			UiKit.make_label(page, Loc.t(ek), Vector2(24, 194), 20, UiKit.C_GOLD, 452)
+		UiKit.make_label(page, Loc.tf("ui.backpack.count", {"n": GameState.item_count(id)}), Vector2(24, 224), 18, UiKit.C_DIM, 452)
+
+	UiKit.make_label(page, Loc.tf("shop.price_fmt", {"n": int(d.get("price", 0))}), Vector2(24, 276), 25, UiKit.C_GOLD, 452)
+
+	var owned := is_w and GameState.own_weapon(id)
+	if owned:
+		UiKit.make_label(page, Loc.t("shop.owned"), Vector2(24, 314), 19, Color(0.62, 0.92, 0.7), 452)
+		if GameState.equipped_weapon == id:
+			UiKit.make_label(page, Loc.t("ui.common.equipped"), Vector2(24, 344), 24, UiKit.C_GOLD, 190, HORIZONTAL_ALIGNMENT_CENTER)
+		else:
+			var eq := UiKit.make_button(page, Loc.t("ui.common.equip"), Vector2(24, 340), Vector2(170, 50), 23)
+			eq.name = "BtnEquip"
+			eq.pressed.connect(func() -> void: _on_equip(id))
+	else:
+		var buy := UiKit.make_button(page, Loc.t("shop.buy"), Vector2(24, 340), Vector2(170, 50), 24)
+		buy.name = "BtnBuy"
+		buy.pressed.connect(func() -> void: _on_buy(id, is_w))
+
+	if _msg != "":
+		UiKit.make_wrap_label(page, _msg, Vector2(206, 338), 18, Color(0.55, 0.95, 0.65) if _msg_ok else Color(1.0, 0.55, 0.45), 270, 56)
+
+
+func _build_footer(cover: Control) -> void:
+	var prev := UiKit.make_button(cover, "◀ " + Loc.t("shop.prev_page"), Vector2(36, 570), Vector2(158, 48), 22)
+	prev.name = "BtnPrev"
+	prev.disabled = _page <= 0
+	prev.pressed.connect(func() -> void: _flip(-1))
+	var next := UiKit.make_button(cover, Loc.t("shop.next_page") + " ▶", Vector2(958, 570), Vector2(158, 48), 22)
+	next.name = "BtnNext"
+	next.disabled = _page >= _page_count() - 1
+	next.pressed.connect(func() -> void: _flip(1))
+	UiKit.make_label(cover, Loc.tf("shop.page_fmt", {"p": _page + 1, "n": _page_count()}), Vector2(426, 582), 22, UiKit.C_GOLD, 300, HORIZONTAL_ALIGNMENT_CENTER)
+	UiKit.make_label(cover, Loc.t("shop.flip_hint"), Vector2(210, 588), 15, UiKit.C_DIM, 210, HORIZONTAL_ALIGNMENT_RIGHT)
+	UiKit.make_label(cover, Loc.t("shop.flip_hint"), Vector2(732, 588), 15, UiKit.C_DIM, 210, HORIZONTAL_ALIGNMENT_LEFT)
+
+
+func _entry_icon(e: Dictionary, d: Dictionary) -> Texture2D:
+	if str(e.get("type", "")) == "weapon":
+		if str(d.get("type", "melee")) == "ranged":
+			return UiKit.item_icon_texture("pistol", Color(1.0, 0.86, 0.66))
+		return UiKit.item_icon_texture("blade", Color(0.95, 0.9, 0.78))
+	return UiKit.item_icon_texture(str(d.get("icon", "shard")), Color(0.82, 0.9, 1.0))
+
+
+# ---------------------------------------------------------------- 交互
+
+func _on_tab(cat_id: String) -> void:
+	if cat_id == _cat:
+		return
+	_cat = cat_id
+	_page = 0
+	_selected = ""
+	_msg = ""
+	_flip_dir = 0
+	_ensure_selected()
+	AudioManager.play_sfx("ui_click.ogg", -12.0)
+	_rebuild()
+
+
+func _on_select(id: String) -> void:
+	if id == _selected:
+		return
+	_selected = id
+	_msg = ""
+	AudioManager.play_sfx("ui_click.ogg", -14.0)
+	_rebuild()
+
+
+func _flip(delta: int) -> void:
+	var np := clampi(_page + delta, 0, _page_count() - 1)
+	if np == _page:
+		return
+	_page = np
+	_selected = ""
+	_msg = ""
+	_ensure_selected()
+	_flip_dir = delta
+	AudioManager.play_sfx("ui_click.ogg", -13.0)
+	_rebuild()
 
 
 func _on_buy(id: String, is_weapon: bool) -> void:
@@ -175,9 +457,30 @@ func _on_buy(id: String, is_weapon: bool) -> void:
 	_rebuild()
 
 
+func _on_equip(id: String) -> void:
+	if GameState.equip_weapon(id):
+		_msg = Loc.t("ui.backpack.equipped_msg", {"name": Loc.t("weapon." + id + ".name")})
+		_msg_ok = true
+		AudioManager.play_sfx("ui_confirm.ogg", -9.0)
+	_rebuild()
+
+
 func _input(event: InputEvent) -> void:
 	if not _open:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			close()
+			get_viewport().set_input_as_handled()
+		elif event.keycode in [KEY_LEFT, KEY_A]:
+			_flip(-1)
+			get_viewport().set_input_as_handled()
+		elif event.keycode in [KEY_RIGHT, KEY_D]:
+			_flip(1)
+			get_viewport().set_input_as_handled()
+		elif event.keycode in [KEY_1, KEY_2, KEY_3]:
+			var idx := int(event.keycode - KEY_1)
+			var cats := _categories()
+			if idx >= 0 and idx < cats.size() and cats[idx] is Dictionary:
+				_on_tab(str((cats[idx] as Dictionary).get("id", "")))
+				get_viewport().set_input_as_handled()

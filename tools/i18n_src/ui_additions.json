@@ -2878,5 +2878,245 @@
   "ui.ride.jam.4": {
     "zh": "车流终于缓缓动了起来。还好，赶上了。",
     "en": "Traffic finally starts moving again. Luckily, you still make it in time."
+  },
+  "weapon.spear.name": {
+    "zh": "长枪",
+    "en": "Spear"
+  },
+  "weapon.spear.desc": {
+    "zh": "枪杆修长的长枪，攻击距离远但扇形较窄，适合隔着一步戳刺；冷兵器可以边移动边攻击。",
+    "en": "A long spear with extended reach but a narrow thrust arc. A melee weapon: you can move while attacking."
+  },
+  "weapon.shotgun.name": {
+    "zh": "霰弹枪",
+    "en": "Shotgun"
+  },
+  "weapon.shotgun.desc": {
+    "zh": "近距离扇形喷射的霰弹枪，一枪可以同时命中身前多个敌人；开枪时必须站定。",
+    "en": "A close-range shotgun that sprays a cone and can hit several enemies at once. You must stand still while firing."
+  },
+  "weapon.ak47.name": {
+    "zh": "AK47",
+    "en": "AK47"
+  },
+  "weapon.ak47.desc": {
+    "zh": "射速极快的突击步枪，价格昂贵，是清空镜室最有效率的武器之一；开枪时必须站定。",
+    "en": "A costly assault rifle with a very high fire rate, one of the most efficient ways to clear a mirror room. You must stand still while firing."
+  },
+  "weapon.sniper.name": {
+    "zh": "狙击步枪",
+    "en": "Sniper Rifle"
+  },
+  "weapon.sniper.desc": {
+    "zh": "射程极远、单发威力惊人的狙击步枪，冷却较长；开枪时必须站定。",
+    "en": "A long-range sniper rifle with devastating single-shot damage and a long cooldown. You must stand still while firing."
+  },
+  "weapon.pistol.desc": {
+    "zh": "研究所配发的手枪，可以锁定远处的敌人进行射击；开枪时必须站定。",
+    "en": "A pistol issued by the Institute. Lock on to distant enemies and shoot. You must stand still while firing."
+  },
+  "shop.cat.medical": {
+    "zh": "医疗用品",
+    "en": "Medical"
+  },
+  "shop.cat.weapon": {
+    "zh": "武器",
+    "en": "Weapons"
+  },
+  "shop.cat.item": {
+    "zh": "道具",
+    "en": "Items"
+  },
+  "shop.prev_page": {
+    "zh": "上一页",
+    "en": "Prev"
+  },
+  "shop.next_page": {
+    "zh": "下一页",
+    "en": "Next"
+  },
+  "shop.page_fmt": {
+    "zh": "第 {p} / {n} 页",
+    "en": "Page {p} / {n}"
+  },
+  "shop.flip_hint": {
+    "zh": "← / → 翻页",
+    "en": "← / → flip"
+  },
+  "shop.price_fmt": {
+    "zh": "价格：{n} 镜币",
+    "en": "Price: {n} coins"
+  },
+  "shop.empty": {
+    "zh": "这一页暂时没有商品。",
+    "en": "No goods on this page."
+  },
+  "shop.trait.melee": {
+    "zh": "冷兵器 · 可以边移动边攻击",
+    "en": "Melee · move while attacking"
+  },
+  "shop.trait.ranged": {
+    "zh": "热武器 · 开枪时必须站定",
+    "en": "Firearm · stand still while firing"
+  },
+  "shop.trait.spread": {
+    "zh": "扇形散射 · 可同时命中多个敌人",
+    "en": "Spread shot · hits multiple enemies"
+  },
+  "item.low_heal.name": {
+    "zh": "低等伤药",
+    "en": "Minor Salve"
+  },
+  "item.low_heal.desc": {
+    "zh": "药店里最便宜的止血药粉，效果有限，但胜在便宜。",
+    "en": "The cheapest healing powder from the pharmacy. Modest effect, but easy on the wallet."
+  },
+  "item.low_heal.effect": {
+    "zh": "恢复 15 点生命",
+    "en": "Restore 15 HP"
+  },
+  "item.small_heal.name": {
+    "zh": "小型伤药",
+    "en": "Small Salve"
+  },
+  "item.small_heal.desc": {
+    "zh": "小瓶装的伤药，适合在战斗间隙快速处理伤口。",
+    "en": "A small bottle of salve, handy for patching up between fights."
+  },
+  "item.small_heal.effect": {
+    "zh": "恢复 30 点生命",
+    "en": "Restore 30 HP"
+  },
+  "item.high_heal.name": {
+    "zh": "高等伤药",
+    "en": "Greater Salve"
+  },
+  "item.high_heal.desc": {
+    "zh": "药效更强的伤药，能在关键时刻把生命拉回安全线。",
+    "en": "A potent salve that pulls your HP back to a safe level at a critical moment."
+  },
+  "item.high_heal.effect": {
+    "zh": "恢复 75 点生命",
+    "en": "Restore 75 HP"
+  },
+  "item.big_heal.name": {
+    "zh": "大回复药",
+    "en": "Full Tonic"
+  },
+  "item.big_heal.desc": {
+    "zh": "镜界研究所配制的大回复药，一口就能让状态回到巅峰。",
+    "en": "A full tonic brewed by the Institute. One dose brings you back to top condition."
+  },
+  "item.big_heal.effect": {
+    "zh": "恢复 100 点生命",
+    "en": "Restore 100 HP"
+  },
+  "item.strange_medicine.name": {
+    "zh": "奇异药品",
+    "en": "Strange Medicine"
+  },
+  "item.strange_medicine.desc": {
+    "zh": "成分不明的奇异药品，喝下后 5 秒内不会受到任何伤害。",
+    "en": "A strange medicine of unknown composition. For 5 seconds after drinking it, you take no damage at all."
+  },
+  "item.strange_medicine.effect": {
+    "zh": "5 秒内无敌（不受任何伤害）",
+    "en": "Invincible for 5 seconds (no damage taken)"
+  },
+  "item.unknown_potion.name": {
+    "zh": "不知名的药剂",
+    "en": "Unknown Potion"
+  },
+  "item.unknown_potion.desc": {
+    "zh": "瓶身没有任何标签的药剂，喝下后 10 秒内不会受到任何伤害。",
+    "en": "A potion with no label at all. For 10 seconds after drinking it, you take no damage at all."
+  },
+  "item.unknown_potion.effect": {
+    "zh": "10 秒内无敌（不受任何伤害）",
+    "en": "Invincible for 10 seconds (no damage taken)"
+  },
+  "item.revive_potion.name": {
+    "zh": "复活药剂",
+    "en": "Revive Potion"
+  },
+  "item.revive_potion.desc": {
+    "zh": "专门给队友用的复活药剂。倒下的队友喝下后会重新站起来归队；自己倒下时无法使用。",
+    "en": "A revive potion made for teammates. A fallen teammate gets back up and rejoins the party; it cannot be used on yourself."
+  },
+  "item.revive_potion.effect": {
+    "zh": "复活一名阵亡队友（半血归队）",
+    "en": "Revive one fallen teammate (returns at half HP)"
+  },
+  "ui.backpack.no_dead_teammate": {
+    "zh": "没有阵亡的队友",
+    "en": "No fallen teammates"
+  },
+  "ui.backpack.combat_only": {
+    "zh": "只能在战斗中生效",
+    "en": "Only works in combat"
+  },
+  "ui.revive.pick_prompt": {
+    "zh": "要复活哪一位队友？",
+    "en": "Which teammate do you want to revive?"
+  },
+  "ui.revive.pick_fmt": {
+    "zh": "复活 {name}",
+    "en": "Revive {name}"
+  },
+  "ui.revive.cancel": {
+    "zh": "算了",
+    "en": "Cancel"
+  },
+  "ui.revive.ok_fmt": {
+    "zh": "{name} 重新站了起来！",
+    "en": "{name} is back on their feet!"
+  },
+  "combat.party.dead": {
+    "zh": "阵亡",
+    "en": "Down"
+  },
+  "combat.buff.invincible_fmt": {
+    "zh": "无敌 {t} 秒",
+    "en": "Invincible {t}s"
+  },
+  "combat.toast.invincible": {
+    "zh": "无敌！伤害无效",
+    "en": "Invincible! No damage taken"
+  },
+  "combat.toast.invincible_end": {
+    "zh": "无敌状态结束",
+    "en": "Invincibility ended"
+  },
+  "combat.toast.invincible_start_fmt": {
+    "zh": "无敌 {t} 秒！",
+    "en": "Invincible for {t}s!"
+  },
+  "combat.toast.teammate_down_fmt": {
+    "zh": "{name} 倒下了！用复活药剂才能归队",
+    "en": "{name} has fallen! Use a Revive Potion to bring them back"
+  },
+  "black.dungeon_dead1": {
+    "zh": "……视野被镜片吞没。",
+    "en": "…Your vision is swallowed by the mirror shards."
+  },
+  "black.dungeon_dead2": {
+    "zh": "你倒在了镜界里。",
+    "en": "You have fallen in the mirror world."
+  },
+  "ui.end.game_over_title": {
+    "zh": "你倒下了",
+    "en": "YOU DIED"
+  },
+  "ui.end.game_over_sub": {
+    "zh": "本次探索到此结束",
+    "en": "This run ends here"
+  },
+  "ui.end.game_over_line1": {
+    "zh": "在镜界里倒下的人，没有第二次机会。",
+    "en": "Those who fall in the mirror world get no second chance."
+  },
+  "ui.end.game_over_line2": {
+    "zh": "队友的阵亡可以用复活药剂挽回，但你自己的生命只有一次。",
+    "en": "A fallen teammate can be saved with a Revive Potion, but your own life comes only once."
   }
 }

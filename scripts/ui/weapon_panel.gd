@@ -156,20 +156,22 @@ func _build_detail(icon_box: Control, parent: Control, id: String) -> void:
 
 	UiKit.make_label(parent, Loc.t("weapon." + id + ".name"), Vector2(26, 16), 30, Color(1, 1, 1), 444)
 	UiKit.make_label(parent, Loc.t("ui.backpack.type." + wtype), Vector2(26, 56), 20, UiKit.C_DIM, 444)
-	UiKit.make_wrap_label(parent, Loc.t("weapon." + id + ".desc"), Vector2(26, 88), 22, UiKit.C_TEXT, 444, 96)
+	UiKit.make_wrap_label(parent, Loc.t("weapon." + id + ".desc"), Vector2(26, 84), 21, UiKit.C_TEXT, 444, 84)
 	var stats := Loc.tf("ui.backpack.weapon_stats", {
 		"atk": int(d.get("atk", 0)),
 		"range": "%.2f" % float(d.get("range", 0.0)),
 		"cd": "%.2f" % float(d.get("cooldown", 0.0)),
 	})
-	UiKit.make_label(parent, stats, Vector2(26, 190), 20, UiKit.C_GOLD, 444)
-	UiKit.make_label(parent, Loc.t("ui.weapons.hint"), Vector2(26, 218), 18, UiKit.C_DIM, 444)
+	UiKit.make_label(parent, stats, Vector2(26, 176), 20, UiKit.C_GOLD, 444)
+	var trait_col := Color(1.0, 0.72, 0.45) if wtype == "ranged" else Color(0.62, 0.95, 0.72)
+	UiKit.make_label(parent, Loc.t("shop.trait.ranged" if wtype == "ranged" else "shop.trait.melee"), Vector2(26, 204), 18, trait_col, 444)
+	UiKit.make_label(parent, Loc.t("ui.weapons.hint"), Vector2(26, 230), 17, UiKit.C_DIM, 444)
 	if _msg != "":
-		UiKit.make_label(parent, _msg, Vector2(26, 244), 19, Color(0.55, 0.95, 0.65), 444)
+		UiKit.make_label(parent, _msg, Vector2(26, 250), 18, Color(0.55, 0.95, 0.65), 444)
 	if GameState.equipped_weapon == id:
-		UiKit.make_label(parent, Loc.t("ui.common.equipped"), Vector2(176, 278), 24, UiKit.C_GOLD, 144, HORIZONTAL_ALIGNMENT_CENTER)
+		UiKit.make_label(parent, Loc.t("ui.common.equipped"), Vector2(176, 280), 24, UiKit.C_GOLD, 144, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
-		var btn := UiKit.make_button(parent, Loc.t("ui.common.equip"), Vector2(176, 272), Vector2(144, 48), 24)
+		var btn := UiKit.make_button(parent, Loc.t("ui.common.equip"), Vector2(176, 274), Vector2(144, 48), 24)
 		btn.pressed.connect(func() -> void:
 			GameState.equip_weapon(id)
 			_msg = Loc.t("ui.backpack.equipped_msg", {"name": Loc.t("weapon." + id + ".name")})

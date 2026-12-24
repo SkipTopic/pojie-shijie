@@ -1,18 +1,49 @@
 {
-  "version": 1,
+  "version": 2,
   "shops": [
     {
       "id": "hall_shop",
       "name_key": "shop.hall.name",
-      "entries": [
-        { "type": "weapon", "id": "knife" },
-        { "type": "weapon", "id": "machete" },
-        { "type": "weapon", "id": "axe" },
-        { "type": "weapon", "id": "sword" },
-        { "type": "weapon", "id": "pistol" },
-        { "type": "item", "id": "bandage" },
-        { "type": "item", "id": "return_orb" },
-        { "type": "item", "id": "coffee" }
+      "page_size": 5,
+      "categories": [
+        {
+          "id": "medical",
+          "name_key": "shop.cat.medical",
+          "entries": [
+            { "type": "item", "id": "low_heal" },
+            { "type": "item", "id": "small_heal" },
+            { "type": "item", "id": "bandage" },
+            { "type": "item", "id": "high_heal" },
+            { "type": "item", "id": "big_heal" },
+            { "type": "item", "id": "strange_medicine" },
+            { "type": "item", "id": "unknown_potion" }
+          ]
+        },
+        {
+          "id": "weapon",
+          "name_key": "shop.cat.weapon",
+          "entries": [
+            { "type": "weapon", "id": "iron_pipe" },
+            { "type": "weapon", "id": "knife" },
+            { "type": "weapon", "id": "machete" },
+            { "type": "weapon", "id": "axe" },
+            { "type": "weapon", "id": "sword" },
+            { "type": "weapon", "id": "spear" },
+            { "type": "weapon", "id": "pistol" },
+            { "type": "weapon", "id": "shotgun" },
+            { "type": "weapon", "id": "ak47" },
+            { "type": "weapon", "id": "sniper" }
+          ]
+        },
+        {
+          "id": "item",
+          "name_key": "shop.cat.item",
+          "entries": [
+            { "type": "item", "id": "return_orb" },
+            { "type": "item", "id": "revive_potion" },
+            { "type": "item", "id": "coffee" }
+          ]
+        }
       ]
     }
   ]

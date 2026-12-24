@@ -1,6 +1,26 @@
 {
-  "version": 1,
+  "version": 2,
   "items": [
+    {
+      "id": "low_heal",
+      "category": "consumable",
+      "usable_in": "mirror_only",
+      "effect": {
+        "heal": 15
+      },
+      "price": 10,
+      "icon": "bandage"
+    },
+    {
+      "id": "small_heal",
+      "category": "consumable",
+      "usable_in": "mirror_only",
+      "effect": {
+        "heal": 30
+      },
+      "price": 22,
+      "icon": "bandage"
+    },
     {
       "id": "bandage",
       "category": "consumable",
@@ -10,6 +30,56 @@
       },
       "price": 30,
       "icon": "bandage"
+    },
+    {
+      "id": "high_heal",
+      "category": "consumable",
+      "usable_in": "mirror_only",
+      "effect": {
+        "heal": 75
+      },
+      "price": 65,
+      "icon": "bandage"
+    },
+    {
+      "id": "big_heal",
+      "category": "consumable",
+      "usable_in": "mirror_only",
+      "effect": {
+        "heal": 100
+      },
+      "price": 110,
+      "icon": "bandage"
+    },
+    {
+      "id": "strange_medicine",
+      "category": "consumable",
+      "usable_in": "mirror_only",
+      "effect": {
+        "invincible": 5.0
+      },
+      "price": 160,
+      "icon": "orb"
+    },
+    {
+      "id": "unknown_potion",
+      "category": "consumable",
+      "usable_in": "mirror_only",
+      "effect": {
+        "invincible": 10.0
+      },
+      "price": 300,
+      "icon": "orb"
+    },
+    {
+      "id": "revive_potion",
+      "category": "consumable",
+      "usable_in": "mirror_only",
+      "effect": {
+        "revive_teammate": true
+      },
+      "price": 180,
+      "icon": "orb"
     },
     {
       "id": "return_orb",

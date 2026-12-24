@@ -18,6 +18,7 @@ var _root: Control
 var _hp_fill: ColorRect
 var _hp_label: Label
 var _enemy_label: Label
+var _buff_label: Label
 var _prompt_panel: Panel
 var _prompt_label: Label
 var _toast_label: Label
@@ -79,7 +80,7 @@ func _ready() -> void:
 	sb.set_corner_radius_all(8)
 	_party_panel.add_theme_stylebox_override("panel", sb)
 	_party_panel.position = Vector2(24, 58)
-	_party_panel.size = Vector2(360, 160)
+	_party_panel.size = Vector2(360, 188)
 	_party_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_party_panel)
 
@@ -115,6 +116,9 @@ func _ready() -> void:
 	_enemy_label = _mk_label(_party_panel, Vector2(14, 128), 17, Color(0.8, 0.9, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
 	_enemy_label.size = Vector2(332, 22)
 	_enemy_label.text = Loc.tf("combat.enemy_left", {"n": 0})
+	_buff_label = _mk_label(_party_panel, Vector2(14, 152), 17, Color(0.62, 0.95, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
+	_buff_label.size = Vector2(332, 24)
+	_buff_label.text = ""
 
 	# 顶部居中：锁定目标
 	_target_panel = Panel.new()
@@ -256,15 +260,23 @@ func set_party(rows: Array) -> void:
 		var d: Dictionary = rows[i]
 		var hp := int(d.get("hp", 0))
 		var mx := maxi(1, int(d.get("max_hp", 1)))
-		var ratio := clampf(float(hp) / float(mx), 0.0, 1.0)
+		var dead := bool(d.get("dead", false))
+		var ratio := 0.0 if dead else clampf(float(hp) / float(mx), 0.0, 1.0)
 		nl.text = str(d.get("name", ""))
 		nl.visible = true
-		hl.text = "%d / %d" % [maxi(hp, 0), mx]
+		if dead:
+			hl.text = Loc.t("combat.party.dead")
+			hl.add_theme_color_override("font_color", Color(1.0, 0.55, 0.5))
+		else:
+			hl.text = "%d / %d" % [maxi(hp, 0), mx]
+			hl.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
 		hl.visible = true
 		if bg != null:
 			bg.visible = true
 		fl.size.x = 330.0 * ratio
-		if ratio > 0.5:
+		if dead:
+			fl.color = Color(0.25, 0.25, 0.3, 1.0)
+		elif ratio > 0.5:
 			fl.color = Color(0.36, 0.82, 0.5, 1.0)
 		elif ratio > 0.25:
 			fl.color = Color(0.95, 0.75, 0.3, 1.0)
@@ -279,6 +291,12 @@ func set_party(rows: Array) -> void:
 func set_enemy_count(n: int) -> void:
 	_enemy_count = n
 	_enemy_label.text = Loc.tf("combat.enemy_left", {"n": n})
+
+
+## 增益状态条（如「无敌 4.2 秒」；空字符串隐藏）
+func set_buff(text: String) -> void:
+	if _buff_label != null:
+		_buff_label.text = text
 
 
 ## 顶部锁定目标：名称 + 血条
@@ -363,7 +381,7 @@ func _in_btn(p: Vector2, b: Button) -> bool:
 ## 语言切换：刷新字体与文字
 func _on_locale_changed(_loc: String) -> void:
 	_font = Loc.font()
-	var all_labels: Array = [_name_label, _hp_label, _enemy_label, _prompt_label, _toast_label, _target_name, _target_hp_label]
+	var all_labels: Array = [_name_label, _hp_label, _enemy_label, _buff_label, _prompt_label, _toast_label, _target_name, _target_hp_label]
 	for r in _rows:
 		all_labels.append((r as Dictionary)["name_label"])
 		all_labels.append((r as Dictionary)["hp_label"])

@@ -45,6 +45,7 @@ UI_PASS = {
     "daily3dflow": r"UI_TEST daily3dflow OK",
     "ridetest": r"UI_TEST ridetest OK",
     "floortest": r"UI_TEST floortest OK",
+    "weapontest": r"UI_TEST weapontest OK",
 }
 STORY_TARGETS = ["vol1", "vol2", "vol3", "vol4", "vol5", "bad", "dad_only", "mom_only", "all"]
 SKIP_DIRS = {".git", ".godot", "build", "tools/_downloads", "可能对你有帮助的资料", "generated-images", "assets"}

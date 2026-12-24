@@ -25,7 +25,15 @@ var sitting := false   # 坐姿（教室同学等）：降髋、屈腿前伸、�
 # 实时动作战斗用的挥击/招架姿态（覆盖右臂/左臂/髋部旋转，结束后自动恢复）
 var attack_t := -1.0
 var attack_dur := 0.34
-var attack_kind := 0   # 0=挥刀（抬臂-斜劈-收势）；1=震刀（双臂前架）
+var attack_kind := 0   # 0=挥刀（抬臂-斜劈-收势）；1=震刀（双臂前架）；2=举枪射击（抬枪-后坐-收势）
+
+# 手持武器（3D 模型 GLB 挂到右手 ForeR 上；v1.19）
+var weapon_pivot: Node3D = null
+var weapon_node: Node3D = null
+var weapon_id := ""
+var weapon_ranged := false
+const WEAPON_DIR := "res://assets/models/weapons/"
+const RANGED_MODELS := ["pistol", "shotgun", "ak47", "sniper"]
 
 var _has_look_point := false
 var _look_point := Vector3.ZERO
@@ -80,9 +88,66 @@ func setup(inst: Node3D) -> void:
 	_base_fore_l_x = 0.0
 	_base_fore_r_x = 0.0
 	_base_hips_roll = 0.0
+	# setup 之前若已指定武器（如队友先 set_weapon 再 setup），此时补挂到右手
+	if weapon_id != "":
+		var wid := weapon_id
+		weapon_id = ""
+		set_weapon(wid)
 
 
 # ---------------------------------------------------------------- 对外接口
+
+## 在右手挂上一把 3D 武器模型（id 对应 data/weapons.json；空字符串 = 空手）
+## 冷兵器斜握（+Y 斜向前下方）；热武器枪口对齐前臂（举枪时枪口朝前）
+func set_weapon(id: String) -> void:
+	if id == weapon_id and (weapon_node != null or id == ""):
+		return
+	weapon_id = id
+	weapon_ranged = false
+	if weapon_node != null:
+		weapon_node.queue_free()
+		weapon_node = null
+	if fore_r == null or id == "":
+		return
+	var model := id
+	var wtype := "melee"
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		var d: Dictionary = gs.weapon_def(id)
+		if not d.is_empty():
+			model = str(d.get("model", id))
+			wtype = str(d.get("type", "melee"))
+	if weapon_pivot == null:
+		weapon_pivot = Node3D.new()
+		weapon_pivot.name = "WeaponPivot"
+		fore_r.add_child(weapon_pivot)
+	weapon_pivot.position = Vector3(0.0, -0.31, 0.035)
+	weapon_ranged = wtype == "ranged" or RANGED_MODELS.has(model)
+	var path := WEAPON_DIR + model + ".glb"
+	if not ResourceLoader.exists(path):
+		weapon_ranged = false
+		path = WEAPON_DIR + "iron_pipe.glb"
+		if not ResourceLoader.exists(path):
+			return
+	if weapon_ranged:
+		weapon_pivot.rotation = Vector3(PI, 0.0, 0.0)
+		weapon_pivot.scale = Vector3.ONE
+	else:
+		weapon_pivot.rotation = Vector3(2.05, 0.0, 0.0)
+		weapon_pivot.scale = Vector3.ONE * 0.92
+	var ps: PackedScene = load(path) as PackedScene
+	if ps == null:
+		return
+	var inst: Node3D = ps.instantiate() as Node3D
+	if inst == null:
+		return
+	weapon_node = inst
+	weapon_pivot.add_child(inst)
+
+
+func has_weapon() -> bool:
+	return weapon_node != null
+
 
 func set_look(node: Node3D) -> void:
 	look_node = node
@@ -292,6 +357,26 @@ func _process(delta: float) -> void:
 				fore_l.rotation.x = -0.45 * sin(ap * PI)
 			if hips != null:
 				hips.rotation.y = sin(clampf((ap - 0.22) / 0.55, 0.0, 1.0) * PI) * 0.5
+		elif attack_kind == 2:
+			# 举枪射击：0~0.22 抬枪 → 0.22~0.5 后坐抖动 → 0.5~1 收枪
+			var up := clampf(ap / 0.22, 0.0, 1.0)
+			var down := clampf((ap - 0.55) / 0.45, 0.0, 1.0)
+			var hold := up * (1.0 - down)
+			var kick := 0.0
+			if ap > 0.22:
+				kick = sin(clampf((ap - 0.22) / 0.28, 0.0, 1.0) * PI)
+			if arm_r != null:
+				arm_r.rotation.x = -1.55 * hold - 0.20 * kick
+				arm_r.rotation.z = 0.12 * hold
+			if fore_r != null:
+				fore_r.rotation.x = -0.08 * hold
+			if arm_l != null:
+				arm_l.rotation.x = -1.25 * hold
+				arm_l.rotation.z = -0.34 * hold
+			if fore_l != null:
+				fore_l.rotation.x = -0.55 * hold
+			if hips != null:
+				hips.rotation.y = -0.12 * hold
 		else:
 			# 震刀：双臂前架、身体微沉
 			var s := sin(ap * PI)
