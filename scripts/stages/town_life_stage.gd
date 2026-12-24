@@ -19,6 +19,12 @@ var _plaza_flags: Array = []      # [{segs: Array, phase: float}]
 var _plaza_jets: Array = []       # [{node: Node3D, h: float, phase: float}]
 var _plaza_steam: Array = []      # [{node: Node3D, phase: float}]
 var _plaza_pigeons: Array = []    # [{node: Node3D, base: Vector3, phase: float, head: Node3D, head_y: float}]
+# v1.14 临江超市运行期轻量动效（冷柜灯带呼吸 / 促销摇摆牌）——不参与烘焙
+var _sm_fx_root: Node3D = null
+var _sm_fx_done := false
+var _sm_fx_t := 0.0
+var _sm_fx_cards: Array = []      # [{node: Node3D, phase: float, amp: float}]
+var _sm_fx_glow_mat: StandardMaterial3D = null
 
 const C_FLOOR_SHOP := Color(0.72, 0.74, 0.76)
 const C_FLOOR_EDGE := Color(0.56, 0.58, 0.62)
@@ -68,6 +74,31 @@ const PLAZA_FOUNTAIN_POS := Vector3(0.0, 0.0, -0.5)
 const PLAZA_FLAG_CENTER := Vector3(0.0, 0.0, -3.6)
 const PLAZA_FLAG_SIDE_L := Vector3(-0.5, 0.0, -3.72)
 const PLAZA_FLAG_SIDE_R := Vector3(0.5, 0.0, -3.72)
+# ---- v1.14 临江超市调色板（真实社区生鲜超市：暖木粮油 + 砖红零食 + 绿黄生鲜 + 蓝收银 + 紫防盗门）----
+const C_SM_WALL := Color(0.72, 0.68, 0.6)
+const C_SM_WALL_D := Color(0.6, 0.58, 0.52)
+const C_SM_FLOOR := Color(0.6, 0.59, 0.56)
+const C_SM_TILE := Color(0.48, 0.47, 0.45)
+const C_SM_FRESH_FLOOR := Color(0.6, 0.59, 0.52)
+const C_SM_CHECK_FLOOR := Color(0.4, 0.45, 0.49)
+const C_SM_ENTRY_FLOOR := Color(0.36, 0.37, 0.4)
+const C_SM_SLAB := Color(0.12, 0.11, 0.11)
+const C_SM_SIDE := Color(0.45, 0.43, 0.4)
+const C_SM_ASPHALT := Color(0.15, 0.16, 0.18)
+const C_SM_WOOD := Color(0.46, 0.33, 0.21)
+const C_SM_WOOD_D := Color(0.3, 0.21, 0.14)
+const C_SM_SHELF := Color(0.79, 0.72, 0.6)
+const C_SM_RED := Color(0.54, 0.2, 0.17)
+const C_SM_RED_D := Color(0.38, 0.12, 0.1)
+const C_SM_CREAM := Color(0.86, 0.8, 0.68)
+const C_SM_ALUM := Color(0.6, 0.62, 0.64)
+const C_SM_GLASS := Color(0.55, 0.78, 0.9)
+const C_SM_PURPLE := Color(0.42, 0.24, 0.56)
+const C_SM_ACCENT_GREEN := Color(0.26, 0.5, 0.3)
+const C_SM_ACCENT_YELLOW := Color(0.76, 0.58, 0.18)
+const SM_CAM_OFFSET := Vector3(0.0, 15.6, 8.4)
+const SM_CAM_LOOK := Vector3(0.0, 0.7, 0.0)
+const SM_CAM_ANCHOR := Vector3(0.0, 0.0, 0.45)
 const C_WALL_H := 2.6          # 室内墙高 2.6m
 const CUT_H := 1.05            # 镜头同侧剖切墙高 1.05m
 const DOOR_H := 2.1            # 门板高 2.1m
@@ -76,17 +107,18 @@ const DOOR_W := 1.0
 
 const LOC_CFG := {
 	"supermarket": {
+		# v1.14 临江超市重做：14m×9.5m 社区生鲜超市；固定沙盘机位，整店一屏可见
 		"bgm": "bgm_town.mp3",
-		"spawn": Vector3(0.0, 0.0, 2.3), "spawn_yaw": 180.0,
-		"walk_bounds": Rect2(-4.75, -3.1, 9.5, 6.9),
-		"cam_offset": Vector3(0.0, 12.6, 6.0), "cam_look_offset": Vector3(0.0, 0.7, -0.6),
-		"exit_rect": Rect2(-1.15, 3.35, 2.3, 0.85),
-		"exit_label": Vector3(-1.95, 1.35, 3.85),
-		"action_kind": "buy_coffee", "action_pos": Vector3(2.4, 0.0, -2.1), "action_radius": 1.25,
+		"spawn": Vector3(0.0, 0.0, 2.7), "spawn_yaw": 180.0,
+		"walk_bounds": Rect2(-6.55, -4.55, 13.1, 8.8),
+		"cam_offset": Vector3(0.0, 15.6, 8.4), "cam_look_offset": Vector3(0.0, 0.7, 0.0),
+		"exit_rect": Rect2(-1.0, 3.45, 2.0, 0.85),
+		"exit_label": Vector3(-1.56, 1.36, 3.64),
+		"action_kind": "buy_coffee", "action_pos": Vector3(0.0, 0.0, -3.55), "action_radius": 1.25,
 		"npcs": [
-			{"id": "npc_wang_jie", "model": "town_wang_jie", "pos": Vector3(3.7, 0.0, 2.2), "yaw": 180.0},
-			{"id": "npc_xu_clerk", "model": "town_xu_clerk", "pos": Vector3(-3.4, 0.0, -2.0), "yaw": 170.0},
-			{"id": "npc_liu_shen", "model": "town_liu_shen", "pos": Vector3(-2.4, 0.0, 3.5), "yaw": 180.0},
+			{"id": "npc_wang_jie", "model": "town_wang_jie", "pos": Vector3(-4.5, 0.0, 3.86), "yaw": 180.0},
+			{"id": "npc_xu_clerk", "model": "town_xu_clerk", "pos": Vector3(3.0, 0.0, -3.15), "yaw": 180.0},
+			{"id": "npc_liu_shen", "model": "town_liu_shen", "pos": Vector3(-2.62, 0.0, -2.65), "yaw": 90.0},
 		],
 	},
 	"plaza": {
@@ -181,6 +213,8 @@ func bind_baked() -> void:
 func _setup_runtime() -> void:
 	if location_id == "plaza":
 		_setup_plaza_fx()
+	elif location_id == "supermarket":
+		_setup_supermarket_fx()
 	if not npcs.is_empty():
 		return
 	var cfg := _cfg()
@@ -197,6 +231,20 @@ func _setup_runtime() -> void:
 
 ## v1.13 广场运行期动效：国旗飘动 / 喷泉水柱 / 面摊热气 / 广场鸽啄食（烘焙场景加载后也由 _setup_runtime 生成）
 func _process(delta: float) -> void:
+	# v1.14 超市动效：冷柜灯带呼吸 + 促销摇摆牌（与广场动效互不影响）
+	if _sm_fx_root != null and is_instance_valid(_sm_fx_root):
+		_sm_fx_t += delta
+		if _sm_fx_glow_mat != null:
+			_sm_fx_glow_mat.emission_energy_multiplier = 0.34 + 0.18 * sin(_sm_fx_t * 1.9)
+		for cv in _sm_fx_cards:
+			var c: Dictionary = cv
+			var cn := c.get("node") as Node3D
+			if cn == null or not is_instance_valid(cn):
+				continue
+			var ph := float(c.get("phase", 0.0))
+			var amp := float(c.get("amp", 0.1))
+			cn.rotation.z = sin(_sm_fx_t * 1.65 + ph) * amp
+			cn.rotation.x = sin(_sm_fx_t * 1.15 + ph * 1.7) * amp * 0.45
 	if _plaza_fx_root == null or not is_instance_valid(_plaza_fx_root):
 		return
 	_plaza_t += delta
@@ -437,69 +485,598 @@ func _door_visual(pos: Vector3, axis: String, face: float, label: String, thick 
 			_label(Vector3(pos.x, 2.42, fz + face * 0.06), label, 32, Color(0.96, 0.97, 1.0), 0.008)
 
 
-# ================================================================ 超市（室内：x -5..5, z -3.4..4.0）
+# ================================================================ 超市（v1.14 重做：临江社区生鲜超市，室内 x -7..7, z -5..4.5）
+# 分区：西侧 3 排暖棕粮油/百货货架；中央 2 绿蔬菜 + 4 黄水果岛台；东侧 4 排砖红货架；
+# 北墙米面粮油柜 + 乳品冷柜 + 咖啡·冲调 + 冷饮柜；东北角员工室/员工厕所（实心不可进）；
+# 西南 L 形蓝面收银台；南侧正门自动玻璃门 + 紫色防盗门 + 购物车/购物篮 + 门前招牌/海报。
 
 func _build_supermarket() -> void:
-	_slab(Rect2(-5.0, -3.4, 10.0, 7.4))
-	_floor(Rect2(-5.0, -3.4, 10.0, 7.4), C_FLOOR_SHOP)
-	_tiles(Rect2(-5.0, -3.4, 10.0, 7.4), 1.25, true, Color(0.64, 0.66, 0.69))
-	_tiles(Rect2(-5.0, -3.4, 10.0, 7.4), 1.25, false, Color(0.64, 0.66, 0.69))
-	# 墙：北 / 西 / 东 全高 2.6m；南墙（镜头同侧）剖切 1.05m，中间留 2.4m 门口
-	_wall_x(-3.4, -5.12, 5.12, C_WALL_H, 0.24, C_WALL_OUT)
-	_wall_z(-5.0, -3.4, 4.0, C_WALL_H, 0.24, C_WALL_OUT)
-	_wall_z(5.0, -3.4, 4.0, C_WALL_H, 0.24, C_WALL_OUT)
-	_wall_x(4.0, -5.12, -1.2, CUT_H, 0.24, C_WALL_OUT)
-	_wall_x(4.0, 1.2, 5.12, CUT_H, 0.24, C_WALL_OUT)
-	_box(Vector3(-1.2, 1.1, 4.0), Vector3(0.14, 2.2, 0.26), C_FRAME)
-	_box(Vector3(1.2, 1.1, 4.0), Vector3(0.14, 2.2, 0.26), C_FRAME)
-	_box(Vector3(0.0, 2.24, 4.0), Vector3(2.54, 0.12, 0.26), C_FRAME)
-	_label(Vector3(-2.7, 2.55, 3.88), "临江超市", 42, Color(1.0, 0.92, 0.66), 0.01)
-
-	# 靠北墙的货架 + 冷柜（solid）
-	_shelf_run(Vector3(-3.3, 0.0, -3.0), 2.6, ["#d86a5a", "#e8c05a", "#6aa8d8", "#7ac87a"])
-	_shelf_run(Vector3(-0.4, 0.0, -3.0), 2.2, ["#e8a85a", "#c87ad8", "#5ac8b8", "#d8d05a"])
-	_shelf_run(Vector3(2.5, 0.0, -3.0), 1.8, ["#8a5a3a", "#b87a4a", "#6a4a32", "#d8b88a"])
-	# 冷柜（东墙北段）
-	_solid(Vector3(4.45, 0.85, -2.9), Vector3(1.0, 1.7, 0.7), Color(0.82, 0.88, 0.92))
-	_box(Vector3(4.45, 1.25, -2.53), Vector3(0.84, 0.9, 0.04), Color(0.55, 0.75, 0.9), 0.35)
-	# 中岛货架
-	_shelf_run(Vector3(-2.2, 0.0, -0.9), 2.8, ["#d85a5a", "#5a8ad8", "#e8c85a", "#5ac87a"])
-	_shelf_run(Vector3(1.7, 0.0, -0.5), 2.2, ["#c85a8a", "#5ad8c8", "#e8a85a", "#8a7ad8"])
-	# 收银台（东南）+ 收银机
-	_solid(Vector3(3.6, 0.45, 1.45), Vector3(1.8, 0.9, 0.6), Color(0.56, 0.42, 0.3))
-	_box(Vector3(3.6, 0.93, 1.45), Vector3(1.86, 0.06, 0.66), Color(0.66, 0.5, 0.36))
-	_box(Vector3(4.0, 1.12, 1.42), Vector3(0.42, 0.32, 0.34), Color(0.24, 0.26, 0.3))
-	_box(Vector3(4.0, 1.2, 1.24), Vector3(0.3, 0.16, 0.04), Color(0.5, 0.8, 0.9), 0.5)
-	# 菜摊（西南）：木箱 + 蔬菜色块
-	_solid(Vector3(-2.4, 0.28, 2.55), Vector3(1.8, 0.56, 0.9), C_WOOD)
-	_box(Vector3(-2.4, 0.6, 2.55), Vector3(1.86, 0.08, 0.96), Color(0.62, 0.48, 0.32))
-	for i in 5:
-		var cx := -3.1 + float(i) * 0.35
-		_box(Vector3(cx, 0.68, 2.45 + (0.08 if i % 2 == 0 else -0.06)), Vector3(0.26, 0.12, 0.24), [Color(0.36, 0.62, 0.3), Color(0.8, 0.36, 0.28), Color(0.9, 0.76, 0.3), Color(0.45, 0.66, 0.36), Color(0.75, 0.5, 0.3)][i])
-	# 咖啡货架（买咖啡交互点 action_pos=(2.4,-2.1) 前）
-	_box(Vector3(2.4, 1.42, -2.66), Vector3(0.9, 0.3, 0.06), Color(1.0, 0.86, 0.55), 0.4)
-	_label(Vector3(2.4, 1.42, -2.58), "咖啡", 30, Color(0.24, 0.18, 0.12), 0.008)
-	# 出口地垫（南门口）
-	_exit_mat(exit_rect(), "离开 ↓", "down", _cfg().get("exit_label", Vector3(0.0, 1.25, 3.72)))
-	for p in [Vector3(-2.5, 2.45, 1.0), Vector3(2.4, 2.45, 1.0), Vector3(-2.5, 2.45, -2.0), Vector3(2.4, 2.45, -2.0)]:
-		_light(p, Color(1.0, 0.96, 0.9), 0.8, 9.0)
-
-
-## 一段货架：solid 底座 + 多层彩色商品块
-func _shelf_run(center: Vector3, width: float, colors: Array) -> void:
 	if _data_only:
 		return
-	var depth := 0.55
-	var h := 1.25
-	_solid(Vector3(center.x, h * 0.5, center.z), Vector3(width, h, depth), C_SHELF)
+	_sm_tune_env()
+	# 固定沙盘机位：镜头锚在店铺中心，整店与门前招牌一屏可见（俯角约 60.6°）
+	cam_offset = SM_CAM_OFFSET
+	cam_look_offset = SM_CAM_LOOK
+	if cam_anchor == null:
+		var anchor := Node3D.new()
+		anchor.name = "CamAnchor"
+		anchor.position = SM_CAM_ANCHOR
+		add_child(anchor)
+		cam_anchor = anchor
+	_sm_build_shell()
+	_sm_build_north_fixtures()
+	_sm_build_staff_block()
+	_sm_build_west_shelves()
+	_sm_build_produce()
+	_sm_build_east_shelves()
+	_sm_build_checkout()
+	_sm_build_entrance()
+	_sm_build_exterior()
+	_sm_build_misc()
+	_sm_build_lights()
+
+
+## 超市环境光调暗（旧版偏亮；烘焙时修改会随 WorldEnvironment / DirectionalLight3D 一起保存）
+func _sm_tune_env() -> void:
+	for c in get_children():
+		if c is WorldEnvironment:
+			var we := c as WorldEnvironment
+			if we.environment != null:
+				we.environment.background_color = Color(0.055, 0.06, 0.08)
+				we.environment.ambient_light_color = Color(1.0, 0.95, 0.88)
+				we.environment.ambient_light_energy = 0.47
+		elif c is DirectionalLight3D:
+			var sun := c as DirectionalLight3D
+			sun.light_energy = 0.22
+			sun.light_color = Color(1.0, 0.93, 0.82)
+
+
+## 超市专用搭建工具
+func _sm_obstacle(rect: Rect2) -> void:
+	if _data_only:
+		return
+	obstacles.append(rect)
+
+
+func _sm_cyl(pos: Vector3, radius: float, height: float, color: Color, emission := 0.0, top_radius := -1.0, segs := 10) -> MeshInstance3D:
+	if _data_only:
+		return null
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = radius if top_radius < 0.0 else top_radius
+	cm.bottom_radius = radius
+	cm.height = height
+	cm.radial_segments = segs
+	cm.rings = 1
+	mi.mesh = cm
+	mi.material_override = make_mat(color, emission)
+	mi.position = pos
+	add_child(mi)
+	return mi
+
+
+func _sm_sphere(pos: Vector3, radius: float, color: Color, emission := 0.0, segs := 8, rings := 4) -> MeshInstance3D:
+	if _data_only:
+		return null
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = radius
+	sm.height = radius * 2.0
+	sm.radial_segments = segs
+	sm.rings = rings
+	mi.mesh = sm
+	mi.material_override = make_mat(color, emission)
+	mi.position = pos
+	add_child(mi)
+	return mi
+
+
+func _sm_label_node(text: String, fsize: int, color: Color, pixel: float, outline := 12) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.font = font()
+	l.font_size = fsize
+	l.pixel_size = pixel
+	l.modulate = color
+	l.outline_size = outline
+	l.outline_modulate = Color(0, 0, 0, 0.88)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	return l
+
+
+## 超市专用 Label3D（字号 ≤32，像素字体最清晰；大招牌靠 pixel_size 放大）
+func _sm_label_at(pos: Vector3, text: String, fsize := 32, color := Color(1.0, 1.0, 1.0), pixel := 0.008, outline := 12) -> void:
+	if _data_only:
+		return
+	var l := _sm_label_node(text, fsize, color, pixel, outline)
+	l.position = pos
+	add_child(l)
+
+
+## 建筑外壳：沙盘底 + 室外人行道/马路 + 室内地砖/分区色带 + 三面全高墙 + 南侧剖切墙
+func _sm_build_shell() -> void:
+	# 沙盘底座 + 室外地面
+	_box(Vector3(0.0, -0.085, 0.15), Vector3(15.6, 0.15, 10.9), C_SM_SLAB)
+	_floor(Rect2(-10.5, -6.5, 21.0, 14.0), C_SM_ASPHALT, -0.02)
+	_floor(Rect2(-7.55, 4.62, 15.1, 0.96), C_SM_SIDE, 0.0)
+	_box(Vector3(0.0, 0.025, 5.61), Vector3(15.2, 0.09, 0.12), Color(0.56, 0.54, 0.5))
+	for fx in [-3.6, 3.6]:
+		_box(Vector3(float(fx), 0.0, 6.65), Vector3(1.9, 0.015, 0.13), Color(0.82, 0.74, 0.38), 0.08)
+	# 室内地面 + 分区色带
+	_floor(Rect2(-7.0, -5.0, 14.0, 9.5), C_SM_FLOOR)
+	_floor(Rect2(-2.72, -4.05, 5.44, 6.0), C_SM_FRESH_FLOOR, 0.002)
+	_floor(Rect2(-6.72, 2.3, 4.42, 2.05), C_SM_CHECK_FLOOR, 0.002)
+	_floor(Rect2(-1.45, 2.0, 2.9, 2.35), C_SM_ENTRY_FLOOR, 0.003)
+	# 生鲜区绿色边线
+	for bx in [-2.74, 2.74]:
+		_floor(Rect2(float(bx) - 0.03, -4.05, 0.06, 6.0), C_SM_ACCENT_GREEN, 0.005)
+	_floor(Rect2(-2.74, 1.95, 5.48, 0.06), C_SM_ACCENT_GREEN, 0.005)
+	# 1.75m 地砖分缝
+	_tiles(Rect2(-7.0, -5.0, 14.0, 9.5), 2.4, true, C_SM_TILE)
+	_tiles(Rect2(-7.0, -5.0, 14.0, 9.5), 2.4, false, C_SM_TILE)
+	# 三面全高墙（2.6m）+ 南侧镜头同侧剖切墙（1.05m，中间留 1.8m 自动门洞）
+	_wall_x(-5.0, -7.12, 7.12, C_WALL_H, 0.24, C_SM_WALL)
+	_wall_z(-7.0, -5.12, 4.62, C_WALL_H, 0.24, C_SM_WALL)
+	_wall_z(7.0, -5.12, 4.62, C_WALL_H, 0.24, C_SM_WALL)
+	_wall_x(4.5, -7.12, -0.9, CUT_H, 0.24, C_SM_WALL)
+	_wall_x(4.5, 0.9, 7.12, CUT_H, 0.24, C_SM_WALL)
+	# 墙裙与北墙绿色饰线
+	_box(Vector3(-6.855, 0.45, -0.25), Vector3(0.04, 0.86, 9.2), Color(0.46, 0.34, 0.23))
+	_box(Vector3(6.855, 0.45, -0.25), Vector3(0.04, 0.86, 9.2), Color(0.5, 0.26, 0.22))
+	_box(Vector3(0.0, 2.53, -4.855), Vector3(13.9, 0.07, 0.035), C_SM_ACCENT_GREEN)
+
+
+## 北墙靠墙设备：粮油柜 + 乳品冷柜 + 咖啡·冲调货架 + 冷饮柜
+func _sm_build_north_fixtures() -> void:
+	# 1) 米面粮油立柜（x -6.55..-4.55）
+	_sm_obstacle(Rect2(-6.55, -4.88, 2.0, 0.58))
+	_box(Vector3(-5.55, 0.07, -4.59), Vector3(2.04, 0.14, 0.52), C_SM_WOOD_D)
+	_box(Vector3(-5.55, 0.98, -4.635), Vector3(2.0, 1.76, 0.41), Color(0.4, 0.28, 0.18))
+	_box(Vector3(-5.55, 1.88, -4.63), Vector3(2.04, 0.06, 0.45), C_SM_WOOD)
+	for py in [0.42, 0.86, 1.30]:
+		_box(Vector3(-5.55, float(py), -4.42), Vector3(1.96, 0.045, 0.22), C_SM_SHELF)
+	var rack_cols := [Color(0.88, 0.82, 0.66), Color(0.74, 0.56, 0.28), Color(0.42, 0.28, 0.16), Color(0.72, 0.3, 0.24), Color(0.36, 0.52, 0.32), Color(0.86, 0.68, 0.32), Color(0.56, 0.4, 0.24), Color(0.8, 0.34, 0.28)]
+	var ys := [0.4425, 0.8825, 1.3225]
 	for lv in 3:
-		var y := 0.32 + float(lv) * 0.36
-		_box(Vector3(center.x, y, center.z + depth * 0.5 + 0.01), Vector3(width - 0.1, 0.04, 0.04), C_SHELF_D)
-		var n := int(width / 0.3)
-		for i in n:
-			var bx := center.x - width * 0.5 + 0.2 + float(i) * 0.3
-			var col := Color(str(colors[(i + lv) % colors.size()]))
-			_box(Vector3(bx, y + 0.13, center.z + depth * 0.5 + 0.04), Vector3(0.2, 0.2, 0.1), col)
+		for i in 4:
+			var bw := 0.32 + 0.04 * float((i + lv) % 2)
+			var bh := 0.22 + 0.05 * float((i + lv) % 3)
+			var px := -5.55 - 0.85 + 0.425 * (float(i) + 0.5)
+			var pc: Color = rack_cols[(i * 2 + lv * 3) % rack_cols.size()]
+			_box(Vector3(px, float(ys[lv]) + bh * 0.5, -4.34), Vector3(bw, bh, 0.11), pc)
+	_box(Vector3(-5.55, 2.0, -4.42), Vector3(1.56, 0.26, 0.06), Color(0.2, 0.32, 0.22))
+	_sm_label_at(Vector3(-5.55, 2.0, -4.36), "米面粮油", 28, Color(1.0, 0.94, 0.8), 0.008)
+	# 2) 乳品冷柜（x -4.4..-2.05）
+	_sm_cooler(-3.225, 2.35, "乳品冷饮", 3, Color(0.18, 0.34, 0.46))
+	# 3) 咖啡·冲调货架（x -1.85..1.85；action_pos=(0,-3.55) 正对此处）
+	_sm_coffee_shelf()
+	# 4) 冷饮柜（x 2.05..3.6）
+	_sm_cooler(2.825, 1.55, "冷饮", 2, Color(0.16, 0.3, 0.44))
+
+
+## 冷柜：白色外框 + 冷色内胆 + 三层饮料块 + 玻璃门框/把手 + 冷光灯带 + 分类牌
+func _sm_cooler(cx: float, w: float, title: String, bottles_n: int, accent: Color) -> void:
+	if _data_only:
+		return
+	_sm_obstacle(Rect2(cx - w * 0.5, -4.88, w, 0.63))
+	var frame_col := Color(0.8, 0.82, 0.84)
+	_box(Vector3(cx, 0.98, -4.84), Vector3(w - 0.06, 1.78, 0.07), Color(0.16, 0.22, 0.28))
+	_box(Vector3(cx, 1.88, -4.565), Vector3(w, 0.16, 0.62), frame_col)
+	_box(Vector3(cx, 0.13, -4.565), Vector3(w, 0.26, 0.62), Color(0.7, 0.72, 0.75))
+	for sx in [-1.0, 1.0]:
+		_box(Vector3(cx + float(sx) * (w * 0.5 - 0.04), 1.0, -4.565), Vector3(0.08, 1.72, 0.6), frame_col)
+	_box(Vector3(cx, 1.0, -4.58), Vector3(0.06, 1.58, 0.5), Color(0.74, 0.76, 0.78))
+	var shelf_ys := [0.52, 0.92, 1.32]
+	for sy in shelf_ys:
+		_box(Vector3(cx, float(sy), -4.58), Vector3(w - 0.18, 0.035, 0.48), Color(0.72, 0.8, 0.86))
+	var bottle_cols := [Color(0.86, 0.9, 0.94), Color(0.42, 0.68, 0.86), Color(0.42, 0.74, 0.52), Color(0.9, 0.62, 0.3), Color(0.82, 0.34, 0.3), Color(0.88, 0.82, 0.42)]
+	var inner_w := w - 0.26
+	var bw := inner_w / float(bottles_n) * 0.6
+	for lv in 3:
+		for i in bottles_n:
+			var bh := 0.22 + 0.04 * float((i + lv) % 2)
+			var bx := cx - inner_w * 0.5 + inner_w * (float(i) + 0.5) / float(bottles_n)
+			var bc: Color = bottle_cols[(i * 2 + lv + int(absf(cx))) % bottle_cols.size()]
+			_box(Vector3(bx, float(shelf_ys[lv]) + 0.018 + bh * 0.5, -4.46), Vector3(bw, bh, 0.12), bc)
+	# 冷光灯带 + 把手 + 玻璃反光条
+	_box(Vector3(cx, 1.79, -4.26), Vector3(w - 0.22, 0.035, 0.025), Color(0.72, 0.9, 1.0), 0.4)
+	for hx in [-0.11, 0.11]:
+		_box(Vector3(cx + float(hx), 0.98, -4.22), Vector3(0.045, 0.5, 0.06), Color(0.22, 0.24, 0.27))
+	_box(Vector3(cx - w * 0.25, 1.0, -4.23), Vector3(0.05, 1.35, 0.02), Color(0.75, 0.92, 1.0), 0.22)
+	# 顶部分类牌
+	var hdr_w := minf(w - 0.2, 1.9)
+	_box(Vector3(cx, 2.02, -4.34), Vector3(hdr_w, 0.28, 0.08), accent)
+	_sm_label_at(Vector3(cx, 2.02, -4.27), title, 30, Color(0.93, 0.97, 1.0), 0.009)
+
+
+## 咖啡·冲调货架（北墙中央，醒目咖啡陈列；买咖啡交互点在其前方）
+func _sm_coffee_shelf() -> void:
+	if _data_only:
+		return
+	_sm_obstacle(Rect2(-1.85, -4.88, 3.7, 0.58))
+	_box(Vector3(0.0, 0.08, -4.58), Vector3(3.74, 0.16, 0.50), C_SM_WOOD_D)
+	_box(Vector3(0.0, 0.87, -4.64), Vector3(3.7, 1.46, 0.42), Color(0.38, 0.26, 0.16))
+	var shelf_ys := [0.44, 0.88, 1.30]
+	for sy in shelf_ys:
+		_box(Vector3(0.0, float(sy), -4.38), Vector3(3.64, 0.045, 0.22), C_SM_SHELF)
+	var coffee_cols := [Color(0.28, 0.17, 0.1), Color(0.56, 0.34, 0.17), Color(0.86, 0.62, 0.26), Color(0.72, 0.24, 0.18), Color(0.88, 0.82, 0.68), Color(0.4, 0.26, 0.14), Color(0.24, 0.36, 0.22)]
+	var yb := [0.4625, 0.9025, 1.3225]
+	for lv in 3:
+		for i in 6:
+			var bw := 0.42 + 0.05 * float((i + lv) % 3)
+			var bh := 0.2 + 0.05 * float((i * 2 + lv) % 3)
+			var px := -1.65 + 0.55 * (float(i) + 0.5)
+			var pc: Color = coffee_cols[(i * 2 + lv * 3) % coffee_cols.size()]
+			_box(Vector3(px, float(yb[lv]) + bh * 0.5, -4.32), Vector3(bw, bh, 0.11), pc)
+	# 咖啡·冲调大牌 + 两个醒目价签
+	_box(Vector3(0.0, 1.86, -4.36), Vector3(2.4, 0.32, 0.07), Color(0.26, 0.15, 0.09))
+	_sm_label_at(Vector3(0.0, 1.86, -4.28), "咖啡 · 冲调", 32, Color(1.0, 0.88, 0.62), 0.0095)
+	_box(Vector3(1.18, 1.08, -4.255), Vector3(0.34, 0.22, 0.025), Color(0.74, 0.2, 0.16), 0.08)
+	_box(Vector3(-1.22, 0.68, -4.255), Vector3(0.26, 0.17, 0.025), Color(0.95, 0.8, 0.3), 0.08)
+
+
+## 东北角服务间：员工室 + 员工厕所（实心墙 + 门 + 门牌 + 锁牌，不可进入）
+func _sm_build_staff_block() -> void:
+	if _data_only:
+		return
+	_solid(Vector3(5.34, 1.25, -4.12), Vector3(3.08, 2.5, 1.52), C_SM_WALL_D)
+	_box(Vector3(5.34, 2.54, -4.12), Vector3(3.18, 0.08, 1.62), C_CAP)
+	_box(Vector3(5.34, 0.16, -3.335), Vector3(3.04, 0.28, 0.05), Color(0.36, 0.42, 0.38))
+	_box(Vector3(5.34, 1.88, -3.335), Vector3(3.04, 0.12, 0.05), Color(0.36, 0.42, 0.38))
+	for i in 2:
+		var dx := 4.52 if i == 0 else 6.16
+		var door_col := Color(0.76, 0.7, 0.58) if i == 0 else Color(0.64, 0.7, 0.68)
+		# 门框（深木色）+ 门板 + 磨砂观察窗 + 把手 + 红色锁牌
+		_box(Vector3(dx - 0.45, 0.99, -3.325), Vector3(0.07, 1.96, 0.08), Color(0.38, 0.35, 0.3))
+		_box(Vector3(dx + 0.45, 0.99, -3.325), Vector3(0.07, 1.96, 0.08), Color(0.38, 0.35, 0.3))
+		_box(Vector3(dx, 1.97, -3.325), Vector3(0.97, 0.08, 0.08), Color(0.38, 0.35, 0.3))
+		_box(Vector3(dx, 0.97, -3.31), Vector3(0.82, 1.86, 0.05), door_col)
+		_box(Vector3(dx, 1.38, -3.28), Vector3(0.36, 0.4, 0.02), Color(0.6, 0.78, 0.86), 0.14)
+		_box(Vector3(dx - 0.28, 0.98, -3.27), Vector3(0.05, 0.16, 0.05), Color(0.8, 0.8, 0.74))
+		_box(Vector3(dx + 0.26, 1.42, -3.28), Vector3(0.1, 0.14, 0.025), Color(0.78, 0.24, 0.18), 0.08)
+	_sm_label_at(Vector3(4.52, 2.1, -3.06), "员工室\n非请勿入", 27, Color(1.0, 0.95, 0.84), 0.008)
+	_sm_label_at(Vector3(6.16, 2.1, -3.06), "厕所\n只限员工", 27, Color(1.0, 0.95, 0.84), 0.008)
+
+
+## 西侧 3 排暖棕货架（粮油调味 / 方便食品 / 日用百货）
+func _sm_build_west_shelves() -> void:
+	var cols := [
+		[Color(0.34, 0.52, 0.3), Color(0.78, 0.64, 0.3), Color(0.72, 0.35, 0.26), Color(0.86, 0.82, 0.68), Color(0.4, 0.3, 0.22), Color(0.84, 0.56, 0.24)],
+		[Color(0.8, 0.32, 0.24), Color(0.9, 0.66, 0.26), Color(0.88, 0.82, 0.62), Color(0.3, 0.58, 0.52), Color(0.66, 0.42, 0.28), Color(0.86, 0.48, 0.34)],
+		[Color(0.32, 0.52, 0.72), Color(0.86, 0.84, 0.76), Color(0.76, 0.44, 0.56), Color(0.42, 0.64, 0.46), Color(0.64, 0.56, 0.78), Color(0.88, 0.72, 0.36)],
+	]
+	var titles := ["粮油调味", "方便食品", "日用百货"]
+	var zs := [-2.55, -0.70, 1.15]
+	for i in 3:
+		var c: Array = cols[i]
+		_sm_gondola(-5.025, float(zs[i]), 3.05, C_SM_WOOD, Color(0.3, 0.2, 0.12), str(titles[i]), c, 5, true)
+
+
+## 东侧 4 排砖红货架（休闲零食 / 饮料冲调 / 酒水乳饮 / 日化洗护）
+func _sm_build_east_shelves() -> void:
+	var cols := [
+		[Color(0.88, 0.4, 0.26), Color(0.92, 0.74, 0.3), Color(0.86, 0.3, 0.3), Color(0.34, 0.56, 0.78), Color(0.56, 0.74, 0.36), Color(0.9, 0.62, 0.36)],
+		[Color(0.34, 0.6, 0.82), Color(0.44, 0.76, 0.66), Color(0.88, 0.56, 0.28), Color(0.84, 0.86, 0.84), Color(0.36, 0.48, 0.72), Color(0.76, 0.84, 0.44)],
+		[Color(0.3, 0.42, 0.26), Color(0.56, 0.32, 0.2), Color(0.86, 0.72, 0.34), Color(0.88, 0.84, 0.76), Color(0.66, 0.22, 0.2), Color(0.52, 0.4, 0.3)],
+		[Color(0.36, 0.62, 0.84), Color(0.86, 0.56, 0.68), Color(0.88, 0.86, 0.82), Color(0.42, 0.7, 0.52), Color(0.66, 0.54, 0.82), Color(0.9, 0.78, 0.4)],
+	]
+	var titles := ["休闲零食", "饮料冲调", "酒水乳饮", "日化洗护"]
+	var zs := [-1.96, -0.31, 1.34, 2.99]
+	for i in 4:
+		var c: Array = cols[i]
+		_sm_gondola(4.95, float(zs[i]), 2.8, C_SM_RED, C_SM_RED_D, str(titles[i]), c, 4, false)
+
+
+## 一段双面货架（从南侧看到正面商品）：底座 + 柜体 + 三层搁板 + 彩色商品块 + 分类牌 + 促销价签
+func _sm_gondola(cx: float, cz: float, length: float, body_col: Color, header_col: Color, header_text: String, colors: Array, n_items: int, warm: bool) -> void:
+	if _data_only:
+		return
+	var depth := 0.52
+	_sm_obstacle(Rect2(cx - length * 0.5, cz - depth * 0.5, length, depth))
+	_box(Vector3(cx, 0.085, cz - 0.02), Vector3(length + 0.04, 0.17, 0.46), C_SM_WOOD_D if warm else C_SM_RED_D)
+	_box(Vector3(cx, 0.7, cz - 0.07), Vector3(length, 1.1, 0.32), body_col)
+	var plank_col := C_SM_SHELF if warm else Color(0.8, 0.75, 0.66)
+	for py in [0.33, 0.72, 1.09]:
+		_box(Vector3(cx, float(py), cz + 0.10), Vector3(length - 0.04, 0.045, 0.24), plank_col)
+	var span := length - 0.34
+	var pitch := span / float(maxi(1, n_items))
+	var seed := int(absf(cx) * 10.0) % 5
+	var ybs := [0.355, 0.745, 1.115]
+	for lv in 3:
+		for i in n_items:
+			var bw := pitch * (0.7 + 0.1 * float((i + lv) % 3))
+			var bh := 0.17 + 0.055 * float((i * 2 + lv) % 3)
+			var px := cx - span * 0.5 + pitch * (float(i) + 0.5) + (0.025 if (i + lv) % 2 == 0 else -0.02)
+			var pc: Color = colors[(i * 2 + lv * 3 + seed) % colors.size()]
+			_box(Vector3(px, float(ybs[lv]) + bh * 0.5, cz + 0.18), Vector3(bw, bh, 0.11), pc)
+	# 顶部分类牌（立在柜顶，牌面朝南；Label3D 广告牌朝镜头）
+	var hdr_w := minf(length - 1.0, 1.8)
+	_box(Vector3(cx, 1.45, cz - 0.05), Vector3(hdr_w, 0.3, 0.06), header_col)
+	_sm_label_at(Vector3(cx, 1.45, cz + 0.27), header_text, 32, Color(1.0, 0.93, 0.78), 0.008)
+
+
+## 中央生鲜岛台：2 个绿色蔬菜台（北排）+ 4 个黄色水果台（中排/南排），2 列 × 3 排
+func _sm_build_produce() -> void:
+	if _data_only:
+		return
+	var green_head := Color(0.16, 0.34, 0.2)
+	var yellow_head := Color(0.44, 0.32, 0.1)
+	var gaccent := Color(0.22, 0.46, 0.28)
+	var yaccent := Color(0.72, 0.54, 0.16)
+	_sm_produce_table(-1.45, -2.65, true, gaccent, green_head, "蔬菜", "¥1.5", [Color(0.3, 0.58, 0.28), Color(0.44, 0.68, 0.34), Color(0.26, 0.48, 0.22), Color(0.82, 0.84, 0.76), Color(0.5, 0.72, 0.36), Color(0.34, 0.6, 0.3)])
+	_sm_produce_table(1.45, -2.65, true, gaccent, green_head, "蔬菜", "¥2.0", [Color(0.82, 0.3, 0.24), Color(0.44, 0.26, 0.52), Color(0.36, 0.62, 0.3), Color(0.9, 0.56, 0.26), Color(0.8, 0.32, 0.26), Color(0.48, 0.3, 0.56)])
+	_sm_produce_table(-1.45, -0.65, false, yaccent, yellow_head, "水果", "¥3.5", [Color(0.82, 0.26, 0.22), Color(0.9, 0.74, 0.26), Color(0.6, 0.72, 0.3), Color(0.86, 0.34, 0.26), Color(0.92, 0.78, 0.3), Color(0.82, 0.3, 0.24)])
+	_sm_produce_table(1.45, -0.65, false, yaccent, yellow_head, "水果", "¥2.5", [Color(0.92, 0.6, 0.2), Color(0.86, 0.42, 0.18), Color(0.94, 0.76, 0.3), Color(0.9, 0.5, 0.2), Color(0.94, 0.7, 0.26), Color(0.84, 0.4, 0.18)])
+	_sm_produce_table(-1.45, 1.35, false, yaccent, yellow_head, "水果", "¥2.8", [Color(0.92, 0.82, 0.32), Color(0.86, 0.76, 0.24), Color(0.62, 0.68, 0.28), Color(0.9, 0.8, 0.3), Color(0.84, 0.74, 0.26), Color(0.7, 0.78, 0.34)])
+	_sm_produce_table(1.45, 1.35, false, yaccent, yellow_head, "水果", "¥4.0", [Color(0.46, 0.28, 0.56), Color(0.6, 0.36, 0.68), Color(0.74, 0.82, 0.42), Color(0.52, 0.32, 0.62), Color(0.64, 0.42, 0.72), Color(0.62, 0.74, 0.4)])
+
+
+## 生鲜岛台：木台 + 2 木托盘 + 6 个低模果蔬球 + 前侧分类牌/价格牌
+func _sm_produce_table(cx: float, cz: float, is_green: bool, accent: Color, header_col: Color, title: String, price: String, produce: Array) -> void:
+	if _data_only:
+		return
+	_sm_obstacle(Rect2(cx - 0.725, cz - 0.45, 1.45, 0.9))
+	_box(Vector3(cx, 0.37, cz), Vector3(1.45, 0.68, 0.9), C_SM_WOOD)
+	_box(Vector3(cx, 0.72, cz), Vector3(1.5, 0.06, 0.95), C_SM_CREAM)
+	_box(Vector3(cx, 0.45, cz + 0.458), Vector3(1.28, 0.3, 0.035), accent)
+	# 两个木托盘
+	var tray_col := Color(0.62, 0.47, 0.3)
+	for sx in [-0.34, 0.34]:
+		_box(Vector3(cx + float(sx), 0.78, cz + 0.02), Vector3(0.64, 0.1, 0.7), tray_col)
+	# 4 个低模果蔬（每盘 2 个，个头大一些）
+	var offs := [[-0.44, -0.04], [-0.22, 0.1], [0.22, -0.04], [0.44, 0.1]]
+	for i in 4:
+		var off: Array = offs[i]
+		var pr := 0.17 + 0.02 * float(i % 2)
+		var pc: Color = produce[(i + (0 if is_green else 1)) % produce.size()]
+		_sm_sphere(Vector3(cx + float(off[0]), 0.87 + pr * 0.55, cz + float(off[1])), pr, pc)
+	# 前侧立牌（分类）+ 价格小黑板（朝南，保证可读）
+	_box(Vector3(cx - 0.38, 0.91, cz + 0.39), Vector3(0.68, 0.32, 0.06), header_col)
+	_sm_label_at(Vector3(cx - 0.38, 0.92, cz + 0.44), title, 32, Color(1.0, 0.94, 0.8), 0.0085)
+	_box(Vector3(cx + 0.36, 0.47, cz + 0.48), Vector3(0.62, 0.22, 0.025), Color(0.15, 0.15, 0.15))
+	_sm_label_at(Vector3(cx + 0.36, 0.47, cz + 0.51), price, 24, Color(1.0, 0.9, 0.55), 0.008)
+
+
+## 西南 L 形收银台：蓝色前挡板 + 传送带 + 收银机 + 扫码枪 + 刷卡机 + 购物袋 + 烟糖小架 + 立牌
+func _sm_build_checkout() -> void:
+	if _data_only:
+		return
+	var top_col := Color(0.72, 0.6, 0.44)
+	var front_col := Color(0.2, 0.4, 0.48)
+	var front_dark := Color(0.14, 0.3, 0.37)
+	# 主台（沿 x，z 2.79..3.41）+ 回折段（沿 z，3.39..4.14）；L 形围出西南收银区
+	_solid(Vector3(-4.35, 0.46, 3.10), Vector3(3.5, 0.92, 0.62), front_dark)
+	_solid(Vector3(-2.87, 0.46, 3.765), Vector3(0.58, 0.92, 0.75), front_dark)
+	_box(Vector3(-4.35, 0.95, 3.10), Vector3(3.62, 0.06, 0.70), top_col)
+	_box(Vector3(-2.87, 0.95, 3.765), Vector3(0.66, 0.06, 0.83), top_col)
+	# 蓝色饰板（朝镜头一侧：主台南面 + 回折段东面）+ 踢脚
+	_box(Vector3(-4.35, 0.5, 3.42), Vector3(3.36, 0.62, 0.03), front_col)
+	_box(Vector3(-2.565, 0.5, 3.765), Vector3(0.03, 0.62, 0.70), front_col)
+	_box(Vector3(-4.35, 0.07, 3.42), Vector3(3.5, 0.12, 0.04), Color(0.12, 0.13, 0.15))
+	_box(Vector3(-2.565, 0.07, 3.765), Vector3(0.04, 0.12, 0.74), Color(0.12, 0.13, 0.15))
+	# 传送带 + 带上的商品
+	_box(Vector3(-5.05, 0.995, 2.98), Vector3(1.5, 0.025, 0.34), Color(0.16, 0.17, 0.2))
+	_box(Vector3(-5.2, 1.1, 2.98), Vector3(0.26, 0.18, 0.22), Color(0.84, 0.44, 0.26))
+	_box(Vector3(-4.85, 1.14, 2.96), Vector3(0.12, 0.26, 0.12), Color(0.34, 0.62, 0.42))
+	# 收银机（底座 + 显示器 + 屏幕）
+	_box(Vector3(-3.42, 1.06, 3.08), Vector3(0.42, 0.16, 0.34), Color(0.2, 0.22, 0.25))
+	_box(Vector3(-3.42, 1.27, 3.08), Vector3(0.34, 0.26, 0.05), Color(0.16, 0.18, 0.21))
+	_box(Vector3(-3.42, 1.28, 3.11), Vector3(0.27, 0.17, 0.012), Color(0.42, 0.76, 0.9), 0.35)
+	# 扫码枪 + 刷卡机 + 购物袋
+	_box(Vector3(-4.05, 1.02, 2.96), Vector3(0.2, 0.07, 0.16), Color(0.18, 0.19, 0.22))
+	_box(Vector3(-4.05, 1.065, 2.94), Vector3(0.06, 0.02, 0.04), Color(0.95, 0.3, 0.25), 0.5)
+	_box(Vector3(-4.55, 1.03, 3.02), Vector3(0.14, 0.09, 0.2), Color(0.18, 0.19, 0.22))
+	_box(Vector3(-4.55, 1.085, 3.0), Vector3(0.09, 0.02, 0.07), Color(0.35, 0.85, 0.5), 0.35)
+	_box(Vector3(-4.92, 1.02, 3.05), Vector3(0.28, 0.08, 0.3), Color(0.86, 0.88, 0.9))
+	# 回折段上的烟糖/口香糖小架（2 排 3 列）
+	_box(Vector3(-2.9, 1.24, 3.78), Vector3(0.28, 0.48, 0.62), Color(0.3, 0.22, 0.15))
+	var pack_cols := [Color(0.86, 0.34, 0.28), Color(0.92, 0.76, 0.3), Color(0.36, 0.58, 0.8), Color(0.5, 0.74, 0.42), Color(0.86, 0.56, 0.68), Color(0.9, 0.86, 0.74)]
+	for r in 2:
+		for cidx in 2:
+			var pc: Color = pack_cols[r * 3 + cidx]
+			_box(Vector3(-2.745, 1.13 + float(r) * 0.19, 3.66 + float(cidx) * 0.22), Vector3(0.035, 0.14, 0.13), pc)
+	# 收银台立牌（短杆 + 橙底招牌）
+	_box(Vector3(-2.87, 1.53, 3.78), Vector3(0.04, 0.12, 0.04), Color(0.3, 0.28, 0.26))
+	_box(Vector3(-2.87, 1.68, 3.78), Vector3(0.95, 0.26, 0.06), Color(0.68, 0.34, 0.16))
+	_sm_label_at(Vector3(-2.87, 1.68, 3.85), "收银台", 30, Color(1.0, 0.94, 0.8), 0.008)
+
+
+## 南侧正门：自动玻璃门 + 感应器 + 紫色防盗门 + 购物篮/购物车 + 出口地垫/箭头/标签
+func _sm_build_entrance() -> void:
+	if _data_only:
+		return
+	# 自动门：两侧铝框门柱 + 右柱顶部感应器/指示灯（顶梁放低做细，避免挡住出口箭头）
+	for sx in [-0.9, 0.9]:
+		_box(Vector3(float(sx), 1.0, 4.42), Vector3(0.12, 2.0, 0.2), C_SM_ALUM)
+	_box(Vector3(0.82, 1.97, 4.36), Vector3(0.28, 0.09, 0.12), Color(0.18, 0.2, 0.23))
+	_box(Vector3(0.91, 1.97, 4.295), Vector3(0.035, 0.035, 0.02), Color(0.35, 0.95, 0.55), 0.6)
+	_box(Vector3(0.75, 1.97, 4.295), Vector3(0.035, 0.035, 0.02), Color(0.95, 0.35, 0.3), 0.45)
+	# 两扇滑开停靠的自动玻璃门（窄幅，分列门洞两侧）
+	for sx in [-1.18, 1.18]:
+		_box(Vector3(float(sx), 0.98, 4.34), Vector3(0.44, 1.92, 0.04), C_SM_GLASS, 0.12)
+		_box(Vector3(float(sx), 1.96, 4.34), Vector3(0.48, 0.045, 0.055), C_SM_ALUM)
+		_box(Vector3(float(sx), 1.1, 4.315), Vector3(0.3, 0.06, 0.012), Color(0.86, 0.32, 0.24), 0.1)
+	# 紫色防盗感应门（参考图紫色立柱）×2
+	for gx in [-1.18, 1.18]:
+		_solid(Vector3(float(gx), 0.45, 3.55), Vector3(0.16, 0.86, 0.36), C_SM_PURPLE)
+		_box(Vector3(float(gx), 0.9, 3.55), Vector3(0.18, 0.08, 0.4), Color(0.18, 0.16, 0.22))
+		var strip_x := float(gx) + (0.085 if float(gx) < 0.0 else -0.085)
+		_box(Vector3(strip_x, 0.48, 3.55), Vector3(0.02, 0.56, 0.1), Color(0.78, 0.55, 0.96), 0.35)
+	# 出口地垫 + 黄色箭头 + 清晰「离开 ↓」标签
+	var er := exit_rect()
+	var ec := er.position + er.size * 0.5
+	_floor(Rect2(er.position.x + 0.06, er.position.y + 0.03, er.size.x - 0.12, er.size.y - 0.06), Color(0.14, 0.32, 0.36), 0.014)
+	for bx in [-0.95, 0.95]:
+		_box(Vector3(ec.x + float(bx), 0.02, ec.y), Vector3(0.05, 0.012, er.size.y - 0.08), Color(0.95, 0.82, 0.45), 0.12)
+	_arrow(Vector3(ec.x, 0.05, ec.y - 0.08), "down")
+	_sm_label_at(_cfg().get("exit_label", Vector3(-1.56, 1.36, 3.64)), "离开 ↓", 32, Color(1.0, 0.9, 0.62), 0.008)
+	# 购物篮叠放（西侧，门洞与收银台回折段之间）
+	var bask_x := -2.02
+	var bask_z := 3.76
+	_sm_obstacle(Rect2(bask_x - 0.25, bask_z - 0.19, 0.5, 0.38))
+	for k in 4:
+		var bcol := Color(0.72, 0.2, 0.17) if k % 2 == 0 else Color(0.18, 0.48, 0.54)
+		_box(Vector3(bask_x, 0.2 + float(k) * 0.055, bask_z), Vector3(0.48, 0.045, 0.38), bcol)
+	for bx2 in [-0.19, 0.19]:
+		_box(Vector3(bask_x + float(bx2), 0.56, bask_z), Vector3(0.025, 0.24, 0.03), Color(0.88, 0.88, 0.86))
+	_box(Vector3(bask_x, 0.69, bask_z), Vector3(0.42, 0.035, 0.035), Color(0.88, 0.88, 0.86))
+	# 购物车列（东侧，2 辆并排）：金属篮 + 红色儿童座板/把手 + 靠背框 + 下层托板 + 轮轴
+	_sm_obstacle(Rect2(1.46, 3.44, 0.94, 0.84))
+	for cx in [1.7, 2.18]:
+		var cz := 3.86
+		_box(Vector3(float(cx), 0.71, cz), Vector3(0.4, 0.28, 0.7), Color(0.42, 0.58, 0.72))
+		_box(Vector3(float(cx), 0.86, cz - 0.15), Vector3(0.28, 0.05, 0.16), Color(0.8, 0.28, 0.24))
+		_box(Vector3(float(cx), 0.9, cz + 0.36), Vector3(0.42, 0.2, 0.05), Color(0.72, 0.76, 0.8))
+		_box(Vector3(float(cx), 1.01, cz + 0.38), Vector3(0.44, 0.055, 0.06), Color(0.78, 0.26, 0.22))
+		_box(Vector3(float(cx), 0.28, cz - 0.02), Vector3(0.34, 0.035, 0.58), Color(0.5, 0.54, 0.58))
+		_box(Vector3(float(cx) - 0.18, 0.07, cz), Vector3(0.045, 0.12, 0.62), Color(0.16, 0.17, 0.19))
+		_box(Vector3(float(cx) + 0.18, 0.07, cz), Vector3(0.045, 0.12, 0.62), Color(0.16, 0.17, 0.19))
+
+
+## 门前室外：人行道/马路 + 「临江超市」招牌 + 营业时间/今日特价立牌 + 花盆
+func _sm_build_exterior() -> void:
+	if _data_only:
+		return
+	# 店前招牌（Label3D 在底板南侧朝镜头，不被底板遮挡；位于出口地垫下方不遮店内）
+	_box(Vector3(0.0, 1.15, 5.18), Vector3(3.6, 1.6, 0.08), Color(0.56, 0.16, 0.13))
+	_box(Vector3(0.0, 1.93, 5.18), Vector3(3.64, 0.05, 0.09), Color(0.86, 0.68, 0.34))
+	for sx in [-1.55, 1.55]:
+		_box(Vector3(float(sx), 0.2, 5.18), Vector3(0.09, 0.36, 0.09), Color(0.26, 0.24, 0.22))
+	_sm_label_at(Vector3(0.0, 1.4, 5.27), "临江超市", 32, Color(1.0, 0.9, 0.68), 0.0145)
+	# 营业时间牌（左）+ 今日特价 A 字板（右）；Label3D 在底板南侧
+	var frame_col := Color(0.32, 0.3, 0.27)
+	_box(Vector3(-2.75, 0.03, 5.16), Vector3(1.2, 0.06, 0.4), frame_col)
+	_box(Vector3(-2.75, 0.9, 5.16), Vector3(1.12, 1.72, 0.08), Color(0.2, 0.36, 0.28))
+	_box(Vector3(-2.75, 1.7, 5.16), Vector3(1.16, 0.1, 0.09), Color(0.84, 0.7, 0.36))
+	_sm_label_at(Vector3(-2.75, 0.95, 5.25), "营业时间\n7:30-22:00", 24, Color(1.0, 0.94, 0.8), 0.011)
+	_box(Vector3(2.75, 0.03, 5.16), Vector3(1.2, 0.06, 0.4), frame_col)
+	_box(Vector3(2.75, 0.9, 5.16), Vector3(1.12, 1.72, 0.08), Color(0.52, 0.17, 0.13))
+	_box(Vector3(2.75, 1.7, 5.16), Vector3(1.16, 0.1, 0.09), Color(0.84, 0.7, 0.36))
+	_sm_label_at(Vector3(2.75, 0.95, 5.25), "今日特价\n鸡蛋 3.98元", 24, Color(1.0, 0.94, 0.8), 0.011)
+	# 门口两盆绿植
+	for px in [-4.65, 4.65]:
+		_sm_cyl(Vector3(float(px), 0.18, 5.05), 0.22, 0.36, Color(0.32, 0.3, 0.28), 0.0, 0.26, 10)
+		_sm_sphere(Vector3(float(px), 0.66, 5.05), 0.36, Color(0.3, 0.52, 0.32))
+
+
+## 品牌招牌、海报、挂钟、摄像头、喇叭、灭火器、垃圾桶、促销堆头、理货纸箱
+func _sm_build_misc() -> void:
+	if _data_only:
+		return
+	# 北墙中央品牌招牌「临江超市」
+	_box(Vector3(0.0, 2.35, -4.84), Vector3(3.6, 0.48, 0.08), Color(0.56, 0.16, 0.13))
+	_box(Vector3(0.0, 2.585, -4.8), Vector3(3.64, 0.035, 0.09), Color(0.86, 0.68, 0.34))
+	_box(Vector3(0.0, 2.115, -4.8), Vector3(3.64, 0.035, 0.09), Color(0.86, 0.68, 0.34))
+	_sm_label_at(Vector3(0.0, 2.35, -4.74), "临江超市", 32, Color(1.0, 0.9, 0.68), 0.02)
+	# 北墙两侧促销海报
+	_box(Vector3(-5.55, 2.38, -4.83), Vector3(1.7, 0.34, 0.06), Color(0.62, 0.2, 0.15))
+	_sm_label_at(Vector3(-5.55, 2.38, -4.77), "每日新鲜", 30, Color(1.0, 0.92, 0.76), 0.0085)
+	_box(Vector3(3.05, 2.38, -4.83), Vector3(1.35, 0.34, 0.06), Color(0.16, 0.36, 0.52))
+	_sm_label_at(Vector3(3.05, 2.38, -4.77), "会员招募", 30, Color(0.94, 0.97, 1.0), 0.0085)
+	# 西墙挂钟（3 点）
+	_sm_cyl(Vector3(-6.84, 2.12, 2.3), 0.27, 0.06, Color(0.26, 0.24, 0.22), 0.0, -1.0, 16).rotation_degrees = Vector3(0.0, 0.0, 90.0)
+	_sm_cyl(Vector3(-6.81, 2.12, 2.3), 0.22, 0.03, Color(0.93, 0.91, 0.84), 0.0, -1.0, 16).rotation_degrees = Vector3(0.0, 0.0, 90.0)
+	_box(Vector3(-6.785, 2.16, 2.3), Vector3(0.012, 0.16, 0.024), Color(0.12, 0.12, 0.14))
+	_box(Vector3(-6.78, 2.12, 2.38), Vector3(0.012, 0.024, 0.18), Color(0.12, 0.12, 0.14))
+	# 监控摄像头（西北角 + 东墙）
+	_box(Vector3(-6.62, 2.42, -4.7), Vector3(0.2, 0.11, 0.14), Color(0.84, 0.84, 0.82))
+	_box(Vector3(-6.54, 2.38, -4.64), Vector3(0.07, 0.07, 0.05), Color(0.16, 0.18, 0.22))
+	_box(Vector3(-6.6, 2.4, -4.635), Vector3(0.03, 0.03, 0.02), Color(0.95, 0.3, 0.25), 0.6)
+	# 广播喇叭 ×2
+	_box(Vector3(-2.76, 2.42, -4.8), Vector3(0.24, 0.16, 0.1), Color(0.8, 0.8, 0.78))
+	_box(Vector3(-3.44, 2.42, -4.8), Vector3(0.24, 0.16, 0.1), Color(0.8, 0.8, 0.78))
+	# 灭火器（西南角）
+	_sm_cyl(Vector3(-6.55, 0.26, 4.1), 0.1, 0.44, Color(0.78, 0.2, 0.16), 0.0, 0.08, 10)
+	_box(Vector3(-6.55, 0.51, 4.1), Vector3(0.08, 0.08, 0.08), Color(0.16, 0.16, 0.18))
+	_box(Vector3(-6.55, 0.44, 4.02), Vector3(0.05, 0.05, 0.18), Color(0.16, 0.16, 0.18))
+	_sm_obstacle(Rect2(-6.68, 3.98, 0.26, 0.26))
+	# 垃圾桶（西北角近收银区）
+	_sm_cyl(Vector3(-6.42, 0.27, 2.26), 0.15, 0.54, Color(0.24, 0.26, 0.3), 0.0, 0.17, 10)
+	_sm_obstacle(Rect2(-6.59, 2.09, 0.34, 0.34))
+	# 东南角促销堆头（纸箱 + 商品 + 特价牌）
+	_sm_obstacle(Rect2(5.98, 3.48, 0.78, 0.72))
+	_box(Vector3(6.38, 0.22, 3.84), Vector3(0.72, 0.44, 0.66), Color(0.62, 0.5, 0.34))
+	_box(Vector3(6.22, 0.55, 3.76), Vector3(0.2, 0.18, 0.22), Color(0.78, 0.3, 0.24))
+	_box(Vector3(6.42, 0.55, 3.94), Vector3(0.2, 0.18, 0.22), Color(0.3, 0.52, 0.72))
+	_box(Vector3(6.58, 0.55, 3.78), Vector3(0.2, 0.18, 0.22), Color(0.86, 0.72, 0.3))
+	_box(Vector3(6.3, 0.72, 3.92), Vector3(0.04, 0.52, 0.04), Color(0.3, 0.28, 0.26))
+	_box(Vector3(6.3, 1.08, 3.92), Vector3(0.66, 0.26, 0.05), Color(0.74, 0.2, 0.16))
+	_sm_label_at(Vector3(6.3, 1.08, 3.99), "特价", 26, Color(1.0, 0.92, 0.72), 0.009)
+	# 理货纸箱（小徐身旁，靠冷柜）
+	_sm_obstacle(Rect2(2.15, -4.07, 0.59, 0.34))
+	_box(Vector3(2.44, 0.19, -3.9), Vector3(0.56, 0.36, 0.32), Color(0.66, 0.53, 0.36))
+	_box(Vector3(2.42, 0.52, -3.9), Vector3(0.44, 0.3, 0.28), Color(0.72, 0.58, 0.4))
+	_box(Vector3(2.44, 0.2, -3.735), Vector3(0.56, 0.05, 0.015), Color(0.86, 0.8, 0.64))
+
+
+## 灯光：暖白主光 + 收银暖光 + 咖啡暖光 + 冷柜冷光（旧版过亮，整体压低）
+func _sm_build_lights() -> void:
+	_light(Vector3(0.0, 2.35, -1.35), Color(1.0, 0.96, 0.88), 0.58, 8.5)
+	_light(Vector3(-4.6, 2.35, -0.5), Color(1.0, 0.93, 0.82), 0.54, 7.0)
+	_light(Vector3(4.8, 2.35, 0.5), Color(0.96, 0.96, 0.94), 0.54, 7.0)
+	_light(Vector3(-4.4, 2.2, 3.0), Color(1.0, 0.9, 0.78), 0.58, 5.8)
+	_light(Vector3(0.0, 2.2, 3.0), Color(1.0, 0.95, 0.86), 0.46, 5.0)
+	_light(Vector3(0.0, 2.1, -3.85), Color(1.0, 0.88, 0.72), 0.42, 4.2)
+	_light(Vector3(-3.225, 1.75, -3.85), Color(0.68, 0.86, 1.0), 0.4, 4.0)
+	_light(Vector3(2.825, 1.75, -3.85), Color(0.68, 0.86, 1.0), 0.38, 3.8)
+
+
+# ---------------------------------------------------------------- 超市运行期动效（不参与烘焙）
+
+func _setup_supermarket_fx() -> void:
+	if _data_only or _sm_fx_done or bake_skip_runtime:
+		return
+	_sm_fx_done = true
+	_sm_fx_root = Node3D.new()
+	_sm_fx_root.name = "SupermarketFx"
+	add_child(_sm_fx_root)
+	_sm_fx_cards.clear()
+	# 冷柜灯带呼吸（叠加在烘焙冷柜顶部发光条上，纯视觉）
+	_sm_fx_glow_mat = StandardMaterial3D.new()
+	_sm_fx_glow_mat.albedo_color = Color(0.76, 0.92, 1.0)
+	_sm_fx_glow_mat.emission_enabled = true
+	_sm_fx_glow_mat.emission = Color(0.6, 0.86, 1.0)
+	_sm_fx_glow_mat.emission_energy_multiplier = 0.42
+	for gv in [[-3.225, 1.79, -4.24, 2.13], [2.825, 1.79, -4.24, 1.33]]:
+		var gm := MeshInstance3D.new()
+		var gb := BoxMesh.new()
+		gb.size = Vector3(float(gv[3]), 0.045, 0.025)
+		gm.mesh = gb
+		gm.material_override = _sm_fx_glow_mat
+		gm.position = Vector3(float(gv[0]), float(gv[1]), float(gv[2]))
+		_sm_fx_root.add_child(gm)
+	# 货架顶促销摇摆牌 ×3
+	_sm_add_wobble_card(Vector3(-3.72, 1.26, -2.72), "特价", Color(0.78, 0.2, 0.16), 0.0, 0.13)
+	_sm_add_wobble_card(Vector3(3.68, 1.26, -0.12), "新品", Color(0.88, 0.64, 0.18), 1.7, 0.12)
+	_sm_add_wobble_card(Vector3(3.68, 1.26, 3.16), "热卖", Color(0.74, 0.22, 0.18), 3.1, 0.13)
+
+
+func _sm_add_wobble_card(pos: Vector3, text: String, color: Color, phase: float, amp: float) -> void:
+	if _sm_fx_root == null:
+		return
+	var pivot := Node3D.new()
+	pivot.name = "PromoWobble"
+	pivot.position = pos
+	_sm_fx_root.add_child(pivot)
+	var rod := MeshInstance3D.new()
+	var rb := BoxMesh.new()
+	rb.size = Vector3(0.018, 0.3, 0.018)
+	rod.mesh = rb
+	rod.material_override = make_mat(Color(0.3, 0.28, 0.26))
+	rod.position = Vector3(0.0, 0.15, 0.0)
+	pivot.add_child(rod)
+	var card := MeshInstance3D.new()
+	var cb := BoxMesh.new()
+	cb.size = Vector3(0.44, 0.28, 0.03)
+	card.mesh = cb
+	card.material_override = make_mat(color, 0.1)
+	card.position = Vector3(0.0, 0.39, 0.0)
+	pivot.add_child(card)
+	var l := _sm_label_node(text, 24, Color(1.0, 0.94, 0.8), 0.009)
+	l.position = Vector3(0.0, 0.39, 0.035)
+	pivot.add_child(l)
+	_sm_fx_cards.append({"node": pivot, "phase": phase, "amp": amp})
 
 
 # ================================================================ 广场（v1.13 市政广场重做）

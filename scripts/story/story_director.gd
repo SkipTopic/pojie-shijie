@@ -57,13 +57,16 @@ const ANCHORS := {
 		"return": [-6.2, 3.4], "east": [4.5, 1.5], "west": [-4.5, 1.5],
 	},
 	"lab_corridor": {
-		"default": [0.0, -1.5], "center": [0.0, -8.0], "north": [0.0, -20.0], "south": [0.0, 0.0],
+		# 东西向玻璃观察走廊（序章场景 2）：x 轴为主轴，西端 = 起点、东端 = 三号镜室气密门；
+		# north/south 为五卷主线旧 flow 的别名，保留兼容（north→东端，south→西端）。
+		"default": [-9.0, 0.0], "center": [0.0, 0.0], "west": [-9.0, 0.0], "east": [9.6, 0.0],
+		"north": [9.6, 0.0], "south": [-9.0, 0.0],
 	},
 	"lab_room": {
-		# mirror 锚点：镜台是 solid（z -2.7..-0.5）+ 可行走边界 z>=-0.4，旧坐标 [0,-2.2] 在镜台内且距离最近合法点 2.08m，
-		# 导致 fin_06_lab / fin_08_lab 的 required 触发永远不可达；改到镜台正南合法空地（距镜台边 0.6m，center 同样可用）
-		"default": [0.0, 1.6], "center": [0.0, 0.0], "mirror": [0.0, 0.1],
-		"west": [-3.6, -1.0], "east": [3.6, -1.0],
+		# 大镜厅（序章场景 3）：default=南侧入口内；center=房间中央同步位（剧情点）；mirror=镜台前可站人处
+		# （fin_06_lab NPC 触发半径 1.5 / fin_08_lab required 点半径 1.35 均可从 default 走到）；west/east=两侧控制台过道。
+		"default": [0.0, 3.55], "center": [0.0, 0.9], "mirror": [0.0, -1.35],
+		"west": [-5.4, 0.0], "east": [5.4, 0.0],
 	},
 	"mirror_arena": {
 		"default": [0.0, 2.6], "spawn": [0.0, 2.6], "center": [0.0, 0.0],

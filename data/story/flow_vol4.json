@@ -207,7 +207,7 @@
             ]
           },
           "spawn": "default",
-          "yaw": 180,
+          "yaw": 90,
           "slot": "afternoon",
           "triggers": [
             {

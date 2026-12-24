@@ -1029,5 +1029,8 @@
   "ui.debug.tp.school_gate": "School Gate",
   "ui.debug.tp.school_office": "School Office",
   "ui.debug.tp.street_shop": "Street Shop",
-  "ui.debug.tp.mirror_lake": "Mirror Lake"
+  "ui.debug.tp.mirror_lake": "Mirror Lake",
+  "ui.debug.tp.lab_entrance": "Institute Entrance (Prologue)",
+  "title.lab_corridor": "Mirror Institute · Observation Corridor",
+  "title.lab_corridor_sub": "Glass Passage · To Mirror Room 3"
 }

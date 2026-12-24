@@ -1029,5 +1029,8 @@
   "ui.debug.tp.school_gate": "临江二中校门口",
   "ui.debug.tp.school_office": "教导处",
   "ui.debug.tp.street_shop": "街口小卖部",
-  "ui.debug.tp.mirror_lake": "镜湖"
+  "ui.debug.tp.mirror_lake": "镜湖",
+  "ui.debug.tp.lab_entrance": "研究所入口（序章）",
+  "title.lab_corridor": "镜界研究所 · 观察走廊",
+  "title.lab_corridor_sub": "玻璃廊道 · 通往三号镜室"
 }

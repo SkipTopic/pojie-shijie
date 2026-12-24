@@ -7,6 +7,7 @@ extends Node3D
 ## 地图场景：scenes/maps/*.tscn（一个地图一个场景，可在 Godot 编辑器里直接打开查看/编辑）
 
 const STAGE_TITLE := "title"
+const STAGE_LAB_ENTRANCE := "lab_entrance"
 const STAGE_LAB_CORRIDOR := "lab_corridor"
 const STAGE_LAB_ROOM := "lab_room"
 const STAGE_HOME := "home"
@@ -29,6 +30,7 @@ const SCHOOL_DAY1 := ["xia_zhi", "gu_qinglan", "zhou_hang"]
 
 ## 地图场景表（一个地图 = 一个 .tscn，位于 scenes/maps/）
 const MAP_SCENES := {
+	"lab_entrance": "res://scenes/maps/lab_entrance.tscn",
 	"lab_corridor": "res://scenes/maps/lab_corridor.tscn",
 	"lab_room": "res://scenes/maps/lab_room.tscn",
 	"home": "res://scenes/maps/home.tscn",
@@ -118,6 +120,9 @@ var _shot_path := ""
 var _shot_frames := 45
 var _shot_done := false
 var _auto_advance := 0
+var _debug_bump_preview := false  # --bump-preview：--stage=lab_entrance 时直接把许闻放到路口触发黑衣人过场（截图/调试用）
+var _debug_at := Vector2.ZERO     # --at=x,z：配合 --stage 把玩家放到指定 XZ（截图/调试用）
+var _debug_at_set := false
 var _debug_stage := ""
 var _debug_say := ""
 var _debug_flow := false
@@ -246,6 +251,13 @@ func _ready() -> void:
 			_debug_repeat = true
 		elif a == "--confirm-shot":
 			_debug_confirm_shot = true
+		elif a == "--bump-preview":
+			_debug_bump_preview = true
+		elif a.begins_with("--at="):
+			var aparts := a.substr(5).split(",")
+			if aparts.size() == 2:
+				_debug_at = Vector2(float(aparts[0]), float(aparts[1]))
+				_debug_at_set = true
 		elif a.begins_with("--chapter="):
 			_debug_chapter = int(a.substr(10))
 		elif a.begins_with("--locale="):
@@ -313,6 +325,10 @@ func _ready() -> void:
 		return
 	if _debug_stage != "":
 		_debug_jump(_debug_stage)
+		if _debug_at_set and player != null:
+			player.position = Vector3(_debug_at.x, 0.0, _debug_at.y)
+		if _debug_bump_preview and current_stage == STAGE_LAB_ENTRANCE and player != null:
+			player.position = LabEntranceStage.BUMP_POINT
 		if _debug_panel != "":
 			await get_tree().create_timer(0.6).timeout
 			_debug_open_panel(_debug_panel)
@@ -633,7 +649,7 @@ func _start_chapter(idx: int) -> void:
 	match idx:
 		0:
 			day = 1
-			_enter_lab_corridor(false)
+			_enter_lab_entrance(false)
 		1:
 			day = 1
 			_enter_home_day1()
@@ -1208,7 +1224,7 @@ func _update_top_menu() -> void:
 		return
 	var allowed := _menu_allowed()
 	var tmode := "all"
-	if current_stage in [STAGE_LAB_CORRIDOR, STAGE_LAB_ROOM]:
+	if current_stage in [STAGE_LAB_ENTRANCE, STAGE_LAB_CORRIDOR, STAGE_LAB_ROOM]:
 		tmode = "settings"
 	elif _daily3d_active and _daily3d_phase not in ["night_hall", "night_dungeon"]:
 		tmode = "daily"
@@ -1370,20 +1386,20 @@ func _play_dialogue(scene_id: String) -> void:
 	_clear_dialogue_focus()
 
 
-# ---------------------------------------------------------------- 序章 · 镜界研究所（七年前实验室）
+# ---------------------------------------------------------------- 序章 · 镜界研究所（七年前实验室 · 三张地图）
+# 地图 1 lab_entrance（T 形通道/电梯厅，黑衣人撞人）→ 地图 2 lab_corridor（玻璃观察走廊）→ 地图 3 lab_room（三号镜室 · 事故）
 
-func _enter_lab_corridor(skip_intro: bool) -> void:
-	current_stage = STAGE_LAB_CORRIDOR
+func _enter_lab_entrance(skip_intro: bool) -> void:
+	current_stage = STAGE_LAB_ENTRANCE
 	busy = true
 	_clear_world()
 	GameState.set_objective_key("obj.lab.corridor")
-	var st := _load_map("lab_corridor") as LabCorridorStage
+	var st := _load_map("lab_entrance") as LabEntranceStage
 	stage_obj = st
 	add_child(st)
-	# 研究所走廊出生点贴近可行走边界（原 z=0.4，边界上沿 0.6），向内收 0.12m 保证不卡边
-	var lab_sp := st.spawn_point
-	lab_sp.z = minf(lab_sp.z, st.walk_bounds.position.y + st.walk_bounds.size.y - 0.30)
-	_setup_player(st, lab_sp, st.player_model)
+	_setup_player(st, st.spawn_point, st.player_model)
+	if player != null and player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, st.spawn_yaw, 0.0)
 	_show_gameplay_ui()
 	AudioManager.play_bgm(st.bgm, true, -13.0)
 	await hud.fade_to(0.0, 0.45)
@@ -1392,9 +1408,87 @@ func _enter_lab_corridor(skip_intro: bool) -> void:
 		return
 	player.locked = true
 	joystick.enabled = false
+	interact_btn.visible = false
 	await hud.title_card(Loc.t("title.prologue"), Loc.t("title.prologue_sub"), 1.5)
-	await _play_dialogue("lab_broadcast")
+	_unlock_player()
+
+
+## 场景 1 撞人过场：黑衣人从电梯厅分支快步撞上许闻 → 对白「你怎么回事？走路不长眼睛吗？」→ 黑衣人不说话快步离开
+func _on_lab_bump_triggered() -> void:
+	var st := stage_obj as LabEntranceStage
+	if st == null or st.bump_done or busy:
+		return
+	st.bump_done = true
+	_lock_player()
+	if player != null and player.model != null:
+		var to_branch := LabEntranceStage.BUMP_POINT - player.position
+		to_branch.y = 0.0
+		if to_branch.length() > 0.05:
+			player.model.rotation.y = atan2(to_branch.x, to_branch.z)
+	await st.bump_walk_in(player.position)
+	if not is_instance_valid(st) or stage_obj != st or current_stage != STAGE_LAB_ENTRANCE or player == null:
+		return
+	cam.add_shake(0.08, 0.18)
+	AudioManager.play_sfx("hit_heavy.ogg", -11.0)
+	await _play_dialogue("lab_bump")
+	if not is_instance_valid(st) or stage_obj != st or current_stage != STAGE_LAB_ENTRANCE or player == null:
+		return
+	await st.bump_walk_away(player.position)
+	if not is_instance_valid(st) or stage_obj != st or current_stage != STAGE_LAB_ENTRANCE or player == null:
+		return
+	if player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+	_unlock_player()
+
+
+## 场景 1 → 场景 2（玻璃观察走廊；开场广播 lab_broadcast 移到走廊开场，与 bg 及「尽头三号镜室」文本一致）
+func _goto_lab_corridor() -> void:
+	if busy:
+		return
+	_lock_player()
+	AudioManager.play_sfx("door_open.ogg", -6.0)
+	await hud.fade_to(1.0, 0.35)
+	_clear_world()
+	current_stage = STAGE_LAB_CORRIDOR
 	GameState.set_objective_key("obj.lab.corridor_talk")
+	var st := _load_map("lab_corridor") as LabCorridorStage
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, st.spawn_point, st.player_model)
+	if player != null and player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, st.spawn_yaw, 0.0)
+	_show_gameplay_ui()
+	player.locked = true
+	joystick.enabled = false
+	AudioManager.play_bgm(st.bgm, true, -13.0)
+	await hud.fade_to(0.0, 0.4)
+	await hud.title_card(Loc.t("title.lab_corridor"), Loc.t("title.lab_corridor_sub"), 1.3)
+	await _play_dialogue("lab_broadcast")
+	_unlock_player()
+
+
+## 调试入口 --stage=lab_corridor（直接进场景 2）
+func _enter_lab_corridor(skip_intro: bool) -> void:
+	current_stage = STAGE_LAB_CORRIDOR
+	busy = true
+	_clear_world()
+	GameState.set_objective_key("obj.lab.corridor_talk")
+	var st := _load_map("lab_corridor") as LabCorridorStage
+	stage_obj = st
+	add_child(st)
+	_setup_player(st, st.spawn_point, st.player_model)
+	if player != null and player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, st.spawn_yaw, 0.0)
+	_show_gameplay_ui()
+	AudioManager.play_bgm(st.bgm, true, -13.0)
+	await hud.fade_to(0.0, 0.45)
+	if skip_intro:
+		_unlock_player()
+		return
+	player.locked = true
+	joystick.enabled = false
+	await hud.title_card(Loc.t("title.lab_corridor"), Loc.t("title.lab_corridor_sub"), 1.3)
+	await _play_dialogue("lab_broadcast")
 	_unlock_player()
 
 
@@ -1409,6 +1503,8 @@ func _goto_lab_room() -> void:
 	stage_obj = st
 	add_child(st)
 	_setup_player(st, st.spawn_point, st.player_model)
+	if player != null and player.model != null:
+		player.model.rotation_degrees = Vector3(0.0, st.spawn_yaw, 0.0)
 	_show_gameplay_ui()
 	joystick.enabled = false
 	player.locked = true
@@ -1444,6 +1540,8 @@ func _run_accident_sequence() -> void:
 	await hud.black_text(Loc.t("black.accident2"), 1.5)
 	await hud.black_text(Loc.t("black.accident3"), 1.7)
 	await hud.title_card(Loc.t("title.seven_years"), "", 1.8)
+	if st != null and is_instance_valid(st):
+		st.set_alarm(false)   # 复位共享警报材质，避免后续复用 lab_room 时警报灯常亮
 	_enter_home_day1()
 
 
@@ -4106,13 +4204,16 @@ func _update_near_npc() -> void:
 		return
 	var best := {}
 	var best_d := 999.0
-	for npc in stage_obj.npcs:
-		if _dialogue_for_npc(str(npc.id)) == "":
-			continue  # 当前阶段没有对白的 NPC 不显示「对话」按钮
-		var d: float = player.position.distance_to(npc.pos)
-		if d < float(npc.radius) and d < best_d:
-			best = npc
-			best_d = d
+	# 城镇交互点（超市咖啡等）：站进活动圈时优先于附近 NPC 对话，避免 2.1m 对话圈抢走买咖啡提示
+	var town_action_now := current_stage == STAGE_TOWN_LIFE and _near_action_key() != ""
+	if not town_action_now:
+		for npc in stage_obj.npcs:
+			if _dialogue_for_npc(str(npc.id)) == "":
+				continue  # 当前阶段没有对白的 NPC 不显示「对话」按钮
+			var d: float = player.position.distance_to(npc.pos)
+			if d < float(npc.radius) and d < best_d:
+				best = npc
+				best_d = d
 	# 学校分区：站在门前时门优先于游走 NPC 的「对话」（避免游走同学走到门口挡住进出口/门牌提示）
 	var door_now := {} if _zone_story else _near_school_door()
 	if not door_now.is_empty():
@@ -5382,8 +5483,17 @@ func _check_triggers() -> void:
 	if stage_obj == null or player == null or busy or dialogue.active:
 		return
 	match current_stage:
+		STAGE_LAB_ENTRANCE:
+			var lst := stage_obj as LabEntranceStage
+			if lst == null:
+				return
+			# 路口整幅矩形触发（覆盖走廊全宽 + 分支口，贴北墙/走分支侧都绕不过）；出口在撞人完成后才放行
+			if not lst.bump_done and LabEntranceStage.BUMP_RECT.has_point(Vector2(player.position.x, player.position.z)):
+				_on_lab_bump_triggered()
+			elif lst.bump_done and player.position.distance_to(LabEntranceStage.EXIT_POINT) < LabEntranceStage.EXIT_RADIUS:
+				_goto_lab_corridor()
 		STAGE_LAB_CORRIDOR:
-			if player.position.z < stage_obj.exit_z:
+			if player.position.distance_to(LabCorridorStage.EXIT_POINT) < LabCorridorStage.EXIT_RADIUS:
 				_goto_lab_room()
 		STAGE_HOME:
 			var home := stage_obj as HomeStage
@@ -5721,7 +5831,7 @@ func _debug_title_flow_test() -> void:
 		ok = false
 	_on_start_pressed()
 	await get_tree().create_timer(1.6).timeout
-	if current_stage != STAGE_LAB_CORRIDOR or title_menu != null:
+	if current_stage != STAGE_LAB_ENTRANCE or title_menu != null:
 		print("TITLE_TEST fail new game stage=", current_stage, " menu=", title_menu)
 		ok = false
 	print("TITLE_TEST titleflow ", "OK" if ok else "FAIL")
@@ -5820,9 +5930,86 @@ func _debug_zone_flow_test() -> void:
 	print("ZONE_TEST zoneflow ", "OK" if ok else "FAIL")
 
 
+## 调试自测（v1.14）：序章三地图全流程（lab_entrance 撞人 → lab_corridor 玻璃走廊 → lab_room 实验事故 → 第一天）
+func _debug_prologue_test() -> void:
+	var ok := true
+	dialogue.auto_play = true
+	_auto_story = true
+	show_title()
+	await _wait(0.4)
+	_on_chapter_selected(0)
+	var got := await _wait_until(func() -> bool: return current_stage == STAGE_LAB_ENTRANCE and not busy and player != null and not player.locked, 30.0)
+	if not got:
+		print("UI_TEST fail prologuetest enter lab_entrance stage=", current_stage, " busy=", busy)
+		ok = false
+	else:
+		var est := stage_obj as LabEntranceStage
+		if est == null or est.man_in_black == null or est.man_in_black.visible:
+			print("UI_TEST fail prologuetest lab_entrance setup est=", est, " mib=", (est.man_in_black if est != null else null))
+			ok = false
+		elif not _audit_reachable(Vector2(player.position.x, player.position.z), Vector2(LabEntranceStage.BUMP_POINT.x, LabEntranceStage.BUMP_POINT.z), est.walk_bounds, est.obstacles):
+			print("UI_TEST fail prologuetest bump point unreachable from spawn=", player.position)
+			ok = false
+		elif not _audit_reachable(Vector2(player.position.x, player.position.z), Vector2(LabEntranceStage.EXIT_POINT.x, LabEntranceStage.EXIT_POINT.z), est.walk_bounds, est.obstacles):
+			print("UI_TEST fail prologuetest exit point unreachable from spawn=", player.position)
+			ok = false
+		else:
+			# 负向回归（P0）：贴北墙走路口（旧 1.35m 圆半径外）也必须触发撞人，不能绕过
+			player.position = Vector3(0.0, 0.0, -1.20)
+			var b_ok := await _wait_until(func() -> bool: return not busy and player != null and not player.locked and stage_obj is LabEntranceStage and (stage_obj as LabEntranceStage).bump_done, 30.0)
+			if not b_ok:
+				print("UI_TEST fail prologuetest bump not triggered at north wall lane busy=", busy, " locked=", (player.locked if player != null else true))
+				ok = false
+			else:
+				var est2 := stage_obj as LabEntranceStage
+				if est2.man_in_black == null or est2.man_in_black.visible:
+					print("UI_TEST fail prologuetest man_in_black visible after leave=", (est2.man_in_black.visible if est2.man_in_black != null else true))
+					ok = false
+				# 出口角落回归（P1）：贴走廊东南角（旧 1.15m 圆半径外）也要触发进场景 2
+				player.position = Vector3(10.6, 0.0, 1.15)
+				var c_ok := await _wait_until(func() -> bool: return current_stage == STAGE_LAB_CORRIDOR and not busy and player != null and not player.locked, 25.0)
+				if not c_ok:
+					print("UI_TEST fail prologuetest goto lab_corridor (corner exit) stage=", current_stage, " pos=", (player.position if player != null else Vector3.ZERO))
+					ok = false
+				else:
+					var cst := stage_obj as LabCorridorStage
+					if cst == null or cst.npcs.size() < 3:
+						print("UI_TEST fail prologuetest lab_corridor npcs=", (cst.npcs.size() if cst != null else -1))
+						ok = false
+					elif not _audit_reachable(Vector2(player.position.x, player.position.z), Vector2(LabCorridorStage.EXIT_POINT.x, LabCorridorStage.EXIT_POINT.z), cst.walk_bounds, cst.obstacles):
+						print("UI_TEST fail prologuetest corridor exit unreachable from spawn=", player.position)
+						ok = false
+					else:
+						# 玻璃走廊东端角落（贴北侧玻璃）也要触发进三号镜室
+						player.position = Vector3(10.6, 0.0, -1.15)
+						var r_ok := await _wait_until(func() -> bool: return current_stage == STAGE_LAB_ROOM, 25.0)
+						if not r_ok:
+							print("UI_TEST fail prologuetest goto lab_room (corner exit) stage=", current_stage)
+							ok = false
+						else:
+							var rst := stage_obj as LabRoomStage
+							if rst == null or rst.npcs.size() < 3:
+								print("UI_TEST fail prologuetest lab_room npcs=", (rst.npcs.size() if rst != null else -1))
+								ok = false
+							elif not _audit_reachable(Vector2(0.0, 3.55), Vector2(0.0, 0.9), rst.walk_bounds, rst.obstacles) or not _audit_reachable(Vector2(0.0, 3.55), Vector2(0.0, -1.35), rst.walk_bounds, rst.obstacles):
+								print("UI_TEST fail prologuetest lab_room center/mirror unreachable from default spawn")
+								ok = false
+							var h_ok := await _wait_until(func() -> bool: return current_stage == STAGE_HOME and day == 1 and not busy and player != null and not player.locked, 90.0)
+							if not h_ok:
+								print("UI_TEST fail prologuetest to home stage=", current_stage, " day=", day)
+								ok = false
+	dialogue.auto_play = false
+	_auto_story = false
+	print("UI_TEST prologuetest ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
 ## 调试：UI 流程自测（--ui-test=hubflow）：状态面板 → 子面板 → 返回状态面板 → 关闭
 func _debug_run_ui_test(name: String) -> void:
 	await get_tree().create_timer(0.2).timeout
+	if name == "prologuetest":
+		await _debug_prologue_test()
+		return
 	if name == "zoneflow":
 		await _debug_zone_flow_test()
 		get_tree().quit()
@@ -8125,6 +8312,8 @@ func _debug_jump(stage_id: String) -> void:
 	match stage_id:
 		"title":
 			show_title()
+		"lab_entrance":
+			_enter_lab_entrance(true)
 		"lab_corridor":
 			_enter_lab_corridor(true)
 		"lab_room":
@@ -8966,10 +9155,19 @@ func debug_full_flow() -> void:
 	await get_tree().create_timer(0.2).timeout
 	var t0 := Time.get_ticks_msec()
 	_on_chapter_selected(0)
-	await _wait_until(func() -> bool: return current_stage == STAGE_LAB_CORRIDOR and not busy and not player.locked, 40.0)
+	await _wait_until(func() -> bool: return current_stage == STAGE_LAB_ENTRANCE and not busy and not player.locked, 40.0)
+	print("FLOW stage=lab_entrance")
+	# 走到路口触发黑衣人撞人过场（auto_play 自动推进对白）
+	player.position = LabEntranceStage.BUMP_POINT
+	await _wait_until(func() -> bool: return not busy and not player.locked and stage_obj is LabEntranceStage and (stage_obj as LabEntranceStage).bump_done, 30.0)
+	print("FLOW stage=lab_bump")
+	player.position = LabEntranceStage.EXIT_POINT
+	await _wait_until(func() -> bool: return current_stage == STAGE_LAB_CORRIDOR and not busy and not player.locked, 30.0)
 	print("FLOW stage=lab_corridor")
-	_goto_lab_room()
-	await _wait_until(func() -> bool: return current_stage == STAGE_HOME and day == 1 and not busy and not player.locked, 90.0)
+	player.position = LabCorridorStage.EXIT_POINT
+	await _wait_until(func() -> bool: return current_stage == STAGE_LAB_ROOM, 30.0)
+	print("FLOW stage=lab_room")
+	await _wait_until(func() -> bool: return current_stage == STAGE_HOME and day == 1 and not busy and not player.locked, 120.0)
 	print("FLOW stage=home(day1)")
 	_play_home_livingroom()
 	await _wait_until(func() -> bool: return bool(GameState.get_flag("home_livingroom_done", false)) and not busy, 40.0)

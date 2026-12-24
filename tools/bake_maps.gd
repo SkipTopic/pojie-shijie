@@ -1,6 +1,8 @@
 extends SceneTree
 ## 把各舞台脚本搭出的静态场景烘焙为独立的地图场景 scenes/maps/<name>.tscn
-## 用法：godot --headless --path . --script res://tools/bake_maps.gd
+## 用法（推荐传过滤参数，只烘焙指定场景，避免连带改写其它已提交场景）：
+##   godot --headless --path . --script res://tools/bake_maps.gd -- lab_entrance lab_corridor lab_room
+## 不传参数会烘焙列表内全部地图；校园 12 张（school_1f_* + classroom/classroom_clean/clubroom）请用 tools/bake_school_zones.gd 维护。
 ## 说明：烘焙时只搭静态几何/灯光/材质（bake_skip_runtime=true），NPC、游走者、战斗控制器等运行期对象由各舞台脚本的 _setup_runtime() 在运行时生成。
 
 const OUT_DIR := "res://scenes/maps/"
@@ -21,6 +23,7 @@ func _run() -> void:
 		["mirror_floor1", "res://scripts/stages/mirror_floor1_stage.gd", {}],
 		["classroom", "res://scripts/stages/classroom_stage.gd", {"phase": "class"}],
 		["home", "res://scripts/stages/home_stage.gd", {"mode": "morning"}],
+		["lab_entrance", "res://scripts/stages/lab_entrance_stage.gd", {}],
 		["lab_corridor", "res://scripts/stages/lab_corridor_stage.gd", {}],
 		["lab_room", "res://scripts/stages/lab_room_stage.gd", {}],
 		["rift_outer", "res://scripts/stages/rift_stage.gd", {"deep": false}],
@@ -36,9 +39,22 @@ func _run() -> void:
 		["school_1f_clubs", "res://scripts/stages/school_zone_stage.gd", {"zone": "clubs"}],
 		["school_1f_garden", "res://scripts/stages/school_zone_stage.gd", {"zone": "garden"}],
 	]
+	var filter: Array = []
+	for a in OS.get_cmdline_user_args():
+		filter.append(str(a))
+	if filter.is_empty():
+		print("BAKE_WARN 未传过滤参数：将烘焙全部 ", maps.size(), " 张（含校园 12 张，建议改用 tools/bake_school_zones.gd 或传 key 过滤）")
+	var todo: Array = []
 	for m in maps:
+		if filter.is_empty() or filter.has(str(m[0])):
+			todo.append(m)
+	if todo.is_empty():
+		print("BAKE_FILTER_EMPTY filter=", filter)
+		quit()
+		return
+	for m in todo:
 		await _bake(str(m[0]), str(m[1]), m[2])
-	print("BAKE_DONE")
+	print("BAKE_DONE baked=", todo.size(), "/", maps.size())
 	quit()
 
 

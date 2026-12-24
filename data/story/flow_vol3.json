@@ -929,13 +929,14 @@
               0.24
             ]
           },
-          "spawn": "south",
+          "spawn": "west",
+          "yaw": 90,
           "slot": "afternoon",
           "triggers": [
             {
               "id": "corridor_end_spot",
               "type": "spot",
-              "anchor": "north",
+              "anchor": "east",
               "scene": "c4_10_03",
               "prompt": "走廊尽头"
             }

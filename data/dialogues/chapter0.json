@@ -20,6 +20,17 @@
       ]
     },
     {
+      "id": "lab_bump",
+      "name": "研究所通道 · 黑衣人",
+      "bg": "lab_entrance",
+      "lines": [
+        { "speaker": "narration", "text": "一个穿黑西装的人低着头迎面快步走来，肩膀重重撞了许闻一下。" },
+        { "speaker": "xu_wen", "text": "你怎么回事？走路不长眼睛吗？", "emote": "angry" },
+        { "speaker": "narration", "text": "黑衣人没有说话，脚步匆匆地离开了。" },
+        { "speaker": "narration", "text": "许闻皱了皱眉，没再多想，继续往前走。" }
+      ]
+    },
+    {
       "id": "lab_fanglan",
       "name": "通道 · 方岚",
       "bg": "lab_corridor",

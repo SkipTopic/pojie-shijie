@@ -46,7 +46,7 @@ const TP_GROUPS := [
 		"daily_party", "daily_stealth", "daily_ride", "daily_class",
 	]},
 	{"id": "main", "items": [
-		"lab_corridor", "lab_room", "lab_accident", "corridor", "ride", "arena",
+		"lab_entrance", "lab_corridor", "lab_room", "lab_accident", "corridor", "ride", "arena",
 		"hall", "hall_lobby", "floor1", "dungeon", "dungeon_15", "dungeon_200", "end",
 	]},
 	{"id": "story", "items": [
