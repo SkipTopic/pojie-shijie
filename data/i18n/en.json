@@ -1087,5 +1087,19 @@
   "mon.shard_guardian.bio": "An armored humanoid pieced together from broken mirrors, with shards jutting from its shoulders and a mirror shield in hand. Guards the deep floors of Act 2.",
   "mon.reflection_linzhou.role": "Final Boss (Act 3)",
   "mon.reflection_linzhou.weak": "Dark",
-  "mon.reflection_linzhou.bio": "The protagonist's reflection in the mirror: all-black uniform, pale face, reverse-grip dagger. Another you inside the mirror who wants to take your place and live a normal life."
+  "mon.reflection_linzhou.bio": "The protagonist's reflection in the mirror: all-black uniform, pale face, reverse-grip dagger. Another you inside the mirror who wants to take your place and live a normal life.",
+  "ui.quiz.oral_call_fmt": "{name}, answer this question.",
+  "ui.quiz.oral_correct_fmt": "{name}, that's right. The correct answer is “{answer}”.",
+  "ui.quiz.oral_wrong_fmt": "{name}, that's not right. The correct answer is “{answer}”.",
+  "ui.quiz.oral_choose_hint": "Choose an option, or press 1–4 to answer",
+  "ui.quiz.oral_passage_tag": "Reading",
+  "ui.debug.floor_up": "Quick Floor Up +1",
+  "ui.debug.floor_down": "Quick Floor Down -1",
+  "ui.debug.dungeon_floor_fmt": "Mirror Floor {n}",
+  "dungeon.portal.floor_min": "This is already the lowest floor of the mirror world.",
+  "ui.ride.jam.0": "Cars are backed up in a long line at the intersection ahead, red brake lights stretching one after another.",
+  "ui.ride.jam.1": "Tch, stuck again. Why are there so many cars at this hour…",
+  "ui.ride.jam.2": "…Dad, are we going to be late?",
+  "ui.ride.jam.3": "Relax. Once we get past this intersection it'll be fine. We'll make it.",
+  "ui.ride.jam.4": "Traffic finally starts moving again. Luckily, you still make it in time."
 }

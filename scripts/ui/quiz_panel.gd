@@ -1,42 +1,54 @@
 class_name QuizPanel
 extends CanvasLayer
-## 课堂抽问面板（每日 1 题四选一）：
-##  - open_question(q, subject_name, teacher_name)：显示题干（可选原文 passage）+ A/B/C/D 四选项
-##  - 点「确定」后禁用选项、显示对错 / 解析 / 奖励文案，并发出 answered(qid, chosen, correct) 一次
-##  - 点「完成」或 Esc 关闭并发出 closed；未结算时 Esc 关闭不会发出 answered
-##  - auto = true（自动化测试）：延迟几帧自动选正确答案并结算，随后自动关闭
-##  - 奖励数值由调用方按 answered 结算；面板只按题目 level 显示 ui.quiz.gain_fmt 文案
-##  - 文本翻译：优先 Loc.has_key("quiz.<qid>.q/.o0-.o3/.p/.e") / "quiz.subject.<id>"，缺失时回退数据原文
+## 非关键日 3D 课堂的口头点名问答：
+##  - 沿用 DialogueUI 同款底部对话框：点名 → 老师提问（四选一，点选即交）→ 对错点评 → 逐句讲解 → 再点一次结束
+##  - 点名/题目/点评/讲解每段都在 1120×120@26px 的旧对话框内分页（不改字号、不加高框），完整保留原文
+##  - 保持原接口：open_question(q, subject_name, teacher_name)、is_open()、close()
+##  - 信号语义：选定答案立即 emit answered(qid, chosen, correct) 一次；closed 在讲解结束/手动关闭时 emit
+##  - auto = true：短延迟自动选正确答案 → 自动经过讲解 → 自动关闭
+##  - 未作答时 Esc/外部 close() 只发 closed，不发 answered
+##  - 奖励与 flag 由 main._on_quiz_answered 结算；面板不显示得分、奖励、试卷标题或解析框
 
 signal answered(qid: String, chosen: int, correct: bool)
 signal closed
 
-const C_PANEL_POS := Vector2(120, 16)
-const C_PANEL_SIZE := Vector2(1040, 688)
-const C_BODY_W := 940.0
-const C_MARGIN_X := 14
-const C_MARGIN_Y := 10
-const C_TEXT_COLOR := Color(0.96, 0.97, 1.0)
-const C_OK := Color(0.62, 0.98, 0.7)
-const C_BAD := Color(1.0, 0.66, 0.56)
-const C_INSET_BG := Color(0.04, 0.055, 0.10, 0.72)
-const C_INSET_BORDER := Color(0.30, 0.40, 0.60, 0.7)
-const C_PRIMARY_BG := Color(0.16, 0.28, 0.48, 0.98)
-const C_PRIMARY_BORDER := Color(0.95, 0.86, 0.55, 0.95)
-const C_DISABLED_BG := Color(0.07, 0.09, 0.15, 0.92)
-const C_DISABLED_BORDER := Color(0.30, 0.36, 0.50, 0.8)
-const C_DISABLED_TEXT := Color(0.46, 0.51, 0.62)
+const C_SCREEN_SIZE := Vector2(1280, 720)
+## 以下对话框尺寸/位置/字号/颜色与 scripts/ui/dialogue_ui.gd 完全一致（不要改样式）。
+const C_DIALOGUE_POS := Vector2(48, 498)
+const C_DIALOGUE_SIZE := Vector2(1184, 198)
+const C_NAME_POS := Vector2(30, 12)
+const C_TEXT_POS := Vector2(30, 54)
+const C_TEXT_SIZE := Vector2(1120, 120)
+const C_HINT_POS := Vector2(1000, 158)
+const C_HINT_SIZE := Vector2(160, 30)
+const C_DIALOGUE_FS := 26
+const C_DIALOGUE_LINE_SPACING := 8
+const C_HINT_FS := 18
+const C_DIALOGUE_BG := Color(0.035, 0.045, 0.08, 0.94)
+const C_DIALOGUE_BORDER := Color(0.55, 0.68, 0.92, 0.9)
+const C_DIALOGUE_TEXT := Color(0.93, 0.95, 1.0)
+const C_HINT_COLOR := Color(0.7, 0.78, 0.9)
+## 问答板在旧对话框上方，底部不越过对话框顶边（498）。
+const C_BOARD_POS := Vector2(48, 32)
+const C_BOARD_SIZE := Vector2(1184, 446)
+const C_TEXT_COLOR := Color(0.95, 0.96, 1.0)
+const C_TEXT_DIM := Color(0.68, 0.76, 0.9)
+const C_GOLD := Color(0.98, 0.86, 0.55)
+const C_BORDER := Color(0.52, 0.67, 0.93, 0.95)
+const C_BG := Color(0.035, 0.048, 0.088, 0.96)
+const C_BOARD_BG := Color(0.045, 0.06, 0.108, 0.95)
+const C_ACCENT := Color(0.45, 0.67, 0.98, 0.95)
+const C_CLOSERS := "”’」』）)]》\"'"
+const C_AUTO_STEP := 0.06
 
-## 自动化测试：true 时自动选正确答案并结算，随后自动关闭（不需要点击）
+## 自动化测试：true 时自动选正确答案，自动经过讲解，随后自动关闭
 var auto := false
-## 可选：调用方在 open_question 前设置当前连对次数（含本题）；答对且 >= 2 时显示 ui.quiz.streak_fmt
+## 保留原接口（奖励由 main 结算，面板不再显示连对/奖励文字）
 var streak := 0
 
 var _root: Control = null
-var _scroll: ScrollContainer = null
-var _body: VBoxContainer = null
 var _option_btns: Array = []
-var _action_btn: Button = null
+var _hint_label: Label = null
 var _open := false
 var _q: Dictionary = {}
 var _subject_name := ""
@@ -44,8 +56,19 @@ var _teacher_name := ""
 var _chosen := -1
 var _submitted := false
 var _answered_emitted := false
+var _phase := "roll"              # roll / question / result / explain
+var _explain_lines: Array = []
+var _explain_index := 0
+var _roll_pages: Array = []
+var _question_pages: Array = []
+var _result_pages: Array = []
+var _explain_pages: Array = []
+var _roll_page := 0
+var _question_page := 0
+var _result_page := 0
+var _explain_page := 0
 var _auto_t := 0.0
-var _auto_stage := 0  # 0=等待选答 1=等待自动关闭 2=已关闭
+var _t := 0.0
 
 
 func _ready() -> void:
@@ -67,10 +90,18 @@ func open_question(q: Dictionary, subject_name: String, teacher_name: String = "
 	_chosen = -1
 	_submitted = false
 	_answered_emitted = false
+	_phase = "roll"
+	_explain_index = 0
+	_explain_lines = []
+	_roll_page = 0
+	_question_page = 0
+	_result_page = 0
+	_explain_page = 0
 	_auto_t = 0.0
-	_auto_stage = 0
+	_t = 0.0
 	_open = true
 	visible = true
+	_repaginate()
 	_rebuild()
 
 
@@ -79,288 +110,817 @@ func close() -> void:
 		return
 	_open = false
 	visible = false
-	_auto_stage = 0
-	if _root != null:
+	_phase = ""
+	_auto_t = 0.0
+	if _root != null and is_instance_valid(_root):
 		_root.queue_free()
-		_root = null
-	_scroll = null
-	_body = null
-	_action_btn = null
+	_root = null
 	_option_btns.clear()
+	_hint_label = null
+	_roll_pages = []
+	_question_pages = []
+	_result_pages = []
+	_explain_pages = []
 	closed.emit()
 
 
 func _on_locale_changed(_loc: String) -> void:
-	if _open:
-		_rebuild()
+	if not _open:
+		return
+	_repaginate()
+	if _phase == "roll":
+		_roll_page = 0
+	elif _phase == "question":
+		_question_page = 0
+	elif _phase == "result":
+		_result_page = 0
+	elif _phase == "explain":
+		if _explain_lines.is_empty():
+			_phase = "result"
+			_result_page = 0
+		else:
+			_explain_index = clampi(_explain_index, 0, _explain_lines.size() - 1)
+			_refresh_explain_pages()
+			_explain_page = 0
+	_rebuild()
 
 
 func _process(delta: float) -> void:
-	if not _open or not auto:
+	if not _open:
 		return
-	if _auto_stage == 0:
-		_auto_t += delta
-		if _auto_t >= 0.05:
-			_auto_t = 0.0
-			_auto_pick_and_submit()
-			_auto_stage = 1
-	elif _auto_stage == 1:
-		_auto_t += delta
-		if _auto_t >= 0.15:
-			_auto_t = 0.0
-			_auto_stage = 2
-			close()
+	_t += delta
+	if _hint_label != null and is_instance_valid(_hint_label):
+		_hint_label.modulate.a = 0.55 + 0.45 * absf(sin(_t * 5.0))
+	if not auto:
+		return
+	_auto_t += delta
+	var wait := C_AUTO_STEP
+	if _phase == "question" or _phase == "explain":
+		wait = C_AUTO_STEP + 0.02
+	if _auto_t < wait:
+		return
+	_auto_t = 0.0
+	match _phase:
+		"roll":
+			_advance()
+		"question":
+			if _options_active():
+				_auto_pick_and_submit()
+			else:
+				_advance()
+		"result":
+			_advance()
+		"explain":
+			_advance()
 
 
 func _auto_pick_and_submit() -> void:
-	if not _open:
+	if not _open or _phase != "question" or _submitted:
 		return
 	if _chosen < 0:
-		var n := _option_count()
-		var ans := _answer_index()
-		if n > 0:
-			ans = clampi(ans, 0, n - 1)
-		_chosen = maxi(ans, 0)
-		_refresh_options()
-	if not _submitted:
-		_submit()
+		_chosen = _answer_index()
+	_select_option(_chosen)
 
 
 func _input(event: InputEvent) -> void:
 	if not _open:
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var key := (event as InputEventKey).keycode
+	if key == KEY_ESCAPE:
+		_sfx("ui_click.ogg", -12.0)
+		close()
+		get_viewport().set_input_as_handled()
+		return
+	if key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+		if _phase == "question":
+			if not _options_active():
+				_advance()
+			get_viewport().set_input_as_handled()
+			return
+		_advance()
+		get_viewport().set_input_as_handled()
+		return
+	if _phase == "question":
+		if _options_active() and key >= KEY_1 and key <= KEY_4:
+			_select_option(int(key - KEY_1))
+			get_viewport().set_input_as_handled()
+
+
+func _on_root_gui_input(event: InputEvent) -> void:
+	if not _open:
+		return
+	if not (event is InputEventMouseButton) or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if _phase == "question" and _options_active():
+		return
+	# 先 accept_event 再 _advance：_advance 最后一页会 close() 并把 _root 置空。
+	_root.accept_event()
+	_advance()
+
+
+func _advance() -> void:
+	if not _open:
+		return
+	match _phase:
+		"roll":
 			_sfx("ui_click.ogg", -12.0)
-			close()
-			get_viewport().set_input_as_handled()
-		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
-			if _submitted:
-				_on_action_pressed()
-			elif _chosen >= 0:
-				_submit()
-			get_viewport().set_input_as_handled()
-		elif not _submitted and event.keycode >= KEY_1 and event.keycode <= KEY_4:
-			var idx := int(event.keycode - KEY_1)
-			if idx < _option_count():
-				_on_option_pressed(idx)
-				get_viewport().set_input_as_handled()
+			if _roll_page < _roll_pages.size() - 1:
+				_roll_page += 1
+				_rebuild()
+			else:
+				_phase = "question"
+				_question_page = 0
+				_rebuild()
+		"question":
+			if _options_active():
+				return
+			_sfx("ui_click.ogg", -12.0)
+			if _question_page < _question_pages.size() - 1:
+				_question_page += 1
+				_rebuild()
+		"result":
+			_sfx("ui_click.ogg", -12.0)
+			if _result_page < _result_pages.size() - 1:
+				_result_page += 1
+				_rebuild()
+			elif _explain_lines.is_empty():
+				close()
+			else:
+				_phase = "explain"
+				_explain_index = 0
+				_explain_page = 0
+				_refresh_explain_pages()
+				_rebuild()
+		"explain":
+			if _explain_page < _explain_pages.size() - 1:
+				_sfx("ui_click.ogg", -12.0)
+				_explain_page += 1
+				_rebuild()
+			elif _explain_index < _explain_lines.size() - 1:
+				_sfx("ui_click.ogg", -12.0)
+				_explain_index += 1
+				_explain_page = 0
+				_refresh_explain_pages()
+				_rebuild()
+			else:
+				_sfx("ui_click.ogg", -12.0)
+				close()
+
+
+func _on_option_pressed(i: int) -> void:
+	_select_option(i)
+
+
+func _select_option(i: int) -> void:
+	if not _open or _phase != "question" or _submitted:
+		return
+	if i < 0 or i >= _option_count():
+		return
+	_chosen = i
+	_submitted = true
+	var ok := _is_correct()
+	if not auto:
+		_sfx("ui_confirm.ogg" if ok else "ui_error.ogg", -9.0)
+	_phase = "result"
+	_result_pages = _paginate_text(_result_text())
+	_result_page = 0
+	if not _answered_emitted:
+		_answered_emitted = true
+		answered.emit(str(_q.get("id", "")), _chosen, ok)
+	if _open and _phase == "result":
+		_rebuild()
 
 
 # ---------------------------------------------------------------- 构建界面
 
 func _rebuild() -> void:
-	if _root != null:
+	if _root != null and is_instance_valid(_root):
 		_root.queue_free()
 	_root = Control.new()
 	_root.name = "QuizRoot"
 	_root.position = Vector2.ZERO
-	_root.size = Vector2(1280, 720)
+	_root.size = C_SCREEN_SIZE
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.gui_input.connect(_on_root_gui_input)
 	add_child(_root)
+	_option_btns.clear()
+	_hint_label = null
 
-	var dim := ColorRect.new()
-	dim.color = Color(0.01, 0.015, 0.035, 0.72)
-	dim.position = Vector2.ZERO
-	dim.size = Vector2(1280, 720)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(dim)
+	if _phase == "question" and _options_active():
+		_build_question_stage()
+	else:
+		_build_dialogue_stage()
 
-	var panel := UiKit.make_panel(_root, C_PANEL_POS, C_PANEL_SIZE)
-	UiKit.make_label(panel, Loc.tf("ui.quiz.subject_fmt", {"subject": _display_subject()}), Vector2(32, 14), 30, Color(1, 1, 1), 640)
-	if _teacher_name != "":
-		var t_text := _teacher_name
-		if Loc.has_key("ui.quiz.teacher_line"):
-			t_text = Loc.tf("ui.quiz.teacher_fmt", {"teacher": _teacher_name, "line": Loc.t("ui.quiz.teacher_line")})
-		UiKit.make_label(panel, t_text, Vector2(620, 20), 20, UiKit.C_GOLD, 388, HORIZONTAL_ALIGNMENT_RIGHT)
+
+func _build_dialogue_stage() -> void:
+	_add_dialogue_panel(_root, _display_text())
+
+
+func _build_question_stage() -> void:
+	var board := Panel.new()
+	board.name = "QuestionBoard"
+	board.position = C_BOARD_POS
+	board.size = C_BOARD_SIZE
+	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board.add_theme_stylebox_override("panel", _panel_style(C_BOARD_BG, C_BORDER, 14, 2))
+	_root.add_child(board)
+
+	var accent := ColorRect.new()
+	accent.name = "BoardAccent"
+	accent.color = Color(C_GOLD.r, C_GOLD.g, C_GOLD.b, 0.85)
+	accent.position = Vector2(24, 0)
+	accent.size = Vector2(C_BOARD_SIZE.x - 48, 3)
+	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board.add_child(accent)
+
+	var subj := _display_subject().strip_edges()
+	if subj != "":
+		var subj_lbl := Label.new()
+		subj_lbl.name = "SubjectTag"
+		subj_lbl.text = subj
+		subj_lbl.position = Vector2(26, 11)
+		subj_lbl.size = Vector2(420, 28)
+		subj_lbl.add_theme_font_override("font", Loc.font())
+		subj_lbl.add_theme_font_size_override("font_size", 20)
+		subj_lbl.add_theme_color_override("font_color", C_GOLD)
+		subj_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		board.add_child(subj_lbl)
+
+	var choose_lbl := Label.new()
+	choose_lbl.name = "ChooseHint"
+	choose_lbl.text = Loc.t("ui.quiz.oral_choose_hint")
+	choose_lbl.position = Vector2(C_BOARD_SIZE.x - 566.0, 12)
+	choose_lbl.size = Vector2(540, 26)
+	choose_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	choose_lbl.add_theme_font_override("font", Loc.font())
+	choose_lbl.add_theme_font_size_override("font_size", 18)
+	choose_lbl.add_theme_color_override("font_color", Color(0.68, 0.76, 0.9))
+	choose_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board.add_child(choose_lbl)
 
 	var passage := _qtext("quiz.", _q, "p", str(_q.get("passage", "")))
-	var body_y := 62.0
-	var body_h := 548.0
-	if passage != "":
-		_add_passage_box(panel, passage)
-		body_y = 220.0
-		body_h = 390.0
+	var content_h := C_BOARD_SIZE.y - 60.0
+	if passage.strip_edges() != "":
+		_add_passage_pane(board, passage, Vector2(20, 44), Vector2(438, content_h))
+		_add_option_scroll(board, Vector2(478, 44), Vector2(686, content_h), 650.0)
+	else:
+		_add_option_scroll(board, Vector2(28, 44), Vector2(1128, content_h), 1088.0)
 
-	_scroll = ScrollContainer.new()
-	_scroll.name = "QuizScroll"
-	_scroll.position = Vector2(28, body_y)
-	_scroll.size = Vector2(984, body_h)
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	_scroll.scroll_deadzone = 10
-	_scroll.add_theme_stylebox_override("panel", UiKit.panel_style(Color(0.04, 0.055, 0.10, 0.6), Color(0.28, 0.36, 0.54, 0.7), 10, 2))
-	panel.add_child(_scroll)
-	_style_scrollbar(_scroll)
-
-	var body_margin := MarginContainer.new()
-	body_margin.name = "BodyMargin"
-	body_margin.add_theme_constant_override("margin_left", C_MARGIN_X)
-	body_margin.add_theme_constant_override("margin_right", C_MARGIN_X)
-	body_margin.add_theme_constant_override("margin_top", C_MARGIN_Y)
-	body_margin.add_theme_constant_override("margin_bottom", C_MARGIN_Y)
-	_scroll.add_child(body_margin)
-	_body = VBoxContainer.new()
-	_body.name = "Body"
-	_body.custom_minimum_size = Vector2(C_BODY_W, 0)
-	_body.add_theme_constant_override("separation", 12)
-	body_margin.add_child(_body)
-
-	var qtext := _qtext("quiz.", _q, "q", str(_q.get("question", "")))
-	_body.add_child(_make_wrap(qtext, 24, C_TEXT_COLOR, C_BODY_W))
-
-	_option_btns.clear()
-	var opts := _options()
-	for i in opts.size():
-		var b := _make_option_button(i)
-		_body.add_child(b)
-		_option_btns.append(b)
-	if _submitted:
-		_build_result(_body)
-
-	_action_btn = _make_button(panel, Loc.t("ui.quiz.submit"), Vector2(812, 620), Vector2(200, 52), 24, true)
-	_action_btn.pressed.connect(_on_action_pressed)
-	_refresh_options()
-	if _submitted:
-		_scroll_to_result()
+	_add_dialogue_panel(_root, _display_text())
 
 
-func _add_passage_box(panel: Control, text: String) -> void:
-	var box := UiKit.make_panel(panel, Vector2(28, 62), Vector2(984, 150), C_INSET_BG, C_INSET_BORDER)
+func _add_dialogue_panel(parent: Control, text: String) -> Panel:
+	var panel := Panel.new()
+	panel.name = "DialoguePanel"
+	panel.position = C_DIALOGUE_POS
+	panel.size = C_DIALOGUE_SIZE
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = C_DIALOGUE_BG
+	sb.border_color = C_DIALOGUE_BORDER
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(10)
+	panel.add_theme_stylebox_override("panel", sb)
+	parent.add_child(panel)
+
+	var name_label := Label.new()
+	name_label.name = "NameLabel"
+	name_label.position = C_NAME_POS
+	name_label.add_theme_font_override("font", Loc.font())
+	name_label.add_theme_font_size_override("font_size", C_DIALOGUE_FS)
+	name_label.add_theme_color_override("font_color", Color(1, 1, 1))
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_label.text = _teacher_name.strip_edges()
+	name_label.visible = name_label.text != ""
+	panel.add_child(name_label)
+
+	var text_label := Label.new()
+	text_label.name = "DialogueText"
+	text_label.position = C_TEXT_POS
+	text_label.size = C_TEXT_SIZE
+	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text_label.add_theme_font_override("font", Loc.font())
+	text_label.add_theme_font_size_override("font_size", C_DIALOGUE_FS)
+	text_label.add_theme_color_override("font_color", C_DIALOGUE_TEXT)
+	text_label.add_theme_constant_override("line_spacing", C_DIALOGUE_LINE_SPACING)
+	text_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text_label.text = text
+	text_label.visible_characters = -1
+	panel.add_child(text_label)
+
+	var hint := Label.new()
+	hint.name = "HintLabel"
+	hint.position = C_HINT_POS
+	hint.size = C_HINT_SIZE
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hint.text = Loc.t("ui.dialogue.hint")
+	hint.add_theme_font_override("font", Loc.font())
+	hint.add_theme_font_size_override("font_size", C_HINT_FS)
+	hint.add_theme_color_override("font_color", C_HINT_COLOR)
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint.visible = not _options_active()
+	panel.add_child(hint)
+	_hint_label = hint
+	return panel
+
+
+func _add_passage_pane(board: Control, passage: String, pos: Vector2, sz: Vector2) -> void:
+	var pane := Panel.new()
+	pane.name = "PassagePane"
+	pane.position = pos
+	pane.size = sz
+	pane.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pane.add_theme_stylebox_override("panel", _panel_style(Color(0.07, 0.10, 0.17, 0.78), Color(0.28, 0.38, 0.58, 0.72), 9, 1))
+	board.add_child(pane)
+
+	var tag := Label.new()
+	tag.name = "PassageTag"
+	tag.text = Loc.t("ui.quiz.oral_passage_tag")
+	tag.position = Vector2(16, 10)
+	tag.size = Vector2(sz.x - 32.0, 24)
+	tag.add_theme_font_override("font", Loc.font())
+	tag.add_theme_font_size_override("font_size", 18)
+	tag.add_theme_color_override("font_color", C_GOLD)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pane.add_child(tag)
+
 	var sc := ScrollContainer.new()
 	sc.name = "PassageScroll"
-	sc.position = Vector2(12, 10)
-	sc.size = Vector2(956, 130)
+	sc.position = Vector2(16, 38)
+	sc.size = Vector2(sz.x - 32.0, sz.y - 48.0)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	sc.scroll_deadzone = 10
 	sc.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	box.add_child(sc)
+	pane.add_child(sc)
 	_style_scrollbar(sc)
+
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 10)
-	margin.add_theme_constant_override("margin_right", 10)
-	margin.add_theme_constant_override("margin_top", 6)
+	margin.name = "PassageMargin"
+	margin.custom_minimum_size = Vector2(sz.x - 62.0, 0)
+	margin.add_theme_constant_override("margin_left", 6)
+	margin.add_theme_constant_override("margin_right", 6)
+	margin.add_theme_constant_override("margin_top", 2)
 	margin.add_theme_constant_override("margin_bottom", 6)
 	sc.add_child(margin)
+	var wrap_w := sz.x - 78.0
+	var lbl := _make_wrap(passage, 21 if not _is_en() else 20, Color(0.87, 0.91, 0.98), wrap_w)
+	lbl.name = "PassageText"
+	margin.add_child(lbl)
+
+
+func _add_option_scroll(board: Control, pos: Vector2, sz: Vector2, content_w: float) -> void:
+	var sc := ScrollContainer.new()
+	sc.name = "OptionScroll"
+	sc.position = pos
+	sc.size = sz
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	sc.scroll_deadzone = 10
+	sc.follow_focus = false
+	sc.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	board.add_child(sc)
+	_style_scrollbar(sc)
+
 	var vb := VBoxContainer.new()
-	vb.custom_minimum_size = Vector2(900, 0)
-	margin.add_child(vb)
-	vb.add_child(_make_wrap(text, 18, Color(0.84, 0.89, 0.97), 900))
+	vb.name = "OptionList"
+	vb.custom_minimum_size = Vector2(content_w, 0)
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override("separation", 10)
+	sc.add_child(vb)
+
+	for i in _option_count():
+		var b := _make_option_button(i)
+		vb.add_child(b)
+		_option_btns.append(b)
 
 
 func _make_option_button(i: int) -> Button:
 	var b := Button.new()
 	b.name = "Option%d" % i
-	b.text = "%s. %s" % [_letter(i), _option_text(i)]
+	b.text = "%s.  %s" % [_letter(i), _option_text(i)]
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, 48)
+	b.custom_minimum_size = Vector2(0, 54)
 	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.pressed.connect(_on_option_pressed.bind(i))
-	_style_option_button(b, i)
+	_style_option_button(b)
 	return b
 
 
-func _build_result(parent: VBoxContainer) -> void:
-	if parent == null:
-		return
-	var ok := _is_correct()
-	var pc := PanelContainer.new()
-	pc.name = "ResultBox"
-	pc.add_theme_stylebox_override("panel", UiKit.panel_style(Color(0.055, 0.08, 0.14, 0.94), Color(0.55, 0.95, 0.65, 0.9) if ok else Color(1.0, 0.6, 0.5, 0.9), 10, 2))
-	var mc := MarginContainer.new()
-	mc.add_theme_constant_override("margin_left", 16)
-	mc.add_theme_constant_override("margin_right", 16)
-	mc.add_theme_constant_override("margin_top", 12)
-	mc.add_theme_constant_override("margin_bottom", 12)
-	pc.add_child(mc)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	mc.add_child(vb)
+func _style_option_button(b: Button) -> void:
+	b.focus_mode = Control.FOCUS_NONE
+	var fs := 24 if not _is_en() else 22
+	b.add_theme_font_override("font", Loc.font())
+	b.add_theme_font_size_override("font_size", fs)
+	var base_bg := Color(0.07, 0.105, 0.19, 0.97)
+	var base_border := Color(0.42, 0.56, 0.82, 0.85)
+	var sb := _button_style(base_bg, base_border, 9, 2, 16, 12)
+	var hover_bg := Color(0.16, 0.26, 0.46, 0.99)
+	var sbh := _button_style(hover_bg, Color(0.98, 0.86, 0.55, 0.98), 9, 2, 16, 12)
+	b.add_theme_stylebox_override("normal", sb)
+	b.add_theme_stylebox_override("hover", sbh)
+	b.add_theme_stylebox_override("pressed", sbh)
+	b.add_theme_stylebox_override("focus", sbh)
+	b.add_theme_stylebox_override("disabled", sb)
+	b.add_theme_color_override("font_color", Color(0.96, 0.97, 1.0))
+	b.add_theme_color_override("font_hover_color", Color(1.0, 0.95, 0.75))
+	b.add_theme_color_override("font_pressed_color", Color(1.0, 0.95, 0.75))
+	b.add_theme_color_override("font_focus_color", Color(1.0, 0.95, 0.75))
 
-	var head_text := Loc.t("ui.quiz.correct") if ok else Loc.tf("ui.quiz.wrong", {"answer": _letter(_answer_index())})
-	vb.add_child(_make_wrap(head_text, 26, C_OK if ok else C_BAD, 900))
-	var explain := _qtext("quiz.", _q, "e", str(_q.get("explain", "")))
-	if explain != "":
-		vb.add_child(_make_wrap(Loc.tf("ui.quiz.explain", {"text": explain}), 20, Color(0.88, 0.92, 1.0), 900))
-	if ok:
-		vb.add_child(_make_wrap(Loc.tf("ui.quiz.gain_fmt", _gain_for_level(int(_q.get("level", 1)))), 21, UiKit.C_GOLD, 900))
-		if streak >= 2:
-			vb.add_child(_make_wrap(Loc.tf("ui.quiz.streak_fmt", {"n": streak}), 20, Color(1.0, 0.82, 0.55), 900))
+
+func _button_style(bg: Color, border: Color, radius: int, bw: int, pad_x: int, pad_y: int) -> StyleBoxFlat:
+	var sb := UiKit.panel_style(bg, border, radius, bw)
+	sb.content_margin_left = pad_x
+	sb.content_margin_right = pad_x
+	sb.content_margin_top = pad_y
+	sb.content_margin_bottom = pad_y
+	return sb
+
+
+func _panel_style(bg: Color, border: Color, radius: int, bw: int) -> StyleBoxFlat:
+	var sb := UiKit.panel_style(bg, border, radius, bw)
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.38)
+	sb.shadow_size = 7
+	sb.shadow_offset = Vector2(0, 3)
+	return sb
+
+
+func _style_scrollbar(scroll: ScrollContainer) -> void:
+	var vs := scroll.get_v_scroll_bar()
+	vs.custom_minimum_size = Vector2(12, 0)
+	var sb_bg := StyleBoxFlat.new()
+	sb_bg.bg_color = Color(0.10, 0.13, 0.21, 0.9)
+	sb_bg.set_corner_radius_all(6)
+	var sb_grab := StyleBoxFlat.new()
+	sb_grab.bg_color = Color(0.55, 0.68, 0.92, 0.9)
+	sb_grab.set_corner_radius_all(6)
+	vs.add_theme_stylebox_override("scroll", sb_bg)
+	vs.add_theme_stylebox_override("grabber", sb_grab)
+	vs.add_theme_stylebox_override("grabber_highlight", sb_grab)
+	vs.add_theme_stylebox_override("grabber_pressed", sb_grab)
+
+
+# ---------------------------------------------------------------- 文本 / 状态 helper
+
+func _display_text() -> String:
+	match _phase:
+		"roll":
+			return _page_text(_roll_pages, _roll_page)
+		"question":
+			return _page_text(_question_pages, _question_page)
+		"result":
+			return _page_text(_result_pages, _result_page)
+		"explain":
+			return _page_text(_explain_pages, _explain_page)
+	return ""
+
+
+func _page_text(pages: Array, idx: int) -> String:
+	if idx >= 0 and idx < pages.size():
+		return str(pages[idx])
+	return ""
+
+
+## 只有题目最后一页才显示问答板/选项并接受 1–4 作答。
+func _options_active() -> bool:
+	return _phase == "question" and not _question_pages.is_empty() and _question_page >= _question_pages.size() - 1
+
+
+func _roll_text() -> String:
+	return Loc.tf("ui.quiz.oral_call_fmt", {"name": _student_name()})
+
+
+func _refresh_explain_pages() -> void:
+	if _explain_index >= 0 and _explain_index < _explain_lines.size():
+		_explain_pages = _paginate_text(str(_explain_lines[_explain_index]))
 	else:
-		vb.add_child(_make_wrap(Loc.t("ui.quiz.gain_wrong"), 20, UiKit.C_DIM, 900))
-	parent.add_child(pc)
+		_explain_pages = []
 
 
-func _refresh_options() -> void:
-	for i in _option_btns.size():
-		_style_option_button(_option_btns[i], i)
-	if _action_btn == null or not is_instance_valid(_action_btn):
+func _repaginate() -> void:
+	_roll_pages = _paginate_text(_roll_text())
+	_question_pages = _paginate_text(_question_text())
+	_explain_lines = _split_explain()
+	_result_pages = _paginate_text(_result_text()) if _submitted else []
+	_refresh_explain_pages()
+
+
+func _student_name() -> String:
+	return Loc.char_name("lin_zhou")
+
+
+func _question_text() -> String:
+	return _qtext("quiz.", _q, "q", str(_q.get("question", "")))
+
+
+func _result_text() -> String:
+	var args := {"name": _student_name(), "answer": _correct_option_text()}
+	if _is_correct():
+		return Loc.tf("ui.quiz.oral_correct_fmt", args)
+	return Loc.tf("ui.quiz.oral_wrong_fmt", args)
+
+
+## 旧 DialogueUI 文本框只有 1120×120@26px / 行距 8：放不下就按句子/标点/英文单词边界对半切，
+## 递归二分到每一页都能放进原框。结果页每页都保持 26px，不做缩字号或加高。
+func _text_fits_one_page(text: String) -> bool:
+	var t := text.strip_edges()
+	if t == "":
+		return true
+	var f: Font = Loc.font()
+	var fh := maxf(1.0, f.get_height(C_DIALOGUE_FS))
+	var flags := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	var measured := f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, C_TEXT_SIZE.x, C_DIALOGUE_FS, -1, flags)
+	var lines := maxi(1, int(round(measured.y / fh)))
+	var need := float(lines) * fh + float(maxi(0, lines - 1)) * float(C_DIALOGUE_LINE_SPACING)
+	return need <= C_TEXT_SIZE.y - 2.0
+
+
+func _paginate_text(raw: String) -> Array:
+	var text := raw.replace("\r\n", "\n").replace("\r", "\n").strip_edges()
+	if text == "":
+		return [""]
+	var out: Array = []
+	_paginate_into(text, out, 0)
+	if out.is_empty():
+		out.append(text)
+	return out
+
+
+func _paginate_into(text: String, out: Array, depth: int) -> void:
+	var t := text.strip_edges()
+	if t == "":
 		return
-	if _submitted:
-		_action_btn.text = Loc.t("ui.quiz.finish")
-		_style_action(_action_btn, 24, true, false)
-	else:
-		_action_btn.text = Loc.t("ui.quiz.submit")
-		_style_action(_action_btn, 24, true, _chosen < 0)
+	if depth >= 32 or t.length() <= 1 or _text_fits_one_page(t):
+		out.append(t)
+		return
+	var halves := _split_page_halves(t)
+	if halves.size() != 2:
+		var mid := int(t.length() / 2)
+		if mid <= 0 or mid >= t.length():
+			out.append(t)
+			return
+		halves = [t.substr(0, mid).strip_edges(), t.substr(mid).strip_edges()]
+	var a := str(halves[0]).strip_edges()
+	var b := str(halves[1]).strip_edges()
+	if a == "" or b == "" or a == t or b == t:
+		out.append(t)
+		return
+	_paginate_into(a, out, depth + 1)
+	_paginate_into(b, out, depth + 1)
 
 
-func _style_option_button(b: Button, i: int) -> void:
-	var is_correct := i == _answer_index()
-	var is_chosen := i == _chosen
-	if _submitted:
-		if is_correct:
-			_paint_btn(b, 20, Color(0.14, 0.32, 0.22, 0.97), Color(0.55, 0.95, 0.65, 0.95), Color(0.85, 1.0, 0.88), true)
-		elif is_chosen:
-			_paint_btn(b, 20, Color(0.36, 0.14, 0.14, 0.97), Color(1.0, 0.58, 0.48, 0.95), Color(1.0, 0.86, 0.8), true)
+func _split_page_halves(text: String) -> Array:
+	var n := text.length()
+	if n < 2:
+		return []
+	var mid := int(n / 2)
+	var cut := _find_cut_at_break(text, mid, true)
+	if cut < 0:
+		cut = _find_cut_at_break(text, mid, false)
+	if cut < 0 and _is_en():
+		cut = _find_cut_at_space(text, mid)
+	if cut <= 0 or cut >= n:
+		return []
+	var a := text.substr(0, cut).strip_edges()
+	var b := text.substr(cut).strip_edges()
+	if a == "" or b == "":
+		return []
+	return [a, b]
+
+
+func _find_cut_at_break(text: String, mid: int, sentence_only: bool) -> int:
+	var n := text.length()
+	var best := -1
+	var best_dist := 1 << 30
+	var i := 0
+	while i < n:
+		var c := text[i]
+		var hit := false
+		if sentence_only:
+			hit = _is_sentence_break(text, i) or c == "\n"
 		else:
-			_paint_btn(b, 20, Color(0.07, 0.09, 0.15, 0.92), Color(0.34, 0.40, 0.54, 0.8), Color(0.62, 0.67, 0.78), true)
-	elif is_chosen:
-		_paint_btn(b, 20, Color(0.22, 0.34, 0.56, 0.98), Color(0.95, 0.86, 0.55, 0.95), Color(1.0, 0.97, 0.82), false)
-	else:
-		_paint_btn(b, 20, UiKit.C_BTN, Color(0.60, 0.74, 0.98, 0.95), Color(1, 1, 1), false)
+			hit = _is_sentence_break(text, i) or c in ["，", ",", "：", ":", "、", "…", "—", "\n"]
+		if hit:
+			var j := i + 1
+			while j < n and (C_CLOSERS.find(text[j]) != -1 or text[j] in ["。", "！", "？", "!", "?"]):
+				j += 1
+			if j < n and text.substr(0, j).strip_edges() != "" and text.substr(j).strip_edges() != "":
+				var d := absi(j - mid)
+				if d < best_dist:
+					best_dist = d
+					best = j
+			i = j
+			continue
+		i += 1
+	return best
 
 
-# ---------------------------------------------------------------- 交互
-
-func _on_option_pressed(i: int) -> void:
-	if not _open or _submitted:
-		return
-	if i < 0 or i >= _option_count():
-		return
-	_chosen = i
-	_sfx("ui_click.ogg", -12.0)
-	_refresh_options()
-
-
-func _on_action_pressed() -> void:
-	if not _open:
-		return
-	if _submitted:
-		_sfx("ui_click.ogg", -9.0)
-		close()
-	else:
-		_submit()
+## 英文优先在单词间空白处切；不会把一个英文单词从中间切断（除非整段没有空白）。
+func _find_cut_at_space(text: String, mid: int) -> int:
+	var n := text.length()
+	var best := -1
+	var best_dist := 1 << 30
+	var i := 0
+	while i < n:
+		if text[i] in [" ", "\t", "\n"]:
+			var j := i + 1
+			while j < n and text[j] in [" ", "\t", "\n"]:
+				j += 1
+			if j < n and text.substr(0, j).strip_edges() != "" and text.substr(j).strip_edges() != "":
+				var d := absi(j - mid)
+				if d < best_dist:
+					best_dist = d
+					best = j
+		i += 1
+	return best
 
 
-func _submit() -> void:
-	if not _open or _submitted or _chosen < 0:
-		return
-	_submitted = true
-	var ok := _is_correct()
-	if not auto:
-		_sfx("ui_confirm.ogg" if ok else "ui_error.ogg", -9.0)
-	_refresh_options()
-	_build_result(_body)
-	_scroll_to_result()
-	if not _answered_emitted:
-		_answered_emitted = true
-		answered.emit(str(_q.get("id", "")), _chosen, ok)
+func _split_explain() -> Array:
+	var raw := _qtext("quiz.", _q, "e", str(_q.get("explain", "")))
+	raw = raw.replace("\r\n", "\n").replace("\r", "\n").strip_edges()
+	if raw == "":
+		return []
+	var units := _split_sentence_units(raw)
+	if units.is_empty():
+		units = [raw]
+	# 句号/分号/换行切出来单条太长时，再按逗号/冒号（英文按空格）细分，
+	# 最后合并成 2-4 条对白；只在显示端切分，不改题库原文。
+	var max_pref := 220 if _is_en() else 110
+	var guard := 0
+	while guard < 40:
+		guard += 1
+		var li := -1
+		var lv := 0
+		for i in units.size():
+			var ln := str(units[i]).length()
+			if ln > lv:
+				lv = ln
+				li = i
+		if li < 0 or lv <= max_pref:
+			break
+		var subs := _split_unit_further(str(units[li]))
+		if subs.size() <= 1:
+			break
+		units.remove_at(li)
+		for j in subs.size():
+			units.insert(li + j, subs[j])
+	# 极短且没有标点的单句也至少要有两句，保证“点名→点评→讲课”的节奏。
+	if units.size() == 1:
+		var only := _split_unit_further(str(units[0]))
+		if only.size() > 1:
+			units = only
+	if units.size() > 4:
+		return _group_units(units, 4)
+	return units
 
 
-# ---------------------------------------------------------------- 数据 / 文本 helper
+func _split_sentence_units(text: String) -> Array:
+	var out: Array = []
+	var cur := ""
+	var i := 0
+	var n := text.length()
+	while i < n:
+		var c := text[i]
+		if c == "\n":
+			if cur.strip_edges() != "":
+				out.append(cur.strip_edges())
+			cur = ""
+			i += 1
+			continue
+		cur += c
+		if _is_sentence_break(text, i):
+			i += 1
+			while i < n:
+				var cc := text[i]
+				if C_CLOSERS.find(cc) != -1 or cc in ["。", "！", "？", "!", "?"]:
+					cur += cc
+					i += 1
+				else:
+					break
+			if cur.strip_edges() != "":
+				out.append(cur.strip_edges())
+			cur = ""
+			continue
+		i += 1
+	if cur.strip_edges() != "":
+		out.append(cur.strip_edges())
+	return out
+
+
+func _is_sentence_break(text: String, i: int) -> bool:
+	var c := text[i]
+	if c in ["。", "；", ";", "！", "？", "!", "?"]:
+		return true
+	if c == ".":
+		if i >= text.length() - 1:
+			return true
+		var nx := text[i + 1]
+		return nx == " " or nx == "\n" or nx == "\t" or nx == "\r"
+	return false
+
+
+func _split_unit_further(unit: String) -> Array:
+	var soft := _split_soft_units(unit)
+	if soft.size() > 1:
+		return soft
+	var n := unit.length()
+	if n < 2:
+		return [unit]
+	var mid := int(n / 2)
+	var cut := mid
+	if _is_en():
+		var li := unit.rfind(" ", mid)
+		var ri := unit.find(" ", mid)
+		if li > 0 and ri > 0:
+			cut = li if mid - li <= ri - mid else ri
+		elif li > 0:
+			cut = li
+		elif ri > 0:
+			cut = ri
+	if cut <= 0 or cut >= n:
+		cut = mid
+	var a := unit.substr(0, cut).strip_edges()
+	var b := unit.substr(cut + (1 if _is_en() and unit[cut] == " " else 0)).strip_edges()
+	var out: Array = []
+	if a != "":
+		out.append(a)
+	if b != "":
+		out.append(b)
+	if out.is_empty():
+		out.append(unit)
+	return out
+
+
+func _split_soft_units(text: String) -> Array:
+	var out: Array = []
+	var cur := ""
+	var i := 0
+	var n := text.length()
+	while i < n:
+		var c := text[i]
+		cur += c
+		i += 1
+		if c in ["，", ",", "：", ":"]:
+			while i < n and C_CLOSERS.find(text[i]) != -1:
+				cur += text[i]
+				i += 1
+			if cur.strip_edges() != "":
+				out.append(cur.strip_edges())
+			cur = ""
+	if cur.strip_edges() != "":
+		out.append(cur.strip_edges())
+	return out
+
+
+func _group_units(units: Array, k: int) -> Array:
+	var n := units.size()
+	k = clampi(k, 1, n)
+	if k <= 1:
+		return [_join_units(units, 0, n)]
+	var lens: Array = []
+	var rem_total := 0
+	for u in units:
+		var ln := str(u).length()
+		lens.append(ln)
+		rem_total += ln
+	var sep_len := 1 if _is_en() else 0
+	var out: Array = []
+	var idx := 0
+	for g in range(k):
+		var left := k - g
+		var target := float(rem_total) / float(left)
+		var cur_len := 0
+		var start := idx
+		while idx < n - (left - 1):
+			var take: int = int(lens[idx]) + (sep_len if idx > start else 0)
+			if left > 1 and idx > start and float(cur_len + take) > target and float(cur_len) >= target * 0.5:
+				break
+			cur_len += take
+			rem_total -= int(lens[idx])
+			idx += 1
+			if left > 1 and float(cur_len) >= target:
+				break
+		out.append(_join_units(units, start, idx))
+	return out
+
+
+func _join_units(units: Array, start_i: int, end_i: int) -> String:
+	var sep := " " if _is_en() else ""
+	var out := ""
+	for i in range(start_i, end_i):
+		var p := str(units[i]).strip_edges()
+		if p == "":
+			continue
+		if out != "" and sep != "":
+			out += sep
+		out += p
+	return out
+
 
 func _qtext(prefix: String, q: Dictionary, suffix: String, fallback: String) -> String:
 	var qid := str(q.get("id", ""))
@@ -399,11 +959,17 @@ func _option_text(i: int) -> String:
 
 
 func _answer_index() -> int:
-	return int(_q.get("answer", 0))
+	return clampi(int(_q.get("answer", 0)), 0, maxi(0, _option_count() - 1))
 
 
 func _is_correct() -> bool:
 	return _chosen >= 0 and _chosen == _answer_index()
+
+
+func _correct_option_text() -> String:
+	if _option_count() == 0:
+		return ""
+	return _option_text(_answer_index())
 
 
 func _letter(i: int) -> String:
@@ -412,26 +978,17 @@ func _letter(i: int) -> String:
 	return String.chr(65 + i)
 
 
-## 答对奖励文案（面板只显示；数值结算由调用方按 answered 做）
-func _gain_for_level(lv: int) -> Dictionary:
-	match lv:
-		2:
-			return {"iq": 1, "skill": 3, "imp": 2}
-		3:
-			return {"iq": 2, "skill": 4, "imp": 2}
-		_:
-			return {"iq": 1, "skill": 2, "imp": 1}
+func _is_en() -> bool:
+	return str(Loc.locale).begins_with("en")
 
 
-# ---------------------------------------------------------------- 小工具
-
-func _make_wrap(text: String, fsize: int, color: Color, width: float, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+func _make_wrap(text: String, fsize: int, color: Color, width: float) -> Label:
 	var l := Label.new()
 	l.add_theme_font_override("font", Loc.font())
 	l.add_theme_font_size_override("font_size", fsize)
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_constant_override("line_spacing", 6)
-	l.horizontal_alignment = align
+	l.add_theme_constant_override("line_spacing", 5)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -439,85 +996,6 @@ func _make_wrap(text: String, fsize: int, color: Color, width: float, align := H
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.text = text
 	return l
-
-
-func _make_button(parent: Control, text: String, pos: Vector2, sz: Vector2, fsize: int, primary := false, disabled := false) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.position = pos
-	b.size = sz
-	b.focus_mode = Control.FOCUS_NONE
-	parent.add_child(b)
-	_style_action(b, fsize, primary, disabled)
-	return b
-
-
-func _style_action(b: Button, fsize: int, primary: bool, disabled: bool) -> void:
-	if disabled:
-		_paint_btn(b, fsize, C_DISABLED_BG, C_DISABLED_BORDER, C_DISABLED_TEXT, true)
-	elif primary:
-		_paint_btn(b, fsize, C_PRIMARY_BG, C_PRIMARY_BORDER, Color(1, 1, 1), false)
-	else:
-		_paint_btn(b, fsize, Color(0.10, 0.14, 0.24, 0.96), Color(0.60, 0.74, 0.98, 0.95), Color(1, 1, 1), false)
-
-
-func _paint_btn(b: Button, fsize: int, bg: Color, border: Color, font_col: Color, disabled: bool) -> void:
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_override("font", Loc.font())
-	b.add_theme_font_size_override("font_size", fsize)
-	var sb := UiKit.panel_style(bg, border, 8, 2)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 6
-	sb.content_margin_bottom = 6
-	var hover_bg := Color(minf(bg.r + 0.06, 1.0), minf(bg.g + 0.08, 1.0), minf(bg.b + 0.12, 1.0), bg.a)
-	var sbh := UiKit.panel_style(hover_bg, border, 8, 2)
-	sbh.content_margin_left = 14
-	sbh.content_margin_right = 14
-	sbh.content_margin_top = 6
-	sbh.content_margin_bottom = 6
-	b.add_theme_stylebox_override("normal", sb)
-	b.add_theme_stylebox_override("hover", sb if disabled else sbh)
-	b.add_theme_stylebox_override("pressed", sb if disabled else sbh)
-	b.add_theme_stylebox_override("focus", sb if disabled else sbh)
-	b.add_theme_stylebox_override("disabled", sb)
-	b.add_theme_color_override("font_color", font_col)
-	b.add_theme_color_override("font_hover_color", font_col)
-	b.add_theme_color_override("font_pressed_color", font_col)
-	b.add_theme_color_override("font_focus_color", font_col)
-	b.add_theme_color_override("font_disabled_color", font_col)
-	b.disabled = disabled
-
-
-func _style_scrollbar(scroll: ScrollContainer) -> void:
-	var vs := scroll.get_v_scroll_bar()
-	vs.custom_minimum_size = Vector2(12, 0)
-	var sb_bg := StyleBoxFlat.new()
-	sb_bg.bg_color = Color(0.1, 0.13, 0.2, 0.9)
-	sb_bg.set_corner_radius_all(6)
-	var sb_grab := StyleBoxFlat.new()
-	sb_grab.bg_color = Color(0.55, 0.68, 0.92, 0.9)
-	sb_grab.set_corner_radius_all(6)
-	vs.add_theme_stylebox_override("scroll", sb_bg)
-	vs.add_theme_stylebox_override("grabber", sb_grab)
-	vs.add_theme_stylebox_override("grabber_highlight", sb_grab)
-	vs.add_theme_stylebox_override("grabber_pressed", sb_grab)
-
-
-## 结算后把结果框滚动到可见位置（内容放得下时不滚动）
-func _scroll_to_result() -> void:
-	if _scroll == null or _body == null:
-		return
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if _scroll == null or _body == null or not is_instance_valid(_scroll) or not is_instance_valid(_body):
-		return
-	var rb := _body.get_node_or_null("ResultBox") as Control
-	var max_scroll := int(_scroll.get_v_scroll_bar().max_value)
-	var target := max_scroll
-	if rb != null:
-		target = int(float(_scroll.scroll_vertical) + (rb.global_position.y - (_scroll.global_position.y + 12.0)))
-	_scroll.scroll_vertical = clampi(target, 0, max_scroll)
 
 
 func _sfx(file: String, vol: float = -9.0) -> void:

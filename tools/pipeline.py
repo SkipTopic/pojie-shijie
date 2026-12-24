@@ -6,7 +6,7 @@
   fast                  L0：仓库卫生 + JSON/i18n + 剧情数据检查（不开 Godot，秒级）
   check / validate      L1（默认）：fast + validate.py 全量（导入/语法/冒烟/数据/i18n/包体）
   story <target>        L2：定向剧情回归（vol1..vol5 / bad / dad_only / mom_only / all / 日期）
-  ui <name>             L2：定向 UI 自测（titleflow / hubflow / zoneflow / dailyflow）
+  ui <name>             L2：定向 UI 自测（titleflow / hubflow / zoneflow / dailyflow / daily3dflow）
   flow                  L2：序章→第一天→第一章→3/2 自动回归（--flow）
   full                  L3：作者全量回归（check + 4 个 UI 自测 + 全部剧情分支 + flow）
   apk [path]            L4：校验 APK（包名/架构/aapt2/apksigner/zipalign/SHA-256）
@@ -36,12 +36,15 @@ BUILD_TOOLS = Path(os.environ.get("ANDROID_BUILD_TOOLS", r"D:/Android/sdk/build-
 JAVA_HOME = os.environ.get("JAVA_HOME", r"D:/Android/jdk17")
 APK_PACKAGE = "com.pojieshijie.mobile"
 
-UI_TESTS = ["titleflow", "hubflow", "zoneflow", "dailyflow"]
+UI_TESTS = ["titleflow", "hubflow", "zoneflow", "dailyflow", "daily3dflow", "ridetest", "floortest"]
 UI_PASS = {
     "titleflow": r"TITLE_TEST titleflow OK",
     "hubflow": r"UI_TEST hubflow OK",
     "zoneflow": r"ZONE_TEST zoneflow OK",
     "dailyflow": r"UI_TEST dailyflow OK",
+    "daily3dflow": r"UI_TEST daily3dflow OK",
+    "ridetest": r"UI_TEST ridetest OK",
+    "floortest": r"UI_TEST floortest OK",
 }
 STORY_TARGETS = ["vol1", "vol2", "vol3", "vol4", "vol5", "bad", "dad_only", "mom_only", "all"]
 SKIP_DIRS = {".git", ".godot", "build", "tools/_downloads", "可能对你有帮助的资料", "generated-images", "assets"}
@@ -440,7 +443,7 @@ def stage_status(write: bool = True) -> Stage:
     lines.append("|---|---|---|---|")
     lines.append("| L0 | `pipeline.py fast` | 仓库卫生 + JSON/i18n + 剧情数据检查（不开 Godot） | 每次改数据/文案/文档后 |")
     lines.append("| L1 | `pipeline.py check` | L0 + `validate.py` 全量（import / `--check-only` / 冒烟 / 数据 / i18n / 包体） | **每次改动后必跑** |")
-    lines.append("| L2 | `pipeline.py ui <name>` / `story <vol>` / `flow` | 定向自测（titleflow/hubflow/zoneflow/dailyflow；vol1..5/bad/...；--flow） | 改到对应系统时 |")
+    lines.append("| L2 | `pipeline.py ui <name>` / `story <vol>` / `flow` | 定向自测（titleflow/hubflow/zoneflow/dailyflow/daily3dflow；vol1..5/bad/...；--flow） | 改到对应系统时 |")
     lines.append("| L3 | `pipeline.py full` | 4 个 UI + 全部剧情分支 + flow（作者全量回归） | 发版前/作者测试 |")
     lines.append("| L4 | `pipeline.py apk [路径]` | APK 包名/架构/aapt2/apksigner/zipalign/SHA-256 | 导出后 |")
     lines.append("")
@@ -463,7 +466,7 @@ HELP = """《破裂的世界》制作流水线
   fast                    L0 秒级检查（hygiene + data，不开 Godot）
   check | validate        默认：L0 + validate.py 全量（提交前必跑）
   story [vol1|vol2|vol3|vol4|vol5|bad|dad_only|mom_only|all|YYYY-MM-DD]  定向剧情回归
-  ui [titleflow|hubflow|zoneflow|dailyflow]                              定向 UI 自测
+  ui [titleflow|hubflow|zoneflow|dailyflow|daily3dflow]                  定向 UI 自测
   flow                    序章→第一天→第一章→3/2 自动回归（--flow）
   full                    作者全量回归（validate + 4 UI + 全部剧情分支 + flow）
   apk [路径]              校验 APK（默认 build/android 最新）

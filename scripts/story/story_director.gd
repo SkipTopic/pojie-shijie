@@ -255,6 +255,11 @@ func _run_step(step: Dictionary, token: int) -> String:
 		await get_tree().create_timer(0.15 if auto else linger_s).timeout
 		if token != _run_token:
 			return "next"
+	# 去上学的路上：固定旁白/停留之后随机堵车事件（爸爸抱怨堵车，最后仍然赶上）
+	if str(step.get("map", "")) == "school_ride" and main != null and main.has_method("_maybe_ride_traffic_jam"):
+		await main._maybe_ride_traffic_jam("story")
+		if token != _run_token:
+			return "next"
 	if kind == "exam":
 		await _run_exam(step, token)
 		if token != _run_token:

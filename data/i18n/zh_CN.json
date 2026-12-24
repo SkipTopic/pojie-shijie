@@ -1087,5 +1087,19 @@
   "mon.shard_guardian.bio": "由碎镜拼成的盔甲人形，肩部凸出镜片，手持镜盾。第二幕深层守门。",
   "mon.reflection_linzhou.role": "最终 Boss（第三幕）",
   "mon.reflection_linzhou.weak": "暗",
-  "mon.reflection_linzhou.bio": "主角的镜中倒影：全黑校服、白脸、反手短刀。镜中的另一个你，想取代你过正常生活。"
+  "mon.reflection_linzhou.bio": "主角的镜中倒影：全黑校服、白脸、反手短刀。镜中的另一个你，想取代你过正常生活。",
+  "ui.quiz.oral_call_fmt": "{name}，你来回答一下这个问题。",
+  "ui.quiz.oral_correct_fmt": "{name}同学说得对，应该是「{answer}」。",
+  "ui.quiz.oral_wrong_fmt": "{name}同学说得不对，正确答案应该是「{answer}」。",
+  "ui.quiz.oral_choose_hint": "点击选项，或按 1–4 作答",
+  "ui.quiz.oral_passage_tag": "阅读",
+  "ui.debug.floor_up": "快速升一层楼",
+  "ui.debug.floor_down": "快速下一层楼",
+  "ui.debug.dungeon_floor_fmt": "镜界第 {n} 层",
+  "dungeon.portal.floor_min": "这里已经是镜界的最底层了。",
+  "ui.ride.jam.0": "前面路口的车排成了长龙，红色的刹车灯连成一片。",
+  "ui.ride.jam.1": "啧，又堵上了。这个点怎么这么多车……",
+  "ui.ride.jam.2": "……爸，要迟到了吗？",
+  "ui.ride.jam.3": "别急，过了前面这个路口就好了。赶得上。",
+  "ui.ride.jam.4": "车流终于缓缓动了起来。还好，赶上了。"
 }

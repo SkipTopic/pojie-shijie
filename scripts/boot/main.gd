@@ -27,6 +27,7 @@ const STAGE_END := "end"
 
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
 const SCHOOL_DAY1 := ["xia_zhi", "gu_qinglan", "zhou_hang"]
+const RIDE_JAM_CHANCE := 0.35   # 去上学的路上随机堵车概率（固定剧情/日常车聊之后）
 
 ## 地图场景表（一个地图 = 一个 .tscn，位于 scenes/maps/）
 const MAP_SCENES := {
@@ -122,6 +123,7 @@ var _shot_frames := 45
 var _shot_done := false
 var _auto_advance := 0
 var _debug_bump_preview := false  # --bump-preview：--stage=lab_entrance 时直接把许闻放到路口触发黑衣人过场（截图/调试用）
+var _debug_ride_jam := false      # --ride-jam：强制上学路途堵车（--stage=ride 截图 / --story-test 回归用）
 var _debug_at := Vector2.ZERO     # --at=x,z：配合 --stage 把玩家放到指定 XZ（截图/调试用）
 var _debug_at_set := false
 var _debug_stage := ""
@@ -254,6 +256,8 @@ func _ready() -> void:
 			_debug_confirm_shot = true
 		elif a == "--bump-preview":
 			_debug_bump_preview = true
+		elif a == "--ride-jam":
+			_debug_ride_jam = true
 		elif a.begins_with("--at="):
 			var aparts := a.substr(5).split(",")
 			if aparts.size() == 2:
@@ -332,6 +336,9 @@ func _ready() -> void:
 			player.position = LabEntranceStage.BUMP_POINT
 		if _debug_panel != "":
 			await get_tree().create_timer(0.6).timeout
+			if _debug_stage == "dungeon" or _debug_stage.begins_with("dungeon_"):
+				await _wait_until(func() -> bool:
+					return current_stage == STAGE_DUNGEON and _dungeon_active and not busy, 12.0)
 			_debug_open_panel(_debug_panel)
 		if _debug_say != "":
 			_debug_say_scene(_debug_say)
@@ -382,6 +389,8 @@ func _build_ui() -> void:
 	settings_panel.debug_skip_days_requested.connect(_on_debug_skip_days)
 	settings_panel.debug_cheat_toggled.connect(_on_debug_cheat_toggled)
 	settings_panel.debug_teleport_requested.connect(_on_debug_teleport_requested)
+	settings_panel.debug_floor_up_requested.connect(_on_debug_dungeon_floor_step.bind(1))
+	settings_panel.debug_floor_down_requested.connect(_on_debug_dungeon_floor_step.bind(-1))
 
 	backpack_panel = BackpackPanel.new()
 	backpack_panel.name = "BackpackPanel"
@@ -817,6 +826,26 @@ func _close_settings_for_debug() -> void:
 		_on_panel_closed()
 
 
+## 调试菜单（镜界地牢内）：快速升 / 下一层楼（保持当前上下文：daily / hall / story / debug / test）
+func _on_debug_dungeon_floor_step(delta: int) -> void:
+	if delta == 0 or _teleporting:
+		return
+	if not (current_stage == STAGE_DUNGEON and _dungeon_active):
+		return
+	var target := clampi(_dungeon_floor + delta, 1, 200)
+	if target == _dungeon_floor:
+		_close_settings_for_debug()
+		if action_hud != null:
+			var maxed := delta > 0
+			action_hud.toast(Loc.t("dungeon.portal.floor_max" if maxed else "dungeon.portal.floor_min"), Color(0.95, 0.85, 0.55))
+		return
+	var ctx := _dungeon_context
+	if ctx == "":
+		ctx = "debug"
+	_close_settings_for_debug()
+	await _enter_mirror_dungeon(target, ctx)
+
+
 ## 调试菜单：传送到场景（主菜单 / 游戏内设置→调试 均可；覆盖城镇、校园、家与日常、主线、剧情地图）
 ## 先停止一切源头协程/弹窗并清理残留状态，再走 _debug_jump 统一入口；游戏内传送保留当前 GameState 进度。
 func _on_debug_teleport_requested(stage_id: String) -> void:
@@ -1068,6 +1097,7 @@ func _on_menu_panel_requested(panel_name: String) -> void:
 	interact_btn.visible = false
 	match panel_name:
 		"settings":
+			settings_panel.set_debug_context(current_stage == STAGE_DUNGEON and _dungeon_active, _dungeon_floor)
 			settings_panel.open(false)
 		"backpack":
 			backpack_panel.open()
@@ -4684,11 +4714,68 @@ func _daily3d_enter_ride() -> void:
 		await _daily3d_play_slot_choice("morning")
 	if not _daily3d_active:
 		return
+	# 固定剧情 / 车聊之后：随机堵车事件（爸爸抱怨堵车，最后仍然赶上）
+	await _maybe_ride_traffic_jam("daily")
+	if not _daily3d_active:
+		return
 	await _wait(0.2 if _auto_story else 1.2)
 	if TimeSystem.exam_kind(_daily3d_date) != "":
 		_daily3d_enter_classroom("exam")
 	else:
 		_daily3d_enter_classroom("am")
+
+
+## 堵车事件台词（5 句：堵车旁白 → 爸爸抱怨 → 林昼发问 → 爸爸安慰 → 车流动起来、赶上）
+func _ride_jam_lines() -> Array:
+	var speakers := ["narration", "lin_yue", "lin_zhou", "lin_yue", "narration"]
+	var out: Array = []
+	for i in speakers.size():
+		var key := "ui.ride.jam.%d" % i
+		out.append({"speaker": str(speakers[i]), "text": Loc.t(key), "key": key})
+	return out
+
+
+## 去上学的路上：固定剧情 / 日常车聊之后按概率触发随机堵车（--ride-jam 可强制）
+func _maybe_ride_traffic_jam(context := "story", force := false) -> void:
+	var st := stage_obj as SchoolRideStage
+	if st == null or not is_instance_valid(st) or st.jam_played:
+		return
+	var forced := force or _debug_ride_jam
+	if not forced:
+		if _auto_story or _debug_flow or dialogue.auto_play:
+			return
+		if randf() > RIDE_JAM_CHANCE:
+			return
+	st.jam_played = true
+	await _run_ride_traffic_jam(st, context)
+
+
+## 堵车演出：减速停车 + 刹车灯 + 爸爸抱怨对白 → 恢复行驶 → 收尾旁白（最后赶上了）
+func _run_ride_traffic_jam(st: SchoolRideStage, _context: String) -> void:
+	var auto_mode := _auto_story or _debug_flow or dialogue.auto_play
+	st.start_traffic_jam()
+	await _wait(0.12 if auto_mode else 1.0)
+	if not is_instance_valid(st) or stage_obj != st:
+		return
+	var lines := _ride_jam_lines()
+	if dialogue.active:
+		dialogue.cancel()
+	if lines.size() >= 4:
+		dialogue.play_lines(lines.slice(0, 4), "__ride_jam")
+		if dialogue.active:
+			await dialogue.finished
+		_clear_dialogue_focus()
+	if not is_instance_valid(st) or stage_obj != st:
+		return
+	st.end_traffic_jam()
+	await _wait(0.1 if auto_mode else 1.25)
+	if not is_instance_valid(st) or stage_obj != st:
+		return
+	if lines.size() >= 5:
+		dialogue.play_lines([lines[4]], "__ride_jam_end")
+		if dialogue.active:
+			await dialogue.finished
+		_clear_dialogue_focus()
 
 
 func _daily3d_enter_classroom(slot: String) -> void:
@@ -6044,6 +6131,10 @@ func _debug_run_ui_test(name: String) -> void:
 		await _debug_daily3d_flow_test()
 		get_tree().quit()
 		return
+	if name == "quizoral":
+		await _debug_quiz_oral_test()
+		get_tree().quit()
+		return
 	if name == "townflow" or name == "town3dflow":
 		await _debug_town3d_flow_test()
 		get_tree().quit()
@@ -6097,6 +6188,12 @@ func _debug_run_ui_test(name: String) -> void:
 		return
 	if name == "halltest":
 		await _debug_hall_return_test()
+		return
+	if name == "ridetest":
+		await _debug_ride_test()
+		return
+	if name == "floortest":
+		await _debug_floor_jump_test()
 		return
 	if name != "hubflow":
 		print("UI_TEST unknown ", name)
@@ -6175,6 +6272,466 @@ func _debug_run_ui_test(name: String) -> void:
 		ok = false
 	print("UI_TEST hubflow ", "OK" if ok else "FAIL", " active=", _active_panel)
 	get_tree().quit()
+
+
+## 调试自测（2026-12-24 第二轮）：课堂口头点名问答（--ui-test=quizoral）
+## 旧 DialogueUI 同款底框 + 分页：点名→提问→点选/1-4 即交→点评→逐句讲解→最后点击干净关闭；
+## 覆盖样式/位置/尺寸/字号、分页原文不丢、全题库 170×2 分页、passage、英文、auto、Esc、点击回归。
+func _debug_quiz_oral_test() -> void:
+	var bad: Array = []
+	var start_locale := Loc.locale
+	Loc.set_locale("zh_CN")
+	if _shot_path != "":
+		# 截图复核时用课堂坐姿场景作背景（不影响普通无头自测）
+		_free_title_screen()
+		_debug_enter_class_sit()
+	var raw_bank: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/quiz_bank.json"))
+	var bank: Dictionary = raw_bank if raw_bank is Dictionary else {}
+	var qs: Array = bank.get("questions", [])
+	var by_id := {}
+	for qv in qs:
+		if qv is Dictionary:
+			by_id[str((qv as Dictionary).get("id", ""))] = qv
+	var qs005: Dictionary = by_id.get("NS-005", {})
+	var qch020: Dictionary = by_id.get("CH-020", {})
+	var qch018: Dictionary = by_id.get("CH-018", {})
+	var tdata := {"answered": 0, "qid": "", "chosen": -1, "correct": false, "closed": 0}
+	var qp := QuizPanel.new()
+	qp.name = "QuizOralTestPanel"
+	add_child(qp)
+	qp.answered.connect(func(qid: String, chosen: int, correct: bool) -> void:
+		tdata["answered"] = int(tdata["answered"]) + 1
+		tdata["qid"] = qid
+		tdata["chosen"] = chosen
+		tdata["correct"] = correct
+	)
+	qp.closed.connect(func() -> void:
+		tdata["closed"] = int(tdata["closed"]) + 1
+	)
+	var click_root := func() -> void:
+		var mb := InputEventMouseButton.new()
+		mb.button_index = MOUSE_BUTTON_LEFT
+		mb.pressed = true
+		qp._on_root_gui_input(mb)
+	var send_key := func(key: int) -> void:
+		var ke := InputEventKey.new()
+		ke.keycode = key
+		ke.pressed = true
+		qp._input(ke)
+	var reset_stats := func() -> void:
+		tdata["answered"] = 0
+		tdata["qid"] = ""
+		tdata["chosen"] = -1
+		tdata["correct"] = false
+		tdata["closed"] = 0
+	var compact := func(text: String) -> String:
+		var s := text
+		for ws in [" ", "\n", "\t", "\r", "　"]:
+			s = s.replace(ws, "")
+		return s
+	var roll_to_options := func() -> bool:
+		var g := 0
+		while qp.is_open() and not qp._options_active() and g < 60:
+			click_root.call()
+			g += 1
+		return qp.is_open() and qp._options_active()
+
+	# 0) 旧 DialogueUI 同款底框 + 点名；roll 点击进入题目/选项
+	reset_stats.call()
+	qp.auto = false
+	qp.open_question(qs005, Loc.t("quiz.subject.science"), Loc.char_name("teacher_tang"))
+	await _quiz_oral_audit_dialogue(qp, "zh_roll", bad)
+	_quiz_oral_audit_style(qp, bad)
+	await _capture_quiz_oral_shot("_zh_roll")
+	if not qp.is_open() or qp._phase != "roll":
+		bad.append("open phase=" + qp._phase)
+	if qp._display_text() != Loc.char_name("lin_zhou") + "，你来回答一下这个问题。":
+		bad.append("call_zh=" + qp._display_text())
+	if qp._root.find_child("ResultBox", true, false) != null or qp._root.find_child("QuizScroll", true, false) != null:
+		bad.append("old exam widgets still exist")
+	if qp._root.find_child("Option0", true, false) != null or qp._root.find_child("QuestionBoard", true, false) != null:
+		bad.append("options/board visible before question")
+	if not roll_to_options.call():
+		bad.append("could not reach option pages")
+	await _quiz_oral_audit_dialogue(qp, "zh_question", bad)
+	_quiz_oral_audit_style(qp, bad)
+	await _capture_quiz_oral_shot("_zh_question")
+	var btn0 := qp._option_btns[0] as Button if qp._option_btns.size() > 0 else null
+	if qp._option_btns.size() != 4 or btn0 == null:
+		bad.append("option buttons=" + str(qp._option_btns.size()))
+	else:
+		btn0.emit_signal("pressed")
+	await _quiz_oral_audit_dialogue(qp, "zh_result_wrong", bad)
+	await _capture_quiz_oral_shot("_zh_result_wrong")
+	if int(tdata["answered"]) != 1 or bool(tdata["correct"]) or int(tdata["chosen"]) != 0 or str(tdata["qid"]) != "NS-005":
+		bad.append("click submit stats=" + str(tdata))
+	if qp._phase != "result" or not qp._result_text().contains("说得不对") or not qp._result_text().contains("柠檬汁"):
+		bad.append("wrong result text=" + qp._result_text())
+	if qp._result_text().find("解析：") >= 0 or qp._result_text().find("智商 +") >= 0:
+		bad.append("result contains exam/result reward copy")
+	# 点击翻过点评页 → 进入讲解
+	var click_guard := 0
+	while qp.is_open() and qp._phase == "result" and click_guard < 40:
+		click_root.call()
+		click_guard += 1
+	if qp._phase != "explain":
+		bad.append("click did not open explanation, phase=" + qp._phase)
+	await _quiz_oral_audit_dialogue(qp, "zh_explain", bad)
+	await _capture_quiz_oral_shot("_zh_explain")
+	var chunks_zh: Array = qp._explain_lines.duplicate()
+	var joined_zh := ""
+	for c in chunks_zh:
+		joined_zh += str(c)
+	if chunks_zh.size() < 2 or chunks_zh.size() > 4:
+		bad.append("zh explain chunks=" + str(chunks_zh.size()))
+	if compact.call(joined_zh) != compact.call(str(qs005.get("explain", ""))):
+		bad.append("zh explain text changed after chunking")
+	# 逐页点击讲解（含分页），记录每页显示文本，最后一句点击必须干净关闭
+	var seen_zh := ""
+	var closed_clean := false
+	var explain_guard := 0
+	while qp.is_open() and qp._phase == "explain" and explain_guard < 200:
+		var at_last := qp._explain_index == qp._explain_lines.size() - 1 and qp._explain_page == qp._explain_pages.size() - 1
+		seen_zh += qp._display_text()
+		await _quiz_oral_audit_dialogue(qp, "zh_explain_p" + str(explain_guard), bad)
+		click_root.call()
+		explain_guard += 1
+		if at_last:
+			closed_clean = (not qp.is_open()) and qp._root == null
+			break
+	if not closed_clean or qp.is_open() or qp._root != null:
+		bad.append("last explain click not clean: open=" + str(qp.is_open()) + " root=" + str(qp._root))
+	if int(tdata["closed"]) != 1 or int(tdata["answered"]) != 1:
+		bad.append("zh finish stats=" + str(tdata))
+	if compact.call(seen_zh) != compact.call(str(qs005.get("explain", ""))):
+		bad.append("zh explanation pages lost text")
+
+	# 1) 数字键 3 选对（正确项 C），answered 立即一次；Enter 翻点评、Space 进入讲解、Esc 关闭
+	reset_stats.call()
+	qp.open_question(qs005, Loc.t("quiz.subject.science"), Loc.char_name("teacher_tang"))
+	if not roll_to_options.call():
+		bad.append("key scenario did not reach options")
+	send_key.call(KEY_3)
+	if int(tdata["answered"]) != 1 or not bool(tdata["correct"]) or int(tdata["chosen"]) != 2:
+		bad.append("key 3 submit stats=" + str(tdata))
+	if qp._phase != "result" or not qp._result_text().contains("柠檬汁"):
+		bad.append("correct result text=" + qp._result_text())
+	var enter_guard := 0
+	while qp.is_open() and qp._phase == "result" and enter_guard < 40:
+		send_key.call(KEY_ENTER)
+		enter_guard += 1
+	if qp._phase != "explain":
+		bad.append("enter did not open explanation, phase=" + qp._phase)
+	if qp.is_open():
+		send_key.call(KEY_SPACE)
+	if qp.is_open():
+		send_key.call(KEY_ESCAPE)
+	if qp.is_open() or int(tdata["closed"]) != 1 or int(tdata["answered"]) != 1:
+		bad.append("key branch finish stats=" + str(tdata))
+
+	# 2) 未作答 Esc：只关面板，不发 answered；_root 清空
+	reset_stats.call()
+	qp.open_question(qs005, Loc.t("quiz.subject.science"), Loc.char_name("teacher_tang"))
+	if not roll_to_options.call():
+		bad.append("esc scenario did not reach options")
+	send_key.call(KEY_ESCAPE)
+	if qp.is_open() or int(tdata["closed"]) != 1 or int(tdata["answered"]) != 0:
+		bad.append("unanswered esc stats=" + str(tdata))
+	if qp._root != null:
+		bad.append("root not cleared after esc")
+
+	# 3) auto：短延迟自动选正确答案→遍历所有分页/讲解→自动关闭
+	reset_stats.call()
+	qp.auto = true
+	qp.open_question(qs005, Loc.t("quiz.subject.science"), Loc.char_name("teacher_tang"))
+	var t0 := Time.get_ticks_msec()
+	while qp.is_open() and Time.get_ticks_msec() - t0 < 8000:
+		await get_tree().process_frame
+	var auto_ms := Time.get_ticks_msec() - t0
+	qp.auto = false
+	if qp.is_open() or int(tdata["answered"]) != 1 or not bool(tdata["correct"]) or int(tdata["closed"]) != 1:
+		bad.append("auto stats=" + str(tdata) + " open=" + str(qp.is_open()))
+	if auto_ms <= 0:
+		bad.append("auto had no delay")
+
+	# 4) 带 passage 的题：阅读区在问答板上方可滚动，不压住旧对话框
+	reset_stats.call()
+	qp.open_question(qch020, Loc.t("quiz.subject.chinese"), Loc.char_name("teacher_liang"))
+	if not roll_to_options.call():
+		bad.append("passage question did not reach options")
+	await _quiz_oral_audit_dialogue(qp, "zh_passage_question", bad)
+	await _capture_quiz_oral_shot("_zh_passage_question")
+	var psc := qp._root.find_child("PassageScroll", true, false) as ScrollContainer
+	var ptxt := qp._root.find_child("PassageText", true, false) as Label
+	if qp._phase != "question" or psc == null or ptxt == null or ptxt.text.strip_edges() == "":
+		bad.append("passage widgets missing")
+	else:
+		var pvbar := psc.get_v_scroll_bar()
+		if pvbar.max_value <= pvbar.page:
+			bad.append("passage scrollbar not engaged max=" + str(pvbar.max_value) + " page=" + str(pvbar.page))
+	send_key.call(KEY_ESCAPE)
+
+	# 5) 英文：主角名 Loc.char_name("lin_zhou")，题干/选项/点评/讲解走 quiz_en
+	Loc.set_locale("en")
+	reset_stats.call()
+	qp.open_question(qs005, Loc.t("quiz.subject.science"), Loc.char_name("teacher_tang"))
+	if qp._display_text() != "Lin Zhou, answer this question.":
+		bad.append("en call=" + qp._display_text())
+	if not roll_to_options.call():
+		bad.append("en question did not reach options")
+	await _quiz_oral_audit_dialogue(qp, "en_question", bad)
+	await _capture_quiz_oral_shot("_en_question")
+	if qp._display_text() != Loc.t("quiz.NS-005.q"):
+		bad.append("en question=" + qp._display_text())
+	if qp._option_btns.size() < 3 or not (qp._option_btns[2] as Button).text.contains(Loc.t("quiz.NS-005.o2")):
+		bad.append("en option text missing")
+	send_key.call(KEY_3)
+	if qp._phase != "result" or qp._result_text().find("Lin Zhou") < 0 or qp._result_text().find("Lemon juice") < 0 or qp._result_text().find("同学") >= 0:
+		bad.append("en result=" + qp._result_text())
+	send_key.call(KEY_ESCAPE)
+
+	# 6) 长英文题目 CH-018：分多页才显示选项/问答板；逐页点击前进，原文不丢
+	reset_stats.call()
+	qp.open_question(qch018, "Chinese", "Teacher Liang")
+	var qguard := 0
+	var checked_mid := false
+	while qp.is_open() and not qp._options_active() and qguard < 120:
+		if qp._phase == "question":
+			if qp._root.find_child("QuestionBoard", true, false) != null:
+				bad.append("QuestionBoard visible before last question page")
+			if not checked_mid:
+				var qh := qp._root.find_child("HintLabel", true, false) as Label
+				if qh == null or not qh.visible:
+					bad.append("old hint not visible on question page")
+				checked_mid = true
+			await _quiz_oral_audit_dialogue(qp, "en_long_q" + str(qguard), bad)
+		click_root.call()
+		qguard += 1
+	await _quiz_oral_audit_dialogue(qp, "en_long_q_options", bad)
+	if not qp.is_open() or qp._phase != "question" or not qp._options_active():
+		bad.append("long question did not reach options")
+	if qp._question_pages.size() <= 1:
+		bad.append("long question not paged=%d" % qp._question_pages.size())
+	var qjoined := ""
+	for pg in qp._question_pages:
+		if qjoined != "":
+			qjoined += " "
+		qjoined += str(pg)
+	if compact.call(qjoined) != compact.call(Loc.t("quiz.CH-018.q")):
+		bad.append("long question pages lost text")
+	if qp._root.find_child("QuestionBoard", true, false) == null:
+		bad.append("board missing after long question")
+	send_key.call(KEY_ESCAPE)
+
+	# 7) 英文长 passage CH-020
+	reset_stats.call()
+	qp.open_question(qch020, "Chinese", "Teacher Liang")
+	if not roll_to_options.call():
+		bad.append("en passage question did not reach options")
+	await _quiz_oral_audit_dialogue(qp, "en_passage_question", bad)
+	await _capture_quiz_oral_shot("_en_passage_question")
+	var epsc := qp._root.find_child("PassageScroll", true, false) as ScrollContainer
+	if epsc != null:
+		var epv := epsc.get_v_scroll_bar()
+		if epv.max_value <= epv.page:
+			bad.append("en passage scrollbar not engaged max=" + str(epv.max_value) + " page=" + str(epv.page))
+	send_key.call(KEY_ESCAPE)
+	Loc.set_locale("zh_CN")
+
+	# 8) 全题库（170）× 中英：2-4 条讲解 + 每段点名/题目/对错点评/讲解在 26px 旧框内分页，
+	#    每页都不缩字号能放下，翻页/拼接后原文不丢
+	var split_n := 0
+	var pages_n := 0
+	var multi_texts := 0
+	var max_page_len := 0
+	for loc in ["zh_CN", "en"]:
+		Loc.set_locale(loc)
+		for qv in qs:
+			if not (qv is Dictionary):
+				continue
+			var qd: Dictionary = qv
+			qp._q = qd.duplicate(true)
+			var qid := str(qd.get("id", ""))
+			var raw_e := str(qd.get("explain", ""))
+			if loc == "en":
+				raw_e = Loc.t("quiz." + qid + ".e")
+			var chunks: Array = qp._split_explain()
+			split_n += 1
+			if chunks.size() < 2 or chunks.size() > 4:
+				bad.append("split count " + loc + "/" + qid + "=" + str(chunks.size()))
+			var explain_join := ""
+			for cv in chunks:
+				var cs := str(cv)
+				if explain_join != "" and loc == "en":
+					explain_join += " "
+				explain_join += cs
+			if compact.call(explain_join) != compact.call(raw_e):
+				bad.append("split text changed " + loc + "/" + qid)
+			var qtext := str(qd.get("question", "")) if loc == "zh_CN" else Loc.t("quiz." + qid + ".q")
+			var opts: Array = qd.get("options", [])
+			var ai := clampi(int(qd.get("answer", 0)), 0, maxi(0, opts.size() - 1))
+			var ans_text := str(opts[ai]) if ai < opts.size() else ""
+			if loc == "en":
+				ans_text = Loc.t("quiz." + qid + ".o" + str(ai))
+			var student := Loc.char_name("lin_zhou")
+			var call2 := Loc.tf("ui.quiz.oral_call_fmt", {"name": student})
+			var res_ok := Loc.tf("ui.quiz.oral_correct_fmt", {"name": student, "answer": ans_text})
+			var res_bad := Loc.tf("ui.quiz.oral_wrong_fmt", {"name": student, "answer": ans_text})
+			var entries: Array = [["call", call2], ["q", qtext], ["ok", res_ok], ["bad", res_bad]]
+			for cv in chunks:
+				entries.append(["explain", str(cv)])
+			for ent in entries:
+				var raw_t := str(ent[1])
+				var pages: Array = qp._paginate_text(raw_t)
+				if pages.is_empty():
+					bad.append("no pages " + loc + "/" + qid + " " + str(ent[0]))
+				if pages.size() > 1:
+					multi_texts += 1
+				pages_n += pages.size()
+				var pjoin := ""
+				for pg in pages:
+					var ps := str(pg)
+					max_page_len = maxi(max_page_len, ps.length())
+					if not qp._text_fits_one_page(ps):
+						bad.append("page overflow " + loc + "/" + qid + " " + str(ent[0]))
+					if pjoin != "" and loc == "en":
+						pjoin += " "
+					pjoin += ps
+				if compact.call(pjoin) != compact.call(raw_t):
+					bad.append("page text changed " + loc + "/" + qid + " " + str(ent[0]))
+	qp._q = {}
+	Loc.set_locale(start_locale)
+	qp.queue_free()
+	print("QUIZ_ORAL splits=", split_n, " pages=", pages_n, " multipage=", multi_texts, " max_page_len=", max_page_len, " auto_ms=", auto_ms)
+	for b in bad:
+		print("UI_TEST fail quizoral ", b)
+	print("UI_TEST quizoral ", "OK" if bad.is_empty() else "FAIL")
+
+
+func _quiz_oral_close_color(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) < 0.001 and absf(a.g - b.g) < 0.001 and absf(a.b - b.b) < 0.001 and absf(a.a - b.a) < 0.001
+
+
+func _quiz_oral_audit_style(qp: QuizPanel, bad: Array) -> void:
+	if qp == null or qp._root == null:
+		bad.append("style: root is null")
+		return
+	var root := qp._root
+	if root.find_child("SpeechPanel", true, false) != null or root.find_child("TeacherPlate", true, false) != null:
+		bad.append("style: custom SpeechPanel/TeacherPlate still exists")
+	var panel := root.find_child("DialoguePanel", true, false) as Panel
+	if panel == null:
+		bad.append("style: DialoguePanel missing")
+		return
+	if panel.position != QuizPanel.C_DIALOGUE_POS:
+		bad.append("style: DialoguePanel pos=" + str(panel.position))
+	if panel.size != QuizPanel.C_DIALOGUE_SIZE:
+		bad.append("style: DialoguePanel size=" + str(panel.size))
+	var sb := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if sb == null:
+		bad.append("style: DialoguePanel stylebox not flat")
+	else:
+		if not _quiz_oral_close_color(sb.bg_color, QuizPanel.C_DIALOGUE_BG):
+			bad.append("style: DialoguePanel bg=" + str(sb.bg_color))
+		if not _quiz_oral_close_color(sb.border_color, QuizPanel.C_DIALOGUE_BORDER):
+			bad.append("style: DialoguePanel border=" + str(sb.border_color))
+		if sb.border_width_left != 3 or sb.border_width_top != 3 or sb.border_width_right != 3 or sb.border_width_bottom != 3:
+			bad.append("style: DialoguePanel border widths")
+		if sb.corner_radius_top_left != 10 or sb.corner_radius_top_right != 10 or sb.corner_radius_bottom_left != 10 or sb.corner_radius_bottom_right != 10:
+			bad.append("style: DialoguePanel corner radii")
+		if sb.shadow_size != 0:
+			bad.append("style: DialoguePanel has shadow")
+	var name_l := root.find_child("NameLabel", true, false) as Label
+	if name_l == null:
+		bad.append("style: NameLabel missing")
+	else:
+		if name_l.position != QuizPanel.C_NAME_POS:
+			bad.append("style: NameLabel pos=" + str(name_l.position))
+		if name_l.get_theme_font_size("font_size") != QuizPanel.C_DIALOGUE_FS:
+			bad.append("style: NameLabel font_size")
+		if not _quiz_oral_close_color(name_l.get_theme_color("font_color"), Color(1, 1, 1)):
+			bad.append("style: NameLabel color")
+		if name_l.text != qp._teacher_name.strip_edges():
+			bad.append("style: NameLabel text=" + name_l.text)
+	var text_l := root.find_child("DialogueText", true, false) as Label
+	if text_l == null:
+		bad.append("style: DialogueText missing")
+	else:
+		if text_l.position != QuizPanel.C_TEXT_POS:
+			bad.append("style: DialogueText pos=" + str(text_l.position))
+		if text_l.size != QuizPanel.C_TEXT_SIZE:
+			bad.append("style: DialogueText size=" + str(text_l.size))
+		if text_l.get_theme_font_size("font_size") != QuizPanel.C_DIALOGUE_FS:
+			bad.append("style: DialogueText font_size")
+		if text_l.get_theme_constant("line_spacing") != QuizPanel.C_DIALOGUE_LINE_SPACING:
+			bad.append("style: DialogueText line_spacing")
+		if not _quiz_oral_close_color(text_l.get_theme_color("font_color"), QuizPanel.C_DIALOGUE_TEXT):
+			bad.append("style: DialogueText color")
+		if text_l.autowrap_mode != TextServer.AUTOWRAP_WORD_SMART:
+			bad.append("style: DialogueText autowrap")
+		if text_l.text != qp._display_text():
+			bad.append("style: DialogueText differs from display")
+	var hint_l := root.find_child("HintLabel", true, false) as Label
+	if hint_l == null:
+		bad.append("style: HintLabel missing")
+	else:
+		if hint_l.position != QuizPanel.C_HINT_POS or hint_l.size != QuizPanel.C_HINT_SIZE:
+			bad.append("style: HintLabel rect")
+		if hint_l.get_theme_font_size("font_size") != QuizPanel.C_HINT_FS:
+			bad.append("style: HintLabel font_size")
+		if hint_l.text != Loc.t("ui.dialogue.hint"):
+			bad.append("style: HintLabel text=" + hint_l.text)
+		if not _quiz_oral_close_color(hint_l.get_theme_color("font_color"), QuizPanel.C_HINT_COLOR):
+			bad.append("style: HintLabel color")
+		if hint_l.visible != (not qp._options_active()):
+			bad.append("style: HintLabel visibility")
+	var board := root.find_child("QuestionBoard", true, false) as Control
+	if board != null and board.position.y + board.size.y > QuizPanel.C_DIALOGUE_POS.y:
+		bad.append("style: QuestionBoard overlaps DialoguePanel")
+
+
+func _quiz_oral_audit_dialogue(qp: QuizPanel, tag: String, bad: Array) -> void:
+	await get_tree().process_frame
+	if qp == null or qp._root == null:
+		bad.append(tag + " root is null")
+		return
+	var root := qp._root
+	var text_l := root.find_child("DialogueText", true, false) as Label
+	if text_l == null:
+		bad.append(tag + " DialogueText missing")
+		return
+	if text_l.position != QuizPanel.C_TEXT_POS or text_l.size != QuizPanel.C_TEXT_SIZE:
+		bad.append("%s DialogueText rect wrong" % tag)
+	if text_l.get_theme_font_size("font_size") != QuizPanel.C_DIALOGUE_FS:
+		bad.append("%s DialogueText font_size=%d" % [tag, text_l.get_theme_font_size("font_size")])
+	if text_l.text != qp._display_text():
+		bad.append("%s DialogueText differs from page text" % tag)
+	var f := text_l.get_theme_font("font")
+	var fs := text_l.get_theme_font_size("font_size")
+	var spacing := text_l.get_theme_constant("line_spacing")
+	var lines := text_l.get_line_count()
+	var needed := float(lines) * float(f.get_height(fs)) + float(maxi(0, lines - 1)) * float(spacing)
+	if needed > text_l.size.y + 1.0:
+		bad.append("%s DialogueText overflow lines=%d needed=%.1f h=%.1f" % [tag, lines, needed, text_l.size.y])
+	var hint_l := root.find_child("HintLabel", true, false) as Label
+	if hint_l == null:
+		bad.append(tag + " HintLabel missing")
+	elif hint_l.visible == qp._options_active():
+		bad.append(tag + " hint visibility wrong")
+
+
+func _capture_quiz_oral_shot(suffix: String) -> void:
+	if _shot_path == "":
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	var base := _shot_path
+	if base.to_lower().ends_with(".png"):
+		base = base.substr(0, base.length() - 4)
+	var err := img.save_png(base + suffix + ".png")
+	print("SHOT quizoral ", suffix, " save_err=", err)
 
 
 ## 调试自测：日常循环（--ui-test=dailyflow）：2009-03-03（周二）
@@ -6620,7 +7177,8 @@ func _debug_daily3d_flow_test() -> void:
 			ok = false
 	dialogue.auto_play = false
 	_auto_story = false
-	print("UI_TEST dailyflow ", "OK" if ok else "FAIL", " date=", TimeSystem.date_str())
+	var test_label := "daily3dflow" if _debug_ui_test == "daily3dflow" else "dailyflow"
+	print("UI_TEST ", test_label, " ", "OK" if ok else "FAIL", " date=", TimeSystem.date_str())
 	get_tree().quit()
 
 
@@ -8162,6 +8720,9 @@ func _debug_debug_menu_test() -> void:
 			if dm.find_child("Btn_Skip1", true, false) != null:
 				print("UI_TEST fail debugtest title should not have skip buttons")
 				ok = false
+			if dm.find_child("Btn_FloorUp", true, false) != null or dm.find_child("Btn_FloorDown", true, false) != null:
+				print("UI_TEST fail debugtest title should not have dungeon floor buttons")
+				ok = false
 			# 传送页：分类页 → 城镇列表（含广场）→ 逐级返回主调试页
 			var tp_t := dm.find_child("Btn_Teleport", true, false) as Button
 			if tp_t != null:
@@ -8232,6 +8793,9 @@ func _debug_debug_menu_test() -> void:
 		var sdm := settings_panel._debug_menu
 		if not sdm.in_game or sdm.find_child("Btn_Skip1", true, false) == null or sdm.find_child("Btn_Skip2", true, false) == null or sdm.find_child("DebugDate", true, false) == null or sdm.find_child("Btn_Teleport", true, false) == null:
 			print("UI_TEST fail debugtest settings debug buttons in_game=", sdm.in_game)
+			ok = false
+		if sdm.find_child("Btn_FloorUp", true, false) != null or sdm.find_child("Btn_FloorDown", true, false) != null:
+			print("UI_TEST fail debugtest settings debug floor buttons outside dungeon")
 			ok = false
 		# 跳过 +1 → 3/8 关键日（妇女节 c2_02）
 		var sk1 := sdm.find_child("Btn_Skip1", true, false) as Button
@@ -8684,6 +9248,246 @@ func _debug_dungeon_flow_test() -> void:
 	_auto_story = false
 	_auto_combat = false
 	print("UI_TEST dungeonflow ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
+## 调试自测：--ui-test=ridetest（上学路途：双车道靠右 / 对向车流 / 房子滚动 / 堵车事件对白与动画）
+func _debug_ride_test() -> void:
+	var ok := true
+	var orig_auto := dialogue.auto_play
+	dialogue.auto_play = false
+	_auto_story = false
+	_auto_combat = false
+	_daily3d_active = false
+	_daily3d_phase = ""
+	_debug_enter_ride()
+	await _wait(0.25)
+	var st := stage_obj as SchoolRideStage
+	if st == null:
+		print("UI_TEST fail ridetest stage missing")
+		ok = false
+	else:
+		var snap := st.debug_snapshot()
+		var lane_z := float(snap.get("lane_z", 0.0))
+		# 1) 本车在右车道（靠画面下方 z>0）；同向车同车道；对向车在另一车道（z<0）且车头朝 -X
+		if float(snap.get("car_z", 0.0)) <= 0.5:
+			print("UI_TEST fail ridetest car not in right lane z=", snap.get("car_z", 0.0))
+			ok = false
+		var same_z: Array = snap.get("same_z", [])
+		if same_z.is_empty():
+			print("UI_TEST fail ridetest no same-lane traffic")
+			ok = false
+		for z_v in same_z:
+			if absf(float(z_v) - lane_z) > 0.05:
+				print("UI_TEST fail ridetest same-lane car z=", z_v)
+				ok = false
+		var onc: Array = snap.get("oncoming", [])
+		if onc.size() < 3:
+			print("UI_TEST fail ridetest oncoming count=", onc.size())
+			ok = false
+		for ov in onc:
+			var od: Dictionary = ov
+			if float(od.get("z", 0.0)) >= -0.5:
+				print("UI_TEST fail ridetest oncoming z=", od.get("z", 0.0))
+				ok = false
+			var yaw := float(od.get("yaw", 0.0))
+			if absf(absf(yaw) - PI) > 0.05:
+				print("UI_TEST fail ridetest oncoming not facing -X yaw=", yaw)
+				ok = false
+		# 2) 对向车与房子都在移动（房子不再静止）
+		var hx_arr0: Array = snap.get("houses_x", [])
+		var hx0 := float(hx_arr0[0]) if hx_arr0.size() > 0 else 0.0
+		var ox0 := float((onc[0] as Dictionary).get("x", 0.0)) if onc.size() > 0 else 0.0
+		await _wait(0.25)
+		var snap2 := st.debug_snapshot()
+		var hx_arr1: Array = snap2.get("houses_x", [])
+		var hx1 := float(hx_arr1[0]) if hx_arr1.size() > 0 else 0.0
+		var onc2: Array = snap2.get("oncoming", [])
+		var ox1 := float((onc2[0] as Dictionary).get("x", 0.0)) if onc2.size() > 0 else 0.0
+		if absf(ox1 - ox0) < 0.05:
+			print("UI_TEST fail ridetest oncoming not moving dx=", ox1 - ox0)
+			ok = false
+		if absf(hx1 - hx0) < 0.05:
+			print("UI_TEST fail ridetest houses not moving dx=", hx1 - hx0)
+			ok = false
+		# 3) 堵车动画：减速到停 + 刹车灯亮 → 恢复行驶
+		st.start_traffic_jam()
+		await _wait(1.45)
+		var sj := st.debug_snapshot()
+		if not bool(sj.get("jam_active", false)) or float(sj.get("speed_factor", 1.0)) > 0.08:
+			print("UI_TEST fail ridetest jam did not stop active=", sj.get("jam_active"), " speed=", sj.get("speed_factor"))
+			ok = false
+		if not bool(sj.get("brakes_on", false)):
+			print("UI_TEST fail ridetest jam brake lights off")
+			ok = false
+		st.end_traffic_jam()
+		await _wait(1.75)
+		var sj2 := st.debug_snapshot()
+		if bool(sj2.get("jam_active", true)) or float(sj2.get("speed_factor", 0.0)) < 0.9:
+			print("UI_TEST fail ridetest jam did not resume active=", sj2.get("jam_active"), " speed=", sj2.get("speed_factor"))
+			ok = false
+		if bool(sj2.get("brakes_on", true)):
+			print("UI_TEST fail ridetest brake lights stuck on")
+			ok = false
+		# 4) 堵车台词：5 句、爸爸抱怨/林昼发问/爸爸安慰/赶上 + i18n key
+		var lines := _ride_jam_lines()
+		if lines.size() != 5:
+			print("UI_TEST fail ridetest jam lines=", lines.size())
+			ok = false
+		else:
+			if str((lines[1] as Dictionary).get("speaker", "")) != "lin_yue" \
+					or str((lines[3] as Dictionary).get("speaker", "")) != "lin_yue" \
+					or str((lines[2] as Dictionary).get("speaker", "")) != "lin_zhou":
+				print("UI_TEST fail ridetest jam line speakers")
+				ok = false
+			for i in lines.size():
+				var key := "ui.ride.jam.%d" % i
+				if str((lines[i] as Dictionary).get("key", "")) != key or str((lines[i] as Dictionary).get("text", "")) == "":
+					print("UI_TEST fail ridetest jam line key=", key)
+					ok = false
+			if not Loc.has_key("ui.ride.jam.1"):
+				print("UI_TEST fail ridetest jam i18n missing")
+				ok = false
+		# 5) 事件流程（强制触发）：停车 → 对白 → 恢复 → 同一场景不重复触发
+		_debug_enter_ride()
+		await _wait(0.25)
+		st = stage_obj as SchoolRideStage
+		if st == null:
+			print("UI_TEST fail ridetest re-enter stage missing")
+			ok = false
+		else:
+			dialogue.auto_play = true
+			await _maybe_ride_traffic_jam("daily", true)
+			await _wait(0.1)
+			var se := st.debug_snapshot()
+			if not bool(se.get("jam_played", false)) or bool(se.get("jam_active", true)) or float(se.get("speed_factor", 0.0)) < 0.8:
+				print("UI_TEST fail ridetest jam event played=", se.get("jam_played"), " active=", se.get("jam_active"), " speed=", se.get("speed_factor"))
+				ok = false
+			var before := float(se.get("speed_factor", 1.0))
+			await _maybe_ride_traffic_jam("daily", true)
+			var sr := st.debug_snapshot()
+			if bool(sr.get("jam_active", false)) or float(sr.get("speed_factor", 0.0)) < before - 0.01:
+				print("UI_TEST fail ridetest jam retriggered")
+				ok = false
+	dialogue.auto_play = orig_auto
+	print("UI_TEST ridetest ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
+## 调试自测：--ui-test=floortest（镜界地牢内调试菜单「快速升一层楼 / 快速下一层楼」）
+func _debug_floor_jump_test() -> void:
+	var ok := true
+	dialogue.auto_play = false
+	_auto_story = false
+	_auto_combat = false
+	_debug_enter_dungeon(3)
+	var ready_ok := await _wait_until(func() -> bool:
+		return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked, 45.0)
+	if not ready_ok:
+		print("UI_TEST fail floortest enter dungeon stage=", current_stage, " active=", _dungeon_active, " floor=", _dungeon_floor)
+		ok = false
+	else:
+		await _wait(0.2)
+		_open_debug_panel_for_test()
+		await _wait(0.2)
+		if settings_panel == null or not settings_panel.is_open() or settings_panel._debug_menu == null:
+			print("UI_TEST fail floortest settings debug open")
+			ok = false
+		else:
+			var dm := settings_panel._debug_menu
+			var up := dm.find_child("Btn_FloorUp", true, false) as Button
+			var dn := dm.find_child("Btn_FloorDown", true, false) as Button
+			if up == null or dn == null or not dm.in_dungeon or dm.dungeon_floor != 3:
+				print("UI_TEST fail floortest floor buttons missing in_dungeon=", dm.in_dungeon, " floor=", dm.dungeon_floor)
+				ok = false
+			else:
+				if up.disabled or dn.disabled:
+					print("UI_TEST fail floortest buttons disabled at floor 3")
+					ok = false
+				up.pressed.emit()
+				var up_ok := await _wait_until(func() -> bool:
+					return _dungeon_floor == 4 and _dungeon_active and current_stage == STAGE_DUNGEON and not busy and not settings_panel.is_open(), 20.0)
+				if not up_ok or _dungeon_context != "debug" or (player != null and player.locked):
+					print("UI_TEST fail floortest floor up ok=", up_ok, " floor=", _dungeon_floor, " ctx=", _dungeon_context, " locked=", (player != null and player.locked))
+					ok = false
+			if ok:
+				await _wait(0.15)
+				_open_debug_panel_for_test()
+				await _wait(0.2)
+				if settings_panel._debug_menu == null:
+					print("UI_TEST fail floortest debug reopen")
+					ok = false
+				else:
+					var dm2 := settings_panel._debug_menu
+					var dn2 := dm2.find_child("Btn_FloorDown", true, false) as Button
+					if dm2.dungeon_floor != 4 or dn2 == null:
+						print("UI_TEST fail floortest reopen floor=", dm2.dungeon_floor)
+						ok = false
+					else:
+						dn2.pressed.emit()
+						var dn_ok := await _wait_until(func() -> bool:
+							return _dungeon_floor == 3 and _dungeon_active and not busy and not settings_panel.is_open(), 20.0)
+						if not dn_ok or _dungeon_context != "debug":
+							print("UI_TEST fail floortest floor down ok=", dn_ok, " floor=", _dungeon_floor, " ctx=", _dungeon_context)
+							ok = false
+		# 边界：跳到第 1 层 → 「下一层楼」禁用；跳到第 200 层 → 「升一层楼」禁用
+		if ok:
+			await _wait(0.15)
+			await _on_debug_dungeon_floor_step(-10)
+			var f1_ok := await _wait_until(func() -> bool:
+				return _dungeon_floor == 1 and _dungeon_active and not busy and not settings_panel.is_open(), 20.0)
+			if not f1_ok:
+				print("UI_TEST fail floortest jump floor 1 ok=", f1_ok, " floor=", _dungeon_floor)
+				ok = false
+			else:
+				_open_debug_panel_for_test()
+				await _wait(0.2)
+				if settings_panel._debug_menu != null:
+					var d1 := settings_panel._debug_menu.find_child("Btn_FloorDown", true, false) as Button
+					var u1 := settings_panel._debug_menu.find_child("Btn_FloorUp", true, false) as Button
+					if d1 == null or not d1.disabled or u1 == null or u1.disabled:
+						print("UI_TEST fail floortest floor 1 buttons disabled state")
+						ok = false
+				await _on_debug_dungeon_floor_step(-1)
+				await _wait(0.25)
+				if _dungeon_floor != 1 or settings_panel.is_open():
+					print("UI_TEST fail floortest floor 1 clamp floor=", _dungeon_floor)
+					ok = false
+			await _wait(0.15)
+			await _on_debug_dungeon_floor_step(199)
+			var f200_ok := await _wait_until(func() -> bool:
+				return _dungeon_floor == 200 and _dungeon_active and not busy, 20.0)
+			if not f200_ok:
+				print("UI_TEST fail floortest jump floor 200 ok=", f200_ok, " floor=", _dungeon_floor)
+				ok = false
+			else:
+				_open_debug_panel_for_test()
+				await _wait(0.2)
+				if settings_panel._debug_menu != null:
+					var u2 := settings_panel._debug_menu.find_child("Btn_FloorUp", true, false) as Button
+					if u2 == null or not u2.disabled:
+						print("UI_TEST fail floortest floor 200 up should be disabled")
+						ok = false
+				await _on_debug_dungeon_floor_step(1)
+				await _wait(0.25)
+				if _dungeon_floor != 200 or settings_panel.is_open():
+					print("UI_TEST fail floortest floor 200 clamp floor=", _dungeon_floor)
+					ok = false
+		# 非地牢里调试菜单不显示楼层按钮
+		await _wait(0.15)
+		_debug_jump("ride")
+		await _wait(0.2)
+		_open_debug_panel_for_test()
+		await _wait(0.15)
+		if settings_panel._debug_menu != null and settings_panel._debug_menu.find_child("Btn_FloorUp", true, false) != null:
+			print("UI_TEST fail floortest floor buttons shown outside dungeon")
+			ok = false
+		if settings_panel.is_open():
+			settings_panel.close()
+	dialogue.auto_play = false
+	_auto_story = false
+	_auto_combat = false
+	print("UI_TEST floortest ", "OK" if ok else "FAIL")
 	get_tree().quit()
 
 
@@ -9215,6 +10019,8 @@ func _debug_enter_ride() -> void:
 	joystick.enabled = false
 	player.locked = true
 	AudioManager.play_bgm(st.bgm, true, -12.0)
+	if _debug_ride_jam:
+		st.start_traffic_jam(true)
 	hud.fade_to(0.0, 0.0)
 	GameState.set_objective("")
 

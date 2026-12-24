@@ -11,12 +11,16 @@ signal debug_sunday_requested
 signal debug_skip_days_requested(days: int)
 signal debug_cheat_toggled(kind: String, on: bool)
 signal debug_teleport_requested(stage_id: String)
+signal debug_floor_up_requested
+signal debug_floor_down_requested
 
 var _root: Control = null
 var _open := false
 var _from_title := false
 var _debug_open := false
 var _debug_menu: DebugMenu = null
+var _debug_in_dungeon := false
+var _debug_dungeon_floor := 1
 
 
 func _ready() -> void:
@@ -54,6 +58,16 @@ func open_debug_category(cat_id: String) -> void:
 
 func refresh_debug() -> void:
 	if _debug_menu != null and is_instance_valid(_debug_menu):
+		_debug_menu.refresh()
+
+
+## 打开设置前由 main 告知当前是否在镜界地牢与层数（调试菜单据此显示快速升/下一层楼）
+func set_debug_context(in_dungeon: bool, floor_no: int) -> void:
+	_debug_in_dungeon = in_dungeon
+	_debug_dungeon_floor = floor_no
+	if _debug_menu != null and is_instance_valid(_debug_menu):
+		_debug_menu.in_dungeon = in_dungeon
+		_debug_menu.dungeon_floor = floor_no
 		_debug_menu.refresh()
 
 
@@ -184,6 +198,8 @@ func _build_debug_menu() -> void:
 	var dm := DebugMenu.new()
 	dm.name = "SettingsDebugMenu"
 	dm.in_game = not _from_title
+	dm.in_dungeon = (not _from_title) and _debug_in_dungeon
+	dm.dungeon_floor = _debug_dungeon_floor
 	_root.add_child(dm)
 	_debug_menu = dm
 	dm.chapter_requested.connect(func(idx: int) -> void:
@@ -198,6 +214,10 @@ func _build_debug_menu() -> void:
 		debug_cheat_toggled.emit(kind, on))
 	dm.teleport_requested.connect(func(stage_id: String) -> void:
 		debug_teleport_requested.emit(stage_id))
+	dm.floor_up_requested.connect(func() -> void:
+		debug_floor_up_requested.emit())
+	dm.floor_down_requested.connect(func() -> void:
+		debug_floor_down_requested.emit())
 	dm.closed.connect(func() -> void:
 		_debug_open = false
 		_rebuild())

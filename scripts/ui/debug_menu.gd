@@ -14,6 +14,8 @@ signal jump_sunday_requested
 signal skip_days_requested(days: int)
 signal cheat_toggled(kind: String, on: bool)
 signal teleport_requested(stage_id: String)
+signal floor_up_requested
+signal floor_down_requested
 signal closed
 
 const VIEW_W := 1280.0
@@ -57,6 +59,8 @@ const TP_GROUPS := [
 ]
 
 var in_game := false
+var in_dungeon := false      # 游戏内且当前在镜界地牢（显示快速升/下一层楼）
+var dungeon_floor := 1
 var _panel: Panel = null
 var _date_label: Label = null
 var _money_btn: Button = null
@@ -104,8 +108,10 @@ func _build() -> void:
 
 
 func _build_main() -> void:
-	# 行数：章节 3 行 + 周末/传送 2 行 + 作弊 1 行（游戏内额外 1 行跳过日期）
+	# 行数：章节 3 行 + 周末/传送 2 行 + 作弊 1 行（游戏内额外 1 行跳过日期；镜界地牢内再额外 1 行升/下一层楼）
 	var total_rows := 7 if in_game else 6
+	if in_game and in_dungeon:
+		total_rows = 8
 	var close_y := FIRST_ROW_Y + float(total_rows - 1) * ROW_STEP + BTN_H + 16.0
 	var panel_h := close_y + 46.0 + 16.0
 	_panel = UiKit.make_panel(self, PANEL_POS, Vector2(PANEL_W, panel_h), Color(0.04, 0.055, 0.10, 0.985), Color(0.55, 0.68, 0.92, 0.95))
@@ -162,6 +168,22 @@ func _build_main() -> void:
 			skip_days_requested.emit(2))
 		row_i += 1
 
+	# ---- 镜界地牢内：快速升一层楼 / 快速下一层楼 ----
+	if in_game and in_dungeon:
+		var fup := _menu_button_in(_panel, Loc.t("ui.debug.floor_up"), _row_pos(row_i, 0), Vector2(BTN_W, BTN_H), 18)
+		fup.name = "Btn_FloorUp"
+		fup.disabled = dungeon_floor >= 200
+		fup.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui_confirm.ogg", -8.0)
+			floor_up_requested.emit())
+		var fdn := _menu_button_in(_panel, Loc.t("ui.debug.floor_down"), _row_pos(row_i, 1), Vector2(BTN_W, BTN_H), 18)
+		fdn.name = "Btn_FloorDown"
+		fdn.disabled = dungeon_floor <= 1
+		fdn.pressed.connect(func() -> void:
+			AudioManager.play_sfx("ui_confirm.ogg", -8.0)
+			floor_down_requested.emit())
+		row_i += 1
+
 	# ---- 作弊开关（金钱 / 血量）----
 	var money_on := bool(Settings.debug_infinite_money)
 	var hp_on := bool(Settings.debug_infinite_hp)
@@ -184,7 +206,12 @@ func _build_main() -> void:
 		closed.emit())
 	if in_game:
 		var date_txt := Loc.tf("ui.debug.current_date_fmt", {"date": TimeSystem.time_text()})
-		_date_label = UiKit.make_label(_panel, date_txt, Vector2(20.0, close_y + 10.0), 18, UiKit.C_GOLD, 440)
+		var date_fs := 18
+		if in_dungeon:
+			# 地牢内加层数时缩短并略缩字号，避免和右下角「关闭」按钮重叠
+			date_txt = Loc.tf("ui.debug.dungeon_floor_fmt", {"n": dungeon_floor}) + "  ·  " + TimeSystem.time_text()
+			date_fs = 16
+		_date_label = UiKit.make_label(_panel, date_txt, Vector2(20.0, close_y + 10.0), date_fs, UiKit.C_GOLD, 440)
 		_date_label.name = "DebugDate"
 
 

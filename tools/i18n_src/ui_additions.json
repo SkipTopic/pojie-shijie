@@ -951,6 +951,26 @@
     "zh": "今天的抽问已经回答过了。",
     "en": "You've already answered today's question."
   },
+  "ui.quiz.oral_call_fmt": {
+    "zh": "{name}，你来回答一下这个问题。",
+    "en": "{name}, answer this question."
+  },
+  "ui.quiz.oral_correct_fmt": {
+    "zh": "{name}同学说得对，应该是「{answer}」。",
+    "en": "{name}, that's right. The correct answer is “{answer}”."
+  },
+  "ui.quiz.oral_wrong_fmt": {
+    "zh": "{name}同学说得不对，正确答案应该是「{answer}」。",
+    "en": "{name}, that's not right. The correct answer is “{answer}”."
+  },
+  "ui.quiz.oral_choose_hint": {
+    "zh": "点击选项，或按 1–4 作答",
+    "en": "Choose an option, or press 1–4 to answer"
+  },
+  "ui.quiz.oral_passage_tag": {
+    "zh": "阅读",
+    "en": "Reading"
+  },
   "ui.exam.title": {
     "zh": "2009 年春季期中考试",
     "en": "2009 Spring Midterm Exam"
@@ -2822,5 +2842,41 @@
   "mon.reflection_linzhou.bio": {
     "zh": "主角的镜中倒影：全黑校服、白脸、反手短刀。镜中的另一个你，想取代你过正常生活。",
     "en": "The protagonist's reflection in the mirror: all-black uniform, pale face, reverse-grip dagger. Another you inside the mirror who wants to take your place and live a normal life."
+  },
+  "ui.debug.floor_up": {
+    "zh": "快速升一层楼",
+    "en": "Quick Floor Up +1"
+  },
+  "ui.debug.floor_down": {
+    "zh": "快速下一层楼",
+    "en": "Quick Floor Down -1"
+  },
+  "ui.debug.dungeon_floor_fmt": {
+    "zh": "镜界第 {n} 层",
+    "en": "Mirror Floor {n}"
+  },
+  "dungeon.portal.floor_min": {
+    "zh": "这里已经是镜界的最底层了。",
+    "en": "This is already the lowest floor of the mirror world."
+  },
+  "ui.ride.jam.0": {
+    "zh": "前面路口的车排成了长龙，红色的刹车灯连成一片。",
+    "en": "Cars are backed up in a long line at the intersection ahead, red brake lights stretching one after another."
+  },
+  "ui.ride.jam.1": {
+    "zh": "啧，又堵上了。这个点怎么这么多车……",
+    "en": "Tch, stuck again. Why are there so many cars at this hour…"
+  },
+  "ui.ride.jam.2": {
+    "zh": "……爸，要迟到了吗？",
+    "en": "…Dad, are we going to be late?"
+  },
+  "ui.ride.jam.3": {
+    "zh": "别急，过了前面这个路口就好了。赶得上。",
+    "en": "Relax. Once we get past this intersection it'll be fine. We'll make it."
+  },
+  "ui.ride.jam.4": {
+    "zh": "车流终于缓缓动了起来。还好，赶上了。",
+    "en": "Traffic finally starts moving again. Luckily, you still make it in time."
   }
 }
