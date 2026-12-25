@@ -1858,7 +1858,8 @@ func _do_player_hit() -> void:
 		cam.add_shake(0.07, 0.10)
 
 
-func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3) -> void:
+## killer：击杀归属（"player" = 主角；队友 member_id = 该队友自己击杀 → 经验只给该队友，v1.20.2）
+func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3, killer := "player") -> void:
 	var node: Node3D = e.node
 	# 睡眠中的伏击怪被命中立刻醒来
 	if str(e.get("state", "")) == "sleep":
@@ -1877,12 +1878,12 @@ func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3) -> void:
 	_sfx("hit_glass.ogg", -6.0, randf_range(0.95, 1.1))
 	_update_enemy_hpbar(e)
 	if float(e.hp) <= 0.0:
-		_kill_enemy(e)
+		_kill_enemy(e, killer)
 		return
 	_check_boss_phase(e)
 
 
-func _kill_enemy(e: Dictionary) -> void:
+func _kill_enemy(e: Dictionary, killer := "player") -> void:
 	if not e.alive:
 		return
 	e.alive = false
@@ -1925,14 +1926,17 @@ func _kill_enemy(e: Dictionary) -> void:
 					var md: Dictionary = gs.monster_def(kind)
 					if not md.is_empty():
 						xp_gain = int(md.get("xp", 12))
-				var levels := int(gs.add_xp(xp_gain))
-				if levels > 0:
-					if hud != null:
-						var lv_raw: Variant = gs.get("level")
-						var lv := int(lv_raw) if lv_raw != null else 1
-						hud.toast(_tr("combat.toast.level_up_fmt", {"lv": lv}), Color(1.0, 0.9, 0.55))
-					_update_party_hud()
-					_update_skill_hud(true)
+					# v1.20.2：队友自己击杀 → 经验只加给该队友（不与主角共享）；主角击杀/其它来源仍走 add_xp
+					if killer != "player" and killer != "" and gs.has_method("add_teammate_xp"):
+						gs.add_teammate_xp(killer, xp_gain)
+					var levels := int(gs.add_xp(xp_gain))
+					if levels > 0:
+						if hud != null:
+							var lv_raw: Variant = gs.get("level")
+							var lv := int(lv_raw) if lv_raw != null else 1
+							hud.toast(_tr("combat.toast.level_up_fmt", {"lv": lv}), Color(1.0, 0.9, 0.55))
+						_update_party_hud()
+						_update_skill_hud(true)
 		if _alive_count() == 0 and not _battle_done:
 			_battle_done = true
 			_clear_bolts()
@@ -2886,7 +2890,7 @@ func _update_teammates(delta: float) -> void:
 					var rdmg := tm.weapon_atk
 					if str(tgt.state) == "stagger":
 						rdmg *= 1.3
-					_damage_enemy(tgt, rdmg, dir_e)
+					_damage_enemy(tgt, rdmg, dir_e, tm.member_id)
 					if tm.ammo <= 0:
 						tm.reloading = true
 						tm._reload_t = maxf(0.05, tm.reload_time)
@@ -2908,7 +2912,7 @@ func _update_teammates(delta: float) -> void:
 						var mdmg := tm.weapon_atk
 						if str(tgt.state) == "stagger":
 							mdmg *= 1.3
-						_damage_enemy(tgt, mdmg, dir_e)
+						_damage_enemy(tgt, mdmg, dir_e, tm.member_id)
 		else:
 			var goal := player.position + Vector3(-1.25 + 2.5 * float(i), 0.0, 1.05)
 			var to2 := goal - tm.position

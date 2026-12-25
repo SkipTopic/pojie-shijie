@@ -44,8 +44,10 @@ const PARTY_DEFAULT := ["gu_qinglan", "xia_zhi"]
 const EQUIP_CHARS := ["lin_zhou", "gu_qinglan", "xia_zhi", "zhou_hang"]
 ## v1.20：队友默认武器（初始拥有并装备）
 const TEAMMATE_DEFAULT_WEAPONS := {"gu_qinglan": "frost_line", "xia_zhi": "orange_flame", "zhou_hang": "iron_pipe"}
-## v1.20.1：队友基础等级（与 CHAR_BASE 展示一致；之后随共享经验升级，规则同主角）
+## v1.20.1：队友基础等级（与 CHAR_BASE 展示一致；之后靠自身击杀经验与每日自然经验升级，规则同主角）
 const TEAMMATE_BASE_LEVEL := {"gu_qinglan": 3, "xia_zhi": 2, "zhou_hang": 2}
+## v1.20.2：队友每过一天自然获得的经验（只此两种来源：自己击杀怪物 + 每天自然 20 经验）
+const TEAMMATE_DAILY_XP := 20
 ## v1.20：五项评级的 12 级序列（index 0 = A+ 最好，末尾 D- 最差）
 const GRADE_ORDER := ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-"]
 # ---- v1.20 成长 / 防御 / 爬塔常量 ----
@@ -441,14 +443,13 @@ func xp_to_next(lv: int = -1) -> int:
 
 ## 增加经验并升级：返回本次共升了几级
 ## 升级效果：level+1、max_hp+15、hp+15；满 20 级后溢出经验清零；emit leveled_up(level) + stats_changed
-## v1.20.1：队伍共享经验——顾清岚 / 夏栀 / 周航同时获得等量经验并各自升级（emit teammate_leveled_up）
+## v1.20.2：主角经验不共享给队友——队友经验只来自「自己击杀怪物」（ActionCombat._kill_enemy 按击杀者给）
+##   与「每过一天自然 +20」（grant_daily_teammate_xp）
 func add_xp(n: int) -> int:
-	if n <= 0:
-		return 0
-	for cid_v in PARTY_CANDIDATES:
-		add_teammate_xp(str(cid_v), n)
 	if level >= MAX_LEVEL:
 		xp = 0
+		return 0
+	if n <= 0:
 		return 0
 	xp += n
 	var gained := 0
@@ -521,6 +522,21 @@ func add_teammate_xp(char_id: String, n: int) -> int:
 	if gained > 0:
 		teammate_leveled_up.emit(char_id, lv)
 	return gained
+
+
+## v1.20.2：每过一天，所有队友自然获得 TEAMMATE_DAILY_XP（20）经验；同一天只发一次（flag 入存档）
+## 返回本次共升了几级（三名队友合计）
+func grant_daily_teammate_xp(date_str: String) -> int:
+	if date_str == "":
+		return 0
+	var fkey := "teammate_daily_xp_" + date_str
+	if bool(get_flag(fkey, false)):
+		return 0
+	set_flag(fkey, true)
+	var total_gained := 0
+	for cid_v in PARTY_CANDIDATES:
+		total_gained += add_teammate_xp(str(cid_v), TEAMMATE_DAILY_XP)
+	return total_gained
 
 
 # ---------------------------------------------------------------- 五项评级（个人状态栏）

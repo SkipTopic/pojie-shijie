@@ -3835,7 +3835,7 @@ func _do_load_slot(slot: int) -> void:
 			_hall_daily_floor = maxi(0, int(d.get("hall_daily_floor", 0)))
 			_resume_daily3d(sdate, dphase)
 			return
-		_enter_day(sdate)
+		_enter_day(sdate, false)
 		# 关键日剧情地图会自行淡出；旧版日常存档若直接落到日常面板，这里补一次淡出避免停在黑屏
 		if current_stage == STAGE_DAILY:
 			_show_gameplay_ui()
@@ -4733,7 +4733,8 @@ func _prep_story_state(date_str: String) -> void:
 
 
 ## 进入某一天：关键日 → StoryDirector 走图剧情；非关键日 → 3D 日常流程（家/路途/教室/校园/晚自习/夜晚）
-func _enter_day(date_str: String) -> void:
+## grant_daily_teammate_xp=false 用于读档恢复当天（不算「过了一天」，不补发队友每日 20 经验）
+func _enter_day(date_str: String, grant_daily_teammate_xp := true) -> void:
 	if _story_test_stop != "" and date_str > _story_test_stop:
 		print("STORY_TEST OK stop_date=%s elapsed=%.1fs" % [date_str, (Time.get_ticks_msec() - _story_test_t0) / 1000.0])
 		get_tree().quit()
@@ -4758,6 +4759,9 @@ func _enter_day(date_str: String) -> void:
 	if date_str > "2009-11-09":
 		_show_story_ending("auto_true")
 		return
+	# v1.20.2：每过一天，队友自然获得 20 经验（同一天只发一次，flag 入存档）
+	if grant_daily_teammate_xp and GameState.has_method("grant_daily_teammate_xp"):
+		GameState.grant_daily_teammate_xp(date_str)
 	if busy and (story == null or not story.active):
 		busy = false
 	TimeSystem.begin(date_str, "morning")
@@ -5678,6 +5682,7 @@ func _on_daily_skip_pressed() -> void:
 		if daily_loop != null:
 			daily_loop.main = self
 			daily_loop._auto_day(ds)
+		GameState.grant_daily_teammate_xp(ds)
 		GameState.set_flag("daily_done_" + ds, true)
 		days += 1
 		cand += 1
@@ -10849,9 +10854,9 @@ func _debug_v20_test() -> void:
 	if not GameState.has_signal("leveled_up") or gained != 1 or GameState.level != 2 or GameState.stat("max_hp") != 115 or GameState.total_def() != 12:
 		print("UI_TEST fail v20test levelup gained=", gained, " lv=", GameState.level, " sig=", GameState.has_signal("leveled_up"), " max_hp=", GameState.stat("max_hp"), " def=", GameState.total_def())
 		ok = false
-	# v1.20.1：共享经验——队友同时获得 80 经验（xia_zhi/zhou_hang Lv.2 攒 80/120，gu_qinglan Lv.3 攒 80/160）
-	if GameState.teammate_level("xia_zhi") != 2 or GameState.teammate_xp_value("xia_zhi") != 80 or GameState.teammate_level("zhou_hang") != 2 or GameState.teammate_xp_value("zhou_hang") != 80 or GameState.teammate_level("gu_qinglan") != 3 or GameState.teammate_xp_value("gu_qinglan") != 80 or GameState.max_hp_for("xia_zhi") != 95 or GameState.total_def("xia_zhi") != 12:
-		print("UI_TEST fail v20test teammate xp share xia=", GameState.teammate_level("xia_zhi"), "/", GameState.teammate_xp_value("xia_zhi"), " zhou=", GameState.teammate_level("zhou_hang"), "/", GameState.teammate_xp_value("zhou_hang"), " gu=", GameState.teammate_level("gu_qinglan"), "/", GameState.teammate_xp_value("gu_qinglan"), " xia_hp=", GameState.max_hp_for("xia_zhi"), " xia_def=", GameState.total_def("xia_zhi"))
+	# v1.20.2：主角经验不共享给队友（队友只靠自己击杀 + 每过一天自然 20 经验）
+	if GameState.teammate_level("xia_zhi") != 2 or GameState.teammate_xp_value("xia_zhi") != 0 or GameState.teammate_level("zhou_hang") != 2 or GameState.teammate_xp_value("zhou_hang") != 0 or GameState.teammate_level("gu_qinglan") != 3 or GameState.teammate_xp_value("gu_qinglan") != 0 or GameState.max_hp_for("xia_zhi") != 95 or GameState.total_def("xia_zhi") != 12:
+		print("UI_TEST fail v20test player xp must not share to teammates xia=", GameState.teammate_level("xia_zhi"), "/", GameState.teammate_xp_value("xia_zhi"), " zhou=", GameState.teammate_level("zhou_hang"), "/", GameState.teammate_xp_value("zhou_hang"), " gu=", GameState.teammate_level("gu_qinglan"), "/", GameState.teammate_xp_value("gu_qinglan"), " xia_hp=", GameState.max_hp_for("xia_zhi"), " xia_def=", GameState.total_def("xia_zhi"))
 		ok = false
 	if not GameState.skill_unlocked("fireball") or GameState.skill_unlocked("heal_wave") or not GameState.set_active_skill("fireball") or GameState.set_active_skill("heal_wave"):
 		print("UI_TEST fail v20test skill unlock/active level=", GameState.level, " active=", GameState.active_skill)
@@ -10883,6 +10888,15 @@ func _debug_v20_test() -> void:
 		print("UI_TEST fail v20test ammo set/get=", GameState.ammo_for("ak47"))
 		ok = false
 	GameState.set_ammo("ak47", 25)
+	# 队友经验：自己击杀（这里直接给夏栀 100）+ 每日自然 20（3/3）→ 夏栀 Lv2 100+20=120 升 Lv3；顾清岚/周航只 +20
+	GameState.add_teammate_xp("xia_zhi", 100)
+	GameState.grant_daily_teammate_xp("2009-03-03")
+	if GameState.teammate_level("xia_zhi") != 3 or GameState.teammate_xp_value("xia_zhi") != 0 or GameState.teammate_xp_value("gu_qinglan") != 20 or GameState.teammate_xp_value("zhou_hang") != 20:
+		print("UI_TEST fail v20test teammate xp/daily xia=", GameState.teammate_level("xia_zhi"), "/", GameState.teammate_xp_value("xia_zhi"), " gu=", GameState.teammate_xp_value("gu_qinglan"), " zhou=", GameState.teammate_xp_value("zhou_hang"))
+		ok = false
+	if GameState.grant_daily_teammate_xp("2009-03-03") != 0 or GameState.teammate_xp_value("gu_qinglan") != 20:
+		print("UI_TEST fail v20test daily teammate xp must once per day gu=", GameState.teammate_xp_value("gu_qinglan"))
+		ok = false
 	# 存档往返
 	var saved_new := GameState.to_dict()
 	for need_k in ["level", "xp", "active_skill", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "teammate_levels", "teammate_xp", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
@@ -10892,7 +10906,7 @@ func _debug_v20_test() -> void:
 	saved_new["mirror_climb_date"] = "2009-03-03"
 	saved_new["mirror_climb_count"] = 5
 	GameState.from_dict(saved_new)
-	if GameState.level != 2 or GameState.active_skill != "fireball" or GameState.weapon_of("xia_zhi") != "ak47" or GameState.armor_of("lin_zhou") != "light_vest" or GameState.stat("max_hp") != 140 or int(GameState.climb_today()) != 5 or GameState.teammate_level("xia_zhi") != 2 or GameState.teammate_xp_value("xia_zhi") != 80 or GameState.teammate_xp_value("gu_qinglan") != 80:
+	if GameState.level != 2 or GameState.active_skill != "fireball" or GameState.weapon_of("xia_zhi") != "ak47" or GameState.armor_of("lin_zhou") != "light_vest" or GameState.stat("max_hp") != 140 or int(GameState.climb_today()) != 5 or GameState.teammate_level("xia_zhi") != 3 or GameState.teammate_xp_value("xia_zhi") != 0 or GameState.teammate_xp_value("gu_qinglan") != 20:
 		print("UI_TEST fail v20test save roundtrip lv=", GameState.level, " active=", GameState.active_skill, " wx=", GameState.weapon_of("xia_zhi"), " armor=", GameState.armor_of("lin_zhou"), " maxhp=", GameState.stat("max_hp"), " climb=", GameState.climb_today(), " tl=", GameState.teammate_level("xia_zhi"), " tx=", GameState.teammate_xp_value("xia_zhi"), " tgu=", GameState.teammate_xp_value("gu_qinglan"))
 		ok = false
 	# 旧档兼容（缺所有新字段 + 旧 stats.atk）
@@ -11405,10 +11419,11 @@ func _debug_v20_test() -> void:
 	print("UI_TEST v20test ", "OK" if ok else "FAIL")
 
 
-## 调试自测（v1.20.1）：--ui-test=climbtest
+## 调试自测（v1.20.1/v1.20.2）：--ui-test=climbtest
 ## 覆盖：日常凌晨大厅左侧镜界阶梯→第 1 层起逐层爬到第 20 层，第 21 层被博士无线电（钟怀远）阻止；
 ##      调试传送进入的地牢（debug 上下文）同样受限并计数；Settings.debug_no_floor_limit 解除上限；
-##      story/test 上下文不受限；队友共享经验升级、在场队友血量/防御刷新、队友等级入档与旧档默认。
+##      story/test 上下文不受限；队友经验规则（v1.20.2：不共享主角经验；只来自自己击杀怪物 + 每过一天自然 20，
+##      同日一次）、队友升级成长/在场队友血量防御刷新/存档往返与旧档默认。
 func _debug_climb_test() -> void:
 	var ok := true
 	var orig_no_limit := bool(Settings.debug_no_floor_limit)
@@ -11500,7 +11515,7 @@ func _debug_climb_test() -> void:
 		ok = false
 	Settings.set_debug_cheat("floor_limit", orig_no_limit)
 
-	# 5) 队友共享经验升级 + 在场队友属性刷新 + 存档
+	# 5) 队友经验规则（v1.20.2）：不共享主角经验；只来自「自己击杀怪物」+「每过一天自然 +20」
 	_prep_story_state("2009-03-07")
 	TimeSystem.begin("2009-03-07", "late_night")
 	if GameState.teammate_level("gu_qinglan") != 3 or GameState.teammate_level("xia_zhi") != 2 or GameState.teammate_level("zhou_hang") != 2 or GameState.max_hp_for("xia_zhi") != 95 or GameState.total_def("xia_zhi") != 12:
@@ -11510,20 +11525,34 @@ func _debug_climb_test() -> void:
 	GameState.teammate_leveled_up.connect(func(cid: String, _lv: int) -> void:
 		if cid == "xia_zhi":
 			lv_flags[0] = true)
-	GameState.add_xp(120)
-	if not bool(lv_flags[0]) or GameState.teammate_level("xia_zhi") != 3 or GameState.teammate_xp_value("xia_zhi") != 0 or GameState.teammate_level("zhou_hang") != 3 or GameState.teammate_level("gu_qinglan") != 3 or GameState.teammate_xp_value("gu_qinglan") != 120:
-		print("UI_TEST fail climbtest teammate xp share xia=", GameState.teammate_level("xia_zhi"), " zhou=", GameState.teammate_level("zhou_hang"), " gu=", GameState.teammate_level("gu_qinglan"), "/", GameState.teammate_xp_value("gu_qinglan"), " sig=", lv_flags[0])
+	# 5.1 主角经验绝不共享给队友
+	GameState.add_xp(240)
+	if bool(lv_flags[0]) or GameState.teammate_level("xia_zhi") != 2 or GameState.teammate_xp_value("xia_zhi") != 0 or GameState.teammate_xp_value("gu_qinglan") != 0 or GameState.teammate_xp_value("zhou_hang") != 0:
+		print("UI_TEST fail climbtest player xp should not share xia=", GameState.teammate_level("xia_zhi"), "/", GameState.teammate_xp_value("xia_zhi"), " gu_xp=", GameState.teammate_xp_value("gu_qinglan"), " zhou_xp=", GameState.teammate_xp_value("zhou_hang"), " sig=", lv_flags[0])
 		ok = false
-	if GameState.max_hp_for("xia_zhi") != 110 or GameState.total_def("xia_zhi") != 14:
-		print("UI_TEST fail climbtest teammate growth hp=", GameState.max_hp_for("xia_zhi"), " def=", GameState.total_def("xia_zhi"))
+	# 5.2 每过一天自然 +20 经验（三人各 +20，同一天只发一次）
+	GameState.grant_daily_teammate_xp("2009-03-07")
+	if GameState.teammate_xp_value("xia_zhi") != 20 or GameState.teammate_xp_value("gu_qinglan") != 20 or GameState.teammate_xp_value("zhou_hang") != 20:
+		print("UI_TEST fail climbtest daily xp xia=", GameState.teammate_xp_value("xia_zhi"), " gu=", GameState.teammate_xp_value("gu_qinglan"), " zhou=", GameState.teammate_xp_value("zhou_hang"))
 		ok = false
+	if GameState.grant_daily_teammate_xp("2009-03-07") != 0 or GameState.teammate_xp_value("xia_zhi") != 20:
+		print("UI_TEST fail climbtest daily xp must once per day xia=", GameState.teammate_xp_value("xia_zhi"))
+		ok = false
+	GameState.grant_daily_teammate_xp("2009-03-08")
+	if GameState.teammate_xp_value("xia_zhi") != 40 or GameState.teammate_xp_value("gu_qinglan") != 40 or GameState.teammate_xp_value("zhou_hang") != 40:
+		print("UI_TEST fail climbtest daily xp next day xia=", GameState.teammate_xp_value("xia_zhi"), " gu=", GameState.teammate_xp_value("gu_qinglan"))
+		ok = false
+	# 存档往返（队友等级/经验 + 每日发放 flag）
 	var sdict := GameState.to_dict()
 	if not sdict.has("teammate_levels") or not sdict.has("teammate_xp"):
 		print("UI_TEST fail climbtest save missing teammate fields")
 		ok = false
 	GameState.from_dict(sdict)
-	if GameState.teammate_level("xia_zhi") != 3 or GameState.teammate_xp_value("gu_qinglan") != 120:
-		print("UI_TEST fail climbtest save roundtrip xia=", GameState.teammate_level("xia_zhi"), " gu_xp=", GameState.teammate_xp_value("gu_qinglan"))
+	if GameState.teammate_xp_value("xia_zhi") != 40 or not bool(GameState.get_flag("teammate_daily_xp_2009-03-07", false)):
+		print("UI_TEST fail climbtest save roundtrip xia_xp=", GameState.teammate_xp_value("xia_zhi"))
+		ok = false
+	if GameState.grant_daily_teammate_xp("2009-03-07") != 0:
+		print("UI_TEST fail climbtest daily xp flag not saved")
 		ok = false
 	var oldd := sdict.duplicate(true)
 	oldd.erase("teammate_levels")
@@ -11532,7 +11561,7 @@ func _debug_climb_test() -> void:
 	if GameState.teammate_level("gu_qinglan") != 3 or GameState.teammate_level("xia_zhi") != 2 or GameState.teammate_xp_value("xia_zhi") != 0:
 		print("UI_TEST fail climbtest old save teammate defaults gu=", GameState.teammate_level("gu_qinglan"), " xia=", GameState.teammate_level("xia_zhi"))
 		ok = false
-	# 在场队友升级：血量上限 +15、当前生命 +15、防御 +2
+	# 5.3 队友自己击杀怪物才获得经验（击杀归属 = 该队友）+ 升级时在场队友刷新
 	_prep_story_state("2009-03-07")
 	TimeSystem.begin("2009-03-07", "late_night")
 	await _enter_mirror_dungeon(1, "test")
@@ -11543,17 +11572,44 @@ func _debug_climb_test() -> void:
 	else:
 		var cb := _stage_action_combat()
 		var tm := _find_teammate(cb, "xia_zhi")
-		if tm == null:
+		if tm == null or player == null:
 			print("UI_TEST fail climbtest teammate missing")
 			ok = false
 		else:
+			var fwd_x := Vector3(0.0, 0.0, 1.0)
+			# 主角击杀 mirror_shard：主角拿经验，队友不加
+			var px0 := int(GameState.xp)
+			var e_p: Dictionary = cb._spawn_enemy(player.position + fwd_x * 1.2, "mirror_shard")
+			cb._damage_enemy(e_p, 99999.0, fwd_x)
+			if GameState.teammate_xp_value("xia_zhi") != 0 or GameState.teammate_xp_value("gu_qinglan") != 0 or GameState.teammate_xp_value("zhou_hang") != 0 or GameState.xp == px0:
+				print("UI_TEST fail climbtest player kill xia_xp=", GameState.teammate_xp_value("xia_zhi"), " gu_xp=", GameState.teammate_xp_value("gu_qinglan"), " pxp=", px0, "->", GameState.xp)
+				ok = false
+			# 夏栀击杀 mirror_shard：只有夏栀 +12，其他队友不加
+			var e_x: Dictionary = cb._spawn_enemy(player.position + fwd_x * 1.4, "mirror_shard")
+			cb._damage_enemy(e_x, 99999.0, fwd_x, "xia_zhi")
+			if GameState.teammate_xp_value("xia_zhi") != 12 or GameState.teammate_xp_value("gu_qinglan") != 0 or GameState.teammate_xp_value("zhou_hang") != 0:
+				print("UI_TEST fail climbtest teammate own kill xia_xp=", GameState.teammate_xp_value("xia_zhi"), " gu_xp=", GameState.teammate_xp_value("gu_qinglan"), " zhou_xp=", GameState.teammate_xp_value("zhou_hang"))
+				ok = false
+			# 夏栀再自己击杀碎镜守卫（+120）：12+120 → Lv2→Lv3，在场队友上限+15/HP+15/防御+2 + 升级信号
+			lv_flags[0] = false
 			var mh0 := tm.max_hp
 			var hp0 := tm.hp
 			var df0 := tm.defense
-			GameState.add_xp(120)
-			if tm.max_hp != mh0 + 15 or tm.hp != hp0 + 15 or tm.defense != df0 + 2:
-				print("UI_TEST fail climbtest teammate combat refresh max ", mh0, "->", tm.max_hp, " hp ", hp0, "->", tm.hp, " def ", df0, "->", tm.defense)
+			var e_b: Dictionary = cb._spawn_enemy(player.position + fwd_x * 1.6, "shard_guardian")
+			cb._damage_enemy(e_b, 999999.0, fwd_x, "xia_zhi")
+			if not bool(lv_flags[0]) or GameState.teammate_level("xia_zhi") != 3 or GameState.teammate_xp_value("xia_zhi") != 12 or tm.max_hp != mh0 + 15 or tm.hp != hp0 + 15 or tm.defense != df0 + 2:
+				print("UI_TEST fail climbtest teammate kill levelup sig=", lv_flags[0], " lv=", GameState.teammate_level("xia_zhi"), " xp=", GameState.teammate_xp_value("xia_zhi"), " max ", mh0, "->", tm.max_hp, " hp ", hp0, "->", tm.hp, " def ", df0, "->", tm.defense)
 				ok = false
+			if GameState.max_hp_for("xia_zhi") != 110 or GameState.total_def("xia_zhi") != 14:
+				print("UI_TEST fail climbtest teammate growth hp=", GameState.max_hp_for("xia_zhi"), " def=", GameState.total_def("xia_zhi"))
+				ok = false
+	# 5.4 真正进入新的一天（_enter_day）自动发放每日 20 经验；同一天不重复发
+	_prep_story_state("2009-03-09")
+	var xp_before_day := GameState.teammate_xp_value("xia_zhi")
+	_enter_day("2009-03-10")
+	if GameState.teammate_xp_value("xia_zhi") != xp_before_day + 20 or GameState.teammate_xp_value("gu_qinglan") != 20 or not bool(GameState.get_flag("teammate_daily_xp_2009-03-10", false)) or GameState.grant_daily_teammate_xp("2009-03-10") != 0:
+		print("UI_TEST fail climbtest enter_day daily xp before=", xp_before_day, " xia=", GameState.teammate_xp_value("xia_zhi"), " gu=", GameState.teammate_xp_value("gu_qinglan"), " flag=", bool(GameState.get_flag("teammate_daily_xp_2009-03-10", false)))
+		ok = false
 	Engine.time_scale = 1.0
 	dialogue.auto_play = false
 	Settings.set_debug_cheat("floor_limit", orig_no_limit)

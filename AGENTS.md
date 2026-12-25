@@ -481,7 +481,16 @@
 - **验证（v1.20）**：`pipeline.py check` PASS（74 脚本 / 67 JSON / UI 1248×2 / 对白 3674×1 / 冒烟 OK）；`--ui-test=v20test`（zh + en）OK；`weapontest/mirroruitest/debugtest/floortest/ridetest/titleflow/hubflow/zoneflow/saveflow/nighttest/daily3dflow/dungeonflow/halltest/schooltest/town3dflow` OK；`--flow` 93.9s、`--story-test=2009-03-02` 52.2s、`--story-test=vol5` 62.4s；截图 `docs/reports/v120_{shop_armor,shop_weapons,merchant,dungeon_hud,skills_panel,status_panel}.png`。
 - **APK（v1.20）**：`build/android/pojie_shijie_v1.20.apk`（43,905,153 字节 / 约 41.9 MB；v1.20(33)；arm64-v8a；SHA-256 `0258317cfa587e56f729dcf76346efb30993d1376f799ceb3458926cd5ee6d76`；v2+v3 debug 签名；zipalign 通过）；`project.godot config/version="1.20"`、`export_presets.cfg` Android `1.20(33)`；旧 v1.19 APK 保留在 build/；未 push、未导出 Windows v1.20；记录 `docs/handoff/2026-12-25-step59-v1.20-weapons-skills-growth.md`、设计 `docs/design/2026-12-25-v1.20-战斗成长装备系统.md`。
 
-## 移动版 v1.20.1 约定（2026-12-25 · 20 层爬塔上限覆盖调试入口 + 队友共享经验升级）
+## 移动版 v1.20.2 约定（2026-12-25 · 队友经验规则修正：不共享主角经验，仅自身击杀 + 每日自然 20）
+
+- **作者纠正（2026-12-25）**：「为什么经验要共享？队友的经验来源只有他自己刷怪获得，只能这个途径！然后每天，也就是每过一天自然获取 20 经验！为什么要把我的经验共享给队友？」→ v1.20.1 的「主角经验共享给队友」已**移除**。
+- **队友经验只有两个来源**：① **自己击杀怪物**（`ActionCombat._damage_enemy(e, dmg, dir, killer)` → `_kill_enemy(e, killer)`；队友近战/远程攻击传入 `tm.member_id`，击杀时只给该队友 `monsters.json.xp` 经验；主角击杀/技能/震刀等 `killer="player"` 只给主角经验，非队友来源不碰队友经验）；② **每过一天自然 +20 经验**（`GameState.TEAMMATE_DAILY_XP = 20`，`grant_daily_teammate_xp(date_str)` 给顾清岚/夏栀/周航各 +20，flag `teammate_daily_xp_<date>` 入存档保证同一天只发一次）。**主角 `add_xp` 不再分发/共享给队友**；清房/宝箱/旧笔记/盲盒/课堂/抽问/考试等主角经验来源全部不影响队友。
+- **每日 20 的触发点**：`main._enter_day(date_str, grant_daily_teammate_xp := true)` 在进入新的一天时调用 `GameState.grant_daily_teammate_xp(date_str)`；`_do_load_slot` 读档关键日传 `false`（不算过了一天）；`_on_daily_skip_pressed` 快进时对每个跳过的中间日期各发一次（目标日由 `_enter_day` 发）。正常推进（`_daily3d_finish_day` / `_after_story_day` / `_end_night_next_day` / `_on_daily_day_finished` 等都经 `_enter_day`）每天 +20。
+- **其余保持 v1.20.1**：队友升级曲线 `80+(lv-1)×40`、Lv1–20，每级 HP+15/防御+2，攻击力只看武器；升级发 `teammate_leveled_up(member_id, lv)` → `main._on_teammate_leveled_up` 提示并 `ActionCombat.refresh_teammate_stats(id)` 刷新在场队友（上限+15/当前 HP+15/防御+2）；`teammate_levels/teammate_xp` 入明文存档，旧档默认基础 Lv3/2/2、0 经验；`TeammatePanel` 经验行。
+- **测试**：`climbtest` 更新为验证「主角经验不共享；队友击杀 mirror_shard 自己 +12、击杀碎镜守卫 +120 从 Lv2 升 Lv3 并在场刷新；`grant_daily_teammate_xp` 每日各 +20 同日只一次、跨日再 +20、`_enter_day` 真实跨天自动发放；存档往返与旧档默认」；`v20test` 同步更新（`add_xp` 不改队友、每日 20 同一天只发一次、`max_hp_for("xia_zhi")` lv2+轻型防弹衣 = 120、存档往返）。
+- **验证（v1.20.2）**：`climbtest` OK、`v20test` OK、`weapontest`/`dungeonflow`/`nighttest`/`saveflow` 回归 OK、`pipeline.py check` PASS；APK `build/android/pojie_shijie_v1.20.2.apk`（43,917,441 字节 / 约 41.9 MB；v1.20.2(35)；arm64-v8a；SHA-256 `b014c4ead70672d10f1da0195c4164c164e4dfbf1ba91a1e4e55fd5bec215f38`；v2+v3 debug 签名；zipalign 通过）；`project.godot config/version="1.20.2"`、`export_presets.cfg` Android `1.20.2(35)`；未 push、未导出 Windows；交接 `docs/handoff/2026-12-25-step61-v1.20.2-teammate-xp-rules.md`。
+
+## 移动版 v1.20.1 约定（2026-12-25 · 20 层爬塔上限覆盖调试入口 + 队友共享经验升级；队友经验规则已被 v1.20.2 修正）
 
 - **作者反馈**：① 从 1 楼爬到 25 楼也没触发博士警告/别爬了；② 队友没有经验值、打了半天不升级。**已修复**：
 - **20 层上限覆盖 debug 上下文**：`_climb_context_limited(ctx)` 改为除 `story` / `test` 外全部受限（含调试传送进入地牢的 `debug` 上下文）；`_enter_mirror_dungeon` 的 `counted_climb` 改为 `context in ["daily", "hall", "debug"]`（`bypass_climb` / `Settings.debug_no_floor_limit` / `_auto_story` / `_debug_flow` 仍绕过）。通过标题 debug / 设置→调试→传送进入的「镜界地牢」手动逐层爬塔现在也会在第 20 层后第 21 层弹钟怀远无线电 `ui.radio.too_fast` 并阻止；调试菜单的「快速升/下一层楼」按钮仍走 `bypass_climb=true`（显式调试）。
@@ -490,5 +499,8 @@
 - **验证（v1.20.1）**：`pipeline.py check` PASS；`climbtest` 29.2s OK、`v20test` 37.3s OK；`weapontest`/`dungeonflow`/`nighttest`/`saveflow` OK；真实截图 `docs/reports/v1201_teammate_xp.png`（夏栀 等级 2 / 经验 0/120 / 血量 95/95 / 防御 12）。
 - **APK（v1.20.1）**：`build/android/pojie_shijie_v1.20.1.apk`（43,913,345 字节 / 约 41.9 MB；v1.20.1(34)；arm64-v8a；SHA-256 `7dc056ab1e28b03ae22c5baa37c471167401acfd57feee8cff677f59b80116f4`；v2+v3 debug 签名；zipalign 通过）；`project.godot config/version="1.20.1"`、`export_presets.cfg` Android `1.20.1(34)`；未 push、未导出 Windows；交接 `docs/handoff/2026-12-25-step60-v1.20.1-climb-teammate-xp.md`。
 
+## 当前进度（2026-12-25 · v1.20.2）
+- 移动版 v1.20.2（v1.20.1 队友经验规则修正 + 保留 20 层上限修复）：20 层防沉迷/博士无线电覆盖所有手动爬塔入口（含调试传送进入的地牢）；队友（顾清岚/夏栀/周航）**不共享主角经验**，经验只来自「自己击杀怪物获得（击杀归属该队友）」与「每过一天自然 +20 经验（同日一次）」；升级 HP+15/防御+2、攻击力只看武器，队友状态面板显示等级与经验条，升级有 HUD toast 且在场队友即时刷新；存档兼容旧档（缺字段按基础等级 Lv3/2/2、0 经验）。APK `build/android/pojie_shijie_v1.20.2.apk` 已导出校验；待作者真机验收。
+
 ## 当前进度（2026-12-25 · v1.20.1）
-- 移动版 v1.20.1（v1.20 修复版）：20 层防沉迷/博士无线电现在覆盖所有手动爬塔入口（含调试传送进入的地牢）；队友（顾清岚/夏栀/周航）共享经验并升级（HP+15/防御+2 每级、装备仍决定攻击），队友状态面板显示等级与经验条，升级有 HUD toast 且在场队友即时刷新血量/防御；存档兼容旧档（缺字段按基础等级 Lv3/2/2）。APK `build/android/pojie_shijie_v1.20.1.apk` 已导出校验；待作者真机验收。
+- 移动版 v1.20.1（已被 v1.20.2 取代）：20 层防沉迷/博士无线电覆盖所有手动爬塔入口；首次加入队友经验/等级与面板经验行（当时为主角共享经验，v1.20.2 已按作者要求改为队友自身击杀 + 每日 20）。APK `build/android/pojie_shijie_v1.20.1.apk` 已导出校验。
