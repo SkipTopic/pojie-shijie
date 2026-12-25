@@ -1,13 +1,17 @@
 # 《破裂的世界》移动版 v1.20.2 · 手机验收说明
 
-> 交付日期：2026-12-25（v1.20.2 测试版）　｜　目标机型：红米 K90 至尊版（全面屏 · 横屏 · 720P · 16:9 居中 + 左右黑边）
+> 交付日期：2026-12-25（v1.20.2 正式版）　｜　目标机型：红米 K90 至尊版（全面屏 · 横屏 · 720P · 16:9 居中 + 左右黑边）
 >
-> **v1.20.2（当前版本 · 队友经验规则修正：不共享主角经验，仅自身击杀 + 每日自然 20）**：Android `build/android/pojie_shijie_v1.20.2.apk`（**43,917,441 字节 / 约 41.9 MB**；包名 `com.pojieshijie.mobile`，版本 `1.20.2`（versionCode 35）；arm64-v8a；SHA-256 `b014c4ead70672d10f1da0195c4164c164e4dfbf1ba91a1e4e55fd5bec215f38`；screenOrientation=11；v2+v3 debug 签名；zipalign 通过）
+> **v1.20.2（当前版本 · 队友经验规则修正 + 花园穿模修复）**：Android `build/android/pojie_shijie_v1.20.2.apk`（**43,917,441 字节 / 约 41.9 MB**；包名 `com.pojieshijie.mobile`，版本 `1.20.2`（versionCode 35）；arm64-v8a；SHA-256 `6409e2982fe120386eb642cbf387f75c0160e8a30f9519507d05a7148ef8665e`；screenOrientation=11；v2+v3 debug 签名；zipalign 通过）
+>
+> **Windows 64 位（v1.20.2）**：`build/windows/pojie_shijie_v1.20.2_windows_x64.zip`（**49,390,728 字节**；解压后单文件 `pojie_shijie_v1.20.2.exe` 126,480,416 字节，内嵌 pck，SHA-256 `e68df50be41d995deebe02bd77318e9384e0b5a9c509fb21c597f8585bf9e658`；zip SHA-256 `9893e436d06c71569bf4bbe2e6d04f73f5ec766fdd9fdbbc752d48f4e922e64c`；`--headless --quit-after 60` 冒烟退出码 0）。
+> **GitHub 正式版 Release**：https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.20.2 （Release id `496918558`，tag `v1.20.2` → `853326f`，正式版 / Latest，附件：`pojie_shijie_v1.20.2.apk` + `pojie_shijie_v1.20.2_windows_x64.zip`；来自 `main` 分支）。
 >
 > **v1.20.2 相对 v1.20.1 的变化（按作者纠正）**：
 > ① **主角经验不再共享给队友**：v1.20.1 曾把主角获得的经验同步分给顾清岚/夏栀/周航，现已移除——清房、宝箱、旧笔记、盲盒、课堂听讲/抽问/考试等主角经验来源全部只加给主角。
 > ② **队友经验只有两个来源**：**自己击杀怪物**（谁击杀谁得经验：队友近战/远程亲手击杀的怪物按 `monsters.json.xp` 给该队友；主角击杀/技能击杀不会给队友）＋ **每过一天自然 +20 经验**（每跨过一天，顾清岚/夏栀/周航各 +20，同一天只发一次；读档恢复当天与快进中间日按日期各算一次）。
 > ③ 其余保持 v1.20.1：20 层爬塔上限/博士无线电覆盖所有手动爬塔入口（含调试传送进入的地牢）；队友升级曲线 `80+(lv-1)×40`、Lv1–20，每级生命上限 +15、防御 +2、攻击力只看武器；在场队友升级即时刷新血量/防御并弹「XX 升到了 Lv.N！」；「状态→队友状态」经验行；`--ui-test=climbtest` / `v20test` 同步回归。
+> ④ 含作者手动调整的校园中间花园场景穿模修复（地面/水面高度微调，`fb831c1`）。
 >
 > **v1.20.1（上一版本 · 20 层爬塔上限覆盖调试入口 + 队友经验/等级初版，经验共享规则已被 v1.20.2 修正）**：Android `build/android/pojie_shijie_v1.20.1.apk`（**43,913,345 字节 / 约 41.9 MB**；包名 `com.pojieshijie.mobile`，版本 `1.20.1`（versionCode 34）；arm64-v8a；SHA-256 `7dc056ab1e28b03ae22c5baa37c471167401acfd57feee8cff677f59b80116f4`；screenOrientation=11；v2+v3 debug 签名；zipalign 通过）
 >

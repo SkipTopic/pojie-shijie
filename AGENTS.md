@@ -504,3 +504,12 @@
 
 ## 当前进度（2026-12-25 · v1.20.1）
 - 移动版 v1.20.1（已被 v1.20.2 取代）：20 层防沉迷/博士无线电覆盖所有手动爬塔入口；首次加入队友经验/等级与面板经验行（当时为主角共享经验，v1.20.2 已按作者要求改为队友自身击杀 + 每日 20）。APK `build/android/pojie_shijie_v1.20.1.apk` 已导出校验。
+
+## 正式版发布（2026-12-25 12:10 · v1.20.2）
+
+- 作者指令：「刚刚更新了一下，已打包到 GitHub 上去，发布 Windows 和 APK 安卓版。」并说明 `scenes/maps/school_1f_garden.tscn` 是作者手动调的花园穿模修复（地面 Box y `-0.085 → -0.17387936`、水面/地面 Plane y 偏移 `-0.052633047 / 0.029240489 / 0.023183703`、补 uid）。**该文件改动必须保留并入库，不要还原**（本次曾误 `git checkout`，已按原 diff 恢复为同一 blob `f5c9feb`，提交 `fb831c1`）。
+- 推送 `main`：`a0c487c..853326f`（`73bd69a` v1.20、`3b936db` v1.20.1、`005bf3b` v1.20.2、`fb831c1` 花园穿模修复、`853326f` README v1.20.2 正式版）。
+- 基于含花园修复的干净 `main` 重新构建：APK `build/android/pojie_shijie_v1.20.2.apk`（43,917,441 字节；1.20.2(35)；arm64-v8a；**SHA-256 `6409e2982fe120386eb642cbf387f75c0160e8a30f9519507d05a7148ef8665e`**；v2+v3 debug 签名；zipalign 通过；旧哈希 `b014c4ea…` 作废）；Windows `build/windows/pojie_shijie_v1.20.2_windows_x64.zip`（49,390,728 字节；内含 `pojie_shijie_v1.20.2.exe` 126,480,416 字节 SHA-256 `e68df50b…e658`，冒烟退出码 0；zip SHA-256 `9893e436…e64c`）。
+- 清理本地 `build/` 旧包（v1.19 / v1.20 / v1.20.1 APK+idsig、v1.19 Windows exe/zip），只保留 v1.20.2；`python tools/validate.py` PASS（74 脚本 / 67 JSON / UI 1252×2 / 对白 3674×1；assets 10.1MB + build 210.1MB = 220.3MB）。
+- GitHub **正式版 Release `v1.20.2`**（「v1.20.2 正式版」，`prerelease=false`、Latest，id `496918558`，tag `v1.20.2` → `853326f`）https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.20.2 ，附件 `pojie_shijie_v1.20.2.apk`（asset `938453112`）+ `pojie_shijie_v1.20.2_windows_x64.zip`（asset `938455364`）；`/releases/latest` 已确认返回 `v1.20.2`。
+- 文档：`docs/handoff/2026-12-25-step62-v1.20.2-release.md`、`README.md`、`README-手机版验收.md`、`交接文档.md`、本文件、`.workbuddy-ai/memory/{MEMORY.md,2026-12-25.md}`。
