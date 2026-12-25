@@ -119,13 +119,13 @@
         { "speaker": "narration", "text": "闹钟响到第三遍。窗帘缝里漏进来的阳光，落在被子上。" },
         { "speaker": "su_qing", "text": "林昼！起床了！开学第一天想迟到吗？", "emote": "angry" },
         { "speaker": "narration", "text": "门外的脚步声来回踱了两趟，又停在门口。" },
-        { "speaker": "lin_zhou", "text": "……又是那个梦。", "think": true },
-        { "speaker": "narration", "text": "白光。刺眼的白光，然后是金属扭曲的巨响，头顶的一切都在往下塌。" },
-        { "speaker": "lin_zhou", "text": "……那个实验室里，到底有谁？", "think": true },
-        { "speaker": "lin_zhou", "text": "……我怎么会梦到那种地方。", "think": true },
+        { "speaker": "lin_zhou", "text": "……梦见在新城市里迷路，绕了半天才找到学校。", "think": true },
+        { "speaker": "narration", "text": "墙角还堆着几只没拆完的纸箱，房间里的每样东西都带着刚搬来的陌生感。" },
+        { "speaker": "lin_zhou", "text": "……临江的路，我到现在还认不全。", "think": true },
+        { "speaker": "lin_zhou", "text": "……还好只是个梦。今天可不能再迟到了。", "think": true },
         { "speaker": "su_qing", "text": "林昼！听见没有？再不起我把你被子掀了！", "emote": "angry" },
         { "speaker": "lin_zhou", "text": "起了起了——已经在穿了。", "emote": "normal" },
-        { "speaker": "narration", "text": "他抹了把脸，翻身下床。枕头上还留着冷汗压出的印子。" },
+        { "speaker": "narration", "text": "他抹了把脸，翻身下床。枕头被压得乱七八糟，窗外是一条完全陌生的街。" },
         { "speaker": "su_qing", "text": "刷牙刷满三分钟。书包我检查过了，作业本、饭卡都在侧兜。", "emote": "normal" },
         { "speaker": "lin_zhou", "text": "知道了知道了……妈，我又不是小学生。", "think": true },
         { "speaker": "lin_yue", "text": "快点，我在楼下等你。", "emote": "normal" }
@@ -136,7 +136,7 @@
       "name": "家 · 客厅",
       "bg": "home_livingroom",
       "lines": [
-        { "speaker": "narration", "text": "餐桌上摆着白粥、煎蛋和一碟小菜。苏晴把筷子往他手边一放。" },
+        { "speaker": "narration", "text": "餐桌上摆着白粥、煎蛋和一碟小菜，客厅墙角还堆着没拆完的纸箱。苏晴把筷子往他手边一放。" },
         { "speaker": "su_qing", "text": "早饭在桌上，吃完再走。空着肚子上课，脑子能转得动？", "emote": "normal" },
         { "speaker": "lin_zhou", "text": "嗯。", "emote": "normal" },
         { "speaker": "su_qing", "text": "第一天别迟到了。校牌、钥匙、水杯，都带齐了没有？", "emote": "normal" },
@@ -144,7 +144,7 @@
         { "speaker": "narration", "text": "林岳坐在玄关换鞋，头也没抬，声音闷闷的。" },
         { "speaker": "lin_yue", "text": "今天开学，别惹事。放学我来接你。", "emote": "normal" },
         { "speaker": "lin_zhou", "text": "……知道了。", "emote": "normal" },
-        { "speaker": "narration", "text": "他低头扒了两口粥。总觉得父亲那句「别惹事」，像是说给别的什么听的。" }
+        { "speaker": "narration", "text": "他低头扒了两口粥。新家、新学校，一切都要从头开始适应。" }
       ]
     },
     {
@@ -155,12 +155,12 @@
         { "speaker": "narration", "text": "门在身后合上。早读铃还没响，教室里几十双眼睛齐刷刷转了过来。" },
         { "speaker": "chen_li", "text": "安静。早读之前，先给大家介绍一位新同学。", "emote": "normal" },
         { "speaker": "narration", "text": "陈立用三角尺敲了敲讲台，粉笔灰簌簌落下来。" },
-        { "speaker": "chen_li", "text": "林昼，这学期转来我们高二（2）班。以后大家多照应。", "emote": "normal" },
+        { "speaker": "chen_li", "text": "林昼，这学期转来我们高一（2）班。以后大家多照应。", "emote": "normal" },
         { "speaker": "narration", "text": "他侧过身，把讲台让出一半，下巴朝林昼抬了抬。" },
         { "speaker": "chen_li", "text": "你的座位在靠窗第三排，课本在桌斗里。去坐下吧。", "emote": "normal" },
         { "speaker": "lin_zhou", "text": "……本来还准备了一段自我介绍。看来是用不上了。", "think": true },
         { "speaker": "narration", "text": "林昼走下讲台，穿过一排排课桌，在靠窗第三排坐了下来。" },
-        { "speaker": "lin_zhou", "text": "新的学校，新的班级。先安安稳稳上完第一节课再说吧。", "think": true }
+        { "speaker": "lin_zhou", "text": "新的城市，新的学校，新的班级。先安安稳稳上完第一节课再说吧。", "think": true }
       ]
     },
     {
@@ -171,7 +171,7 @@
         { "speaker": "narration", "text": "第一节是数学。黑板上的函数图像一条条叠在一起，像催眠的波纹。" },
         { "speaker": "chen_li", "text": "翻开课本第三十二页。这道题，昨天讲过一遍，今天换个数字再讲一遍。", "emote": "normal" },
         { "speaker": "narration", "text": "粉笔头敲在黑板上，笃、笃、笃。窗外的梧桐叶被风翻了个面。" },
-        { "speaker": "lin_zhou", "text": "……昨晚那个梦，到底是怎么回事。那座实验室，那些人……", "think": true },
+        { "speaker": "lin_zhou", "text": "……临江的街，和老家的完全不一样。放学可得认准路。", "think": true },
         { "speaker": "chen_li", "text": "林昼。看黑板。新同学第一天就走神？", "emote": "cold" },
         { "speaker": "lin_zhou", "text": "——到！我在看！", "emote": "surprised" },
         { "speaker": "narration", "text": "他猛地坐直，惹得前排几个人偷偷笑出了声。" },

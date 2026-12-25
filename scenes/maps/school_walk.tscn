@@ -512,7 +512,7 @@ pixel_size = 0.008
 billboard = 1
 modulate = Color(0.96, 0.97, 1, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
-text = "高二（1）班"
+text = "高一（1）班"
 font = ExtResource("2_poprc")
 outline_size = 14
 
@@ -552,7 +552,7 @@ pixel_size = 0.008
 billboard = 1
 modulate = Color(0.96, 0.97, 1, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
-text = "高二（2）班"
+text = "高一（2）班"
 font = ExtResource("2_poprc")
 outline_size = 14
 
@@ -592,7 +592,7 @@ pixel_size = 0.008
 billboard = 1
 modulate = Color(0.96, 0.97, 1, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
-text = "高二（3）班"
+text = "高一（3）班"
 font = ExtResource("2_poprc")
 outline_size = 14
 
@@ -632,7 +632,7 @@ pixel_size = 0.008
 billboard = 1
 modulate = Color(0.96, 0.97, 1, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
-text = "高二（4）班"
+text = "高一（4）班"
 font = ExtResource("2_poprc")
 outline_size = 14
 
@@ -672,7 +672,7 @@ pixel_size = 0.008
 billboard = 1
 modulate = Color(0.96, 0.97, 1, 1)
 outline_modulate = Color(0, 0, 0, 0.9)
-text = "高二（5）班"
+text = "高一（5）班"
 font = ExtResource("2_poprc")
 outline_size = 14
 

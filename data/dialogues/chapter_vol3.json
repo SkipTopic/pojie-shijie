@@ -1,4335 +1,4752 @@
 {
- "id": "chapter_vol3",
- "title": "第四章 · 高考与暑假",
- "volume": 3,
- "scenes": [
-  {
-   "id": "c4_01_01",
-   "name": "6月6日 傍晚 · 校门口（开场／门卫老周）",
-   "base": "c4_01",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "六月六日，傍晚。临江二中门口拉起了一道黄色的警戒线。"
-    },
-    {
-     "speaker": "narration",
-     "text": "门柱上挂着红底白字的横幅：\"2009年普通高等学校招生全国统一考试 临江二中考点\"。"
-    },
-    {
-     "speaker": "narration",
-     "text": "风把横幅吹得一鼓一鼓。校门口的空地上，已经摆好了考场示意图和几块\"请保持安静\"的牌子。"
-    },
-    {
-     "speaker": "guard_zhou",
-     "text": "明天高考，校门口别堵着。家长送到线外面就行。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "周爷爷，我们又不进去。"
-    },
-    {
-     "speaker": "guard_zhou",
-     "text": "你们这些孩子，年年都来看。"
-    },
-    {
-     "speaker": "narration",
-     "text": "夏栀吐了吐舌头，拉着林昼往人群边上钻。警戒线外，顾清岚一个人站着。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她穿着洗得发白的校服衬衫，手里夹着学生会的文件夹，站得很直，像一根钉在地上的尺。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "（小声）学姐在那儿。"
-    }
-   ]
-  },
-  {
-   "id": "c4_01_02",
-   "name": "6月6日 傍晚 · 校门口（顾清岚与夏栀）",
-   "base": "c4_01",
-   "lines": [
-    {
-     "speaker": "lin_zhou",
-     "text": "她今天没别的事。学生会不用查早读，也不用收作业。她就是来站着的。",
-     "think": true
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "学姐，你要去考场？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "我以前的朋友，明天在考场里。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "……夏棠学姐？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "嗯。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她低头翻开文件夹。里面夹着一张折了两折的考场安排表。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "第三考场，靠窗第二个。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "那是……"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "她的位置。……原本是。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼从街对面走过来，书包带子松松垮垮地挂在肩上。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……顺路。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "队长，你家住城西，这儿是城东。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "绕路。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "明天别来。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "为什么？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……人太多。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我站远点。"
-    },
-    {
-     "speaker": "narration",
-     "text": "顾清岚没再说话。她把文件夹抱在胸前，看着校门。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "顾学姐！我把考场安排表又对了一遍。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……你连这个也查？"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "我算过了，第三考场在三楼最东边。靠窗第二个位子……空着。她的准考证号还贴在桌角。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "……没人坐吗？"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "没有。学校没有补录，那个位置就一直空着。"
-    },
-    {
-     "speaker": "narration",
-     "text": "夏栀攥着瓶子的手紧了紧。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "那明天，她的桌子上，就什么都没有了。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……有。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "诶？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "有一张空桌子。……也行。"
-    },
-    {
-     "speaker": "guard_zhou",
-     "text": "顾同学，又来看考场啊。你每年都来。……唉。明天好好考。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "我明年才考。"
-    },
-    {
-     "speaker": "guard_zhou",
-     "text": "哦，哦。瞧我这记性。"
-    },
-    {
-     "speaker": "narration",
-     "text": "老周背着手走开了。警戒线外的家长越来越多。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "高考。对高二（2）班来说，本来是\"明年的事\"。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "一个女生从校门里跑出来，抱着一摞书，远远朝顾清岚挥手。"
-    },
-    {
-     "speaker": "npc_girl",
-     "text": "清岚！"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……班长。"
-    },
-    {
-     "speaker": "npc_girl",
-     "text": "你真来了啊。我还以为你明天才来送我们。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……笔带齐了？"
-    },
-    {
-     "speaker": "npc_girl",
-     "text": "带了带了。两支黑的，一支备用的。橡皮也换了新的。"
-    },
-    {
-     "speaker": "narration",
-     "text": "女生笑了一下，又慢慢收了声。她看着顾清岚，欲言又止。"
-    },
-    {
-     "speaker": "npc_girl",
-     "text": "你要是没休学，明天就坐我前头了。……不对，你肯定坐第一考场。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……别说了。进去吧。"
-    },
-    {
-     "speaker": "npc_girl",
-     "text": "等我考完，请你吃冰。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……好。"
-    },
-    {
-     "speaker": "narration",
-     "text": "女生跑进校门，又回头朝她摆了摆手。顾清岚抬手，幅度很小地挥了一下。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "我本来也该坐在里面。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她说得很轻，像是说给风听的。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "如果那天我没休学……现在，我大概也坐在里面。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "七年前，我姐姐十五岁。她也在二中。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "她说过，等她高考那天，要我在校门口给她送冰水。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……她没等到。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "学姐……"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "我休学一年，本来只是想把那一年空出来。结果空着空着，就空到了现在。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "她们都坐在里面。我站在外面。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "我姐本来也该坐在里面。"
-    },
-    {
-     "speaker": "narration",
-     "text": "夏栀说这句话的时候，脸上还带着笑。只是笑得有点用力。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "她答应过，考完要带我去吃河滨公园那家的冰。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "结果她连考场都没进。"
-    },
-    {
-     "speaker": "narration",
-     "text": "三个人站在警戒线外，谁也没动。校门里传来广播调试的电流声。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……她们会回来的。"
-    },
-    {
-     "speaker": "narration",
-     "text": "顾清岚转过头看他。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "你连这种话都敢说。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我没许诺。我只是觉得，总得有人这么说。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……你倒是不怕说错话。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "怕。所以你别当真。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……晚了。我已经当真了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她转回去，看着校门。过了几秒，很轻地补了一句。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……谢谢。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "走了。今天还要训练。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……今天还要训练？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "不然呢。明天又不是我们高考。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她先迈开了步子。走了两步，又停下来，没有回头。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "明天……要来就来。别站太近。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……嗯。"
-    },
-    {
-     "choice": [
-      {
-       "text": "追上去，陪她走到路口",
-       "reply": "林昼把书包往肩上一甩，跟了上去。顾清岚瞥了他一眼，没赶人。两个人隔着半步，谁也没说话。",
-       "effect": {
-        "affection": {
-         "gu_qinglan": 2
+  "id": "chapter_vol3",
+  "title": "第四章 · 高考与暑假",
+  "volume": 3,
+  "scenes": [
+    {
+      "id": "c4_01_01",
+      "name": "6月6日 傍晚 · 校门口（开场／门卫老周）",
+      "base": "c4_01",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "六月六日，傍晚。临江二中门口拉起了一道黄色的警戒线。"
         },
-        "stat": {
-         "eq": 1
+        {
+          "speaker": "narration",
+          "text": "门柱上挂着红底白字的横幅：\"2009年普通高等学校招生全国统一考试 临江二中考点\"。"
         },
-        "flag": "c4_exam_walked"
-       }
-      },
-      {
-       "text": "去街角小卖部买三瓶冰水",
-       "reply": "林昼拎着三瓶冰水回来，王姐多塞了一根吸管：“给学姐送水啊？”他没解释，把水塞进了书包。",
-       "effect": {
-        "affection": {
-         "gu_qinglan": 1,
-         "xia_zhi": 1
+        {
+          "speaker": "narration",
+          "text": "风把横幅吹得一鼓一鼓。校门口的空地上，已经摆好了考场示意图和几块\"请保持安静\"的牌子。"
         },
-        "stat": {
-         "energy": 5
+        {
+          "speaker": "guard_zhou",
+          "text": "明天高考，校门口别堵着。家长送到线外面就行。"
         },
-        "flag": "c4_exam_water"
-       }
-      },
-      {
-       "text": "先回去，明天早上再来",
-       "reply": "顾清岚头也没回：“路上小心。”林昼走出半条街，又回头看了一眼。校门口的人已经散了，只剩路灯亮着。",
-       "effect": {
-        "stat": {
-         "energy": 10
+        {
+          "speaker": "xia_zhi",
+          "text": "周爷爷，我们又不进去。"
         },
-        "flag": "c4_exam_left_early"
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "c4_01_03",
-   "name": "6月7日 清晨 · 林岳的车",
-   "base": "c4_01",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "六月七日，清晨。天热得很早。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林岳的车停在小区门口。收音机里在播高考新闻。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "今天高考。路上车多。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "嗯。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你去学校做什么？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……送考。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你又不用考。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "送学姐。她朋友今年考。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林岳从后视镜里看了他一眼，没再多问。车拐出小区，汇进车流。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……别惹事。早点回来。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我就送个水。能惹什么事。",
-     "think": true
-    }
-   ]
-  },
-  {
-   "id": "c4_01_04",
-   "name": "6月7日 清晨 · 早饭桌",
-   "base": "c4_01",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "早饭桌上，苏晴把两个鸡蛋塞进林昼手里。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "今天医院来了个高三的学生，紧张得晕过去了。血压高得吓人。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "你们这些孩子，别把考试看得比命还重。……先吃。吃完再去。"
-    }
-   ]
-  },
-  {
-   "id": "c4_01_05",
-   "name": "6月7日 · 校门口送考",
-   "base": "c4_01",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "临江二中门口，警戒线外已经站满了家长。考生排着队往里走。"
-    },
-    {
-     "speaker": "narration",
-     "text": "顾清岚站在人群最外面，还是昨天那件白衬衫。夏栀举着一块用作业本封皮做的纸牌，上面歪歪扭扭写着\"高三加油\"。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "学姐！这边！"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼把早上买的冰水递过去。顾清岚接过来，看了一眼瓶盖——是拧松的。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……你倒是细心。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "小卖部王姐拧的。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……嗯。"
-    },
-    {
-     "speaker": "narration",
-     "text": "广播响了。考生开始进场。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "我本来也该坐在里面。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……嗯。我知道。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "夏棠坐靠窗第二个。她写字的时候，会拿左手压着卷子。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "她老说，靠窗风大，吹着脑子清醒。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "她失踪前一天还在背单词。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……她再前一天也在背。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "你怎么知道？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……我猜的。找人的人，大概都这样。"
-    },
-    {
-     "speaker": "narration",
-     "text": "顾清岚看了他一眼。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "林昼。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "嗯？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "你以后要是有什么事瞒着我，最好瞒得严实一点。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……她是不是看出什么了。",
-     "think": true
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "你撒谎的时候，眼睛会往左边看。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……我哪有。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "现在就在看。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼默默把脸转向了校门。"
-    },
-    {
-     "speaker": "narration",
-     "text": "考场大楼的窗户一扇一扇亮着。三楼最东边，靠窗第二个位置，空着。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "（小声）队长。你说，我姐现在……会害怕吗？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……会吧。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "那怎么办？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……不知道。但学姐不是说了吗。考完就出来了。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "……嗯！"
-    },
-    {
-     "speaker": "narration",
-     "text": "她说\"嗯\"的时候，声音比刚才稳了一点。"
-    }
-   ]
-  },
-  {
-   "id": "c4_01_06",
-   "name": "6月8日 下午 · 考完的校门口",
-   "base": "c4_01",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "六月八日，下午五点。最后一科考完。"
-    },
-    {
-     "speaker": "narration",
-     "text": "校门打开，考生像潮水一样涌出来。有人笑，有人蹲在花坛边哭，有人被家长一把抱住。"
-    },
-    {
-     "speaker": "narration",
-     "text": "顾清岚站在老地方，手里攥着那瓶已经喝空了的冰水。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……结束了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "嗯。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "明年，就轮到我们了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "嗯。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "明年，我要坐在里面。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……一起。"
-    },
-    {
-     "speaker": "narration",
-     "text": "顾清岚看了他一会儿，嘴角动了一下，很快又压回去。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……这两天，谢谢。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我没做什么。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "你在。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她把空瓶子扔进垃圾桶，拍了拍手上的水。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "走了。今天还有训练。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "这个人，连道谢都要赶着去训练。",
-     "think": true
-    },
-    {
-     "choice": [
-      {
-       "text": "明年，我们一起坐进去。",
-       "reply": "顾清岚脚步一顿，没回头：“……一起。”她说完就加快脚步走了。",
-       "effect": {
-        "affection": {
-         "gu_qinglan": 3
+        {
+          "speaker": "guard_zhou",
+          "text": "你们这些孩子，年年都来看。"
         },
-        "flag": "c4_exam_next_year_promise"
-       }
-      },
-      {
-       "text": "顾学姐——明天见！",
-       "reply": "顾清岚抬手摆了摆，头也没回：“明天见。”",
-       "effect": {
-        "affection": {
-         "gu_qinglan": 1
+        {
+          "speaker": "narration",
+          "text": "夏栀吐了吐舌头，拉着林昼往人群边上钻。警戒线外，顾清岚一个人站着。"
         },
-        "stat": {
-         "eq": 1
+        {
+          "speaker": "narration",
+          "text": "她穿着洗得发白的校服衬衫，手里夹着学生会的文件夹，站得很直，像一根钉在地上的尺。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "（小声）学姐在那儿。"
         }
-       }
-      },
-      {
-       "text": "什么也没说，目送她走远",
-       "reply": "她走出十几步，忽然回头看了他一眼。就一眼。",
-       "effect": {
-        "affection": {
-         "gu_qinglan": 2
-        },
-        "flag": "c4_exam_watched"
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "c4_01_07",
-   "name": "6月8日 晚上 · 林家饭桌",
-   "base": "c4_01",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "晚上，林家饭桌。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "今天高考结束了。你们学校门口，是不是特别热闹？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "嗯。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你这两天，天天往学校跑。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……陪学姐。她朋友高考。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "哪个学姐？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "学生会的顾学姐。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "哦——就是那个很出名的学生会副会长？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "是副会长。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "同学之间互相照应，应该的。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……明天恢复上课。期末也快了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "知道了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼低头喝汤。窗外，高三教学楼最后一排灯灭了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "明年。明年这个时候，坐在里面的人就是我。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "他忽然想起顾清岚站在警戒线外的样子，想起那张空着的桌子。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "到那时候，我要考完，走出来，跟她说一句——",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "\"我出来了。\""
-    }
-   ]
-  },
-  {
-   "id": "c4_02_01",
-   "name": "6月21日 上午 · 小卖部与百货柜台（礼物三选一）",
-   "base": "c4_02",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "六月二十一日，星期天。父亲节。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼早上八点就出了门，口袋里揣着攒了两个月的零花钱——六十七块五。"
-    },
-    {
-     "speaker": "narration",
-     "text": "小卖部的玻璃柜里，辣条和橘子糖摆得整整齐齐。王姐嗑着瓜子抬头。"
-    },
-    {
-     "speaker": "wang_jie",
-     "text": "买礼物啊？剃须刀？我这儿只有辣条。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……那算了。"
-    },
-    {
-     "speaker": "wang_jie",
-     "text": "去百货大楼。一楼，卖笔的那个柜台。"
-    },
-    {
-     "speaker": "narration",
-     "text": "百货大楼一楼的柜台擦得锃亮。售货员阿姨上下打量他。"
-    },
-    {
-     "speaker": "npc_sales",
-     "text": "给爸爸买礼物？钢笔、保温杯、剃须刀，都在这排。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "给一个一年说不了两百句话的人挑礼物，难度比数学最后一道大题还高。",
-     "think": true
-    },
-    {
-     "choice": [
-      {
-       "text": "钢笔",
-       "reply": "英雄牌，黑杆，金色笔夹，二十八块。“你爸是画图的，笔用得费。”",
-       "effect": {
-        "parent_aff": {
-         "lin_yue": 2
-        },
-        "flag": "c4_dad_gift_pen"
-       }
-      },
-      {
-       "text": "保温杯",
-       "reply": "不锈钢，二十五块，杯盖上印着一行小字“劳动光荣”。“你爸在工地跑，喝口热水。”",
-       "effect": {
-        "parent_aff": {
-         "lin_yue": 2
-        },
-        "flag": "c4_dad_gift_cup"
-       }
-      },
-      {
-       "text": "剃须刀",
-       "reply": "双头电动，三十八块。“这个最实用。”",
-       "effect": {
-        "parent_aff": {
-         "lin_yue": 2,
-         "su_qing": 1
-        },
-        "flag": "c4_dad_gift_razor"
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "c4_02_02",
-   "name": "6月21日 中午 · 回家送礼物与午饭",
-   "base": "c4_02",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "回到家，苏晴正在厨房里洗菜。火锅底料在灶上咕嘟咕嘟地响。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "买什么了？藏藏掖掖的。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……没什么。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "你爸在阳台。去吧。他今天嘴上说不用，早上还把皮鞋擦了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……知道了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "阳台上，林岳戴着老花镜，正拿铅笔在一张报纸的边角上画什么。听见脚步声，他把报纸折了起来。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "爸。父亲节快乐。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……给我的？"
-    },
-    {
-     "speaker": "narration",
-     "text": "他接过纸袋，拿出盒子，翻过来看了一眼，又翻回去。半天没说话。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……乱花钱。"
-    },
-    {
-     "speaker": "narration",
-     "text": "嘴上这么说，手却没放下。他把盒子收进抽屉，过了两秒，又拿出来，放在桌角，用指腹摸了摸。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林岳拧开笔帽，在废图纸的背面写了自己的名字。笔画很慢。",
-     "if": {
-      "flag": "c4_dad_gift_pen"
-     }
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……好写。",
-     "if": {
-      "flag": "c4_dad_gift_pen"
-     }
-    },
-    {
-     "speaker": "narration",
-     "text": "他把那张纸折好，塞进了衬衫口袋。苏晴探头进来：",
-     "if": {
-      "flag": "c4_dad_gift_pen"
-     }
-    },
-    {
-     "speaker": "su_qing",
-     "text": "哟，新笔？",
-     "if": {
-      "flag": "c4_dad_gift_pen"
-     }
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……干活用的。",
-     "if": {
-      "flag": "c4_dad_gift_pen"
-     }
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "我办公室那个搪瓷缸，用了十几年了。",
-     "if": {
-      "flag": "c4_dad_gift_cup"
-     }
-    },
-    {
-     "speaker": "su_qing",
-     "text": "嘴上嫌弃，动作倒快。",
-     "if": {
-      "flag": "c4_dad_gift_cup"
-     }
-    },
-    {
-     "speaker": "narration",
-     "text": "他转身就去了厨房，把杯子冲了三遍，灌满热水，端回阳台。",
-     "if": {
-      "flag": "c4_dad_gift_cup"
-     }
-    },
-    {
-     "speaker": "narration",
-     "text": "林岳摸了摸下巴。",
-     "if": {
-      "flag": "c4_dad_gift_razor"
-     }
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……我那个还能用。",
-     "if": {
-      "flag": "c4_dad_gift_razor"
-     }
-    },
-    {
-     "speaker": "su_qing",
-     "text": "早该换了，刀片都钝了。",
-     "if": {
-      "flag": "c4_dad_gift_razor"
-     }
-    },
-    {
-     "speaker": "narration",
-     "text": "晚上林昼路过卫生间，听见里面“嗡”地响了一下，又停了。",
-     "if": {
-      "flag": "c4_dad_gift_razor"
-     }
-    },
-    {
-     "speaker": "narration",
-     "text": "中午，火锅。窗外是六月的大太阳，空调外机嗡嗡地转。林岳难得倒了一杯啤酒，喝得很慢。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "期末考什么时候？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "二十九号、三十号。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "暑假别光玩。……也别光看书。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "爸，你这句等于没说。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "你爸的意思是，让你自己安排。对吧？"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼低头夹了一筷子毛肚。他总觉得，今天父亲好像有话要说。"
-    }
-   ]
-  },
-  {
-   "id": "c4_02_03",
-   "name": "完整心结 · 旧图纸与旧手表（林岳好感 ≥ 80）",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "饭后，苏晴把碗筷收进厨房，朝林昼使了个眼色，把阳台的门带上了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林岳站在阳台栏杆边，手里端着一杯茶。远处是临江灰蓝色的天。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他沉默了一会儿，从柜子最下面翻出一个旧纸筒。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "我年轻的时候，想过要做很大的建筑。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "什么建筑？"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……不记得了。反正后来没做成。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他抽出一张泛黄的图纸。上面画着一座玻璃顶的房子，旁边有一棵画得很潦草的树。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "那时候想，临江要是有一座这样的图书馆，冬天也能晒太阳。我画了三个月。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "后来呢？"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "后来，省院来调人。我要是去了，你妈怎么办？……再后来，有了你。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他把图纸卷起来，笑了一下。眼角的皱纹挤在一起。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你不一样。你还有得选。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "爸。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "嗯？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……如果我选的路，很危险呢？"
-    },
-    {
-     "speaker": "narration",
-     "text": "林岳端着茶杯的手停在半空。他看了林昼很久，久到楼下有人按了一声车喇叭。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……你知道了什么？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我不知道。我就是……随便问问。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……随便问问，不会是这个表情。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他把茶杯放下，转身从抽屉里拿出一个旧表盒，推到林昼面前。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "这块表，我第一年上班买的。跟我二十二年了。走得慢，得天天上弦。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……你拿着。男子汉，该有个表。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他顿了顿，又抽出另一卷图纸。这张纸很新，边角却磨得起了毛。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "两年前，我参与过二中旧校舍的改造。这卷图，是我当时画的。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "那年我调回临江，你也跟着转学回来。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……旧校舍？"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "地下那个房间，图纸上没有。我亲眼见过那扇门。我一直没跟你说透。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你最近老往那边看。我不问。你拿着，总比瞎闯强。"
-    },
-    {
-     "speaker": "narration",
-     "text": "最后，他把车钥匙也放在了桌上。钥匙扣上有一个磨得发亮的小平安扣。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "车钥匙，你也拿着。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……我又不会开。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "不是让你开。是让你知道——不管你跑到哪儿，只要一个电话，爸都能把你接回来。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "七年前，你差点没从那栋楼里出来。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……爸。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你从医院醒过来，看了我半天，没叫爸。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "后来你妈说，别急，孩子会想起来的。你后来是想起来了。可我没忘。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "所以我老叫你\"别惹事\"。我不是怕你惹事。我是怕你出事。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他把手放在林昼肩上，按了一下。很重，也很轻。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "那就别逞强。出了事，给爸打电话。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……嗯。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "听见没有？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "听见了。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……去吧。你妈切了西瓜。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼把旧手表戴上。表带有点松，搭在手腕上，凉凉的。秒针一格一格地走，慢得理直气壮。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "他说\"你还有得选\"的时候，眼睛亮了一下。就一下。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "厨房里，苏晴探出头。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "你爸今天很高兴。他喝了点酒。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "没喝多。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼低头咬了一口西瓜。甜得有点过分。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我爸今天说了比过去一年还多的话。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "晚上，他回房间，把旧校舍的图纸铺在桌上。红笔圈出的那个房间，在台灯下像一个没合上的眼睛。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "他什么都知道。他只是……在等我开口。",
-     "think": true,
-     "effect": {
-      "set_affection": {
-       "lin_yue": 100
-      },
-      "flags": [
-       "dad_heart_unlocked",
-       "c4_dad_heart_done"
-      ],
-      "items": {
-       "old_watch": 1,
-       "old_school_blueprint": 1,
-       "spare_car_key": 1
-      }
-     }
-    }
-   ],
-   "cond": {
-    "aff_gte": {
-     "lin_yue": 80
-    }
-   },
-   "base": "c4_02"
-  },
-  {
-   "id": "c4_02_04",
-   "name": "短版本 · 还没说出口的话（林岳好感 < 80）",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "饭后，苏晴把碗筷收进厨房。林岳站在阳台抽烟——其实烟早灭了，他只是拿着。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你最近……是不是有什么事？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……没有。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你从小就不会撒谎。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他转过身，看着林昼。目光不重，却让人站不住。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……真没有。就是期末有点累。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……嗯。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他从柜子里翻出一个旧表盒，打开看了一眼，又合上了。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "这个，等你哪天想好了，再来跟爸说。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……那是什么？"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "没什么。旧东西。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你那个礼物，我收下了。……别乱花钱。听见没有？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "听见了。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "有事就说。别憋着。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼张了张嘴。那句话到了嘴边，又被咽了回去。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "如果我选的路，很危险呢？",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "他没问。父亲也没再追问。阳台外面，天慢慢暗了下来。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "（从厨房里喊）西瓜切好了！再不来就没了！"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "来了。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "你爸今天很高兴。他喝了点酒。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……没喝多。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他先一步走进客厅。林昼跟在后头，看着父亲的背影，忽然觉得那件旧衬衫有点宽。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "再等等。等我想好了，一定问。",
-     "think": true,
-     "effect": {
-      "parent_aff_short": {
-       "lin_yue": 6
-      }
-     }
-    }
-   ],
-   "cond": {
-    "aff_lt": {
-     "lin_yue": 80
-    }
-   },
-   "base": "c4_02"
-  },
-  {
-   "id": "c4_03_01",
-   "name": "7月1日 清晨 · 暑假第一天",
-   "base": "c4_03",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "七月一日，暑假第一天。闹钟没响，林昼还是六点半就醒了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "忘了关。……暑假第一天，我居然自然醒。这日子没法过了。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "客厅里，苏晴把早饭放在桌上。林岳正在换鞋。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "暑假也别睡太晚。早饭在锅里。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……爸，我下午要出去。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "去哪儿？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "同学约了……补习。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林岳看了他一眼，没有拆穿。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "中午回来吃饭吗？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "不回。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……早点回来。"
-    }
-   ]
-  },
-  {
-   "id": "c4_03_02",
-   "name": "7月1日 上午 · 校门口集训",
-   "base": "c4_03",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "校门口。夏栀远远地挥手，马尾辫一甩一甩。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "林昼！暑假集训今天开始！"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "我把暑假作业列了个计划表。每天两页，八月二十号前能写完。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……才放假第一天。",
-     "think": true
-    }
-   ]
-  },
-  {
-   "id": "c4_03_03",
-   "name": "7月1日 · 镜中大厅（暑期集训）",
-   "base": "c4_03",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "镜中大厅。今天人少，冷白色的灯一排一排亮着。"
-    },
-    {
-     "speaker": "researcher_b",
-     "text": "队长，暑假大厅人少。钟博士说，正好清层。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "从今天起，暑期集训。上午写作业，下午训练。晚上……看情况。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "钟博士，您这语气，像我们学校教导主任。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "是吗。那你们最好别让我请家长。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "博士，第 50 层什么时候开？"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "门已经松动了。再等等，等它稳下来。第 50 层和前面不一样，你们到了那里，就会明白。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "我们清到第几层了？"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "第 49 层，期末考完那天收尾。按时间算，第 50 层的门大概还要十天左右。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "十天。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "我姐失踪……四个多月了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "大厅里静了一下。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "所以更要把它打开。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "别人的暑假，是冰棍、电视、睡到中午。我的暑假，是上午写作业，下午打镜屑，晚上回家装作什么都没发生。",
-     "think": true
-    }
-   ]
-  },
-  {
-   "id": "c4_03_04",
-   "name": "7月1日 晚上 · 林家饭桌（方医生）",
-   "base": "c4_03",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "晚上，林家饭桌。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "我们医院新来了个方医生。心理科的。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……哦。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "人挺冷的，话不多，水平倒是不错。我替你挂了个号，下下周周日。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我怎么了？"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "你最近黑眼圈重得像熊猫。中午回来倒头就睡。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "那是……学习累的。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "那让方医生看看，不耽误学习。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "去看看。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……爸。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "看看又不要命。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "方医生。心理科。……我听起来确实像需要看看。",
-     "think": true
-    },
-    {
-     "speaker": "su_qing",
-     "text": "方医生好像也是临江人，调来没几个月。……怪了，我总觉得，以前在哪儿见过她。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "方医生。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "这个姓氏在他脑子里转了一圈，什么也没撞上。"
-    },
-    {
-     "choice": [
-      {
-       "text": "照周航的计划表，先写两页暑假作业",
-       "reply": "周航在电话里听说后，非常欣慰：“我就说这表有用。”",
-       "effect": {
-        "affection": {
-         "zhou_hang": 2
-        },
-        "stat": {
-         "iq": 1
-        },
-        "flag": "c4_summer_plan"
-       }
-      },
-      {
-       "text": "陪苏晴在厨房洗碗，听她讲医院的事",
-       "reply": "苏晴一边冲碗一边说：“方医生今天又加班到八点。她那个人，冷归冷，心不坏。”",
-       "effect": {
-        "parent_aff": {
-         "su_qing": 2
-        },
-        "flag": "c4_summer_dishes"
-       }
-      },
-      {
-       "text": "把镜钥和绷带检查一遍，早点睡",
-       "reply": "林昼难得没有做梦。",
-       "effect": {
-        "stat": {
-         "energy": 10
-        },
-        "flag": "c4_summer_early_sleep"
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "c4_04_01",
-   "name": "7月12日 下午 · 镜中大厅（第 50 层探路）",
-   "base": "c4_04",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "七月十二日，下午。镜中大厅。"
-    },
-    {
-     "speaker": "researcher_a",
-     "text": "队长，第 50 层的门稳了。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "今天只是探路。别贪深。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "我把第 50 层的资料整理好了。这一层像一条回廊，越往里，镜子越多。我留在入口接应。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "别走散。别碰那些没框的镜子。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "为什么？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……直觉。"
-    }
-   ]
-  },
-  {
-   "id": "c4_04_02",
-   "name": "7月12日 · 第 50 层（沈砚初遇）",
-   "base": "c4_04",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "第 50 层。灰石回廊，两旁立着一面面没有框的镜子。镜面是暗的，照出来的人影却比别处慢半拍。"
-    },
-    {
-     "speaker": "narration",
-     "text": "回廊深处传来一声金属碰撞。短促，很硬。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "有人。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他们跑过转角。回廊中间，一个人背对着他们站在镜子堆里，撑着一把很大的黑伞。"
-    },
-    {
-     "speaker": "narration",
-     "text": "伞骨上全是裂痕，伞面黑得像把夜色剪了一块下来。他脚下已经铺了一层镜屑的碎片。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "喂！你没事吧——"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "别过来。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他的声音很冷。下一秒，一只影手从地缝里伸出来，死死抓住了他的脚踝。"
-    },
-    {
-     "choice": [
-      {
-       "text": "直接冲上去，替他斩断影手",
-       "reply": "裂镜从影手手腕处划过。影手松开，沈砚站稳了，头也没回。",
-       "effect": {
-        "affection": {
-         "shen_yan": 2
-        },
-        "stat": {
-         "energy": -10
-        },
-        "flag": "c4_shenyan_saved_direct"
-       }
-      },
-      {
-       "text": "让夏栀正面牵制、顾清岚封退路，自己从侧面切进去",
-       "reply": "三人几乎同时出手。沈砚收伞时，多看了他们一眼。",
-       "effect": {
-        "affection": {
-         "xia_zhi": 1,
-         "gu_qinglan": 1
-        },
-        "stat": {
-         "energy": -5
-        },
-        "flag": "c4_shenyan_team_rescue"
-       }
-      },
-      {
-       "text": "先喊一声\"左边！\"，等他让开再出手",
-       "reply": "沈砚侧身让开半步，裂镜擦着他的伞骨斩下去。",
-       "effect": {
-        "affection": {
-         "shen_yan": 1
-        },
-        "stat": {
-         "iq": 1
-        },
-        "flag": "c4_shenyan_called_out"
-       }
-      }
-     ]
-    },
-    {
-     "speaker": "narration",
-     "text": "那人回头看了林昼一眼。很年轻，眼下一片青。黑伞一收，像一把出了鞘的细剑。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……多管闲事。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "你一个人？"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "关你什么事。"
-    },
-    {
-     "speaker": "narration",
-     "text": "更多的镜屑从镜子背面涌出来。顾清岚的霜线横着扫过去，夏栀的双短棍在另一头炸开一片橘色的光。黑伞打开，挡下一片镜屑；伞面上的裂痕亮了一下，又暗下去。"
-    },
-    {
-     "speaker": "narration",
-     "text": "三人一伞，硬生生把回廊清出了一条路。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……你们是研究所的人。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "你怎么知道？"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "腰上挂着镜钥。还有，你们太默契了。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "你也是来找人的？"
-    },
-    {
-     "speaker": "narration",
-     "text": "沈砚沉默了一会儿，从口袋里掏出一张照片。"
-    },
-    {
-     "speaker": "narration",
-     "text": "照片上是个穿校服的女孩，扎着马尾，校牌歪歪地别在胸口，笑得很灿烂。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "我妹妹。几个月前没的。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……失踪？"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……不见了。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "她叫什么名字？"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "沈遥。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……她是二中的。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "高一。她失踪以后，学校说\"会帮着留意\"。然后就再没有下文了。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "研究所。……就是你们把门打开的。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "你什么意思？"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "七年前的事，别以为没人知道。你们那个钟博士，欠的账还没还。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "你凭什么这么说！"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "凭我查了四个月。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我们也在找人。夏棠，她姐姐，二月失踪的。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……那你们找到什么了？"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "找到她还活着。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……活着。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他重复这两个字的时候，声音低了下去。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "跟我们一起吧。你一个人撑不了多久。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "不用。撑到找到她为止。够了。"
-    },
-    {
-     "choice": [
-      {
-       "text": "沈遥的事，我们也会查。",
-       "reply": "沈砚停下脚步，没有回头。“……随你们。”他把照片收回口袋，伞沿压低了一点。",
-       "effect": {
-        "affection": {
-         "shen_yan": 2
-        },
-        "flag": "c4_promised_shen_yao"
-       }
-      },
-      {
-       "text": "不再多说，先回大厅查失踪名单",
-       "reply": "林昼把“沈遥”两个字记在手心。有些事，比追问更有用。",
-       "effect": {
-        "affection": {
-         "zhou_hang": 1
-        },
-        "stat": {
-         "iq": 1
-        },
-        "flag": "c4_checked_missing_list"
-       }
-      },
-      {
-       "text": "你那把伞，是自己做的？",
-       "reply": "沈砚：“……自己改的。”他顿了顿，“修车铺里，什么都能改。”",
-       "effect": {
-        "affection": {
-         "shen_yan": 1
-        },
-        "stat": {
-         "iq": 1
-        },
-        "flag": "c4_asked_umbrella"
-       }
-      }
-     ]
-    },
-    {
-     "speaker": "narration",
-     "text": "他转身就走。黑伞往肩上一靠，伞尖在石地上拖出一道浅浅的痕。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "别跟着我。"
-    },
-    {
-     "speaker": "narration",
-     "text": "回到入口。周航正抱着笔记本蹲在安全区边上。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "你们回来了！刚才里面动静好大。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "周航，你查查\"沈遥\"这个名字。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "沈遥？……等等。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他翻开笔记本，手指顺着名单往下滑。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "我好像在学校失踪名单上见过这个名字。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "沈遥。高一。三月上旬登记的，失踪地点……旧校舍西墙外。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "三月？我姐是二月二十五号。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "差了一个多星期。但都在同一段围墙上。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……他查了四个月。"
-    }
-   ]
-  },
-  {
-   "id": "c4_04_03",
-   "name": "7月12日 傍晚 · 镜中大厅（钟怀远的账）",
-   "base": "c4_04",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "回到镜中大厅。钟怀远已经在等他们。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "遇见别人了？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "一个撑黑伞的。一个人在第 50 层。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……自己找到镜钥的人。这附近还有。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "他说，七年前的事，您欠的账还没还。"
-    },
-    {
-     "speaker": "narration",
-     "text": "钟怀远没有立刻回答。大厅的灯，在他镜片上闪了一下。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……七年前，确实有些账。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "今天先回去休息。第 50 层，下次再往深处走。"
-    },
-    {
-     "speaker": "narration",
-     "text": "走出大厅时，夏栀还在嘀咕。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "那个人好奇怪。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "他很强。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "而且他好像，很恨研究所。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……他说的七年前，不是空穴来风。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "学姐，你知道？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……知道一点。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她只说了这三个字，就把袖口往上拉了拉，遮住了那枚旧徽章。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "他一个人，撑着一把破伞，站在镜子中间。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "如果我一直不说，一直一个人扛……最后会不会，也变成他那样。",
-     "think": true
-    }
-   ]
-  },
-  {
-   "id": "c4_05_01",
-   "name": "7月19日 上午 · 市医院心理科（方岚门诊）",
-   "base": "c4_05",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "七月十九日，上午九点。市医院，心理科门诊。"
-    },
-    {
-     "speaker": "narration",
-     "text": "走廊里弥漫着消毒水的味道。林昼坐在塑料椅上，左小臂的袖子往下拉了又拉。"
-    },
-    {
-     "speaker": "narration",
-     "text": "昨晚在第 50 层，一道镜面刃擦过他的手臂。苏晴包的时候问了一句\"怎么弄的\"，他说\"撞门上了\"。她没再问。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "\"心理科 方岚\"。……妈说人很冷。我倒要看看有多冷。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "诊室的门开了。一个穿白大褂的女医生站在门边，四十岁上下，头发扎得很紧，眉眼很淡。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "林昼？进来。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她坐下，翻开病历本，头也没抬。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "高二？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "嗯。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "最近睡不好？做梦吗？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……偶尔。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "什么梦？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……记不清。"
-    },
-    {
-     "speaker": "narration",
-     "text": "方岚放下笔，看了他一眼。那目光很平，却像在看他身后的什么东西。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "把左边的袖子卷起来。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……为什么？"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "你进门以后，一直在用右手压着左手。坐下的时候，左手没敢碰扶手。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……没什么。摔的。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "我是医生。让我看看。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼犹豫了一下，把袖子卷起来。绷带底下，伤口细细长长，边缘泛着一层不正常的银光。"
-    },
-    {
-     "speaker": "narration",
-     "text": "方岚的动作停住了。她看了很久，才伸手把绷带轻轻揭开。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "这伤不是摔的。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……我在楼梯上滑了一跤。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "摔伤边缘是毛的，会有擦痕。你这道伤，边缘太齐了。而且……伤口旁边有一层银色的东西。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "镜界伤。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……您说什么？"
-    },
-    {
-     "speaker": "narration",
-     "text": "方岚抬起头，第一次认真地看他的脸。看了很久。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "你叫什么名字？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "林昼。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "……林昼。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她把敷料放回托盘里，摘下手套。指尖有一点发抖。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "七年前，我见过你。那时候你才这么高。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她把手掌在桌沿上方比了一下——大约到她腰侧的位置。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……你刚才说话的声音。我在梦里听过。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "梦里？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "有个女人在喊\"等等，这个读数不对\"。然后是一片白光。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "三号镜室，读数不对——那句话是我说的。"
-    },
-    {
-     "choice": [
-      {
-       "text": "全部。从头到尾。",
-       "reply": "方岚看着他：“……你倒是比我想的干脆。”她拉过椅子坐下。",
-       "effect": {
-        "stat": {
-         "iq": 1
-        },
-        "flag": "c4_truth_all"
-       }
-      },
-      {
-       "text": "那间屋子里，都有谁？",
-       "reply": "方岚：“四个大人。一个孩子。”",
-       "effect": {
-        "stat": {
-         "eq": 1
-        },
-        "flag": "c4_truth_people"
-       }
-      },
-      {
-       "text": "你先告诉我，我还能不能相信你？",
-       "reply": "方岚：“不能。”她顿了顿，“但你有权利知道。”",
-       "effect": {
-        "stat": {
-         "iq": 1
-        },
-        "flag": "c4_truth_trust"
-       }
-      }
-     ]
-    },
-    {
-     "speaker": "narration",
-     "text": "她在桌上放了一杯温水。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "七年前，二〇〇二年十一月一日。那栋旧校舍的地下，挂着一块牌子，叫\"明镜心理咨询中心\"。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "前台是咨询室，后面是三号镜室。研究所做同步实验。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "钟怀远是负责人。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "钟老师是项目负责人。他等那一天等了很久。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "实验前一晚，三号镜室的读数就在跳。我写了报告。他说是仪器受潮，让我别在实验前自己吓自己。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "实验开始以后，读数一路往上蹿。我喊\"不是误差，镜钥在倒吸能量，快切断\"。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……高远是谁？"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "高远。……他是那天最兴奋的人。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "\"百分之八十五！博士，我们真的要成了！\"——这句话是他喊的。门开的时候，他站得离门最近。后来，再没有人见过他。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "那许闻呢？"
-    },
-    {
-     "speaker": "narration",
-     "text": "方岚的目光落在桌面的病历本上。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "操作台前那个年轻人，叫许闻。他比你大十几岁。那天他一直在说\"我是来见证历史的\"。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "门关不上。他最后做的一件事，是把你推出了那扇门。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……把我？"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "那天晚上，你在隔壁的观察室。你刚满十一岁。你父母带你来看过几次，说孩子总做噩梦。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "出事的时候，你从观察室里跑了出来。许闻看见了你。他把你往外推。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "他自己没出来。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……钟怀远呢？"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "钟老师让人把事故写成\"设备故障\"。记录压了下来。你父母被告知的，就是设备事故。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "你昏了两天，在医院躺了三天。醒来以后，你不记得那天晚上了。他们带你搬离了临江。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "那你呢？"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "我交了辞职信。……我用了七年，才重新穿上这身白大褂。我本来以为，这辈子都不用再看见这种伤。"
-    },
-    {
-     "speaker": "narration",
-     "text": "诊室里很安静。窗外有救护车驶过，声音由远及近，又远了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "所以，我能进镜界……不是因为我特别。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "不是天赋。不是天命。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "你只是活下来了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……原来我不是被选中的。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他低下头，笑了一下。没什么声音。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "钟怀远一直在找\"能承受镜界的人\"。而你，是唯一活下来的那个。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "活下来的人，有权利自己选。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我爸妈……知道吗？"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "他们知道的是\"设备事故\"。你父亲来过研究所。他没有闹。他把那份事故说明折好，放进口袋，抱着你走了。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "我一直在想，他是不是一个字都不信。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "他没告诉你，不代表他没替你扛。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "许闻……还活着吗？"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "我不知道。七年了，门里面是什么样，我没见过。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "但如果他还活着……他一定在守着什么。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她从抽屉里拿出一张便签，写了一串号码，推过来。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "以后受伤，别去急诊。打这个电话。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "谢谢。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "别急着谢。……我拦不住你。那就让你知道，自己在往哪儿走。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "还有，今天的事，先别告诉钟怀远。我还没准备好见他。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……好。"
-    }
-   ]
-  },
-  {
-   "id": "c4_05_02",
-   "name": "7月19日 上午 · 门诊走廊（顾清岚）",
-   "base": "c4_05",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "他拉开门。走廊的椅子上，顾清岚正坐着。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……学姐？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……你出来了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "你怎么在这儿？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "我约了方医生。十一点。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "你认识她？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "找了三个月。她是我姐姐出事那年，少数几个肯跟我说实话的人。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……她刚才跟我说了七年前的事。"
-    },
-    {
-     "speaker": "narration",
-     "text": "顾清岚抬起头，目光落在他脸上。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……你知道了多少？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "七年前，我在那间屋子里。我是被推出来的那个。"
-    },
-    {
-     "speaker": "narration",
-     "text": "顾清岚的手，攥紧了袖口。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……所以你也是。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "什么也是？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……没什么。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "学姐。你早就知道了？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "我只知道，那天的门不是意外。我怕说了，你也会变成我这样。"
-    },
-    {
-     "speaker": "narration",
-     "text": "诊室的门又开了。方岚站在门口。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "顾清岚。进来吧。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "方医生。"
-    },
-    {
-     "speaker": "fang_lan",
-     "text": "记住我说的话。……还有，别让你妈看见你这个脸色。"
-    }
-   ]
-  },
-  {
-   "id": "c4_05_03",
-   "name": "7月19日 傍晚 · 林家饭桌",
-   "base": "c4_05",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "傍晚，林家饭桌。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "你今天去医院了？方医生怎么说？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……有点缺觉。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "就只是缺觉？"
-    },
-    {
-     "speaker": "narration",
-     "text": "苏晴给他盛了一碗汤。林岳一直没动筷子，看着他。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你脸色怎么这么白？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……医院空调太冷。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……"
-    },
-    {
-     "speaker": "narration",
-     "text": "他没再问。只是把那盘炒蛋往林昼面前推了推。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "吃饭。"
-    },
-    {
-     "speaker": "narration",
-     "text": "夜里，林昼躺在床上，睁着眼。窗外偶尔有车经过，灯光在天花板上滑过去。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "七年前，有个人把我从那扇门里推了出来。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "他叫许闻。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "如果他还活着……我想问问他，为什么是我。",
-     "think": true,
-     "effect": {
-      "flag": "c4_knows_seven_years_ago"
-     }
-    }
-   ]
-  },
-  {
-   "id": "c4_06_01",
-   "name": "7月26日 上午 · 青石渡老渡口",
-   "base": "c4_06",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "七月二十六日，星期天。林岳难得没去设计院。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "今天一家三口，出去走走。谁都不许提作业。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "那提什么？"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "提吃什么。"
-    },
-    {
-     "speaker": "narration",
-     "text": "车往城外开。过了临江大桥，又拐上一条两边种满水杉的老路。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "去哪儿？"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "青石渡。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……没听过。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你小时候来过这里。"
-    },
-    {
-     "speaker": "narration",
-     "text": "车停在江边。老渡口还在，石阶被江水磨得发亮。渡船早就不开了，只剩一根拴船的铁桩。"
-    },
-    {
-     "speaker": "narration",
-     "text": "江风很大，带着水汽。一棵老榕树上系满了红布条。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "你小时候来过这里。那时候你才这么高。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我怎么不记得。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你那时候才这么高。……那年秋天，带你来看船。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "哪年？"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "零二年——"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "老林，保温桶是不是落车上了？"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……我去拿。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他转身往回走。林昼站在原地，看着父亲的背影。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "零二年。七年前。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "他们也有事瞒着我。",
-     "think": true
-    },
-    {
-     "choice": [
-      {
-       "text": "追上去问：\"七年前，我是不是来过这里？\"",
-       "reply": "林岳的脚步顿了一下。苏晴笑着接话：“来过呀。你那时候还小，哪记得。”林岳看了她一眼，低声说：“……以后再说。”",
-       "effect": {
-        "parent_aff": {
-         "lin_yue": 2,
-         "su_qing": 1
-        },
-        "flag": "c4_trip_asked"
-       }
-      },
-      {
-       "text": "装作没听见，低头帮苏晴摆碗筷",
-       "reply": "林昼把话咽了回去。苏晴松了口气，朝林岳使了个眼色。那两个字，谁也没再提。",
-       "effect": {
-        "stat": {
-         "eq": 1
-        },
-        "flag": "c4_trip_pretended"
-       }
-      },
-      {
-       "text": "零二年？那年怎么了？",
-       "reply": "苏晴抢着说：“那年你爸工作忙，带你出来散心。”林岳：“……先吃饭。”",
-       "effect": {
-        "stat": {
-         "iq": 1
-        },
-        "flag": "c4_trip_pressed"
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "c4_06_02",
-   "name": "7月26日 中午 · 江边石桌与江堤",
-   "base": "c4_06",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "午饭摆在江边的石桌上。饭团、卤蛋、凉拌黄瓜，还有一保温桶的绿豆汤。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林岳吃得很快，吃完就站起来，沿着江堤慢慢走。林昼犹豫了一下，跟了上去。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你最近，好像有心事。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……没有。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "不想说就不说。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他停下来，看着江面。远处有货船慢慢开过去，汽笛拖得很长。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你小时候怕水。站在这儿，抓着我的裤腿不肯松手。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……现在不怕了。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "嗯。你比我高了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他沉默了一会儿。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "我以前总想着，让你走我铺好的路。安安稳稳的，别出事。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "现在想想……你又不是我。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "爸，如果我想做的，你们不理解呢？"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……那就先做。做出来，再说。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "以后……想做什么，就去做。"
-    },
-    {
-     "speaker": "narration",
-     "text": "风把江面吹起一层细碎的亮光。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……嗯。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "不过有一条。做累了，就回家。家里总归有饭。"
-    },
-    {
-     "speaker": "narration",
-     "text": "回到石桌边，苏晴正举着数码相机，让路过的大姐帮忙拍照。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "来来来，站一起。老林，你笑一笑！"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……我笑了。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "这叫笑？"
-    },
-    {
-     "speaker": "narration",
-     "text": "快门响了一声。照片里，林昼站在中间，林岳的手搭在他肩上，有点僵；苏晴歪着头，笑得眼睛都眯起来了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "他们就是一对普通的夫妻。会为了十块钱的停车费拌嘴，会把我小时候的糗事翻来覆去地说。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我想守住这个家。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "他们瞒着我。我也瞒着他们。",
-     "think": true
-    }
-   ]
-  },
-  {
-   "id": "c4_06_03",
-   "name": "7月26日 夜里 · 林家书桌",
-   "base": "c4_06",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "夜里，林昼坐在书桌前。台灯底下，压着白天拍的全家福。"
-    },
-    {
-     "speaker": "narration",
-     "text": "旁边还放着父亲给的旧手表与旧图纸。",
-     "if": {
-      "flag": "dad_heart_unlocked"
-     }
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "等我把七年前的事弄清楚。等我把夏棠和沈遥带回来。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我要亲口告诉他们。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "不是被他们发现。不是被逼到墙角。是我自己，坐下来，一个字一个字地，亲口告诉他们。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "手机在桌上震了一下。夏栀的短信，只有一行字："
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "（短信）队长，第 50 层最里面……有东西在动。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼握紧了拳头。手机屏幕的光，映在他脸上。",
-     "effect": {
-      "flag": "c4_decided_to_tell"
-     }
-    }
-   ]
-  },
-  {
-   "id": "c4_07_01",
-   "name": "8月9日 傍晚 · 镜中大厅（第 50 层最深处）",
-   "base": "c4_07",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "八月九日，傍晚。镜中大厅。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "第 50 层最深处，有一扇门。今天，它开了。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "博士，你脸色不太好。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……到了那里，如果看见什么，别跟它说话。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "看见什么？"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……我不知道该怎么解释。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "走吧。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "等等，我也去。我带了笔记本，站后面。"
-    }
-   ]
-  },
-  {
-   "id": "c4_07_02",
-   "name": "8月9日 · 第 50 层千镜之室（倒影初现）",
-   "base": "c4_07",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "第 50 层最深处。一间圆形的石室，四壁全是镜子，连头顶都是。"
-    },
-    {
-     "speaker": "narration",
-     "text": "镜子里映着无数个他们。"
-    },
-    {
-     "speaker": "narration",
-     "text": "石室中间，已经站着一个人。黑伞收着，靠在脚边。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……是你。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "别出声。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他盯着正前方的一面镜子。林昼顺着他的目光看过去。"
-    },
-    {
-     "speaker": "narration",
-     "text": "镜子里，站着另一个林昼。"
-    },
-    {
-     "speaker": "narration",
-     "text": "一样的校服，一样的个子，一样的脸。只是那身校服从领口到裤脚，黑得没有一点杂色。脸白得像一张纸。眼睛的位置，亮着两点暗红。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他手里握着一把短刀，反手。刀身和林昼的裂镜一模一样，只是连刃口都是黑的。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "那……那是什么？"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "它……它在学林昼？"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼抬起手。镜子里的人，慢了半拍，也抬起手。林昼往左挪了半步，它也往左。林昼握紧裂镜，它也握紧。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……别盯着看。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……你们也看见了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "镜子里的\"林昼\"歪了歪头。然后，它张开了嘴。"
-    },
-    {
-     "speaker": "reflection_linzhou",
-     "text": "（声音像隔着一层水）你看，你多累啊。"
-    },
-    {
-     "speaker": "narration",
-     "text": "那声音，是林昼的声音。只是每个字都拖得很慢，像从很深的水底浮上来。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……你是什么东西。"
-    },
-    {
-     "speaker": "reflection_linzhou",
-     "text": "你。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……"
-    },
-    {
-     "speaker": "reflection_linzhou",
-     "text": "白天当好儿子。晚上当队长。考差了，老师找你；晚回家了，你妈坐在客厅里等。"
-    },
-    {
-     "speaker": "reflection_linzhou",
-     "text": "你其实，只是想被夸一句吧？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……闭嘴。"
-    },
-    {
-     "speaker": "reflection_linzhou",
-     "text": "（慢半拍地学他）……闭嘴。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "队长！别听它的！"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "别盯着看！你越看，它就越像你！"
-    },
-    {
-     "choice": [
-      {
-       "text": "听顾清岚的，移开视线，一刀斩向镜面",
-       "reply": "林昼偏过头，裂镜横扫。霜线和橘焰同时落下。",
-       "effect": {
-        "affection": {
-         "gu_qinglan": 2
-        },
-        "flag": "c4_reflection_ignored"
-       }
-      },
-      {
-       "text": "盯着它：\"你到底是什么？\"",
-       "reply": "倒影：“我是你不想当的那个你。”它学着他的语气，一字不差。林昼的太阳穴突突地跳。夏栀的橘焰先一步砸在了镜面上。",
-       "effect": {
-        "stat": {
-         "energy": -10
-        },
-        "flags": [
-         "c4_reflection_stared",
-         "c4_reflection_doubt"
-        ]
-       }
-      },
-      {
-       "text": "举起裂镜，和它刀尖相对",
-       "reply": "裂镜嗡地响了一声。倒影也举起刀。顾清岚的霜线已经劈到了镜面上。",
-       "effect": {
-        "stat": {
-         "energy": -15
-        },
-        "flags": [
-         "c4_reflection_answered",
-         "c4_reflection_doubt"
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "speaker": "narration",
-     "text": "石室里响起一片玻璃碎裂的声音。镜片像雨一样落下来，在离地一寸的地方化成灰。"
-    },
-    {
-     "speaker": "narration",
-     "text": "那个黑色的林昼，在最后一片镜子里朝他们抬了抬下巴。嘴型像是在说：\"下次见。\""
-    },
-    {
-     "speaker": "narration",
-     "text": "石室安静下来。林昼握着裂镜的手，在抖。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "队长……你手在抖。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……没事。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……七年前，我也见过。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "学姐，你怎么从来没说过？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "七年前，旧校舍的走廊尽头。它学我姐姐走路。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……你姐姐？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "我到现在都不知道，那是不是她。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "那旧校舍里的怪声……"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……是它在学我姐姐走路。也是镜茧里的声音。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "它……真的在学林昼。连握刀的手势都一样。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "那个东西，我见过。……在镜子里，两次。它一直在找\"最像自己的人\"。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……所以，它找上了你。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……你们最好想清楚，再往下走。"
-    }
-   ]
-  },
-  {
-   "id": "c4_07_03",
-   "name": "8月9日 夜 · 镜中大厅（钟怀远的沉默）",
-   "base": "c4_07",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "回到大厅。钟怀远站在灯下，看见他们出来，第一句话是："
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "你们看见它了。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……你早就知道。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "第 50 层……它一直在那里。它在等一个足够\"像\"的人。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "像我？"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……回去休息吧。今天到此为止。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼没有再问。他走出大厅，走廊尽头的镜子里，一个穿校服的人影跟着他走。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他停了一下。镜子里的人也停了。……只是停了半拍。"
-    }
-   ]
-  },
-  {
-   "id": "c4_07_04",
-   "name": "8月9日 夜 · 林家浴室与卧室",
-   "base": "c4_07",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "夜里，家里。浴室。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼拧开水龙头，掬了一捧凉水泼在脸上。水珠顺着下巴往下滴。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他抬起头。镜子里的自己，头发湿着，脸色发白，眼圈青得厉害。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "你看，你多累啊。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "他愣了一下。镜子里的人，也愣了一下。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……那是我自己的声音。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "他伸手把浴室的灯关了。黑暗中，镜子成了一块什么也照不见的黑。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "（门外）林昼，还没睡？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……睡了。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "别熬夜。明天还补课。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "知道了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他回到房间，躺下。天花板上有一道月光。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "如果我只要普通生活呢。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "如果我不是队长。如果我没有进过那面镜子。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "他闭上眼。黑暗里，那个声音又响起来，用的是他自己的嗓子。"
-    },
-    {
-     "speaker": "reflection_linzhou",
-     "text": "（低语）你看，你多累啊。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼把被子拉过头顶。手心里全是汗。",
-     "effect": {
-      "flag": "c4_saw_reflection"
-     }
-    }
-   ]
-  },
-  {
-   "id": "c4_08_01",
-   "name": "8月16日 上午 · 城东修车铺",
-   "base": "c4_08",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "八月十六日，上午。城东，修车铺。"
-    },
-    {
-     "speaker": "narration",
-     "text": "收音机里放着老歌，门口的水管滴着水。沈砚蹲在一辆二八自行车旁边，手上全是机油。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "沈砚！"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……你怎么知道我在这儿。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "周航查的。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……你们来干什么。"
-    },
-    {
-     "choice": [
-      {
-       "text": "把周航画的地图直接摊在沈砚面前",
-       "reply": "沈砚盯着那张图看了很久，手里的扳手慢慢放下了。“……你们居然真找到这儿了。”",
-       "effect": {
-        "affection": {
-         "shen_yan": 2
-        },
-        "flag": "c4_shen_approached_map"
-       }
-      },
-      {
-       "text": "让夏栀先开口",
-       "reply": "夏栀：“沈砚！我们查到你妹妹的线索了！”扳手“当”的一声掉在地上。“……说。”",
-       "effect": {
-        "affection": {
-         "xia_zhi": 2,
-         "shen_yan": 1
-        },
-        "flag": "c4_shen_approached_xi"
-       }
-      },
-      {
-       "text": "让周航先讲数据",
-       "reply": "周航翻开本子：“我算过了。两个失踪点，在同一张地图上。”沈砚手里的扳手停了一下：“……继续。”",
-       "effect": {
-        "affection": {
-         "zhou_hang": 2
-        },
-        "flag": "c4_shen_approached_zhou"
-       }
-      }
-     ]
-    },
-    {
-     "speaker": "narration",
-     "text": "周航把笔记本摊在修车铺的旧木箱上。上面是一张手画的旧校舍周边地图。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "夏棠，二月二十五号失踪。沈遥，三月上旬。两个人最后一次出现，都在旧校舍西墙外。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "我把那一片的路灯、门禁、晚班公交都标出来了。两个点之间，隔了不到两百米。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "前后差了一个多星期。这不是巧合。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……所以呢。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "所以她们不是自己走丢的。是被同一样东西带走的。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……你们凭什么让我信你们。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "夏棠还活着。你妹妹，我们也会找到。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "你凭什么保证？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "我不能保证。但我不会停。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "我也不会！"
-    },
-    {
-     "speaker": "narration",
-     "text": "沈砚看着他们，看了很久。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "我查了四个月。只查到\"七年前\"三个字。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "你们查到哪了？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "第 50 层。还有……一个在学我的东西。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……那个东西，在找\"最像自己的人\"。我妹妹……"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "我妹妹怕黑。她一个人走夜路，从来不敢走最后。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他从工装口袋里掏出那张照片，递了过来。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "我妹妹，拜托你们了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "那你呢？"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……我也去。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……你以前一个人去的？"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……以后不会了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "欢迎入队。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……我没说要入队。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "你刚才都说\"拜托\"了！"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……跟紧。"
-    },
-    {
-     "speaker": "narration",
-     "text": "沈砚把手上的机油在裤子上擦了擦，从墙边拎起那把黑伞。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "你这把伞……有名字吗？"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "渡鸦。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "……好酷。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "修车铺老板起的。他说这伞黑得像乌鸦。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "喂，那你走前面还是后面？"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……随便。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "那你走我旁边。我姐说，找人的人不能走最后面。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……我妹妹说，走最后面的人最厉害。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "……你妹妹骗你的吧。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "嗯。她老骗我。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "我姐也骗我。她说考完就带我去吃冰。"
-    },
-    {
-     "speaker": "narration",
-     "text": "两个人都沉默了一下。夏栀从口袋里摸出一颗橘子糖，塞进他手里。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "给。我姐说，找人的人得先吃点甜的。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……谢谢。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他剥开糖纸，把糖放进嘴里，没再说话。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "对了！下下周三就是七夕，河滨公园有夏夜祭！都去！"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……先把镜界的事放一放。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "学姐——！"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……只放一晚上。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……不去。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "你必须来！这是入队仪式！"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……我没入队。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "那就当给我姐个面子！"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……看情况。"
-    }
-   ]
-  },
-  {
-   "id": "c4_08_02",
-   "name": "8月16日 傍晚 · 镜中大厅（沈砚入队）",
-   "base": "c4_08",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "傍晚，镜中大厅。钟怀远看见沈砚，脚步顿了一下。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……又多了一个人。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "你不问他为什么恨你？"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……我知道为什么。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "夏栀找姐姐。沈砚找妹妹。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "这两个人站在一起的时候，像两面互相照着的镜子。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我们这支队伍，越来越不像样了。……可好像，也越来越像一支队伍了。",
-     "think": true,
-     "effect": {
-      "flag": "c4_shen_ally"
-     }
-    }
-   ]
-  },
-  {
-   "id": "c4_09_01",
-   "name": "8月26日 傍晚 · 河滨公园夏夜祭",
-   "base": "c4_09",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "八月二十六日，七夕。傍晚的河滨公园，灯笼一盏接一盏地亮起来。"
-    },
-    {
-     "speaker": "narration",
-     "text": "糖画摊、套圈摊、捞金鱼的小池子，棉花糖机嗡嗡地转。远处河面上，已经漂着几盏河灯。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "林昼！这边！"
-    },
-    {
-     "speaker": "narration",
-     "text": "夏栀今天换了一条新裙子，头发上还是那根橙色发带，手里抱着一个小木盒。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "我把摊位和出口都标出来了。烟花八点半开始，最佳观看点在河堤第二盏灯下面。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……人真多。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……热闹过头了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "河边的石凳上，下棋大爷摇着蒲扇，慢悠悠地说了一句。"
-    },
-    {
-     "speaker": "chess_uncle",
-     "text": "年轻真好。"
-    },
-    {
-     "speaker": "narration",
-     "text": "夏栀把小木盒往石桌上一放，清了清嗓子。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "各位叔叔阿姨，哥哥姐姐——看好了啊！"
-    },
-    {
-     "speaker": "narration",
-     "text": "她掀开盒盖，里面是一面手掌大的小圆镜。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "空的，对吧？两面都看过了，什么都没有。"
-    },
-    {
-     "speaker": "npc_child",
-     "text": "真的什么都没有！"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "好。现在——盖上！"
-    },
-    {
-     "speaker": "narration",
-     "text": "她把一块红绸往镜面上一蒙，手掌按着转了半圈。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "一、二、三——！"
-    },
-    {
-     "speaker": "narration",
-     "text": "红绸揭开。镜面上，多了一颗亮晶晶的橘子糖。"
-    },
-    {
-     "speaker": "npc_child",
-     "text": "哇——！"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "来，给你。七夕快乐。"
-    },
-    {
-     "speaker": "narration",
-     "text": "小女孩捏着糖，仰着脸问她。"
-    },
-    {
-     "speaker": "npc_child",
-     "text": "姐姐，你姐姐呢？"
-    },
-    {
-     "speaker": "narration",
-     "text": "夏栀愣了一下，然后笑了。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "等校庆，我给她变个更大的。……她出远门了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "掌声零零散散。顾清岚抱着胳膊站在两步外："
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "我检查过了。没有镜界波动。那个夹层是周航做的。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "你检查了几遍？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "三遍。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "她手心全是汗。可她笑得比谁都亮。",
-     "think": true
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "怎么样怎么样！没人看出来吧！"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……没露馅。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……纸盒的夹层太厚了。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "沈砚！你闭嘴！"
-    },
-    {
-     "speaker": "narration",
-     "text": "灯笼底下，套圈的摊子排起长队。夏栀扔了五个圈，全从奖品边上滑过去。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "那个橙色的小熊！就差一点点！"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……给我。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他接过圈子，掂了掂，手腕轻轻一抖。圈落下去，稳稳套住了那只小熊。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他把小熊拿起来，递到夏栀面前，眼睛看着别处。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……给你。……它是橙色的。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "……谢谢。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她把小熊举到眼前看了看，抱进了怀里。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "沈砚这个人，连送东西都只会说两个字。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "河堤边，林昼忽然看见了两个熟悉的身影。苏晴穿了件碎花衬衫，林岳拎着她的包，正站在糖画摊前。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "林昼？你怎么也在这儿？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……同学约的。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "钱够不够？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "够了够了。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "十点前回家。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "别走太偏。"
-    },
-    {
-     "speaker": "narration",
-     "text": "两人转身走远。林岳在棉花糖摊前停下，掏钱买了一个，递给苏晴。苏晴瞪了他一眼，还是接过来咬了一口。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "他们也就是一对普通的夫妻。会为了五块钱的糖画讲价，会在灯笼底下偷偷牵手。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我想守住这个。",
-     "think": true
-    }
-   ]
-  },
-  {
-   "id": "c4_09_02",
-   "name": "8月26日 夜 · 河堤河灯与烟花",
-   "base": "c4_09",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "河堤下，有人卖莲花形的河灯。几个人各拿了一盏，蹲在石阶上写愿。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "我写——\"姐姐平安回家\"。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "我写\"全员平安\"。……还有，暑假作业能写完。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……"
-    },
-    {
-     "speaker": "narration",
-     "text": "沈砚背对着大家，在灯上写了两个字：沈遥。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……我写\"平安\"。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我写什么？",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "他想了想，提笔写下：愿明年今日，我们都在。",
-     "effect": {
-      "flag": "c4_tanabata_wish_together"
-     }
-    },
-    {
-     "speaker": "narration",
-     "text": "河灯一盏盏放进水里，顺着水流往远处漂。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "要是姐姐在就好了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她说得很轻。河边的风把这句话吹散了一半。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……她会看见的。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "学姐，你说，她真的能看见吗？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……能。"
-    },
-    {
-     "choice": [
-      {
-       "text": "她看得见。她又没走远。",
-       "reply": "夏栀用力点头：“嗯！她肯定在哪儿看着呢。”",
-       "effect": {
-        "affection": {
-         "xia_zhi": 2
-        },
-        "flag": "c4_tanabata_comforted"
-       }
-      },
-      {
-       "text": "也蹲下来，陪她一起看着河灯",
-       "reply": "两个人谁也没说话。一盏河灯在拐弯处打了个转，又稳稳地漂远了。",
-       "effect": {
-        "affection": {
-         "xia_zhi": 1
-        },
-        "stat": {
-         "eq": 1
-        },
-        "flag": "c4_tanabata_silent"
-       }
-      },
-      {
-       "text": "明年，把她也带来。",
-       "reply": "夏栀吸了吸鼻子：“说好了。明年，我们带她一起来。”",
-       "effect": {
-        "affection": {
-         "xia_zhi": 2
-        },
-        "flag": "c4_tanabata_next_year"
-       }
-      }
-     ]
-    },
-    {
-     "speaker": "narration",
-     "text": "河堤上，第一朵烟花炸开的时候，夏栀一下子跳了起来。"
-    },
-    {
-     "speaker": "narration",
-     "text": "红的、金的、银的，一朵接一朵，映在河面上。人群仰着头，一片\"哇\"声。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "我算过了。一共放八分钟。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "周航！你能不能别在烟花底下算时间！"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……挺好看的。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "嗯。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "明年这个时候，我们就考完了！"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "明年六月八号。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "那我们明年还来！"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……嗯。"
-    },
-    {
-     "speaker": "shen_yan",
-     "text": "……看情况。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "说好了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "烟花快放完的时候，林昼口袋里的手机震了。他走到人群外面接起来。是钟怀远。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "（电话）林昼。第 100 层的门，开始动了。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "什么时候？"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "（电话）八月三十日。……在那之前，好好过完你们的暑假。"
-    },
-    {
-     "speaker": "narration",
-     "text": "电话挂断了。最后一朵烟花在河面上散开，慢慢沉下去。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "还有四天。",
-     "think": true,
-     "effect": {
-      "flag": "c4_tanabata_magic"
-     }
-    }
-   ]
-  },
-  {
-   "id": "c4_10_01",
-   "name": "8月30日 上午 · 林家玄关",
-   "base": "c4_10",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "八月三十日，星期天。暑假的最后一个周末。"
-    },
-    {
-     "speaker": "narration",
-     "text": "出门前，林岳在玄关换鞋。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "明天返校。后天开学。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "嗯。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "……早点回来。"
-    }
-   ]
-  },
-  {
-   "id": "c4_10_02",
-   "name": "8月30日 下午 · 镜中大厅（第 100 层入口）",
-   "base": "c4_10",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "镜中大厅。钟怀远站在通往第 100 层的门前，脸色比平时更白。"
-    },
-    {
-     "speaker": "researcher_a",
-     "text": "队长，第 100 层的入口开了。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……今天，非去不可吗。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "您答应过。到了第 100 层，会让我们知道。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……到了那里，看见什么，都别碰。尤其别碰门。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "博士，你手在抖。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……去吧。我在大厅等你们。"
-    }
-   ]
-  },
-  {
-   "id": "c4_10_03",
-   "name": "8月30日 · 第 100 层（七年前的走廊）",
-   "base": "c4_10",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "第 100 层。门后是一条长长的走廊。"
-    },
-    {
-     "speaker": "narration",
-     "text": "灰白的墙，掉了一半的灯管，地上的瓷砖裂成细密的网。空气里有铁锈和旧纸张的味道。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "这里……是研究所？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "七年前的。"
-    },
-    {
-     "speaker": "narration",
-     "text": "走廊尽头的门牌被锈遮了一半，还能认出\"三号\"两个字。"
-    },
-    {
-     "speaker": "narration",
-     "text": "地上散着几张泡过水的记录纸。周航蹲下去，捡起一张。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "日期……二〇〇二年十一月一日。"
-    },
-    {
-     "speaker": "narration",
-     "text": "左边的墙上，密密麻麻刻着一排\"正\"字。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "这是……在数日子？"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "一个\"正\"字五画。这里……至少有几百个。"
-    },
-    {
-     "speaker": "narration",
-     "text": "墙角挂着一件白大褂，袖口磨得起了毛。胸前的口袋上别着一张工作证。"
-    },
-    {
-     "speaker": "narration",
-     "text": "工作证上的照片有点模糊。一个年轻男人，戴着眼镜，笑得很浅。名字那一栏印着：许闻。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……许闻。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "你认识？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……这张脸，我好像在哪儿见过。"
-    },
-    {
-     "speaker": "narration",
-     "text": "周航从地上捡起一本硬皮本。封皮泡得发皱，里面的字却还能看清。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "这不是事故记录。……是日记。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "十一月二日。门没有关。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "十一月十日。听见有人在叫。不是我的声音。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "十二月。我还在。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "他一直在写？"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……写到最后，字越来越歪。"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "最后一页只有一句话。\"别让他们下来。\""
-    },
-    {
-     "speaker": "narration",
-     "text": "就在这时，走廊深处传来一声很轻的响动。像有人拖着步子，走了一步，又停住了。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "那边有人！"
-    },
-    {
-     "speaker": "narration",
-     "text": "镜面的反光里，一个穿白大褂的模糊人影站在尽头。看不清脸，只看得见很瘦的肩膀。"
-    },
-    {
-     "speaker": "???",
-     "text": "（声音，很远）……别过来。"
-    },
-    {
-     "speaker": "narration",
-     "text": "那声音很哑，很轻，却像一盆冷水，从林昼的后颈浇下去。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……"
-    },
-    {
-     "speaker": "???",
-     "text": "（声音）……别过来。"
-    },
-    {
-     "speaker": "???",
-     "text": "（声音）……回去。"
-    },
-    {
-     "speaker": "narration",
-     "text": "人影一晃，碎在镜面的反光里。走廊尽头，只剩一扇关着的门。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "他……他是谁？"
-    },
-    {
-     "speaker": "zhou_hang",
-     "text": "声音是从下面传来的。可是再往下，应该是第 101 层。"
-    },
-    {
-     "choice": [
-      {
-       "text": "往前走一步：\"你是谁？\"",
-       "reply": "脚步声停了一拍。那个声音忽然急了一点：“……别过来。”林昼的太阳穴一阵刺痛，眼前闪过一片白光。",
-       "effect": {
-        "stat": {
-         "energy": -10
-        },
-        "flag": "c4_called_back"
-       }
-      },
-      {
-       "text": "停在原地，不出声",
-       "reply": "林昼握紧了裂镜，没有动。过了一会儿，那个声音又轻轻重复了一遍：“……别过来。”",
-       "effect": {
-        "stat": {
-         "iq": 1
-        },
-        "flag": "c4_stayed_silent"
-       }
-      },
-      {
-       "text": "一手拉住夏栀，一手拉住顾清岚：\"先退。\"",
-       "reply": "顾清岚看了他一眼，收剑后退。夏栀咬着嘴唇，也退了两步。",
-       "effect": {
-        "affection": {
-         "gu_qinglan": 2,
-         "xia_zhi": 2
-        },
-        "flag": "c4_pulled_back"
-       }
-      }
-     ]
-    },
-    {
-     "speaker": "narration",
-     "text": "身后传来脚步声。钟怀远站在走廊入口，扶着门框，胸口起伏。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……你们听见了。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……你早就知道那下面有什么。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "博士，那是谁？"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……七年前的人。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "七年前的人？"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "七年前，有几个人没从那扇门里出来。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "那个声音……我好像听过。"
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "你认识他？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……不知道。但我觉得，他认识我。"
-    },
-    {
-     "speaker": "narration",
-     "text": "钟怀远猛地抬起头，看向林昼。他张了张嘴，最后什么也没说。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "明天返校。后天开学。今晚别下去了。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "你答应过我们。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……再给我一点时间。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "写下\"别让他们下来\"的人，就是刚才那个声音吧。"
-    },
-    {
-     "speaker": "zhong_huaiyuan",
-     "text": "……"
-    },
-    {
-     "speaker": "narration",
-     "text": "他没有回答。只是抬手，把那扇门缓缓合上了。"
-    }
-   ]
-  },
-  {
-   "id": "c4_10_04",
-   "name": "8月30日 夜 · 林家书桌（高三）",
-   "base": "c4_10",
-   "lines": [
-    {
-     "speaker": "narration",
-     "text": "夜里，林家。书桌上摊着高三的课本，摞得比台灯还高。"
-    },
-    {
-     "speaker": "su_qing",
-     "text": "高三了。早点睡。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "知道了。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他坐在台灯下。手边是那张全家福。"
-    },
-    {
-     "speaker": "narration",
-     "text": "旧手表的秒针一格一格地走。",
-     "if": {
-      "flag": "dad_heart_unlocked"
-     }
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "高三。队长。儿子。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "那个声音说\"别过来\"。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "可我好像……非过去不可。",
-     "think": true
-    },
-    {
-     "speaker": "narration",
-     "text": "手机亮了一下。夏栀发来一条短信："
-    },
-    {
-     "speaker": "xia_zhi",
-     "text": "（短信）队长，明天见。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林昼回了一个字：\"嗯。\""
-    },
-    {
-     "speaker": "narration",
-     "text": "窗外，九月的风已经有一点凉了。明天返校，后天，高三开学。",
-     "effect": {
-      "flags": [
-       "c4_reached_100",
-       "c4_heard_xuwen_voice"
       ]
-     }
+    },
+    {
+      "id": "c4_01_02",
+      "name": "6月6日 傍晚 · 校门口（顾清岚与夏栀）",
+      "base": "c4_01",
+      "lines": [
+        {
+          "speaker": "lin_zhou",
+          "text": "她今天没别的事。学生会不用查早读，也不用收作业。她就是来站着的。",
+          "think": true
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "学姐，你要去考场？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "我以前的朋友，明天在考场里。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "……夏棠学姐？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "嗯。"
+        },
+        {
+          "speaker": "narration",
+          "text": "她低头翻开文件夹。里面夹着一张折了两折的考场安排表。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "第三考场，靠窗第二个。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "那是……"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "她的位置。……原本是。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼从街对面走过来，书包带子松松垮垮地挂在肩上。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……顺路。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "队长，你家住城西，这儿是城东。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "绕路。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "明天别来。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "为什么？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……人太多。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我站远点。"
+        },
+        {
+          "speaker": "narration",
+          "text": "顾清岚没再说话。她把文件夹抱在胸前，看着校门。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "顾学姐！我把考场安排表又对了一遍。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……你连这个也查？"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "我算过了，第三考场在三楼最东边。靠窗第二个位子……空着。她的准考证号还贴在桌角。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "……没人坐吗？"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "没有。学校没有补录，那个位置就一直空着。"
+        },
+        {
+          "speaker": "narration",
+          "text": "夏栀攥着瓶子的手紧了紧。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "那明天，她的桌子上，就什么都没有了。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……有。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "诶？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "有一张空桌子。……也行。"
+        },
+        {
+          "speaker": "guard_zhou",
+          "text": "顾同学，又来看考场啊。你每年都来。……唉。明天好好考。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "我明年才考。"
+        },
+        {
+          "speaker": "guard_zhou",
+          "text": "哦，哦。瞧我这记性。"
+        },
+        {
+          "speaker": "narration",
+          "text": "老周背着手走开了。警戒线外的家长越来越多。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "高考。对高一（2）班来说，本来是“两年后的事”。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "一个女生从校门里跑出来，抱着一摞书，远远朝顾清岚挥手。"
+        },
+        {
+          "speaker": "npc_girl",
+          "text": "清岚！"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……班长。"
+        },
+        {
+          "speaker": "npc_girl",
+          "text": "你真来了啊。我还以为你明天才来送我们。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……笔带齐了？"
+        },
+        {
+          "speaker": "npc_girl",
+          "text": "带了带了。两支黑的，一支备用的。橡皮也换了新的。"
+        },
+        {
+          "speaker": "narration",
+          "text": "女生笑了一下，又慢慢收了声。她看着顾清岚，欲言又止。"
+        },
+        {
+          "speaker": "npc_girl",
+          "text": "你要是没休学，明天就坐我前头了。……不对，你肯定坐第一考场。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……别说了。进去吧。"
+        },
+        {
+          "speaker": "npc_girl",
+          "text": "等我考完，请你吃冰。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……好。"
+        },
+        {
+          "speaker": "narration",
+          "text": "女生跑进校门，又回头朝她摆了摆手。顾清岚抬手，幅度很小地挥了一下。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "我本来也该坐在里面。"
+        },
+        {
+          "speaker": "narration",
+          "text": "她说得很轻，像是说给风听的。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "如果那天我没休学……现在，我大概也坐在里面。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "七年前，我姐姐十五岁。她也在二中。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "她说过，等她高考那天，要我在校门口给她送冰水。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……她没等到。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "学姐……"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "我休学一年，本来只是想把那一年空出来。结果空着空着，就空到了现在。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "她们都坐在里面。我站在外面。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "我姐本来也该坐在里面。"
+        },
+        {
+          "speaker": "narration",
+          "text": "夏栀说这句话的时候，脸上还带着笑。只是笑得有点用力。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "她答应过，考完要带我去吃河滨公园那家的冰。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "结果她连考场都没进。"
+        },
+        {
+          "speaker": "narration",
+          "text": "三个人站在警戒线外，谁也没动。校门里传来广播调试的电流声。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……她们会回来的。"
+        },
+        {
+          "speaker": "narration",
+          "text": "顾清岚转过头看他。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "你连这种话都敢说。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我没许诺。我只是觉得，总得有人这么说。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……你倒是不怕说错话。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "怕。所以你别当真。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……晚了。我已经当真了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "她转回去，看着校门。过了几秒，很轻地补了一句。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……谢谢。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "走了。今天还要训练。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……今天还要训练？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "不然呢。明天又不是我们高考。"
+        },
+        {
+          "speaker": "narration",
+          "text": "她先迈开了步子。走了两步，又停下来，没有回头。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "明天……要来就来。别站太近。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……嗯。"
+        },
+        {
+          "choice": [
+            {
+              "text": "追上去，陪她走到路口",
+              "reply": "林昼把书包往肩上一甩，跟了上去。顾清岚瞥了他一眼，没赶人。两个人隔着半步，谁也没说话。",
+              "effect": {
+                "affection": {
+                  "gu_qinglan": 2
+                },
+                "stat": {
+                  "eq": 1
+                },
+                "flag": "c4_exam_walked"
+              }
+            },
+            {
+              "text": "去街角小卖部买三瓶冰水",
+              "reply": "林昼拎着三瓶冰水回来，王姐多塞了一根吸管：“给学姐送水啊？”他没解释，把水塞进了书包。",
+              "effect": {
+                "affection": {
+                  "gu_qinglan": 1,
+                  "xia_zhi": 1
+                },
+                "stat": {
+                  "energy": 5
+                },
+                "flag": "c4_exam_water"
+              }
+            },
+            {
+              "text": "先回去，明天早上再来",
+              "reply": "顾清岚头也没回：“路上小心。”林昼走出半条街，又回头看了一眼。校门口的人已经散了，只剩路灯亮着。",
+              "effect": {
+                "stat": {
+                  "energy": 10
+                },
+                "flag": "c4_exam_left_early"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c4_01_03",
+      "name": "6月7日 清晨 · 林岳的车",
+      "base": "c4_01",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "六月七日，清晨。天热得很早。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林岳的车停在小区门口。收音机里在播高考新闻。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "今天高考。路上车多。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "嗯。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你去学校做什么？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……送考。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你又不用考。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "送学姐。她朋友今年考。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林岳从后视镜里看了他一眼，没再多问。车拐出小区，汇进车流。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……别惹事。早点回来。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我就送个水。能惹什么事。",
+          "think": true
+        }
+      ]
+    },
+    {
+      "id": "c4_01_04",
+      "name": "6月7日 清晨 · 早饭桌",
+      "base": "c4_01",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "早饭桌上，苏晴把两个鸡蛋塞进林昼手里。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "今天医院来了个高三的学生，紧张得晕过去了。血压高得吓人。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "你们这些孩子，别把考试看得比命还重。……先吃。吃完再去。"
+        }
+      ]
+    },
+    {
+      "id": "c4_01_05",
+      "name": "6月7日 · 校门口送考",
+      "base": "c4_01",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "临江二中门口，警戒线外已经站满了家长。考生排着队往里走。"
+        },
+        {
+          "speaker": "narration",
+          "text": "顾清岚站在人群最外面，还是昨天那件白衬衫。夏栀举着一块用作业本封皮做的纸牌，上面歪歪扭扭写着\"高三加油\"。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "学姐！这边！"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼把早上买的冰水递过去。顾清岚接过来，看了一眼瓶盖——是拧松的。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……你倒是细心。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "小卖部王姐拧的。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……嗯。"
+        },
+        {
+          "speaker": "narration",
+          "text": "广播响了。考生开始进场。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "我本来也该坐在里面。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……嗯。我知道。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "夏棠坐靠窗第二个。她写字的时候，会拿左手压着卷子。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "她老说，靠窗风大，吹着脑子清醒。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "她失踪前一天还在背单词。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……她再前一天也在背。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "你怎么知道？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……我猜的。找人的人，大概都这样。"
+        },
+        {
+          "speaker": "narration",
+          "text": "顾清岚看了他一眼。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "林昼。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "嗯？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "你以后要是有什么事瞒着我，最好瞒得严实一点。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……她是不是看出什么了。",
+          "think": true
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "你撒谎的时候，眼睛会往左边看。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……我哪有。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "现在就在看。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼默默把脸转向了校门。"
+        },
+        {
+          "speaker": "narration",
+          "text": "考场大楼的窗户一扇一扇亮着。三楼最东边，靠窗第二个位置，空着。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "（小声）队长。你说，我姐现在……会害怕吗？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……会吧。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "那怎么办？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……不知道。但学姐不是说了吗。考完就出来了。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "……嗯！"
+        },
+        {
+          "speaker": "narration",
+          "text": "她说\"嗯\"的时候，声音比刚才稳了一点。"
+        }
+      ]
+    },
+    {
+      "id": "c4_01_06",
+      "name": "6月8日 下午 · 考完的校门口",
+      "base": "c4_01",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "六月八日，下午五点。最后一科考完。"
+        },
+        {
+          "speaker": "narration",
+          "text": "校门打开，考生像潮水一样涌出来。有人笑，有人蹲在花坛边哭，有人被家长一把抱住。"
+        },
+        {
+          "speaker": "narration",
+          "text": "顾清岚站在老地方，手里攥着那瓶已经喝空了的冰水。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……结束了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "嗯。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "明年，就轮到我们了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "嗯。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "明年，我要坐在里面。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……一起。"
+        },
+        {
+          "speaker": "narration",
+          "text": "顾清岚看了他一会儿，嘴角动了一下，很快又压回去。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……这两天，谢谢。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我没做什么。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "你在。"
+        },
+        {
+          "speaker": "narration",
+          "text": "她把空瓶子扔进垃圾桶，拍了拍手上的水。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "走了。今天还有训练。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "这个人，连道谢都要赶着去训练。",
+          "think": true
+        },
+        {
+          "choice": [
+            {
+              "text": "明年，我们一起坐进去。",
+              "reply": "顾清岚脚步一顿，没回头：“……一起。”她说完就加快脚步走了。",
+              "effect": {
+                "affection": {
+                  "gu_qinglan": 3
+                },
+                "flag": "c4_exam_next_year_promise"
+              }
+            },
+            {
+              "text": "顾学姐——明天见！",
+              "reply": "顾清岚抬手摆了摆，头也没回：“明天见。”",
+              "effect": {
+                "affection": {
+                  "gu_qinglan": 1
+                },
+                "stat": {
+                  "eq": 1
+                }
+              }
+            },
+            {
+              "text": "什么也没说，目送她走远",
+              "reply": "她走出十几步，忽然回头看了他一眼。就一眼。",
+              "effect": {
+                "affection": {
+                  "gu_qinglan": 2
+                },
+                "flag": "c4_exam_watched"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c4_01_07",
+      "name": "6月8日 晚上 · 林家饭桌",
+      "base": "c4_01",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "晚上，林家饭桌。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "今天高考结束了。你们学校门口，是不是特别热闹？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "嗯。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你这两天，天天往学校跑。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……陪学姐。她朋友高考。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "哪个学姐？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "学生会的顾学姐。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "哦——就是那个很出名的学生会副会长？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "是副会长。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "同学之间互相照应，应该的。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……明天恢复上课。期末也快了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "知道了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼低头喝汤。窗外，高三教学楼最后一排灯灭了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "明年，学姐要坐在里面。再过一年，就轮到我了。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "他忽然想起顾清岚站在警戒线外的样子，想起那张空着的桌子。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "到那时候，我要考完，走出来，跟她说一句——",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "\"我出来了。\""
+        }
+      ]
+    },
+    {
+      "id": "c4_02_01",
+      "name": "6月21日 上午 · 小卖部与百货柜台（礼物三选一）",
+      "base": "c4_02",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "六月二十一日，星期天。父亲节。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼早上八点就出了门，口袋里揣着攒了两个月的零花钱——六十七块五。"
+        },
+        {
+          "speaker": "narration",
+          "text": "小卖部的玻璃柜里，辣条和橘子糖摆得整整齐齐。王姐嗑着瓜子抬头。"
+        },
+        {
+          "speaker": "wang_jie",
+          "text": "买礼物啊？剃须刀？我这儿只有辣条。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……那算了。"
+        },
+        {
+          "speaker": "wang_jie",
+          "text": "去百货大楼。一楼，卖笔的那个柜台。"
+        },
+        {
+          "speaker": "narration",
+          "text": "百货大楼一楼的柜台擦得锃亮。售货员阿姨上下打量他。"
+        },
+        {
+          "speaker": "npc_sales",
+          "text": "给爸爸买礼物？钢笔、保温杯、剃须刀，都在这排。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "给一个一年说不了两百句话的人挑礼物，难度比数学最后一道大题还高。",
+          "think": true
+        },
+        {
+          "choice": [
+            {
+              "text": "钢笔",
+              "reply": "英雄牌，黑杆，金色笔夹，二十八块。“你爸是画图的，笔用得费。”",
+              "effect": {
+                "parent_aff": {
+                  "lin_yue": 2
+                },
+                "flag": "c4_dad_gift_pen"
+              }
+            },
+            {
+              "text": "保温杯",
+              "reply": "不锈钢，二十五块，杯盖上印着一行小字“劳动光荣”。“你爸在工地跑，喝口热水。”",
+              "effect": {
+                "parent_aff": {
+                  "lin_yue": 2
+                },
+                "flag": "c4_dad_gift_cup"
+              }
+            },
+            {
+              "text": "剃须刀",
+              "reply": "双头电动，三十八块。“这个最实用。”",
+              "effect": {
+                "parent_aff": {
+                  "lin_yue": 2,
+                  "su_qing": 1
+                },
+                "flag": "c4_dad_gift_razor"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c4_02_02",
+      "name": "6月21日 中午 · 回家送礼物与午饭",
+      "base": "c4_02",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "回到家，苏晴正在厨房里洗菜。火锅底料在灶上咕嘟咕嘟地响。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "买什么了？藏藏掖掖的。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……没什么。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "你爸在阳台。去吧。他今天嘴上说不用，早上还把皮鞋擦了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……知道了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "阳台上，林岳戴着老花镜，正拿铅笔在一张报纸的边角上画什么。听见脚步声，他把报纸折了起来。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "爸。父亲节快乐。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……给我的？"
+        },
+        {
+          "speaker": "narration",
+          "text": "他接过纸袋，拿出盒子，翻过来看了一眼，又翻回去。半天没说话。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……乱花钱。"
+        },
+        {
+          "speaker": "narration",
+          "text": "嘴上这么说，手却没放下。他把盒子收进抽屉，过了两秒，又拿出来，放在桌角，用指腹摸了摸。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林岳拧开笔帽，在废纸的背面写了自己的名字。笔画很慢。",
+          "if": {
+            "flag": "c4_dad_gift_pen"
+          }
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……好写。",
+          "if": {
+            "flag": "c4_dad_gift_pen"
+          }
+        },
+        {
+          "speaker": "narration",
+          "text": "他把那张纸折好，塞进了衬衫口袋。苏晴探头进来：",
+          "if": {
+            "flag": "c4_dad_gift_pen"
+          }
+        },
+        {
+          "speaker": "su_qing",
+          "text": "哟，新笔？",
+          "if": {
+            "flag": "c4_dad_gift_pen"
+          }
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……干活用的。",
+          "if": {
+            "flag": "c4_dad_gift_pen"
+          }
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "我办公室那个搪瓷缸，用了十几年了。",
+          "if": {
+            "flag": "c4_dad_gift_cup"
+          }
+        },
+        {
+          "speaker": "su_qing",
+          "text": "嘴上嫌弃，动作倒快。",
+          "if": {
+            "flag": "c4_dad_gift_cup"
+          }
+        },
+        {
+          "speaker": "narration",
+          "text": "他转身就去了厨房，把杯子冲了三遍，灌满热水，端回阳台。",
+          "if": {
+            "flag": "c4_dad_gift_cup"
+          }
+        },
+        {
+          "speaker": "narration",
+          "text": "林岳摸了摸下巴。",
+          "if": {
+            "flag": "c4_dad_gift_razor"
+          }
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……我那个还能用。",
+          "if": {
+            "flag": "c4_dad_gift_razor"
+          }
+        },
+        {
+          "speaker": "su_qing",
+          "text": "早该换了，刀片都钝了。",
+          "if": {
+            "flag": "c4_dad_gift_razor"
+          }
+        },
+        {
+          "speaker": "narration",
+          "text": "晚上林昼路过卫生间，听见里面“嗡”地响了一下，又停了。",
+          "if": {
+            "flag": "c4_dad_gift_razor"
+          }
+        },
+        {
+          "speaker": "narration",
+          "text": "中午，火锅。窗外是六月的大太阳，空调外机嗡嗡地转。林岳难得倒了一杯啤酒，喝得很慢。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "期末考什么时候？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "二十九号、三十号。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "暑假别光玩。……也别光看书。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "爸，你这句等于没说。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "你爸的意思是，让你自己安排。对吧？"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼低头夹了一筷子毛肚。他总觉得，今天父亲好像有话要说。"
+        }
+      ]
+    },
+    {
+      "id": "c4_02_03",
+      "name": "完整心结 · 旧手表与父亲的话（林岳好感 ≥ 80）",
+      "base": "c4_02",
+      "cond": {
+        "aff_gte": {
+          "lin_yue": 80
+        }
+      },
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "饭后，苏晴把碗筷收进厨房，朝林昼使了个眼色，把阳台的门带上了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林岳站在阳台栏杆边，手里端着一杯茶。远处是临江灰蓝色的天。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他沉默了一会儿，从柜子最下面翻出一个旧表盒。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "我年轻的时候，也想过做很大的建筑。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "什么建筑？"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……不记得了。反正后来没做成。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他把表盒放在小桌上，打开。里面躺着一块旧手表，表盘有点发黄。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "这块表，我第一年上班买的。跟我二十二年了。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "走得慢，得天天上弦。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "二十二年……"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "那时候我想，等我做成点什么，就换块新的。后来一直没换。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他把表盒推到林昼面前。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……你拿着。男子汉，该有个表。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "爸，这太旧了。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "旧才好。旧的东西，走得稳。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你不一样。你还有得选。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……选什么？"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "选你想走的路。别像我，走到一半，就只顾着别出事了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他低头喝了口茶，又抬眼看儿子。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你送的那个，我用得上。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……嗯。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你最近，好像有心事。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……没有。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你从小就不会撒谎。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼低下头，手指在表盒的边上来回蹭。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "爸。……如果我选的路，很危险呢？"
+        },
+        {
+          "speaker": "narration",
+          "text": "林岳端着茶杯的手停在半空。他看了林昼很久，久到楼下有人按了一声车喇叭。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……怎么突然问这个？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我不知道。我就是……随便问问。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……随便问问，不会是这个表情。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他把茶杯放下，目光落在儿子脸上。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你最近，好像总是睡不够。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "我问过你妈。她说你没生病，就是心里装着事。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼低下头，手指在表盒的边上来回蹭。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "不想说，就不说。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "我这个人不会说好听的，只知道一遍一遍叫你“别惹事”。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "我不是怕你惹事。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "我是怕你出事。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他把手放在林昼肩上，按了一下。很重，也很轻。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "那就别逞强。出了事，给爸打电话。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……嗯。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "听见没有？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "听见了。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……去吧。你妈切了西瓜。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼把旧手表戴上。表带有点松，搭在手腕上，凉凉的。秒针一格一格地走，慢得理直气壮。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "他说“你还有得选”的时候，眼睛亮了一下。就一下。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "厨房里，苏晴探出头。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "你爸今天很高兴。他喝了点酒。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "没喝多。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼低头咬了一口西瓜。甜得有点过分。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我爸今天说了比过去一年还多的话。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "晚上，他回房间，把旧手表放在台灯下看了一会儿。表盘内侧刻着一行很小的字：林岳，1987。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "他不知道我在忙什么。他只是……在等我开口。",
+          "think": true,
+          "effect": {
+            "unlock_heart": "lin_yue",
+            "flags": [
+              "c4_dad_heart_done"
+            ],
+            "items": {
+              "old_watch": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c4_02_04",
+      "name": "短版本 · 还没说出口的话（林岳好感 < 80）",
+      "base": "c4_02",
+      "cond": {
+        "aff_lt": {
+          "lin_yue": 80
+        }
+      },
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "饭后，苏晴把碗筷收进厨房。林岳站在阳台抽烟——其实烟早灭了，他只是拿着。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你最近……是不是有什么事？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……没有。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你从小就不会撒谎。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他转过身，看着林昼。目光不重，却让人站不住。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……真没有。就是期末有点累。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……嗯。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他从柜子里翻出一个旧表盒，打开看了一眼，又合上了。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "这个，等你哪天想好了，再来跟爸说。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……那是什么？"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "没什么。旧东西。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你那个礼物，我收下了。……别乱花钱。听见没有？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "听见了。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "有事就说。别憋着。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼张了张嘴。那句话到了嘴边，又被咽了回去。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "如果我选的路，很危险呢？",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "他没问。父亲也没再追问。阳台外面，天慢慢暗了下来。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "（从厨房里喊）西瓜切好了！再不来就没了！"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "来了。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "你爸今天很高兴。他喝了点酒。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……没喝多。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他先一步走进客厅。林昼跟在后头，看着父亲的背影，忽然觉得那件旧衬衫有点宽。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "再等等。等我想好了，一定跟他说。",
+          "think": true,
+          "effect": {
+            "parent_aff_short": {
+              "lin_yue": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c4_03_01",
+      "name": "7月1日 清晨 · 暑假第一天",
+      "base": "c4_03",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "七月一日，暑假第一天。闹钟没响，林昼还是六点半就醒了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "忘了关。……暑假第一天，我居然自然醒。这日子没法过了。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "客厅里，苏晴把早饭放在桌上。林岳正在换鞋。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "暑假也别睡太晚。早饭在锅里。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……爸，我下午要出去。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "去哪儿？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "同学约了……补习。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林岳看了他一眼，没有拆穿。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "中午回来吃饭吗？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "不回。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……早点回来。"
+        }
+      ]
+    },
+    {
+      "id": "c4_03_02",
+      "name": "7月1日 上午 · 校门口集训",
+      "base": "c4_03",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "校门口。夏栀远远地挥手，马尾辫一甩一甩。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "林昼！暑假集训今天开始！"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "我把暑假作业列了个计划表。每天两页，八月二十号前能写完。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……才放假第一天。",
+          "think": true
+        }
+      ]
+    },
+    {
+      "id": "c4_03_03",
+      "name": "7月1日 · 镜中大厅（暑期集训）",
+      "base": "c4_03",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "镜中大厅。今天人少，冷白色的灯一排一排亮着。"
+        },
+        {
+          "speaker": "researcher_b",
+          "text": "队长，暑假大厅人少。钟博士说，正好清层。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "从今天起，暑期集训。上午写作业，下午训练。晚上……看情况。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "钟博士，您这语气，像我们学校教导主任。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "是吗。那你们最好别让我请家长。"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭靠在墙边，手里拿着那柄短刃“归镜”，没说话。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "陆昭，你也来集训？"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……嗯。反正暑假也没别的事。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "博士，第 50 层什么时候开？"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "门已经松动了。再等等，等它稳下来。第 50 层和前面不一样，你们到了那里，就会明白。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "我们清到第几层了？"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "第 49 层，期末考完那天收尾。按时间算，第 50 层的门大概还要十天左右。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "十天。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "我姐失踪……四个多月了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "大厅里静了一下。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "所以更要把它打开。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "别人的暑假，是冰棍、电视、睡到中午。我的暑假，是上午写作业，下午打镜屑，晚上回家装作什么都没发生。",
+          "think": true
+        }
+      ]
+    },
+    {
+      "id": "c4_03_04",
+      "name": "7月1日 晚上 · 林家饭桌（方医生）",
+      "base": "c4_03",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "晚上，林家饭桌。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "我们医院新来了个方医生。心理科的。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……哦。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "人挺冷的，话不多，水平倒是不错。我替你挂了个号，下下周周日。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我怎么了？"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "你最近黑眼圈重得像熊猫。中午回来倒头就睡。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "那是……学习累的。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "那让方医生看看，不耽误学习。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "去看看。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……爸。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "看看又不要命。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "方医生。心理科。……我听起来确实像需要看看。",
+          "think": true
+        },
+        {
+          "speaker": "su_qing",
+          "text": "方医生调来没几个月。人冷归冷，水平是真不错。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "你要是实在不想去，跟妈说。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……去就去。又不会少块肉。"
+        },
+        {
+          "choice": [
+            {
+              "text": "照周航的计划表，先写两页暑假作业",
+              "reply": "周航在电话里听说后，非常欣慰：“我就说这表有用。”",
+              "effect": {
+                "affection": {
+                  "zhou_hang": 2
+                },
+                "stat": {
+                  "iq": 1
+                },
+                "flag": "c4_summer_plan"
+              }
+            },
+            {
+              "text": "陪苏晴在厨房洗碗，听她讲医院的事",
+              "reply": "苏晴一边冲碗一边说：“方医生今天又加班到八点。她那个人，冷归冷，心不坏。”",
+              "effect": {
+                "parent_aff": {
+                  "su_qing": 2
+                },
+                "flag": "c4_summer_dishes"
+              }
+            },
+            {
+              "text": "把镜钥和绷带检查一遍，早点睡",
+              "reply": "林昼难得没有做梦。",
+              "effect": {
+                "stat": {
+                  "energy": 10
+                },
+                "flag": "c4_summer_early_sleep"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c4_04_01",
+      "name": "7月12日 下午 · 镜中大厅（第 50 层探路）",
+      "base": "c4_04",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "七月十二日，下午。镜中大厅。"
+        },
+        {
+          "speaker": "researcher_a",
+          "text": "队长，第 50 层的门稳了。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "今天只是探路。别贪深。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "我把第 50 层的资料整理好了。这一层像一条回廊，越往里，镜子越多。我留在入口接应。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "别走散。别碰那些没框的镜子。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "为什么？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……直觉。"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭靠在门边，手里转着短刃。"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "我和周航在入口等。第 50 层的镜子会学人。别盯着看。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你去过？"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……去过。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他说完就不再开口，退到入口的阴影里。"
+        }
+      ]
+    },
+    {
+      "id": "c4_04_02",
+      "name": "7月12日 · 第 50 层（沈砚初遇）",
+      "base": "c4_04",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "第 50 层。灰石回廊，两旁立着一面面没有框的镜子。镜面是暗的，照出来的人影却比别处慢半拍。"
+        },
+        {
+          "speaker": "narration",
+          "text": "回廊深处传来一声金属碰撞。短促，很硬。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "有人。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他们跑过转角。回廊中间，一个人背对着他们站在镜子堆里，撑着一把很大的黑伞。"
+        },
+        {
+          "speaker": "narration",
+          "text": "伞骨上全是裂痕，伞面黑得像把夜色剪了一块下来。他脚下已经铺了一层镜屑的碎片。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "喂！你没事吧——"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "别过来。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他的声音很冷。下一秒，一只影手从地缝里伸出来，死死抓住了他的脚踝。"
+        },
+        {
+          "choice": [
+            {
+              "text": "直接冲上去，替他斩断影手",
+              "reply": "裂镜从影手手腕处划过。影手松开，沈砚站稳了，头也没回。",
+              "effect": {
+                "affection": {
+                  "shen_yan": 2
+                },
+                "stat": {
+                  "energy": -10
+                },
+                "flag": "c4_shenyan_saved_direct"
+              }
+            },
+            {
+              "text": "让夏栀正面牵制、顾清岚封退路，自己从侧面切进去",
+              "reply": "三人几乎同时出手。沈砚收伞时，多看了他们一眼。",
+              "effect": {
+                "affection": {
+                  "xia_zhi": 1,
+                  "gu_qinglan": 1
+                },
+                "stat": {
+                  "energy": -5
+                },
+                "flag": "c4_shenyan_team_rescue"
+              }
+            },
+            {
+              "text": "先喊一声\"左边！\"，等他让开再出手",
+              "reply": "沈砚侧身让开半步，裂镜擦着他的伞骨斩下去。",
+              "effect": {
+                "affection": {
+                  "shen_yan": 1
+                },
+                "stat": {
+                  "iq": 1
+                },
+                "flag": "c4_shenyan_called_out"
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "narration",
+          "text": "那人回头看了林昼一眼。很年轻，眼下一片青。黑伞一收，像一把出了鞘的细剑。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……多管闲事。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你一个人？"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "关你什么事。"
+        },
+        {
+          "speaker": "narration",
+          "text": "更多的镜屑从镜子背面涌出来。顾清岚的霜线横着扫过去，夏栀的双短棍在另一头炸开一片橘色的光。黑伞打开，挡下一片镜屑；伞面上的裂痕亮了一下，又暗下去。"
+        },
+        {
+          "speaker": "narration",
+          "text": "三人一伞，硬生生把回廊清出了一条路。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……你们是研究所的人。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "你怎么知道？"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "腰上挂着镜钥。还有，你们太默契了。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "你也是来找人的？"
+        },
+        {
+          "speaker": "narration",
+          "text": "沈砚沉默了一会儿，从口袋里掏出一张照片。"
+        },
+        {
+          "speaker": "narration",
+          "text": "照片上是个穿校服的女孩，扎着马尾，校牌歪歪地别在胸口，笑得很灿烂。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "我妹妹。几个月前没的。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……失踪？"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……不见了。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "她叫什么名字？"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "沈遥。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……她是二中的。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "高一（3）班。她失踪以后，学校说“会帮着留意”。然后就再没有下文了。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "研究所。……就是你们把门打开的。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你什么意思？"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "七年前的事，别以为没人知道。研究所欠的账还没还。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "你凭什么这么说！"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "凭我查了四个月。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我们也在找人。夏棠，她姐姐，二月失踪的。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……那你们找到什么了？"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "找到她还活着。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……活着。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他重复这两个字的时候，声音低了下去。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "跟我们一起吧。你一个人撑不了多久。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "不用。撑到找到她为止。够了。"
+        },
+        {
+          "choice": [
+            {
+              "text": "沈遥的事，我们也会查。",
+              "reply": "沈砚停下脚步，没有回头。“……随你们。”他把照片收回口袋，伞沿压低了一点。",
+              "effect": {
+                "affection": {
+                  "shen_yan": 2
+                },
+                "flag": "c4_promised_shen_yao"
+              }
+            },
+            {
+              "text": "不再多说，先回大厅查失踪名单",
+              "reply": "林昼把“沈遥”两个字记在手心。有些事，比追问更有用。",
+              "effect": {
+                "affection": {
+                  "zhou_hang": 1
+                },
+                "stat": {
+                  "iq": 1
+                },
+                "flag": "c4_checked_missing_list"
+              }
+            },
+            {
+              "text": "你那把伞，是自己做的？",
+              "reply": "沈砚：“……自己改的。”他顿了顿，“修车铺里，什么都能改。”",
+              "effect": {
+                "affection": {
+                  "shen_yan": 1
+                },
+                "stat": {
+                  "iq": 1
+                },
+                "flag": "c4_asked_umbrella"
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "narration",
+          "text": "他转身就走。黑伞往肩上一靠，伞尖在石地上拖出一道浅浅的痕。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "别跟着我。"
+        },
+        {
+          "speaker": "narration",
+          "text": "回到入口。周航正抱着笔记本蹲在安全区边上。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "你们回来了！刚才里面动静好大。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "周航，你查查\"沈遥\"这个名字。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "沈遥？……等等。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他翻开笔记本，手指顺着名单往下滑。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "我好像在学校失踪名单上见过这个名字。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "沈遥。高一（3）班。三月八号登记的，失踪地点……旧校舍西墙外。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "三月？我姐是二月二十五号。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "差了一个多星期。但都在同一段围墙上。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……他查了四个月。"
+        }
+      ]
+    },
+    {
+      "id": "c4_04_03",
+      "name": "7月12日 傍晚 · 镜中大厅（钟怀远的账）",
+      "base": "c4_04",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "回到镜中大厅。钟怀远已经在等他们。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "遇见别人了？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "一个撑黑伞的。一个人在第 50 层。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……自己找到镜钥的人。这附近还有。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "他说，研究所欠的账还没还。七年前的事，别以为没人知道。"
+        },
+        {
+          "speaker": "narration",
+          "text": "钟怀远没有立刻回答。大厅的灯，在他镜片上闪了一下。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……七年前，确实有些账。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "今天先回去休息。第 50 层，下次再往深处走。"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭站在走廊那头，看了钟怀远一眼，什么也没问。"
+        },
+        {
+          "speaker": "narration",
+          "text": "走出大厅时，夏栀还在嘀咕。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "那个人好奇怪。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "他很强。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "而且他好像，很恨研究所。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……他说的七年前，不是空穴来风。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "学姐，你知道？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……知道一点。"
+        },
+        {
+          "speaker": "narration",
+          "text": "她只说了这三个字，就把袖口往上拉了拉，遮住了那枚旧徽章。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "他一个人，撑着一把破伞，站在镜子中间。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "如果我一直不说，一直一个人扛……最后会不会，也变成他那样。",
+          "think": true
+        }
+      ]
+    },
+    {
+      "id": "c4_05_01",
+      "name": "7月19日 上午 · 市医院心理科（方岚门诊）",
+      "base": "c4_05",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "七月十九日，上午九点。市医院，心理科门诊。"
+        },
+        {
+          "speaker": "narration",
+          "text": "走廊里弥漫着消毒水的味道。林昼坐在塑料椅上，左小臂的袖子往下拉了又拉。"
+        },
+        {
+          "speaker": "narration",
+          "text": "昨晚在第 50 层，一道镜面刃擦过他的手臂。苏晴包的时候问了一句“怎么弄的”，他说“撞门上了”。她没再问。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "“心理科 方岚”。……妈说人很冷。我倒要看看有多冷。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "诊室的门开了。一个穿白大褂的女医生站在门边，四十岁上下，头发扎得很紧，眉眼很淡。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "林昼？进来。"
+        },
+        {
+          "speaker": "narration",
+          "text": "她坐下，翻开接诊记录，头也没抬。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "高一？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "嗯。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "最近睡不好？做梦吗？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……偶尔。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "什么梦？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……记不清。就是跑，赶不上车。"
+        },
+        {
+          "speaker": "narration",
+          "text": "方岚放下笔，看了他一眼。那目光很平，却像在看他身后的什么东西。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "把左边的袖子卷起来。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……为什么？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "你进门以后，一直在用右手压着左手。坐下的时候，左手没敢碰扶手。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……没什么。摔的。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "我是医生。让我看看。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼犹豫了一下，把袖子卷起来。绷带底下，伤口细细长长，边缘泛着一层不正常的银光。"
+        },
+        {
+          "speaker": "narration",
+          "text": "方岚的动作停住了。她看了很久，才伸手把绷带轻轻揭开。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "这伤不是摔的。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……我在楼梯上滑了一跤。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "摔伤边缘是毛的，会有擦痕。你这道伤，边缘太齐了。而且……伤口旁边有一层银色的东西。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "镜界伤。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……您说什么？"
+        },
+        {
+          "speaker": "narration",
+          "text": "方岚抬起头，第一次认真地看他的脸。看了很久。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "你叫什么名字？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "林昼。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "……林昼。"
+        },
+        {
+          "speaker": "narration",
+          "text": "她把敷料放回托盘里，摘下手套，动作很慢。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "你进过镜界。什么时候的事？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……您怎么会知道？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "我见过这种伤。很久以前。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……在哪儿？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "在一个挂“明镜心理咨询中心”牌子的地方。后面有一间屋子，叫三号镜室。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……三号镜室。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "你从什么时候开始能进去的？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "今年三月。放学后，在旧校舍的社团教室里。"
+        },
+        {
+          "speaker": "narration",
+          "text": "方岚的手指在桌沿上轻轻敲了一下。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "三月……七年来，我还没见过第二个像你这样的人。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "第二个？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "先回答我。你进去以后，身体有没有哪里不对？发热、脱力、耳朵里嗡嗡响？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……有点头晕。别的还好。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "那就好。"
+        },
+        {
+          "choice": [
+            {
+              "text": "全部。从头到尾。",
+              "reply": "方岚看着他：“……你倒是比我想的干脆。”她拉过椅子坐下。",
+              "effect": {
+                "stat": {
+                  "iq": 1
+                },
+                "flag": "c4_truth_all"
+              }
+            },
+            {
+              "text": "七年前，到底发生了什么？",
+              "reply": "方岚：“七年前，二〇〇二年十一月一日。……你先坐下。”",
+              "effect": {
+                "stat": {
+                  "eq": 1
+                },
+                "flag": "c4_truth_people"
+              }
+            },
+            {
+              "text": "你先告诉我，我还能不能相信你？",
+              "reply": "方岚：“不能。”她顿了顿，“但你有权利知道。”",
+              "effect": {
+                "stat": {
+                  "iq": 1
+                },
+                "flag": "c4_truth_trust"
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "narration",
+          "text": "她在桌上放了一杯温水。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "七年前，二〇〇二年十一月一日。那栋旧校舍的地下，挂着一块牌子，叫“明镜心理咨询中心”。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "前台是咨询室，后面是三号镜室。研究所做同步实验。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "钟怀远是负责人。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "钟老师是项目负责人。他等那一天等了很久。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "实验前一晚，三号镜室的读数就在跳。我写了报告。他说是仪器受潮，让我别在实验前自己吓自己。那份报告，他压下了。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "实验开始以后，读数一路往上蹿。我喊“不是误差，镜钥在倒吸能量，快切断”。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "门还是开了。最先喊出声的是高远——他站在离门最近的地方。“百分之八十五！博士，我们真的要成了！”"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "百分之八十五……"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "那是读数。镜面的能量读数。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "操作台前那个年轻人，叫许闻。他一直在说“我是来见证历史的”。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "门关不上。许闻最后做的事，是抱起观察室里的一个孩子，把他推出了那扇门。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……一个孩子？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "陆昭。那年他十岁。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……我只知道他七年前被人推出来过。别的，他没说过。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "许闻把他推出去以后，自己没出来。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "陆昭的父母当时都在所里。那晚之后，他们把他接回去了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……那高远呢？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "后来再没有人见过他。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……钟怀远呢？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "钟老师让人把事故写成“设备故障”。记录压了下来。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "那你呢？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "我交了辞职信。……我用了七年，才重新穿上这身白大褂。我本来以为，这辈子都不用再看见这种伤。"
+        },
+        {
+          "speaker": "narration",
+          "text": "诊室里很安静。窗外有救护车驶过，声音由远及近，又远了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "所以，我能进镜界……不是因为我特别？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "不是天赋，不是天命。你只是体质特殊——这七年里第一个和那场事故毫无关系的适格者。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……和那场事故毫无关系。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "对。门不认识你。它没有选中你，你也不欠它什么。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "那……陆昭后来呢？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "他被救回来了。他父母把他接回去了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "他父母……现在还在所里？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "嗯。都在所里。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我爸妈……知道吗？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "不知道。那晚没有他们，你也没进过那扇门。你妈替你挂号，是因为你黑眼圈重得像熊猫。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……这倒像她会说的话。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "别急着让他们知道。有些事，知道的人越少，睡得越踏实。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "许闻……还活着吗？"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "我不知道。七年了，门里面是什么样，我没见过。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "但如果他还活着……他一定在守着什么。"
+        },
+        {
+          "speaker": "narration",
+          "text": "她从抽屉里拿出一张便签，写了一串号码，推过来。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "以后受伤，别去急诊。打这个电话。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "谢谢。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "别急着谢。……我拦不住你。那就让你知道，自己在往哪儿走。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "还有，今天的事，先别告诉钟怀远。我还没准备好见他。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……好。"
+        },
+        {
+          "speaker": "narration",
+          "text": "方岚把绷带重新缠好，动作很轻。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "下周日，同一时间。别迟到。"
+        }
+      ]
+    },
+    {
+      "id": "c4_05_02",
+      "name": "7月19日 上午 · 门诊走廊（顾清岚与陆昭）",
+      "base": "c4_05",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "他拉开门。走廊的椅子上，顾清岚正坐着。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……学姐？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……你出来了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你怎么在这儿？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "我约了方医生。十一点。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你认识她？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "找了三个月。她是我姐姐出事那年，少数几个肯跟我说实话的人。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……她刚才跟我说了七年前的事。"
+        },
+        {
+          "speaker": "narration",
+          "text": "顾清岚抬起头，目光落在他脸上。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……你知道了多少？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "七年前被许闻推出来的那个孩子，是陆昭。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……你知道了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "他从来没提过许闻。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "他那时才十岁。……有些事，不是谁都愿意再提的。"
+        },
+        {
+          "speaker": "narration",
+          "text": "走廊尽头传来很轻的脚步声。陆昭靠在墙边，手里拎着书包。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "陆昭？你怎么也来了？"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……顺路。"
+        },
+        {
+          "speaker": "narration",
+          "text": "诊室的门又开了。方岚站在门口。她看见陆昭，动作停了一下。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "陆昭。"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "方医生，好久不见。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "你长高了。"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……嗯。妈妈也这么说。"
+        },
+        {
+          "speaker": "narration",
+          "text": "方岚的目光在他脸上停了片刻，很快移开。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "顾清岚。进来吧。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……嗯。"
+        },
+        {
+          "speaker": "narration",
+          "text": "顾清岚站起身，走到门口，又回头看了林昼一眼。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "回去路上小心。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "方医生。"
+        },
+        {
+          "speaker": "fang_lan",
+          "text": "记住我说的话。……还有，别让你妈看见你这个脸色。"
+        },
+        {
+          "speaker": "narration",
+          "text": "门关上了。走廊里只剩下消毒水的味道。陆昭站在窗边，看着外面。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你和方医生……认识很久了？"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……嗯。很久。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "她说的七年前的事……"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……都过去了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他说这句话的时候，语气很平，听不出一点起伏。林昼没有再问。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "七年前的那扇门里，到底还站着多少人。",
+          "think": true
+        }
+      ]
+    },
+    {
+      "id": "c4_05_03",
+      "name": "7月19日 傍晚 · 林家饭桌",
+      "base": "c4_05",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "傍晚，林家饭桌。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "你今天去医院了？方医生怎么说？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……有点缺觉。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "就只是缺觉？"
+        },
+        {
+          "speaker": "narration",
+          "text": "苏晴给他盛了一碗汤。林岳一直没动筷子，看着他。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你脸色怎么这么白？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……医院空调太冷。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……"
+        },
+        {
+          "speaker": "narration",
+          "text": "他没再问。只是把那盘炒蛋往林昼面前推了推。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "吃饭。"
+        },
+        {
+          "speaker": "narration",
+          "text": "夜里，林昼躺在床上，睁着眼。窗外偶尔有车经过，灯光在天花板上滑过去。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "七年前，有个十岁的孩子从那扇门里被推了出来。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "他叫陆昭。推他出来的人，叫许闻。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "如果许闻还活着……我想问问他，那天到底发生了什么。",
+          "think": true,
+          "effect": {
+            "flag": "c4_knows_seven_years_ago"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c4_06_01",
+      "name": "7月26日 上午 · 青石渡老渡口",
+      "base": "c4_06",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "七月二十六日，星期天。林岳难得没去设计院。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "今天一家三口，出去走走。谁都不许提作业。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "那提什么？"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "提吃什么。"
+        },
+        {
+          "speaker": "narration",
+          "text": "车往城外开。过了临江大桥，又拐上一条两边种满水杉的老路。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "去哪儿？"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "青石渡。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……没听过。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "设计院的老周说，江边有个老渡口，风景不错。来临江这么久，还没带你们好好转过。"
+        },
+        {
+          "speaker": "narration",
+          "text": "车停在江边。老渡口还在，石阶被江水磨得发亮。渡船早就不开了，只剩一根拴船的铁桩。"
+        },
+        {
+          "speaker": "narration",
+          "text": "江风很大，带着水汽。一棵老榕树上系满了红布条。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "我们搬来临江快半年了吧。这还是头一回一家三口出来玩。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你之前不是总说忙吗。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "忙也得喘口气。你爸那个项目，一忙起来就没完。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "三到五年。做完，咱们就在这儿扎根了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "扎根？那老家的房子呢？"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "留着。逢年过节回去住两天。……不过以后，临江就是家了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他站在江边，背着手，看着远处的货船。风把他的衬衫吹得贴在背上。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "爸，你为什么会调过来？"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "新区要建一片配套。院里点到我，说这个项目得有人盯到底。我想了想，就来了。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你妈也调过来了，你转学也办下来了。一家人，总得在一块儿。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼踢了踢脚下的石子。江水拍着石阶，一下，又一下。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "半年以前，我还没听过“临江”这两个字。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "现在，这里已经是“家”了。",
+          "think": true
+        },
+        {
+          "choice": [
+            {
+              "text": "帮苏晴把野餐布铺好",
+              "reply": "苏晴一边摆饭盒一边念叨：“你爸今天总算肯歇一天。来，先把这个垫子角压住。”",
+              "effect": {
+                "parent_aff": {
+                  "su_qing": 2
+                },
+                "flag": "c4_trip_picnic"
+              }
+            },
+            {
+              "text": "跟着林岳去看江边的老渡口",
+              "reply": "林岳指着石阶下的水位线：“以前这儿一天过十几条船。现在路修好了，船就少了。”",
+              "effect": {
+                "parent_aff": {
+                  "lin_yue": 2
+                },
+                "flag": "c4_trip_ferry"
+              }
+            },
+            {
+              "text": "拿出相机，给爸妈拍张照",
+              "reply": "苏晴连忙理头发：“等会儿，我围巾歪了没有？”林岳在旁边咳了一声，站得笔直。",
+              "effect": {
+                "parent_aff": {
+                  "lin_yue": 1,
+                  "su_qing": 1
+                },
+                "flag": "c4_trip_photo"
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "narration",
+          "text": "江风把榕树上的红布条吹得一起一伏。远处有货船慢慢开过去，汽笛拖得很长。"
+        }
+      ]
+    },
+    {
+      "id": "c4_06_02",
+      "name": "7月26日 中午 · 江边石桌与江堤",
+      "base": "c4_06",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "午饭摆在江边的石桌上。饭团、卤蛋、凉拌黄瓜，还有一保温桶的绿豆汤。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林岳吃得很快，吃完就站起来，沿着江堤慢慢走。林昼犹豫了一下，跟了上去。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "你最近，好像有心事。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……没有。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "不想说就不说。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他停下来，看着江面。远处有货船慢慢开过去，汽笛拖得很长。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "新学校，还习惯吗？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "还行。同学都挺好。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "比老家那边呢？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……说不上来。刚来的时候什么都不认识，现在好点了。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "嗯。你比我适应得快。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他沉默了一会儿。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "我以前总想着，让你走我铺好的路。安安稳稳的，别出事。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "现在想想……你又不是我。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "爸，如果我想做的，你们不理解呢？"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……那就先做。做出来，再说。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "想做什么，就去做。做累了，就回家。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "家里总归有饭。"
+        },
+        {
+          "speaker": "narration",
+          "text": "风把江面吹起一层细碎的亮光。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……嗯。"
+        },
+        {
+          "speaker": "narration",
+          "text": "回到石桌边，苏晴正举着数码相机，让路过的大姐帮忙拍照。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "来来来，站一起。老林，你笑一笑！"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……我笑了。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "这叫笑？"
+        },
+        {
+          "speaker": "narration",
+          "text": "快门响了一声。照片里，林昼站在中间，林岳的手搭在他肩上，有点僵；苏晴歪着头，笑得眼睛都眯起来了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "他们就是一对普通的夫妻。会为了十块钱的停车费拌嘴，会把我小时候的糗事翻来覆去地说。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我想守住这个家。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我瞒着他们一些事。他们什么都没瞒过我。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "等我把这些事做完，我会坐下来，好好告诉他们。",
+          "think": true
+        }
+      ]
+    },
+    {
+      "id": "c4_06_03",
+      "name": "7月26日 夜里 · 林家书桌",
+      "base": "c4_06",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "夜里，林昼坐在书桌前。台灯底下，压着白天拍的全家福。"
+        },
+        {
+          "speaker": "narration",
+          "text": "旁边放着父亲给的旧手表。秒针一格一格地走。",
+          "if": {
+            "flag": "dad_heart_unlocked"
+          }
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "新家。新学校。新的路。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "这里的江，这里的街，这里的人……好像也没那么陌生了。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "等我把第 50 层的事弄清楚。等我把夏棠和沈遥带回来。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我要亲口告诉他们。不是被他们发现。不是被逼到墙角。是我自己，坐下来，一个字一个字地，亲口告诉他们。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "手机在桌上震了一下。夏栀的短信，只有一行字："
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "（短信）队长，第 50 层最里面……有东西在动。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼握紧了拳头。手机屏幕的光，映在他脸上。",
+          "effect": {
+            "flag": "c4_decided_to_tell"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c4_07_01",
+      "name": "8月9日 傍晚 · 镜中大厅（第 50 层最深处）",
+      "base": "c4_07",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "八月九日，傍晚。镜中大厅。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "第 50 层最深处，有一扇门。今天，它开了。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "博士，你脸色不太好。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……到了那里，如果看见什么，别跟它说话。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "看见什么？"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……我不知道该怎么解释。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "走吧。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "等等，我也去。我带了笔记本，站后面。"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭靠在墙边，手里转着那柄短刃“归镜”。听见“门”字，他抬了下眼。"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……我也去。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "陆昭——"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "那扇门，我见过。……放心，我不碰它。"
+        },
+        {
+          "speaker": "narration",
+          "text": "钟怀远看了他一会儿，最后只是叹了口气，没再拦。"
+        }
+      ]
+    },
+    {
+      "id": "c4_07_01b",
+      "name": "8月9日 傍晚 · 镜中大厅（陆昭）",
+      "base": "c4_07",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "陆昭比他们早到。他站在大厅边上，看着通往第 50 层的入口。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你比我们还早。"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……第 50 层最深处，我去过。"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "那扇门，我没推开。……它也没让我进去。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他说完，把短刃收回腰间，靠在入口边等着。"
+        }
+      ]
+    },
+    {
+      "id": "c4_07_02",
+      "name": "8月9日 · 第 50 层千镜之室（倒影初现）",
+      "base": "c4_07",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "第 50 层最深处。一间圆形的石室，四壁全是镜子，连头顶都是。"
+        },
+        {
+          "speaker": "narration",
+          "text": "镜子里映着无数个他们。"
+        },
+        {
+          "speaker": "narration",
+          "text": "石室中间，已经站着一个人。黑伞收着，靠在脚边。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……是你。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "别出声。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他盯着正前方的一面镜子。林昼顺着他的目光看过去。"
+        },
+        {
+          "speaker": "narration",
+          "text": "镜子里，站着另一个林昼。"
+        },
+        {
+          "speaker": "narration",
+          "text": "一样的校服，一样的个子，一样的脸。只是那身校服从领口到裤脚，黑得没有一点杂色。脸白得像一张纸。眼睛的位置，亮着两点暗红。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他手里握着一把短刀，反手。刀身和林昼的裂镜一模一样，只是连刃口都是黑的。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "那……那是什么？"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "它……它在学林昼？"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼抬起手。镜子里的人，慢了半拍，也抬起手。林昼往左挪了半步，它也往左。林昼握紧裂镜，它也握紧。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……别盯着看。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……你们也看见了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭站在门口，没有往前走。他手里的短刃垂在身侧，指节有点发白。"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……它。"
+        },
+        {
+          "speaker": "narration",
+          "text": "镜子里的“林昼”歪了歪头。然后，它张开了嘴。"
+        },
+        {
+          "speaker": "reflection_linzhou",
+          "text": "（声音像隔着一层水）你看，你多累啊。"
+        },
+        {
+          "speaker": "narration",
+          "text": "那声音，是林昼的声音。只是每个字都拖得很慢，像从很深的水底浮上来。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……你是什么东西。"
+        },
+        {
+          "speaker": "reflection_linzhou",
+          "text": "你。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……"
+        },
+        {
+          "speaker": "reflection_linzhou",
+          "text": "白天当好儿子。晚上当队长。考差了，老师找你；晚回家了，你妈坐在客厅里等。"
+        },
+        {
+          "speaker": "reflection_linzhou",
+          "text": "你其实，只是想被夸一句吧？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……闭嘴。"
+        },
+        {
+          "speaker": "reflection_linzhou",
+          "text": "（慢半拍地学他）……闭嘴。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "队长！别听它的！"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "别盯着看！你越看，它就越像你！"
+        },
+        {
+          "choice": [
+            {
+              "text": "听顾清岚的，移开视线，一刀斩向镜面",
+              "reply": "林昼偏过头，裂镜横扫。霜线和橘焰同时落下。",
+              "effect": {
+                "affection": {
+                  "gu_qinglan": 2
+                },
+                "flag": "c4_reflection_ignored"
+              }
+            },
+            {
+              "text": "盯着它：“你到底是什么？”",
+              "reply": "倒影：“我是你不想当的那个你。”它学着他的语气，一字不差。林昼的太阳穴突突地跳。夏栀的橘焰先一步砸在了镜面上。",
+              "effect": {
+                "stat": {
+                  "energy": -10
+                },
+                "flags": [
+                  "c4_reflection_stared",
+                  "c4_reflection_doubt"
+                ]
+              }
+            },
+            {
+              "text": "举起裂镜，和它刀尖相对",
+              "reply": "裂镜嗡地响了一声。倒影也举起刀。顾清岚的霜线已经劈到了镜面上。",
+              "effect": {
+                "stat": {
+                  "energy": -15
+                },
+                "flags": [
+                  "c4_reflection_answered",
+                  "c4_reflection_doubt"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "narration",
+          "text": "石室里响起一片玻璃碎裂的声音。镜片像雨一样落下来，在离地一寸的地方化成灰。"
+        },
+        {
+          "speaker": "narration",
+          "text": "那个黑色的林昼，在最后一片镜子里朝他们抬了抬下巴。它转过头，看向门口的陆昭。"
+        },
+        {
+          "speaker": "reflection_linzhou",
+          "text": "（声音很轻）……你才是被门选中的人。他算什么？"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭的肩膀僵了一下。他没有回答，只是把短刃握得更紧。"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……闭嘴。"
+        },
+        {
+          "speaker": "reflection_linzhou",
+          "text": "（笑了一下）你看，你多累啊。……下次见。"
+        },
+        {
+          "speaker": "narration",
+          "text": "最后一片镜子碎在地上。石室安静下来。林昼握着裂镜的手，在抖。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "队长……你手在抖。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……没事。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……七年前，我也见过它。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "学姐，你怎么从来没说过？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "七年前，我也见过它学姐姐走路。就在旧校舍的走廊尽头。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……你姐姐？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "我到现在都不知道，那是不是她。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "那旧校舍里的怪声……"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……是它在学我姐姐走路。也是镜茧里的声音。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "它……真的在学林昼。连握刀的手势都一样。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "那个东西，我见过。……在镜子里，两次。它一直在找“最像自己的人”。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……所以，它找上了你。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……你们最好想清楚，再往下走。"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭一直没说话。走出石室前，他回头看了一眼那面最大的镜子。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "它刚才对陆昭说的那句话……“被门选中的人”。",
+          "think": true
+        }
+      ]
+    },
+    {
+      "id": "c4_07_03",
+      "name": "8月9日 夜 · 镜中大厅（钟怀远的沉默）",
+      "base": "c4_07",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "回到大厅。钟怀远站在灯下，看见他们出来，第一句话是："
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "你们看见它了。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……你早就知道。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "第 50 层……它一直在那里。它在等一个足够“像”的人。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "像我？"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……回去休息吧。今天到此为止。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼没有再问。陆昭站在走廊尽头，背对着他们，不知道在看什么。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼走出大厅，走廊尽头的镜子里，一个穿校服的人影跟着他走。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他停了一下。镜子里的人也停了。……只是停了半拍。"
+        }
+      ]
+    },
+    {
+      "id": "c4_07_04",
+      "name": "8月9日 夜 · 林家浴室与卧室",
+      "base": "c4_07",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "夜里，家里。浴室。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼拧开水龙头，掬了一捧凉水泼在脸上。水珠顺着下巴往下滴。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他抬起头。镜子里的自己，头发湿着，脸色发白，眼圈青得厉害。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你看，你多累啊。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "他愣了一下。镜子里的人，也愣了一下。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……那是我自己的声音。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "他伸手把浴室的灯关了。黑暗中，镜子成了一块什么也照不见的黑。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "（门外）林昼，还没睡？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……睡了。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "别熬夜。明天还补课。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "知道了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他回到房间，躺下。天花板上有一道月光。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "如果我只要普通生活呢。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "如果我不是队长。如果我没有进过那面镜子。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "他闭上眼。黑暗里，那个声音又响起来，用的是他自己的嗓子。"
+        },
+        {
+          "speaker": "reflection_linzhou",
+          "text": "（低语）你看，你多累啊。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼把被子拉过头顶。手心里全是汗。",
+          "effect": {
+            "flag": "c4_saw_reflection"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c4_08_01",
+      "name": "8月16日 上午 · 城东修车铺",
+      "base": "c4_08",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "八月十六日，上午。城东，修车铺。"
+        },
+        {
+          "speaker": "narration",
+          "text": "收音机里放着老歌，门口的水管滴着水。沈砚蹲在一辆二八自行车旁边，手上全是机油。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "沈砚！"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……你怎么知道我在这儿。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "周航查的。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……你们来干什么。"
+        },
+        {
+          "choice": [
+            {
+              "text": "把周航画的地图直接摊在沈砚面前",
+              "reply": "沈砚盯着那张图看了很久，手里的扳手慢慢放下了。“……你们居然真找到这儿了。”",
+              "effect": {
+                "affection": {
+                  "shen_yan": 2
+                },
+                "flag": "c4_shen_approached_map"
+              }
+            },
+            {
+              "text": "让夏栀先开口",
+              "reply": "夏栀：“沈砚！我们查到你妹妹的线索了！”扳手“当”的一声掉在地上。“……说。”",
+              "effect": {
+                "affection": {
+                  "xia_zhi": 2,
+                  "shen_yan": 1
+                },
+                "flag": "c4_shen_approached_xi"
+              }
+            },
+            {
+              "text": "让周航先讲数据",
+              "reply": "周航翻开本子：“我算过了。两个失踪点，在同一张地图上。”沈砚手里的扳手停了一下：“……继续。”",
+              "effect": {
+                "affection": {
+                  "zhou_hang": 2
+                },
+                "flag": "c4_shen_approached_zhou"
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "narration",
+          "text": "周航把笔记本摊在修车铺的旧木箱上。上面是一张手画的旧校舍周边地图。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "夏棠，二月二十五号失踪。沈遥，三月八号。两个人最后一次出现，都在旧校舍西墙外。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "我把那一片的路灯、门禁、晚班公交都标出来了。两个点之间，隔了不到两百米。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "前后差了一个多星期。这不是巧合。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……所以呢。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "所以她们不是自己走丢的。是被同一样东西带走的。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……你们凭什么让我信你们。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "夏棠还活着。你妹妹，我们也会找到。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "你凭什么保证？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "我不能保证。但我不会停。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "我也不会！"
+        },
+        {
+          "speaker": "narration",
+          "text": "沈砚看着他们，看了很久。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "我查了五个多月。只查到“七年前”三个字。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "你们查到哪了？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "第 50 层。还有……一个在学我的东西。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……那个东西，在找\"最像自己的人\"。我妹妹……"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "我妹妹怕黑。她一个人走夜路，从来不敢走最后。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他从工装口袋里掏出那张照片，递了过来。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "我妹妹，拜托你们了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "那你呢？"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……我也去。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……你以前一个人去的？"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……以后不会了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "欢迎入队。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……我没说要入队。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "你刚才都说\"拜托\"了！"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……跟紧。"
+        },
+        {
+          "speaker": "narration",
+          "text": "沈砚把手上的机油在裤子上擦了擦，从墙边拎起那把黑伞。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "你这把伞……有名字吗？"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "渡鸦。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "……好酷。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "修车铺老板起的。他说这伞黑得像乌鸦。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "喂，那你走前面还是后面？"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……随便。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "那你走我旁边。我姐说，找人的人不能走最后面。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……我妹妹说，走最后面的人最厉害。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "……你妹妹骗你的吧。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "嗯。她老骗我。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "我姐也骗我。她说考完就带我去吃冰。"
+        },
+        {
+          "speaker": "narration",
+          "text": "两个人都沉默了一下。夏栀从口袋里摸出一颗橘子糖，塞进他手里。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "给。我姐说，找人的人得先吃点甜的。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……谢谢。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他剥开糖纸，把糖放进嘴里，没再说话。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "对了！下下周三就是七夕，河滨公园有夏夜祭！都去！"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……先把镜界的事放一放。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "学姐——！"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……只放一晚上。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……不去。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "你必须来！这是入队仪式！"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……我没入队。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "那就当给我姐个面子！"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……看情况。"
+        }
+      ]
+    },
+    {
+      "id": "c4_08_02",
+      "name": "8月16日 傍晚 · 镜中大厅（沈砚入队）",
+      "base": "c4_08",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "傍晚，镜中大厅。钟怀远看见沈砚，脚步顿了一下。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……又多了一个人。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "你不问他为什么恨你？"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……我知道为什么。"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭站在不远处，看了沈砚一眼，又低头去看手里的短刃。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "夏栀找姐姐。沈砚找妹妹。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "这两个人站在一起的时候，像两面互相照着的镜子。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我们这支队伍，越来越不像样了。……可好像，也越来越像一支队伍了。",
+          "think": true,
+          "effect": {
+            "flag": "c4_shen_ally"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c4_09_01",
+      "name": "8月26日 傍晚 · 河滨公园夏夜祭",
+      "base": "c4_09",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "八月二十六日，七夕。傍晚的河滨公园，灯笼一盏接一盏地亮起来。"
+        },
+        {
+          "speaker": "narration",
+          "text": "糖画摊、套圈摊、捞金鱼的小池子，棉花糖机嗡嗡地转。远处河面上，已经漂着几盏河灯。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "林昼！这边！"
+        },
+        {
+          "speaker": "narration",
+          "text": "夏栀今天换了一条新裙子，头发上还是那根橙色发带，手里抱着一个小木盒。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "我把摊位和出口都标出来了。烟花八点半开始，最佳观看点在河堤第二盏灯下面。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……人真多。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……热闹过头了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭没往人群里挤，站在河堤最外沿的灯影里。他手里也拎着一盏没点的河灯。"
+        },
+        {
+          "speaker": "narration",
+          "text": "河边的石凳上，下棋大爷摇着蒲扇，慢悠悠地说了一句。"
+        },
+        {
+          "speaker": "chess_uncle",
+          "text": "年轻真好。"
+        },
+        {
+          "speaker": "narration",
+          "text": "夏栀把小木盒往石桌上一放，清了清嗓子。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "各位叔叔阿姨，哥哥姐姐——看好了啊！"
+        },
+        {
+          "speaker": "narration",
+          "text": "她掀开盒盖，里面是一面手掌大的小圆镜。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "空的，对吧？两面都看过了，什么都没有。"
+        },
+        {
+          "speaker": "npc_child",
+          "text": "真的什么都没有！"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "好。现在——盖上！"
+        },
+        {
+          "speaker": "narration",
+          "text": "她把一块红绸往镜面上一蒙，手掌按着转了半圈。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "一、二、三——！"
+        },
+        {
+          "speaker": "narration",
+          "text": "红绸揭开。镜面上，多了一颗亮晶晶的橘子糖。"
+        },
+        {
+          "speaker": "npc_child",
+          "text": "哇——！"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "来，给你。七夕快乐。"
+        },
+        {
+          "speaker": "narration",
+          "text": "小女孩捏着糖，仰着脸问她。"
+        },
+        {
+          "speaker": "npc_child",
+          "text": "姐姐，你姐姐呢？"
+        },
+        {
+          "speaker": "narration",
+          "text": "夏栀愣了一下，然后笑了。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "等校庆，我给她变个更大的。……她出远门了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "掌声零零散散。顾清岚抱着胳膊站在两步外："
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "我检查过了。没有镜界波动。那个夹层是周航做的。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你检查了几遍？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "三遍。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "她手心全是汗。可她笑得比谁都亮。",
+          "think": true
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "怎么样怎么样！没人看出来吧！"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……没露馅。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……纸盒的夹层太厚了。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "沈砚！你闭嘴！"
+        },
+        {
+          "speaker": "narration",
+          "text": "灯笼底下，套圈的摊子排起长队。夏栀扔了五个圈，全从奖品边上滑过去。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "那个橙色的小熊！就差一点点！"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……给我。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他接过圈子，掂了掂，手腕轻轻一抖。圈落下去，稳稳套住了那只小熊。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他把小熊拿起来，递到夏栀面前，眼睛看着别处。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……给你。……它是橙色的。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "……谢谢。"
+        },
+        {
+          "speaker": "narration",
+          "text": "她把小熊举到眼前看了看，抱进了怀里。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "陆昭——接着！"
+        },
+        {
+          "speaker": "narration",
+          "text": "她隔着几步把一颗橘子糖抛过去。陆昭抬手接住，愣了一下，塞进了口袋。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "沈砚这个人，连送东西都只会说两个字。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "河堤边，林昼忽然看见了两个熟悉的身影。苏晴穿了件碎花衬衫，林岳拎着她的包，正站在糖画摊前。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "林昼？你怎么也在这儿？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……同学约的。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "钱够不够？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "够了够了。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "十点前回家。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "别走太偏。"
+        },
+        {
+          "speaker": "narration",
+          "text": "两人转身走远。林岳在棉花糖摊前停下，掏钱买了一个，递给苏晴。苏晴瞪了他一眼，还是接过来咬了一口。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "他们也就是一对普通的夫妻。会为了五块钱的糖画讲价，会在灯笼底下偷偷牵手。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我想守住这个。",
+          "think": true
+        }
+      ]
+    },
+    {
+      "id": "c4_09_02",
+      "name": "8月26日 夜 · 河堤河灯与烟花",
+      "base": "c4_09",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "河堤下，有人卖莲花形的河灯。几个人各拿了一盏，蹲在石阶上写愿。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "我写——\"姐姐平安回家\"。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "我写\"全员平安\"。……还有，暑假作业能写完。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……"
+        },
+        {
+          "speaker": "narration",
+          "text": "沈砚背对着大家，在灯上写了两个字：沈遥。"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭的那盏灯上没有写字。他蹲在石阶最下面，把灯放进水里，看着它漂远。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……我写\"平安\"。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "我写什么？",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "他想了想，提笔写下：愿明年今日，我们都在。",
+          "effect": {
+            "flag": "c4_tanabata_wish_together"
+          }
+        },
+        {
+          "speaker": "narration",
+          "text": "河灯一盏盏放进水里，顺着水流往远处漂。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "要是姐姐在就好了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "她说得很轻。河边的风把这句话吹散了一半。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……她会看见的。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "学姐，你说，她真的能看见吗？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……能。"
+        },
+        {
+          "choice": [
+            {
+              "text": "她看得见。她又没走远。",
+              "reply": "夏栀用力点头：“嗯！她肯定在哪儿看着呢。”",
+              "effect": {
+                "affection": {
+                  "xia_zhi": 2
+                },
+                "flag": "c4_tanabata_comforted"
+              }
+            },
+            {
+              "text": "也蹲下来，陪她一起看着河灯",
+              "reply": "两个人谁也没说话。一盏河灯在拐弯处打了个转，又稳稳地漂远了。",
+              "effect": {
+                "affection": {
+                  "xia_zhi": 1
+                },
+                "stat": {
+                  "eq": 1
+                },
+                "flag": "c4_tanabata_silent"
+              }
+            },
+            {
+              "text": "明年，把她也带来。",
+              "reply": "夏栀吸了吸鼻子：“说好了。明年，我们带她一起来。”",
+              "effect": {
+                "affection": {
+                  "xia_zhi": 2
+                },
+                "flag": "c4_tanabata_next_year"
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "narration",
+          "text": "河堤上，第一朵烟花炸开的时候，夏栀一下子跳了起来。"
+        },
+        {
+          "speaker": "narration",
+          "text": "红的、金的、银的，一朵接一朵，映在河面上。人群仰着头，一片\"哇\"声。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "我算过了。一共放八分钟。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "周航！你能不能别在烟花底下算时间！"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……挺好看的。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "嗯。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "再过两年，我们就考完了！"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "后年六月八号。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "那我们明年还来！后年也来！"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……嗯。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……看情况。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "说好了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "烟花快放完的时候，林昼口袋里的手机震了。他走到人群外面接起来。是钟怀远。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "（电话）林昼。第 100 层的门，开始动了。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "什么时候？"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "（电话）八月三十日。……在那之前，好好过完你们的暑假。"
+        },
+        {
+          "speaker": "narration",
+          "text": "电话挂断了。最后一朵烟花在河面上散开，慢慢沉下去。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "还有四天。",
+          "think": true,
+          "effect": {
+            "flag": "c4_tanabata_magic"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c4_10_01",
+      "name": "8月30日 上午 · 林家玄关",
+      "base": "c4_10",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "八月三十日，星期天。暑假的最后一个周末。"
+        },
+        {
+          "speaker": "narration",
+          "text": "出门前，林岳在玄关换鞋。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "明天返校。后天开学。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "嗯。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "……早点回来。"
+        }
+      ]
+    },
+    {
+      "id": "c4_10_02",
+      "name": "8月30日 下午 · 镜中大厅（第 100 层入口）",
+      "base": "c4_10",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "镜中大厅。钟怀远站在通往第 100 层的门前，脸色比平时更白。"
+        },
+        {
+          "speaker": "researcher_a",
+          "text": "队长，第 100 层的入口开了。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……今天，非去不可吗。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "您答应过。到了第 100 层，会让我们知道。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……到了那里，看见什么，都别碰。尤其别碰门。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "博士，你手在抖。"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭站在人群后面，一直没出声。他的目光落在门缝里，脸色比钟怀远还白。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "陆昭？"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……走吧。我也下去。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "陆昭，那下面——"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……我知道。"
+        },
+        {
+          "speaker": "narration",
+          "text": "钟怀远张了张嘴，最后只是把眼镜摘下来，擦了擦。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……去吧。我在大厅等你们。"
+        }
+      ]
+    },
+    {
+      "id": "c4_10_02b",
+      "name": "8月30日 下午 · 镜中大厅（陆昭）",
+      "base": "c4_10",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "陆昭来得比谁都早。他站在大厅角落，校服扣到最上面一颗。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你脸色不太好。"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……昨晚没睡好。"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "第 100 层……我总觉得，那里有什么在等我。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他说完，自己先愣了一下，像是没料到会说出这句话。"
+        }
+      ]
+    },
+    {
+      "id": "c4_10_03b",
+      "name": "8月30日 · 第 100 层（走廊里的陆昭）",
+      "base": "c4_10",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "走廊很长。陆昭走在队伍最后，脚步越来越慢。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你怎么了？"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……没事。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他抬头看了一眼走廊尽头的门牌，嘴唇动了动，没说出声。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "从进第 100 层开始，他就一直没怎么说话。",
+          "think": true
+        }
+      ]
+    },
+    {
+      "id": "c4_10_03",
+      "name": "8月30日 · 第 100 层（七年前的走廊）",
+      "base": "c4_10",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "第 100 层。门后是一条长长的走廊。"
+        },
+        {
+          "speaker": "narration",
+          "text": "灰白的墙，掉了一半的灯管，地上的旧瓷砖裂成细密的网。空气里有铁锈和旧纸张的味道。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "这里……是研究所？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "七年前的。"
+        },
+        {
+          "speaker": "narration",
+          "text": "走廊尽头的门牌被锈遮了一半，还能认出“三号”两个字。"
+        },
+        {
+          "speaker": "narration",
+          "text": "地上散着几张泡过水的记录纸。周航蹲下去，捡起一张。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "日期……二〇〇二年十一月一日。"
+        },
+        {
+          "speaker": "narration",
+          "text": "墙上还挂着一本旧挂历，纸边卷了。停在二〇〇二年十一月，十一月一日那一格，被人用红笔圈了很多遍。"
+        },
+        {
+          "speaker": "narration",
+          "text": "左边的墙上，密密麻麻刻着一排“正”字。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "这是……在数日子？"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "一个“正”字五画。这里……至少有几百个。"
+        },
+        {
+          "speaker": "narration",
+          "text": "墙角挂着一件白大褂，袖口磨得起了毛。胸前的口袋上别着一张工作证。"
+        },
+        {
+          "speaker": "narration",
+          "text": "工作证上的照片有点模糊。一个年轻男人，戴着眼镜，笑得很浅。名字那一栏印着：许闻。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……许闻。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "你认识？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "方医生提过他。七年前，三号镜室的操作员。"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭站在白大褂前，一动不动。他的目光落在工作证的照片上，很久没有移开。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "陆昭？"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……没事。"
+        },
+        {
+          "speaker": "narration",
+          "text": "周航从地上捡起一本硬皮本。封皮泡得发皱，里面的字却还能看清。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "这不是事故记录。……是日记。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "十一月二日。门没有关。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "十一月十日。听见有人在叫。不是我的声音。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "十二月。我还在。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "他一直在写？"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……写到最后，字越来越歪。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "最后一页只有一句话。“别让他们下来。”"
+        },
+        {
+          "speaker": "narration",
+          "text": "就在这时，走廊深处传来一声很轻的响动。像有人拖着步子，走了一步，又停住了。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "那边有人！"
+        },
+        {
+          "speaker": "narration",
+          "text": "镜面的反光里，一个穿白大褂的模糊人影站在尽头。看不清脸，只看得见很瘦的肩膀。"
+        },
+        {
+          "speaker": "???",
+          "text": "（声音，很远）……别过来。"
+        },
+        {
+          "speaker": "narration",
+          "text": "那声音很哑，很轻，却像一盆冷水，从林昼的后颈浇下去。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "……"
+        },
+        {
+          "speaker": "???",
+          "text": "（声音）……别过来。"
+        },
+        {
+          "speaker": "???",
+          "text": "（声音）……回去。"
+        },
+        {
+          "speaker": "narration",
+          "text": "人影一晃，碎在镜面的反光里。走廊尽头，只剩一扇关着的门。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "他……他是谁？"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "声音是从下面传来的。可是再往下，应该是第 101 层。"
+        },
+        {
+          "choice": [
+            {
+              "text": "往前走一步：“你是谁？”",
+              "reply": "脚步声停了一拍。那个声音忽然急了一点：“……别过来。”走廊里的灯管闪了一下，林昼下意识抬手挡住眼睛。",
+              "effect": {
+                "stat": {
+                  "energy": -10
+                },
+                "flag": "c4_called_back"
+              }
+            },
+            {
+              "text": "停在原地，不出声",
+              "reply": "林昼握紧了裂镜，没有动。过了一会儿，那个声音又轻轻重复了一遍：“……别过来。”",
+              "effect": {
+                "stat": {
+                  "iq": 1
+                },
+                "flag": "c4_stayed_silent"
+              }
+            },
+            {
+              "text": "一手拉住夏栀，一手拉住顾清岚：“先退。”",
+              "reply": "顾清岚看了他一眼，收剑后退。夏栀咬着嘴唇，也退了两步。",
+              "effect": {
+                "affection": {
+                  "gu_qinglan": 2,
+                  "xia_zhi": 2
+                },
+                "flag": "c4_pulled_back"
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "narration",
+          "text": "走廊尽头的人影又晃了一下。这一次，它转向了陆昭。"
+        },
+        {
+          "speaker": "???",
+          "text": "（声音，很轻）……小昭？"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭整个人僵在原地。"
+        },
+        {
+          "speaker": "narration",
+          "text": "那是七年前把他抱起来、推出镜门的人的声音。"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "陆昭……？"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "你认识他？"
+        },
+        {
+          "speaker": "lu_zhao",
+          "text": "……是他。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他往后退了半步，撞在墙上。墙角那件白大褂的袖子晃了一下，扫过他的肩。"
+        },
+        {
+          "speaker": "???",
+          "text": "（声音，渐渐远）……小昭。别过来。"
+        },
+        {
+          "speaker": "narration",
+          "text": "人影碎成一片反光。走廊尽头，只剩那扇关着的门。"
+        },
+        {
+          "speaker": "narration",
+          "text": "身后传来脚步声。钟怀远站在走廊入口，扶着门框，胸口起伏。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……你们听见了。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……你早就知道那下面有什么。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "博士，那是谁？"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……七年前的人。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "七年前的人？"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "七年前，有几个人没从那扇门里出来。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "是许闻，对吗。"
+        },
+        {
+          "speaker": "narration",
+          "text": "钟怀远没有回答。他只是看着走廊尽头那扇门，看了很久。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "明天返校。后天开学。今晚别下去了。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "你答应过我们。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……再给我一点时间。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "写下“别让他们下来”的人，就是刚才那个声音吧。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "……"
+        },
+        {
+          "speaker": "narration",
+          "text": "他没有回答。只是抬手，把那扇门缓缓合上了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "陆昭一直站在墙边。门合上以后，他才慢慢直起身，把一直握在手里的短刃收回腰间。"
+        }
+      ]
+    },
+    {
+      "id": "c4_10_04",
+      "name": "8月30日 夜 · 林家书桌",
+      "base": "c4_10",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "夜里，林家。书桌上摊着新学期的课本，摞得比台灯还高。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "要开学了。早点睡。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "知道了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "他坐在台灯下。手边是那张全家福。"
+        },
+        {
+          "speaker": "narration",
+          "text": "旧手表的秒针一格一格地走。",
+          "if": {
+            "flag": "dad_heart_unlocked"
+          }
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "开学。队长。儿子。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "那个声音说“别过来”。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "还有那一声“小昭”。",
+          "think": true
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "陆昭站在走廊里，整个人都僵住了。……七年前，他到底看见了什么。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "手机亮了一下。夏栀发来一条短信："
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "（短信）队长，明天见。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼回了一个字：“嗯。”"
+        },
+        {
+          "speaker": "narration",
+          "text": "窗外，九月的风已经有一点凉了。明天返校，后天开学。",
+          "effect": {
+            "flags": [
+              "c4_reached_100",
+              "c4_heard_xuwen_voice"
+            ]
+          }
+        }
+      ]
     }
-   ]
-  }
- ]
+  ]
 }

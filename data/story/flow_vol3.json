@@ -605,12 +605,12 @@
           "slot": "afternoon",
           "triggers": [
             {
-              "id": "su_qing_table",
+              "id": "lin_yue_table",
               "type": "npc",
               "anchor": "stone_table",
               "npc": {
-                "id": "su_qing",
-                "model": "su_qing",
+                "id": "lin_yue",
+                "model": "lin_yue",
                 "yaw": 0
               },
               "scene": "c4_06_02"
@@ -618,7 +618,7 @@
           ],
           "objective": "obj.story.talk",
           "objective_args": {
-            "name": "苏晴"
+            "name": "林岳"
           }
         },
         {
@@ -659,6 +659,19 @@
             "TIME"
           ],
           "triggers": [
+            {
+              "id": "lu_zhao_hall",
+              "type": "npc",
+              "anchor": "center",
+              "npc": {
+                "id": "lu_zhao",
+                "model": "lu_zhao",
+                "yaw": 0
+              },
+              "prompt": "和陆昭说话",
+              "scene": "c4_07_01b",
+              "required": false
+            },
             {
               "id": "zhong_huaiyuan_warn",
               "type": "npc",
@@ -901,6 +914,19 @@
           "slot": "afternoon",
           "triggers": [
             {
+              "id": "lu_zhao_hall_100",
+              "type": "npc",
+              "anchor": "center",
+              "npc": {
+                "id": "lu_zhao",
+                "model": "lu_zhao",
+                "yaw": 0
+              },
+              "prompt": "和陆昭说话",
+              "scene": "c4_10_02b",
+              "required": false
+            },
+            {
               "id": "zhong_huaiyuan_gate100",
               "type": "npc",
               "anchor": "doctor",
@@ -933,6 +959,19 @@
           "yaw": 90,
           "slot": "afternoon",
           "triggers": [
+            {
+              "id": "lu_zhao_floor100",
+              "type": "npc",
+              "anchor": "center",
+              "npc": {
+                "id": "lu_zhao",
+                "model": "lu_zhao",
+                "yaw": 0
+              },
+              "prompt": "和陆昭说话",
+              "scene": "c4_10_03b",
+              "required": false
+            },
             {
               "id": "corridor_end_spot",
               "type": "spot",

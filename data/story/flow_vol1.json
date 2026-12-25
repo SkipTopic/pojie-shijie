@@ -65,8 +65,13 @@
           "spawn": "default",
           "yaw": 0,
           "slot": "morning",
-          "title": ["title.ride", "TIME"],
-          "scenes_before": ["c2_01_03b"],
+          "title": [
+            "title.ride",
+            "TIME"
+          ],
+          "scenes_before": [
+            "c2_01_03b"
+          ],
           "linger": 5.0,
           "lock_move": true,
           "hide_player": true,
@@ -157,7 +162,12 @@
           "map": "mirror_floor1",
           "map_props": {
             "floor_label": "镜界 · 第 2 层",
-            "tint": [0.05, 0.08, 0.18, 0.32]
+            "tint": [
+              0.05,
+              0.08,
+              0.18,
+              0.32
+            ]
           },
           "spawn": "south",
           "yaw": 180,
@@ -168,12 +178,26 @@
           ],
           "battle": {
             "enemies": [
-              {"kind": "mirror_shard", "anchor": "north"},
-              {"kind": "mirror_shard", "anchor": "east"},
-              {"kind": "mirror_shard", "anchor": "west"}
+              {
+                "kind": "mirror_shard",
+                "anchor": "north"
+              },
+              {
+                "kind": "mirror_shard",
+                "anchor": "east"
+              },
+              {
+                "kind": "mirror_shard",
+                "anchor": "west"
+              }
             ],
-            "teammates": ["gu_qinglan", "xia_zhi"],
-            "post_scenes": ["c2_01_06b"]
+            "teammates": [
+              "gu_qinglan",
+              "xia_zhi"
+            ],
+            "post_scenes": [
+              "c2_01_06b"
+            ]
           },
           "effect": {
             "mirror_floor": 2
@@ -250,7 +274,9 @@
           ],
           "stealth": {
             "tutorial": false,
-            "success_scenes": ["c2_01_08b"]
+            "success_scenes": [
+              "c2_01_08b"
+            ]
           },
           "objective": "stealth.objective",
           "dungeon_after": true,
@@ -572,13 +598,104 @@
       ]
     },
     {
+      "date": "2009-04-01",
+      "id": "c2_04a",
+      "steps": [
+        {
+          "id": "c2_04a_hall",
+          "map": "mirror_hall",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "after_school",
+          "title": [
+            "4月1日 · 陆昭入队",
+            "TIME"
+          ],
+          "scenes_before": [
+            "c2_04a_01"
+          ],
+          "triggers": [
+            {
+              "id": "hall_lu_zhao",
+              "type": "npc",
+              "anchor": "center",
+              "radius": 1.5,
+              "npc": {
+                "id": "lu_zhao",
+                "model": "lu_zhao",
+                "yaw": 180
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c2_04a_02",
+              "effect": {
+                "flag": "lu_zhao_joined"
+              },
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "陆昭"
+          }
+        },
+        {
+          "id": "c2_04a_floor2",
+          "map": "mirror_floor1",
+          "map_props": {
+            "floor_label": "镜界 · 第 2 层",
+            "tint": [
+              0.05,
+              0.08,
+              0.18,
+              0.32
+            ]
+          },
+          "spawn": "spawn",
+          "yaw": 180,
+          "slot": "night",
+          "scenes_before": [
+            "c2_04a_03"
+          ],
+          "kind": "battle",
+          "battle": {
+            "boss": "",
+            "teammates": [
+              "gu_qinglan",
+              "lu_zhao"
+            ],
+            "enemies": [
+              {
+                "kind": "mirror_shard",
+                "anchor": "north",
+                "dx": -0.8
+              },
+              {
+                "kind": "mirror_shard",
+                "anchor": "north",
+                "dx": 0.8
+              }
+            ],
+            "post_scenes": [
+              "c2_04a_04"
+            ],
+            "start_delay": 0.6
+          },
+          "effect": {
+            "flag": "lu_zhao_trial_done"
+          },
+          "objective": "清完第 2 层，和陆昭一起回大厅",
+          "finish_day": true
+        }
+      ]
+    },
+    {
       "date": "2009-04-04",
       "id": "c2_05",
       "steps": [
         {
-          "id": "c2_05_graveyard",
-          "map": "graveyard",
-          "spawn": "steps",
+          "id": "c2_05_car",
+          "map": "car",
+          "spawn": "curb",
           "yaw": 180,
           "slot": "morning",
           "title": [
@@ -587,9 +704,9 @@
           ],
           "triggers": [
             {
-              "id": "grave_dad",
+              "id": "car_dad_qingming",
               "type": "npc",
-              "anchor": "grave",
+              "anchor": "dad",
               "radius": 1.4,
               "npc": {
                 "id": "lin_yue",
@@ -606,14 +723,14 @@
           }
         },
         {
-          "id": "c2_05_car",
+          "id": "c2_05_site",
           "map": "car",
           "spawn": "curb",
           "yaw": 180,
-          "slot": "morning",
+          "slot": "afternoon",
           "triggers": [
             {
-              "id": "car_dad_qingming",
+              "id": "site_dad",
               "type": "npc",
               "anchor": "dad",
               "radius": 1.4,
@@ -635,7 +752,7 @@
           "id": "c2_05_home",
           "map": "home",
           "map_props": {
-            "mode": "night"
+            "mode": "evening"
           },
           "spawn": "exit",
           "yaw": 180,
@@ -702,23 +819,39 @@
           "map": "mirror_floor1",
           "map_props": {
             "floor_label": "镜界 · 旧校舍镜像",
-            "tint": [0.08, 0.07, 0.16, 0.34]
+            "tint": [
+              0.08,
+              0.07,
+              0.16,
+              0.34
+            ]
           },
           "spawn": "south",
           "yaw": 180,
           "slot": "afternoon",
+          "scenes_before": [
+            "c2_06_02"
+          ],
           "triggers": [
             {
-              "id": "mirror_enter",
-              "type": "spot",
-              "anchor": "center",
-              "radius": 1.2,
-              "prompt": "走进旧校舍的镜像",
-              "scene": "c2_06_02",
+              "id": "mirror_lu_zhao",
+              "type": "npc",
+              "anchor": "west",
+              "radius": 1.4,
+              "npc": {
+                "id": "lu_zhao",
+                "model": "lu_zhao",
+                "yaw": 90
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c2_06_02b",
               "required": true
             }
           ],
-          "objective": "走进旧校舍的镜像",
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "陆昭"
+          },
           "finish_day": true
         }
       ]
@@ -876,6 +1009,33 @@
           "objective": "obj.story.talk",
           "objective_args": {
             "name": "顾清岚"
+          }
+        },
+        {
+          "id": "c2_08_yard",
+          "map": "old_school",
+          "spawn": "center",
+          "yaw": 180,
+          "slot": "afternoon",
+          "triggers": [
+            {
+              "id": "oldschool_lu_zhao",
+              "type": "npc",
+              "anchor": "yard",
+              "radius": 1.4,
+              "npc": {
+                "id": "lu_zhao",
+                "model": "lu_zhao",
+                "yaw": 180
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c2_08_02b",
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "陆昭"
           },
           "finish_day": true
         }
@@ -890,7 +1050,12 @@
           "map": "mirror_floor1",
           "map_props": {
             "floor_label": "镜界 · 第 10 层",
-            "tint": [0.06, 0.07, 0.16, 0.34]
+            "tint": [
+              0.06,
+              0.07,
+              0.16,
+              0.34
+            ]
           },
           "spawn": "south",
           "yaw": 180,
@@ -924,7 +1089,12 @@
           "map": "mirror_floor1",
           "map_props": {
             "floor_label": "镜界 · 第 10 层",
-            "tint": [0.06, 0.07, 0.16, 0.34]
+            "tint": [
+              0.06,
+              0.07,
+              0.16,
+              0.34
+            ]
           },
           "spawn": "south",
           "yaw": 180,

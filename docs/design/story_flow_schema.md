@@ -55,7 +55,7 @@
 | `objective_args` | 否 | 如 `{"name":"妈妈"}`（显示中文，英文环境可写英文） |
 | `next` | 否 | 完成后跳到指定 step id（缺省按顺序下一步） |
 | `finish_day` | 否 | `true`：完成本步后本日流程结束（跳到下一个日期） |
-| `ending` | 否 | 完成后显示结局画面并结束游戏：`"true_plus"` / `"true_dad"` / `"true_mom"` / `"auto_true"`（按父母好感自动判定真结局变体）/ `"bad_stopped"` / `"bad_reflection"` |
+| `ending` | 否 | 完成后显示结局画面并结束游戏。**v2.3**：`"ending1"`（结局 1 · 被合并的世界：11/1 父母好感不达标 → 报警 → 实验室关停 → 黑屏 → 2010-01-01 世界被镜界合并）/ `"ending2"`（结局 2 · 没有回来的人：两界完全断开、陆昭没有回来）/ `"ending3"`（结局 3 · 新的一天开始了：两界完全断开、陆昭被劝说回来）/ `"auto_ending"`（引擎按 flag 解析：`fin_bad_stopped` 或 `ending1_parents` → `ending1`；`fin_persuade_ok` → `ending3`；否则 `ending2`）。旧值 `"true_plus"` / `"true_dad"` / `"true_mom"` / `"bad_stopped"` / `"bad_reflection"` / `"auto_true"` 仅代码保留兼容，不再用于新流程 |
 
 ## 3. Trigger 字段
 
@@ -112,7 +112,15 @@
 - `"items": {"charm": 1}`、`"weapons": ["cracked_mirror"]`、`"equip": "cracked_mirror"`、`"currency": 50`、`"mirror_floor": 10`
 
 > **避免重复结算**：对白 JSON 的选项/台词行里已经写了的 effect，flow 不要再写一遍。flow 的 `effect` 只放“对白里没写但流程需要的”（如某步结束后置 flag、给道具、推进层数）。
-> **分支**：复杂条件（心结、四结局）用 **对白子场景 + `cond`** 或 **step/trigger 级 `cond` + `scene_variants`**；不要把条件写成剧情里没有的内容。
+> **分支**：复杂条件（心结、结局分支）用 **对白子场景 + `cond`** 或 **step/trigger 级 `cond` + `scene_variants`**；不要把条件写成剧情里没有的内容。
+>
+> **v2.3 结局相关 flag**（统一使用；对白行 `effect` 与 flow `effect` 均可置）：
+> - `lu_zhao_joined`：2009-04-01 陆昭入队（`GameState.party_unlocked("lu_zhao")` 与 `party_available_ids()` 依赖它；4/1 前陆昭不进队伍、不出现在大厅）
+> - `parents_support`：11/1 父母好感达标（`lin_yue >= 100 AND su_qing >= 100`）→ 父母支持；凌晨不再有躲父母潜行，改为父母给恢复道具（`high_heal`×2 + `bandage`×2，每日一次 flag `parent_gift_<date>`）
+> - `fin_bad_stopped` / `ending1_parents`：11/1 父母好感不达标 → 结局 1
+> - `fin_choose_reflection_bad`：11/6 第 200 层选“我确实累了” → 并入结局 1
+> - `fin_persuade_ok` / `fin_persuade_fail`：11/7 说服成功（结局 3）/ 失败（结局 2）
+> - `debug_auto_choice`：调试用字符串；自动游玩时 `DialogueUI.choose_first()` 优先选择 `id` 等于该值的选项（如 `--story-test=e2` 设 `"persuade_fail"`）
 
 ## 5. 地图与锚点表
 
@@ -148,7 +156,7 @@
 | `street_shop` | 街口小卖部 / 街边 | `wang`、`counter`、`shelf` |
 | `mirror_lake` | 镜界第 200 层 · 镜湖（最终 Boss 场） | `north`、`south`、`east`、`west` |
 
-> 地点映射建议：校门口/高考/校庆操场 → `school_gate`；礼堂/校庆演出/成人礼/第198层舞台 → `auditorium`；办公室/教导处/陈立谈话 → `school_office`；小卖部/百货柜台/买花 → `street_shop`；医院门诊/病房 → `hospital`；公园/江堤/夏夜祭/端午河滨 → `river_park`；清明墓园 → `graveyard`；青石渡 → `qingshi_du`；修车铺 → `repair_shop`；旧校舍任何室内外 → `old_school`；旧校舍地下门 → `old_school_basement`；第 100/199 层七年前实验室 → `lab_corridor` / `lab_room` + `tint`；第 196 层镜中的家 → `home` + `tint`；第 197 层 → `old_school` + `tint`；第 200 层 → `mirror_lake`；11/8 医院 → `hospital`，旧校舍操场 → `old_school`，家 → `home`；11/9 校门口 → `school_gate`，教室 → `classroom`。
+> 地点映射建议：校门口/高考/校庆操场 → `school_gate`；礼堂/校庆演出/高一家长开放日/第198层舞台 → `auditorium`；办公室/教导处/陈立谈话 → `school_office`；小卖部/百货柜台/买花 → `street_shop`；医院门诊/病房 → `hospital`；公园/江堤/夏夜祭/端午河滨 → `river_park`；青石渡 → `qingshi_du`；修车铺 → `repair_shop`；旧校舍任何室内外 → `old_school`；旧校舍地下门 → `old_school_basement`；第 100/199 层七年前实验室 → `lab_corridor` / `lab_room` + `tint`；第 196 层镜中的家 → `home` + `tint`；第 197 层 → `old_school` + `tint`；第 200 层 → `mirror_lake`；11/8 医院 → `hospital`，旧校舍操场 → `old_school`，家 → `home`；11/9 校门口 → `school_gate`，教室 → `classroom`。（`graveyard` 地图定义保留，v2.3 清明剧情已改为新城市父子日常，不再使用。）
 
 ## 6. 示例（3 月 2 日 c2_01 的前几步）
 
@@ -200,10 +208,11 @@
 3. 每个关键日至少有 1 个 step；同一场地的连续小节可以合并到一个 step（`scenes_before` 列表 + triggers）。
 4. 需要玩家“走近才触发”的地方用 `triggers`（npc 或 spot）；纯过场用 `scenes_before`（没有 triggers）即可；**不要整日只有一个过场 step**——每个关键日至少安排 1–2 处真正可走的 trigger（与场景内对话/地点一致）。
 5. Boss 战：`c3_04` 第 20 层 `kind:"battle"` + `battle.boss="shard_guardian"` + `teammates:["gu_qinglan"]`；`fin_07` 第 200 层 `kind:"battle"` + `battle.boss="reflection_linzhou"` + `teammates:["gu_qinglan","xia_zhi"]`。战前对话放 `scenes_before`（或前一步），战后 `battle.post_scenes`。
-6. `fin_07`：选项 1「……我确实累了。」的对白行/选项 effect 需要置 `fin_choose_reflection_bad`；flow 在该步之后用 `cond` 分流：
-   - `cond:{"flag":"fin_choose_reflection_bad"}` → 播 `fin_10` + `ending:"bad_reflection"`；
-   - `cond:{"not_flag":"fin_choose_reflection_bad"}` → Boss 战 `reflection_linzhou` → `fin_07` 后续 → 11/7。
-7. `fin_01` 四分支：分支 D（双 <100%）结束处需置 flag `fin_bad_stopped`；flow 后续步骤用 `cond` 分流到 `fin_02` + `ending:"bad_stopped"`；A/B/C 继续到 11/1 夜旧校舍地下送别。
-8. `fin_09` / 11/9 最后一步：`ending: "auto_true"`（引擎按父母好感/心结判 True End+ / 父线 / 母线）。
+6. `fin_07`（v2.3）：选项 1「……我确实累了。」的选项 effect 置 `fin_choose_reflection_bad`；flow 在该步之后用 `cond` 分流：
+   - `cond:{"flag":"fin_choose_reflection_bad"}` → 播 `fin_10_01` + `ending:"ending1"`（并入结局 1：倒影取代、门没关成、世界被镜界合并）；
+   - `cond:{"not_flag":"fin_choose_reflection_bad"}` → Boss 战 `reflection_linzhou` → `post_scenes:["fin_07_01c"]` → 11/7。
+7. `fin_01`（v2.3 两分支）：`all(aff_gte lin_yue 100, aff_gte su_qing 100)` → `fin_01_03`（父母支持，行 effect 置 `parents_support` + `items: high_heal×2, bandage×2`）→ `fin_03_basement`；否则 → `fin_01_04` + `fin_02_bad`（`black_text` 关停黑屏 → `fin_02_01` 2010-01-01 合并 → effect `fin_bad_stopped`/`ending1_parents` → `ending:"ending1"`）。11/7 `fin_08_01` 二选一：`id:"persuade_ok"`（`prefer:true`，`fin_persuade_ok`）→ `fin_08_ok`/`fin_08_02`；`id:"persuade_fail"`（`fin_persuade_fail`）→ `fin_08_fail`/`fin_08_03`。
+8. `fin_09` / 11/9 最后一步：v2.3 使用 `ending: "auto_ending"`（引擎按 flag 判结局 1 / 2 / 3：`fin_bad_stopped`/`ending1_parents` → ending1；`fin_persuade_ok` → ending3；否则 ending2）；旧流程的 `auto_true` 仍兼容。
 9. `4/19`：用 `kind:"exam"`；`3/6` 摸底考是普通剧情场景（没有可作答试卷数据），不要写 exam。
 10. 所有对白场景 id 必须真实存在于 `chapter_volN.json`，且同一日/跨日的 `cond` 覆盖所有分支（没有遗漏的路径）。完成后用 python 自检：所有 `scene`/`scenes_before`/`scenes_after`/`scene_variants[].scene` 都在 JSON 中；每个关键日期都有 day；step id 唯一。
+11. **v2.3 新增关键日 4/1（`2009-04-01`，id `c2_04a`）** 已登记在 `data/calendar/2009_events.json` 的 `key_days`；`GameState._prep_story_state()` 对 `>= 2009-04-01` 的日期会预置 `lu_zhao_joined`（仅用于调试直达/自动回归起点；正常 4/1 当天由 flow `effect` 置 flag）。

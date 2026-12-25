@@ -289,6 +289,10 @@ def build_human(spec):
 CHARACTERS = [
     dict(id="lin_zhou", name="林昼", height=1.70, jacket=C_NAVY, jacket_dark=C_NAVY_D, pants="#181820",
          hair=C_HAIR, hair_style="short", backpack="#101014", jacket_hem=True),
+    # v2.3 新增：陆昭（灰白 / 深灰 / 暗红；实际交付的 GLB 由 tools/gen_lu_zhao_glb.py 纯 Python 生成，此条目用于 Blender 复现）
+    dict(id="lu_zhao", name="陆昭", height=1.76, jacket="#d8dde6", jacket_dark="#3a3f4a", pants="#23262e",
+         hair=C_HAIR, hair_style="sidepart", shirt="#8a2f36", tie="#8a2f36", backpack="#3a3f4a",
+         jacket_hem=True, shoe="#141418"),
     dict(id="gu_qinglan", name="顾清岚", height=1.72, jacket=C_NAVY, pants=C_BLACK, skirt=True, skirt_color=C_NAVY_D,
          hair=C_HAIR, hair_style="long", bow=C_WINE, socks=C_BLACK),
     dict(id="xia_zhi", name="夏栀", height=1.58, jacket=C_NAVY, pants=C_BLACK, skirt=True, skirt_color=C_NAVY,

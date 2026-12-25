@@ -219,7 +219,7 @@
   "default": [
     {
       "speaker": "npc_wang_jie",
-      "text": "小昼来啦？要什么自己拿，跟阿姨说一声。",
+      "text": "林昼来啦？要什么自己拿，跟阿姨说一声。",
       "key": "npc.npc_wang_jie.default.0"
     },
     {

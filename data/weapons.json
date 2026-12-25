@@ -209,6 +209,22 @@
       "initial": false,
       "story": true,
       "owner": "shen_yan"
+    },
+    {
+      "id": "gui_mirror",
+      "type": "melee",
+      "model": "knife",
+      "atk": 26,
+      "range": 1.65,
+      "half_angle": 1.05,
+      "cooldown": 0.36,
+      "dur": 0.28,
+      "hit_t0": 0.09,
+      "stagger_bonus": 1.6,
+      "price": 0,
+      "initial": false,
+      "story": true,
+      "owner": "lu_zhao"
     }
   ]
 }

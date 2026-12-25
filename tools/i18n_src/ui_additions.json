@@ -1,39 +1,39 @@
 {
   "char.gu_qinglan.title": {
-    "zh": "高二（1）班 · 学生会副会长 · 镜界研究所成员",
-    "en": "Class 2-1 · Student Council VP · Mirror Institute"
+    "zh": "高三（1）班 · 学生会副会长 · 镜界研究所成员",
+    "en": "Class 3-1 · Student Council VP · Mirror Institute"
   },
   "char.gu_qinglan.bio": {
-    "zh": "嘴硬心软，最怕暴露。七年前姐姐顾清晏在事故中失踪，她休学一年后重读高一。",
-    "en": "Sharp tongue, soft heart — terrified of being exposed. Her sister Gu Qingyan vanished seven years ago; she took a year off school."
+    "zh": "嘴硬心软，最怕暴露。七年前姐姐顾清晏在事故中失踪，她休学一年后重读高一；如今在高三（1）班，袖口别着姐姐的旧徽章。",
+    "en": "Sharp tongue, soft heart — terrified of being exposed. Her sister Gu Qingyan vanished seven years ago; she took a year off school and is now in Class 3-1, wearing her sister's old badge on her sleeve."
   },
   "char.xia_zhi.bio": {
     "zh": "活泼话多、胆大，先斩后奏型。姐姐夏棠在 2 月 25 日失踪后，她拼命想把人带回来。",
     "en": "Lively, talkative and bold. Since her sister Xia Tang vanished on Feb 25, she has been desperate to bring her back."
   },
   "char.zhou_hang.title": {
-    "zh": "高二（2）班 · 数学课代表",
-    "en": "Class 2-2 · Math Representative"
+    "zh": "高一（2）班 · 数学课代表",
+    "en": "Class 1-2 · Math Representative"
   },
   "char.zhou_hang.bio": {
-    "zh": "戴眼镜的数学课代表，热心肠。4 月 12 日入队，负责情报、计算与校内掩护。",
-    "en": "Bespectacled math rep with a warm heart. Joined on Apr 12 as strategist, analyst and school-side cover."
+    "zh": "戴眼镜的数学课代表，热心肠。4 月 12 日正式随队，负责情报、计算与校内掩护。",
+    "en": "Bespectacled math rep with a warm heart. Officially joined the team on Apr 12 as strategist, analyst and school-side cover."
   },
   "char.xu_wen.title": {
     "zh": "原镜界研究所实验员 · 被困在第 199 层",
     "en": "Former Institute Researcher · Trapped on Floor 199"
   },
   "char.xu_wen.bio": {
-    "zh": "七年前事故当晚把 11 岁的林昼推出镜门，自己被困镜界；九年后在第 199 层与林昼重逢。",
-    "en": "Pushed 11-year-old Lin Zhou out of the mirror gate seven years ago and was trapped inside; reunited with Lin Zhou on Floor 199."
+    "zh": "七年前事故当晚把 10 岁的陆昭推出镜门，自己被困镜界；七年后在第 199 层与陆昭、林昼重逢。",
+    "en": "Pushed 10-year-old Lu Zhao out of the mirror gate the night of the incident seven years ago and was trapped inside; seven years later, reunited with Lu Zhao and Lin Zhou on Floor 199."
   },
   "char.fang_lan.title": {
     "zh": "市医院心理科医生 · 原镜界研究所研究员",
     "en": "City Hospital Psychiatrist · Former Institute Researcher"
   },
   "char.fang_lan.bio": {
-    "zh": "七年前警告“读数不对”的人。事故后离开研究所，如今是市医院医生，苏晴的同事。",
-    "en": "The one who warned 'the readings are wrong' seven years ago. Now a psychiatrist at the city hospital and Su Qing's colleague."
+    "zh": "七年前警告“读数不对”的人。事故后离开研究所，如今是市医院心理科医生，认伤不认人；她参与过对陆昭的抢救，却不认识林昼。",
+    "en": "The one who warned 'the readings are wrong' seven years ago. She left the Institute after the incident and now works as a psychiatrist at the city hospital — she recognizes wounds, not faces. She helped treat Lu Zhao, and does not know Lin Zhou."
   },
   "char.gao_yuan.title": {
     "zh": "原镜界研究所研究员 · 七年前事故幸存者",
@@ -44,8 +44,8 @@
     "en": "The optimistic scientist of seven years ago. His daughter Gao Xiaoman vanished; obsessed with reopening the gate, he keeps searching for her."
   },
   "char.zhong_huaiyuan.bio": {
-    "zh": "愧疚的科学家。七年前主导三号镜室实验，之后一直想完成“闭镜”来弥补。",
-    "en": "A guilt-ridden scientist. He led the Mirror Room 3 experiment seven years ago and has been trying to close the gate ever since."
+    "zh": "愧疚的科学家。七年前主导三号镜室实验，之后一直想完成“闭镜”来弥补，也在暗中照看陆承、温以宁一家。",
+    "en": "A guilt-ridden scientist. He led the Mirror Room 3 experiment seven years ago and has been trying to close the gate ever since, while quietly looking after the Lu family."
   },
   "char.chen_li.title": {
     "zh": "班主任 · 数学老师",
@@ -64,8 +64,8 @@
     "en": "Outsider · Repair Shop · Umbrella 'Raven'"
   },
   "char.shen_yan.bio": {
-    "zh": "撑着一把黑伞的独行者。妹妹沈遥失踪后，他一个人查了四个月，不信任研究所。",
-    "en": "A loner with a black umbrella. After his sister Shen Yao vanished, he investigated alone for months and trusts no one — least of all the Institute."
+    "zh": "18 岁，城东修车铺的修车工，撑着一把叫“渡鸦”的黑伞。妹妹沈遥（高一（3）班）3 月 8 日失踪后，他一个人查了四个月，不信任研究所。",
+    "en": "18, a mechanic at the east-side repair shop, carrying a black umbrella called 'Raven'. After his sister Shen Yao (Class 1-3) vanished on Mar 8, he investigated alone for months and trusts no one — least of all the Institute."
   },
   "char.xia_tang.name": {
     "zh": "夏棠",
@@ -84,24 +84,24 @@
     "en": "Shen Yao"
   },
   "char.shen_yao.title": {
-    "zh": "沈砚的妹妹 · 临江二中高一",
-    "en": "Shen Yan's Sister · Senior 1"
+    "zh": "沈砚的妹妹 · 临江二中高一（3）班",
+    "en": "Shen Yan's Sister · Linjiang No.2 High, Class 1-3"
   },
   "char.shen_yao.bio": {
-    "zh": "沈砚的妹妹，几个月前在旧校舍西墙外失踪，也在第 198 层的镜茧里。",
-    "en": "Shen Yan's younger sister. Vanished outside the old school's west wall months ago; also trapped on Floor 198."
+    "zh": "沈砚的妹妹，临江二中高一（3）班，3 月 8 日在旧校舍西墙外失踪，也在第 198 层的镜茧里。",
+    "en": "Shen Yan's younger sister, Class 1-3 at Linjiang No.2 High. Vanished outside the old school's west wall on Mar 8; also trapped in a mirror cocoon on Floor 198."
   },
   "char.gu_qingyan.name": {
     "zh": "顾清晏",
     "en": "Gu Qingyan"
   },
   "char.gu_qingyan.title": {
-    "zh": "顾清岚的姐姐 · 七年前 15 岁",
-    "en": "Gu Qinglan's Sister · 15 Seven Years Ago"
+    "zh": "顾清岚的姐姐 · 2002 年 15 岁（初三）",
+    "en": "Gu Qinglan's Sister · 15 in 2002 (Junior 3)"
   },
   "char.gu_qingyan.bio": {
-    "zh": "顾清岚的姐姐，七年前 11 月 1 日在事故中失踪。第 197 层里，她让清岚“别替我活了”。",
-    "en": "Gu Qinglan's sister, lost in the incident on Nov 1 seven years ago. On Floor 197 she tells Qinglan to stop living for her."
+    "zh": "顾清岚的姐姐，2002 年 11 月 1 日失踪，时年 15 岁、初三。第 197 层里，她让清岚“别替我活了”。",
+    "en": "Gu Qinglan's sister, lost on Nov 1, 2002 at age 15 (Junior 3). On Floor 197 she tells Qinglan to stop living for her."
   },
   "char.gao_xiaoman.name": {
     "zh": "高小满",
@@ -212,16 +212,16 @@
     "en": "The cafeteria lady who always makes sure you eat enough."
   },
   "char.dean.name": {
-    "zh": "教导主任",
-    "en": "Dean of Students"
+    "zh": "徐文斌",
+    "en": "Xu Wenbin"
   },
   "char.dean.title": {
-    "zh": "临江二中 · 教导处",
-    "en": "Linjiang No.2 High · Discipline Office"
+    "zh": "临江二中 · 教导主任",
+    "en": "Linjiang No.2 High · Discipline Director"
   },
   "char.dean.bio": {
-    "zh": "严肃、抓纪律的教导主任。不知道镜界，只认校规和门禁记录。",
-    "en": "Stern keeper of discipline. Knows nothing of the Mirror World; only rules and door-lock records."
+    "zh": "徐文斌，临江二中教导主任。按校规办事，不知道旧校舍地下有镜界，只认门禁记录和校规。",
+    "en": "Xu Wenbin, discipline director of Linjiang No.2 High. A stickler for the rules who knows nothing of the Mirror World beneath the old school — only door logs and school rules."
   },
   "char.chess_uncle.name": {
     "zh": "下棋大爷",
@@ -416,16 +416,16 @@
     "en": "Protective Charm"
   },
   "item.charm.desc": {
-    "zh": "苏晴七年前在城隍庙求的红布护身符，针脚密密的，边角已经磨得起了毛。",
-    "en": "A red cloth charm Su Qing prayed for seven years ago. Its stitches are tight and its edges worn soft."
+    "zh": "苏晴搬来临江前在城隍庙求的红布护身符，针脚密密的，边角已经磨得起了毛。",
+    "en": "A red cloth charm Su Qing prayed for at the temple before moving to Linjiang. Its stitches are tight and its edges worn soft."
   },
   "item.first_aid_kit.name": {
     "zh": "急救包",
     "en": "First-Aid Kit"
   },
   "item.first_aid_kit.desc": {
-    "zh": "苏晴准备的小急救包：碘伏棉签、纱布、创可贴、一小瓶云南白药。",
-    "en": "A small kit from Su Qing: iodine swabs, gauze, band-aids and a bottle of Yunnan Baiyao."
+    "zh": "苏晴准备的小急救包：碘伏棉签、纱布、创可贴和一卷绷带。",
+    "en": "A small first-aid kit Su Qing put together: iodine swabs, gauze, band-aids and a roll of bandage."
   },
   "item.old_watch.name": {
     "zh": "旧手表",
@@ -440,8 +440,8 @@
     "en": "Old School Blueprint"
   },
   "item.old_school_blueprint.desc": {
-    "zh": "林岳画的旧校舍改造图。地下二层有一个用红笔圈出的、图纸上没有的房间。",
-    "en": "Lin Yue's renovation blueprint of the old school. A red circle marks a room on basement level 2 that shouldn't exist."
+    "zh": "一张临江二中旧校舍的旧建筑外观图，纸边已经泛黄。",
+    "en": "An old architectural sketch of Linjiang No.2 High's old school building, its edges yellowed."
   },
   "item.spare_car_key.name": {
     "zh": "备用车钥匙",
@@ -496,16 +496,16 @@
     "en": "Ch.3 · I'm Fine, Mom  |  May · Mother's Day & Floor 20"
   },
   "ui.title.ch5": {
-    "zh": "终章 · 11月1日　｜　摊牌与七日闭镜",
-    "en": "Finale · Nov 1  |  Confession & Seven Days"
+    "zh": "终章 · 11月1日　｜　17岁生日与三个结局",
+    "en": "Finale · Nov 1  |  17th Birthday & Three Endings"
   },
   "ui.title.footer": {
-    "zh": "移动版 v1.4 ｜ 2009 · 临江 ｜ 720P 横屏",
-    "en": "Mobile v1.4 | 2009 · Linjiang | 720P Landscape"
+    "zh": "移动版 ｜ 2009 · 临江 ｜ 720P 横屏",
+    "en": "Mobile | 2009 · Linjiang | 720P Landscape"
   },
   "ui.title.subtitle": {
-    "zh": "序章 · 镜界研究所　→　第一天 · 临江二中　→　第二章 · 正式生活　→　终章 · 11月1日",
-    "en": "Prologue · Mirror Institute  →  Day One · Linjiang No.2 High  →  Ch.2 · Daily Life  →  Finale · Nov 1"
+    "zh": "序章 · 镜界研究所　→　第一天 · 临江二中　→　第一章 · 镜之门　→　五卷主线 · 3月—11月",
+    "en": "Prologue · Mirror Institute  →  Day One · Linjiang No.2 High  →  Ch.1 · The Mirror Gate  →  Main Story · Mar–Nov"
   },
   "ui.end.true_plus_title": {
     "zh": "真结局+ · 新的一天",
@@ -2140,8 +2140,8 @@
     "en": "Party Setup (choose teammates)"
   },
   "ui.party.hint": {
-    "zh": "选择最多 2 名队友一起进入镜界。上阵的队友会在镜界战斗中与你并肩作战。",
-    "en": "Choose up to 2 teammates to enter the Mirror World with you. They will fight alongside you in Mirror World battles."
+    "zh": "选择最多 2 名队友一起进入镜界。上阵队友会与你并肩作战。",
+    "en": "Pick up to 2 teammates for the Mirror World. They fight beside you in Mirror World battles."
   },
   "ui.party.on": {
     "zh": "已上阵",
@@ -3486,5 +3486,141 @@
   "ui.teammates.xp_max": {
     "zh": "已满级",
     "en": "MAX"
+  },
+  "char.lin_zhou.title": {
+    "zh": "高一（2）班 · 转学生",
+    "en": "Class 1-2 · Transfer Student"
+  },
+  "char.lin_zhou.bio": {
+    "zh": "2009 年 2 月随父母从外地搬来临江市的转学生，独生子。表面听话，内心憋着一股劲；白天是学生，放学后是镜界研究所的队长。能进镜界纯属体质——自然适格者。",
+    "en": "A transfer student who moved to Linjiang with his parents in Feb 2009; an only child. Obedient on the surface, holding a fire inside. A student by day, captain of the Mirror Institute after school. He can enter the Mirror World purely because of his constitution — a natural Subject."
+  },
+  "char.xia_zhi.title": {
+    "zh": "高一（2）班 · 镜界研究所新人 / 联络员",
+    "en": "Class 1-2 · Mirror Institute Rookie / Liaison"
+  },
+  "char.lin_yue.bio": {
+    "zh": "临江市建筑设计院工程师，2009 年因工作调动带全家从外地搬来临江。沉默寡言、观察力强，每天接送上下学。",
+    "en": "An engineer at Linjiang Architectural Design Institute who moved the family here in 2009 for a work transfer. A man of few words with keen eyes; drives you to and from school every day."
+  },
+  "char.su_qing.bio": {
+    "zh": "临江市第一人民医院护士长，随丈夫工作调动刚搬来临江。唠叨但记性好，护士长的眼睛什么伤都看得出。",
+    "en": "Head nurse at Linjiang First People's Hospital; she moved here with her husband's transfer. Nags a lot but remembers everything, and a head nurse's eyes never miss an injury."
+  },
+  "char.lu_zhao.name": {
+    "zh": "陆昭",
+    "en": "Lu Zhao"
+  },
+  "char.lu_zhao.title": {
+    "zh": "高一（1）班 · 适格者 0 号",
+    "en": "Class 1-1 · Subject 0"
+  },
+  "char.lu_zhao.bio": {
+    "zh": "七年前被许闻推出镜门的孩子，今年 17 岁，高一（1）班，研究所“适格者 0 号”。4 月 1 日起在大厅等着、可编入队伍；话少冷淡，只想当游戏设计师。",
+    "en": "The child Xu Wen pushed out of the mirror gate seven years ago. 17, Class 1-1, the Institute's 'Subject 0'. From Apr 1 he waits in the hall and can join the party; quiet and cold, he only wants to be a game designer."
+  },
+  "char.lu_cheng.name": {
+    "zh": "陆承",
+    "en": "Lu Cheng"
+  },
+  "char.lu_cheng.title": {
+    "zh": "镜界研究所副研究员 · 三号镜室技术负责人",
+    "en": "Mirror Institute Associate Researcher · Mirror Room 3 Technical Lead"
+  },
+  "char.lu_cheng.bio": {
+    "zh": "陆昭的父亲，镜界研究所副研究员、三号镜室技术负责人。控制欲极强，替儿子规划好了“研究员二代”的路。",
+    "en": "Lu Zhao's father; associate researcher at the Mirror Institute and technical lead of Mirror Room 3. Controlling, he has mapped out a 'second-generation researcher' path for his son."
+  },
+  "char.wen_yining.name": {
+    "zh": "温以宁",
+    "en": "Wen Yining"
+  },
+  "char.wen_yining.title": {
+    "zh": "镜界研究所研究员",
+    "en": "Mirror Institute Researcher"
+  },
+  "char.wen_yining.bio": {
+    "zh": "陆昭的母亲，镜界研究所研究员。控制欲极强，把希望全寄托在儿子身上，总说“我们都是为你好”。",
+    "en": "Lu Zhao's mother and a Mirror Institute researcher. Controlling, she pins all her hopes on her son and always says, 'We're doing this for your own good.'"
+  },
+  "weapon.gui_mirror.name": {
+    "zh": "短刃「归镜」",
+    "en": "Short Blade \"Returning Mirror\""
+  },
+  "weapon.gui_mirror.desc": {
+    "zh": "七年前许闻留给陆昭的旧镜片凝成的短刃。平时不用，出鞘时刃身像一截冷白的月光。",
+    "en": "A short blade formed from the old mirror shard Xu Wen left Lu Zhao seven years ago. Usually sheathed; when drawn, its edge gleams like cold white moonlight."
+  },
+  "ui.end.ending1_title": {
+    "zh": "结局 1 · 被合并的世界",
+    "en": "Ending 1 · The Merged World"
+  },
+  "ui.end.ending1_sub": {
+    "zh": "门最终没有关上。",
+    "en": "In the end, the door was never closed."
+  },
+  "ui.end.ending1_line1": {
+    "zh": "11 月 1 日实验室被关停，或第 200 层的那一次松手——黑屏之后，时间都停在了 2010 年 1 月 1 日。",
+    "en": "Whether the lab was shut down on November 1, or that moment of letting go on Floor 200 — after the blackout, time stopped on January 1, 2010."
+  },
+  "ui.end.ending1_line2": {
+    "zh": "世界被镜子世界合并。镜面从天空一直铺到地面，再也没有人记得原来的样子。",
+    "en": "The world was merged with the Mirror World. Mirror surfaces stretched from the sky down to the ground, and no one remembered how things used to be."
+  },
+  "ui.end.ending2_title": {
+    "zh": "结局 2 · 没有回来的人",
+    "en": "Ending 2 · The One Who Didn't Return"
+  },
+  "ui.end.ending2_sub": {
+    "zh": "两界完全断开。",
+    "en": "The two worlds are completely severed."
+  },
+  "ui.end.ending2_line1": {
+    "zh": "镜子世界和现实世界完全断开，但陆昭没有回来。",
+    "en": "The two worlds are completely severed — but Lu Zhao did not come back."
+  },
+  "ui.end.ending2_line2": {
+    "zh": "少了一个人。旧校舍门口，只留下那本画满关卡草图的笔记本。",
+    "en": "One person is missing. At the old school gate, only his notebook of level sketches remains."
+  },
+  "ui.end.ending3_title": {
+    "zh": "结局 3 · 新的一天开始了",
+    "en": "Ending 3 · A New Day Begins"
+  },
+  "ui.end.ending3_sub": {
+    "zh": "两界完全断开——陆昭回来了。",
+    "en": "The two worlds are completely severed — and Lu Zhao came back."
+  },
+  "ui.end.ending3_line1": {
+    "zh": "陆昭在林昼的劝说下回来了。之后的事留白；但至少今晚，他不用一个人待在镜子里。",
+    "en": "Persuaded by Lin Zhou, Lu Zhao came back. At least tonight, he isn't alone in the mirror."
+  },
+  "ui.end.ending3_line2": {
+    "zh": "镜子里的世界还在那里，安静得像一场梦。但这一次，他不用再一个人守着它了。",
+    "en": "The world inside the mirror is still there, quiet as a dream. But this time, he no longer guards it alone."
+  },
+  "ui.daily.night.parents_gift": {
+    "zh": "爸妈把急救包和药塞进你包里。今晚不用躲了，他们在客厅留了灯。",
+    "en": "Mom and Dad tucked first-aid supplies and medicine into your bag. No need to sneak around tonight — they left a light on in the living room."
+  },
+  "obj.daily.night_support": {
+    "zh": "爸妈在客厅留了灯。摸到浴室镜前，进入镜界。",
+    "en": "Your parents left a light on. Walk to the bathroom mirror to enter the Mirror World."
+  },
+  "title.day1_sub": {
+    "zh": "高一（2）班 · 早读前",
+    "en": "Grade 10, Class 2 · Before Morning Reading"
+  },
+  "event.家长开放日": {
+    "zh": "家长开放日",
+    "en": "Parents' Open Day"
+  },
+  "event.高一家长开放日": {
+    "zh": "高一家长开放日",
+    "en": "Grade 10 Parents' Open Day"
+  },
+  "ui.end.thanks": {
+    "zh": "感谢游玩《破裂的世界》",
+    "en": "Thank you for playing The Broken World"
   }
 }

@@ -8,6 +8,7 @@ const DEFAULT_WEAPON := {
 	"xia_zhi": "orange_flame",
 	"zhou_hang": "iron_pipe",
 	"shen_yan": "raven",
+	"lu_zhao": "gui_mirror",
 }
 
 var member_id := ""

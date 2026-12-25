@@ -67,7 +67,7 @@ func _build_east_side() -> void:
 	add_solid_box(Vector3(2.34, 0.55, -0.7), Vector3(0.24, 1.1, 15.6), Color(0.78, 0.74, 0.66))
 	add_box(Vector3(2.34, 1.12, -0.7), Vector3(0.34, 0.06, 15.7), Color(0.34, 0.3, 0.26))
 	# 三间教室的门（门板 + 门框 + 门牌）
-	var doors := [[-3.2, "高二（1）班"], [-0.2, "高二（2）班"], [2.8, "高二（3）班"]]
+	var doors := [[-3.2, "高一（1）班"], [-0.2, "高一（2）班"], [2.8, "高一（3）班"]]
 	for d in doors:
 		var dz: float = d[0]
 		add_box(Vector3(2.2, 0.55, dz), Vector3(0.06, 1.06, 1.0), Color(0.42, 0.3, 0.19))

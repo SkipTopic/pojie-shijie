@@ -4,8 +4,8 @@
   "name_en": "Student C",
   "model": "student_c",
   "place": "school_walk",
-  "role": "高二（2）班同学",
-  "role_en": "Class 2-2",
+  "role": "高一（2）班同学",
+  "role_en": "Grade 10, Class 2",
   "entries": [
     {
       "id": "d20090311",
@@ -327,7 +327,7 @@
       "lines": [
         {
           "speaker": "npc_student_c",
-          "text": "高三的体育课是不是都被占了？",
+          "text": "高一的体育课是不是都被占了？",
           "key": "npc.npc_student_c.20090903.0"
         }
       ]
@@ -405,7 +405,7 @@
       "lines": [
         {
           "speaker": "npc_student_c",
-          "text": "高三第一次月考，你准备好了吗？",
+          "text": "高一第一次月考，你准备好了吗？",
           "key": "npc.npc_student_c.autumn.0"
         }
       ]

@@ -976,14 +976,29 @@ func _show_end_screen(mode := "ch1") -> void:
 	bg.size = Vector2(1280, 720)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bg)
-	var ending_modes := ["true_plus", "true_dad", "true_mom", "bad_stopped", "bad_reflection"]
+	var ending_modes := ["true_plus", "true_dad", "true_mom", "bad_stopped", "bad_reflection", "ending1", "ending2", "ending3"]
 	if ending_modes.has(mode):
 		var is_bad := mode.begins_with("bad_")
+		# v2.3 三个结局配色：ending1 冷蓝 / ending2 灰蓝 / ending3 金色暖色；旧模式保持原配色
 		var tcol := Color(0.72, 0.84, 1.0) if is_bad else Color(1.0, 0.92, 0.66)
+		var l1col := Color(0.86, 0.92, 1.0)
+		var l2col := Color(0.76, 0.84, 0.98)
+		if mode == "ending1":
+			tcol = Color(0.58, 0.76, 1.0)
+			l1col = Color(0.74, 0.86, 1.0)
+			l2col = Color(0.6, 0.74, 0.93)
+		elif mode == "ending2":
+			tcol = Color(0.7, 0.78, 0.88)
+			l1col = Color(0.82, 0.87, 0.93)
+			l2col = Color(0.68, 0.76, 0.86)
+		elif mode == "ending3":
+			tcol = Color(1.0, 0.9, 0.62)
+			l1col = Color(1.0, 0.95, 0.82)
+			l2col = Color(0.95, 0.86, 0.68)
 		_make_label(root, Loc.t("ui.end." + mode + "_title"), Vector2(0, 92), 66, Color(1, 1, 1))
 		_make_label(root, Loc.t("ui.end." + mode + "_sub"), Vector2(0, 196), 28, tcol)
-		_make_label(root, Loc.t("ui.end." + mode + "_line1"), Vector2(0, 272), 25, Color(0.86, 0.92, 1.0))
-		_make_label(root, Loc.t("ui.end." + mode + "_line2"), Vector2(0, 318), 23, Color(0.76, 0.84, 0.98))
+		_make_label(root, Loc.t("ui.end." + mode + "_line1"), Vector2(0, 272), 25, l1col)
+		_make_label(root, Loc.t("ui.end." + mode + "_line2"), Vector2(0, 318), 23, l2col)
 		var stats := Loc.tf("ui.end.stats_fmt", {"dad": GameState.aff_value("lin_yue"), "mom": GameState.aff_value("su_qing"), "floor": GameState.mirror_floor})
 		_make_label(root, stats, Vector2(0, 396), 21, Color(0.7, 0.82, 0.95))
 		_make_label(root, Loc.t("ui.end.thanks"), Vector2(0, 438), 20, Color(0.6, 0.66, 0.78))
@@ -4696,6 +4711,9 @@ func _prep_story_state(date_str: String) -> void:
 	GameState.set_flag("stealth_tutorial_done")
 	GameState.set_flag("home_mirror_device_installed")
 	GameState.mirror_floor = 1
+	if date_str >= "2009-04-01":
+		# v2.3：4/1 陆昭入队（之前是“消失的人”，不在大厅、不在队伍）
+		GameState.set_flag("lu_zhao_joined")
 	if date_str >= "2009-05-01":
 		# 第一学期（3–4 月）已完成：裂镜觉醒、周航入队、第 10 层
 		GameState.add_parent_affection("lin_yue", 30)
@@ -4709,6 +4727,8 @@ func _prep_story_state(date_str: String) -> void:
 		GameState.add_currency(200)
 	if date_str >= "2009-05-10":
 		GameState.add_parent_affection("su_qing", 10)
+		# 5/10 母亲节完整版纪念物（调试/章节起点跳过 5/10 时补齐，与 10/25 书信引用一致）
+		GameState.apply_effect({"items": {"charm": 1, "first_aid_kit": 1}})
 	if date_str > "2009-05-10" and date_str < "2009-06-06":
 		GameState.unlock_heart("su_qing")
 	if date_str >= "2009-06-06":
@@ -4718,6 +4738,7 @@ func _prep_story_state(date_str: String) -> void:
 		GameState.add_affection("shen_yan", 5)
 	if date_str >= "2009-06-21":
 		GameState.add_parent_affection("lin_yue", 10)
+		GameState.apply_effect({"items": {"old_watch": 1}})
 	if date_str > "2009-06-21" and date_str < "2009-09-01":
 		GameState.unlock_heart("lin_yue")
 	if date_str >= "2009-09-01":
@@ -4728,7 +4749,7 @@ func _prep_story_state(date_str: String) -> void:
 		GameState.unlock_heart("lin_yue")
 		GameState.unlock_heart("su_qing")
 		GameState.mirror_floor = 195
-		GameState.apply_effect({"items": {"charm": 1, "first_aid_kit": 1, "old_watch": 1, "old_school_blueprint": 1, "spare_car_key": 1}})
+		# v2.3：旧剧情道具（旧校舍图纸 / 备用车钥匙）不再出现；平安符/急救包/旧手表已在 5/10、6/21 分支补齐
 	TimeSystem.begin(date_str, "morning")
 
 
@@ -4757,7 +4778,7 @@ func _enter_day(date_str: String, grant_daily_teammate_xp := true) -> void:
 	_daily_quiz_q = {}
 	_daily_quiz_slot = "am"
 	if date_str > "2009-11-09":
-		_show_story_ending("auto_true")
+		_show_story_ending("auto_ending")
 		return
 	# v1.20.2：每过一天，队友自然获得 20 经验（同一天只发一次，flag 入存档）
 	if grant_daily_teammate_xp and GameState.has_method("grant_daily_teammate_xp"):
@@ -5377,12 +5398,29 @@ func _daily3d_night_rest() -> void:
 	_daily3d_finish_day()
 
 
-## 选择「去打怪」：开始家内潜行（噪音/警觉条 + 两盏巡逻父母视野锥），摸到浴室镜 → 进入镜界
+## 选择「去打怪」：11/1 前开始家内潜行（噪音/警觉条 + 两盏巡逻父母视野锥），摸到浴室镜 → 进入镜界；
+## 11/1 父母好感达标（flag parents_support）后不再有躲父母环节：爸妈把恢复道具塞进包里，直接走到浴室镜前即可
 func _daily3d_start_night_stealth() -> void:
 	if not _daily3d_active or _daily3d_phase != "night_home" or player == null:
 		return
 	_daily3d_night_mode = "go"
 	_lock_player()
+	if bool(GameState.get_flag("parents_support", false)):
+		var gift_key := "parent_gift_" + _daily3d_date
+		if not bool(GameState.get_flag(gift_key, false)):
+			GameState.set_flag(gift_key, true)
+			GameState.apply_effect({"items": {"high_heal": 2, "bandage": 2}})
+		dialogue.play_lines([{"speaker": "narration", "text": Loc.t("ui.daily.night.parents_gift"), "key": "ui.daily.night.parents_gift"}], "__daily_night_parents_gift")
+		if dialogue.active:
+			await dialogue.finished
+		_clear_dialogue_focus()
+		if not _daily3d_active or _daily3d_phase != "night_home":
+			return
+		# 不启动潜行 HUD、不生成巡逻父母；_stealth_active 仅用作“已选去打怪、可摸镜进镜界”的标记
+		_stealth_active = true
+		GameState.set_objective_key("obj.daily.night_support")
+		_unlock_player()
+		return
 	dialogue.play_lines([{"speaker": "narration", "text": Loc.t("ui.daily.night.stealth_hint"), "key": "__raw"}], "__daily_night_stealth_intro")
 	if dialogue.active:
 		await dialogue.finished
@@ -5816,11 +5854,15 @@ func _on_daily_town_requested() -> void:
 	_open_town_map()
 
 
-## 显示五卷主线结局（true_plus / true_dad / true_mom / bad_stopped / bad_reflection / auto_true）
+## 显示五卷主线结局（v2.3：ending1 / ending2 / ending3 / auto_ending；兼容旧 true_plus / true_dad / true_mom / bad_stopped / bad_reflection / auto_true）
 func _show_story_ending(mode: String) -> void:
 	var resolved := mode
-	if mode == "auto_true":
+	if mode == "auto_ending":
+		resolved = _resolve_story_ending_mode()
+	elif mode == "auto_true":
 		resolved = _resolve_true_ending()
+	if resolved == "":
+		resolved = "ending2"
 	GameState.set_flag("ending_" + resolved, true)
 	_end_mode = resolved
 	await hud.fade_to(1.0, 0.45)
@@ -5837,6 +5879,19 @@ func _show_story_ending(mode: String) -> void:
 	busy = false
 
 
+## v2.3 结局解析（auto_ending）：
+##   11/1 父母好感不达标（fin_bad_stopped / ending1_parents）→ ending1（被合并的世界）
+##   11/7 说服成功（fin_persuade_ok）→ ending3（新的一天开始了）
+##   其余（说服失败 / 陆昭没有回来）→ ending2（没有回来的人）
+func _resolve_story_ending_mode() -> String:
+	if bool(GameState.get_flag("fin_bad_stopped", false)) or bool(GameState.get_flag("ending1_parents", false)):
+		return "ending1"
+	if bool(GameState.get_flag("fin_persuade_ok", false)):
+		return "ending3"
+	return "ending2"
+
+
+## 旧版结局解析（true_plus / true_dad / true_mom / bad_stopped），仅保留兼容旧流程/旧存档
 func _resolve_true_ending() -> String:
 	var d := GameState.aff_value("lin_yue")
 	var m := GameState.aff_value("su_qing")
@@ -5901,7 +5956,8 @@ func _debug_enter_day(date_str: String) -> void:
 	_enter_day(date_str)
 
 
-## 自动回归测试：--story-test=vol1|vol2|vol3|vol4|vol5|all|bad|<日期>
+## 自动回归测试：--story-test=vol1|vol2|vol3|vol4|vol5|all|bad|dad_only|mom_only|e1|e2|e3|<日期>
+## e1/bad = 结局1（父母好感不达标）；dad_only/mom_only = 结局1（仅一方达标）；e2 = 结局2（说服失败）；e3 = 结局3（说服成功）
 func _debug_story_test_run(what: String) -> void:
 	dialogue.auto_play = true
 	_auto_story = true
@@ -5928,7 +5984,7 @@ func _debug_story_test_run(what: String) -> void:
 		"all":
 			start_date = "2009-03-02"
 			_story_test_stop = ""
-		"bad", "dad_only", "mom_only":
+		"bad", "dad_only", "mom_only", "e1", "e2", "e3":
 			start_date = "2009-11-01"
 			_story_test_stop = ""
 		_:
@@ -5936,21 +5992,41 @@ func _debug_story_test_run(what: String) -> void:
 				start_date = what
 				_story_test_stop = what
 	_prep_story_state(start_date)
-	if what == "bad":
+	# v2.3：从 11/1 起跑前清理旧结局/分支 flag，确保结局判定干净
+	for fk in ["fin_bad_stopped", "ending1_parents", "fin_persuade_ok", "fin_persuade_fail",
+			"fin_choose_reflection_bad", "parents_support", "debug_auto_choice"]:
+		GameState.flags.erase(fk)
+	if what == "bad" or what == "e1":
+		# 结局 1：11/1 父母好感不达标（60 / 70，无心结）
 		GameState.affection["lin_yue"] = 60
 		GameState.affection["su_qing"] = 70
 		GameState.flags.erase("dad_heart_unlocked")
 		GameState.flags.erase("mom_heart_unlocked")
 	elif what == "dad_only":
+		# 结局 1：只有爸爸达标（林岳 100 + 心结，苏晴 75）
 		GameState.affection["lin_yue"] = 100
 		GameState.flags["dad_heart_unlocked"] = true
 		GameState.affection["su_qing"] = 75
 		GameState.flags.erase("mom_heart_unlocked")
 	elif what == "mom_only":
+		# 结局 1：只有妈妈达标（苏晴 100 + 心结，林岳 75）
 		GameState.affection["su_qing"] = 100
 		GameState.flags["mom_heart_unlocked"] = true
 		GameState.affection["lin_yue"] = 75
 		GameState.flags.erase("dad_heart_unlocked")
+	elif what == "e2":
+		# 结局 2：父母都达标 + 11/7 自动选说服失败（id: persuade_fail）
+		GameState.affection["lin_yue"] = 100
+		GameState.affection["su_qing"] = 100
+		GameState.flags["dad_heart_unlocked"] = true
+		GameState.flags["mom_heart_unlocked"] = true
+		GameState.flags["debug_auto_choice"] = "persuade_fail"
+	elif what == "e3":
+		# 结局 3：父母都达标 + 默认 prefer: true（说服成功）
+		GameState.affection["lin_yue"] = 100
+		GameState.affection["su_qing"] = 100
+		GameState.flags["dad_heart_unlocked"] = true
+		GameState.flags["mom_heart_unlocked"] = true
 	_story_test_t0 = Time.get_ticks_msec()
 	print("STORY_TEST start=%s what=%s" % [start_date, what])
 	_enter_day(start_date)

@@ -4,8 +4,8 @@
   "name_en": "Student A",
   "model": "student_a",
   "place": "school_walk",
-  "role": "高二（2）班同学",
-  "role_en": "Class 2-2",
+  "role": "高一（2）班同学",
+  "role_en": "Grade 10, Class 2",
   "entries": [
     {
       "id": "d20090301",
@@ -943,7 +943,7 @@
       "lines": [
         {
           "speaker": "npc_student_a",
-          "text": "高三了……",
+          "text": "高一了……",
           "key": "npc.npc_student_a.20090831.0"
         }
       ]
@@ -956,7 +956,7 @@
       "lines": [
         {
           "speaker": "npc_student_a",
-          "text": "高三了……",
+          "text": "高一了……",
           "key": "npc.npc_student_a.20090901.0"
         }
       ]
@@ -1190,7 +1190,7 @@
       "lines": [
         {
           "speaker": "npc_student_a",
-          "text": "校庆结束了，又回到高三。",
+          "text": "校庆结束了，又回到高一。",
           "key": "npc.npc_student_a.20091012.0"
         }
       ]
@@ -1229,7 +1229,7 @@
       "lines": [
         {
           "speaker": "npc_student_a",
-          "text": "成人礼还要家长来啊？",
+          "text": "家长开放日还要写一封信啊？",
           "key": "npc.npc_student_a.20091018.0"
         }
       ]
@@ -1395,7 +1395,7 @@
       "lines": [
         {
           "speaker": "npc_student_a",
-          "text": "高三了，走廊里连打闹的人都少了。",
+          "text": "高一了，走廊里连打闹的人都少了。",
           "key": "npc.npc_student_a.autumn.0"
         }
       ]

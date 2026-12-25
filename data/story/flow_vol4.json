@@ -535,11 +535,11 @@
         {
           "id": "c5_08_auditorium",
           "map": "auditorium",
-          "spawn": "default",
+          "spawn": "center",
           "yaw": 180,
           "slot": "morning",
           "title": [
-            "成人礼",
+            "高一家长开放日",
             "TIME"
           ],
           "scenes_before": [
@@ -559,9 +559,23 @@
               "prompt": "ui.story.talk",
               "scene": "c5_08_02",
               "required": true
+            },
+            {
+              "id": "auditorium_luzhao",
+              "type": "npc",
+              "anchor": "door",
+              "radius": 1.35,
+              "npc": {
+                "id": "lu_zhao",
+                "model": "lu_zhao",
+                "yaw": 180
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c5_08_04",
+              "required": true
             }
           ],
-          "objective": "仪式结束后，去和家长说话"
+          "objective": "去和家长说话，再去找陆昭"
         },
         {
           "id": "c5_08_gate",
@@ -599,6 +613,9 @@
           "spawn": "exit",
           "yaw": 180,
           "slot": "night",
+          "scenes_before": [
+            "c5_08_05"
+          ],
           "triggers": [
             {
               "id": "home_rest",

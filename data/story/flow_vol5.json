@@ -15,7 +15,7 @@
           "yaw": 180,
           "slot": "morning",
           "title": [
-            "ui.title.ch5",
+            "11月1日 · 17岁生日",
             "TIME"
           ],
           "scenes_before": [
@@ -34,7 +34,7 @@
                 "yaw": 180
               },
               "prompt": "ui.story.talk",
-              "scene": "fin_01_03",
+              "scene": "fin_01_04",
               "scene_variants": [
                 {
                   "cond": {
@@ -55,54 +55,22 @@
                 },
                 {
                   "cond": {
-                    "all": [
-                      {
-                        "aff_gte": {
-                          "lin_yue": 100
+                    "not": {
+                      "all": [
+                        {
+                          "aff_gte": {
+                            "lin_yue": 100
+                          }
+                        },
+                        {
+                          "aff_gte": {
+                            "su_qing": 100
+                          }
                         }
-                      },
-                      {
-                        "aff_lt": {
-                          "su_qing": 100
-                        }
-                      }
-                    ]
+                      ]
+                    }
                   },
                   "scene": "fin_01_04"
-                },
-                {
-                  "cond": {
-                    "all": [
-                      {
-                        "aff_gte": {
-                          "su_qing": 100
-                        }
-                      },
-                      {
-                        "aff_lt": {
-                          "lin_yue": 100
-                        }
-                      }
-                    ]
-                  },
-                  "scene": "fin_01_05"
-                },
-                {
-                  "cond": {
-                    "all": [
-                      {
-                        "aff_lt": {
-                          "lin_yue": 100
-                        }
-                      },
-                      {
-                        "aff_lt": {
-                          "su_qing": 100
-                        }
-                      }
-                    ]
-                  },
-                  "scene": "fin_01_06"
                 }
               ],
               "required": true
@@ -113,18 +81,20 @@
         {
           "id": "fin_02_bad",
           "cond": {
-            "all": [
-              {
-                "aff_lt": {
-                  "lin_yue": 100
+            "not": {
+              "all": [
+                {
+                  "aff_gte": {
+                    "lin_yue": 100
+                  }
+                },
+                {
+                  "aff_gte": {
+                    "su_qing": 100
+                  }
                 }
-              },
-              {
-                "aff_lt": {
-                  "su_qing": 100
-                }
-              }
-            ]
+              ]
+            }
           },
           "map": "home",
           "map_props": {
@@ -133,18 +103,27 @@
           "spawn": "living",
           "yaw": 180,
           "slot": "night",
+          "black_text": [
+            "实验室被关停了。",
+            "旧校舍贴上了封条。",
+            "那扇门，再也没有人守。",
+            "black.ellipsis"
+          ],
           "scenes_before": [
             "fin_02_01"
           ],
           "effect": {
-            "flag": "fin_bad_stopped"
+            "flags": [
+              "fin_bad_stopped",
+              "ending1_parents"
+            ]
           },
-          "ending": "bad_stopped"
+          "ending": "ending1"
         },
         {
           "id": "fin_03_basement",
           "cond": {
-            "any": [
+            "all": [
               {
                 "aff_gte": {
                   "lin_yue": 100
@@ -486,7 +465,7 @@
           "scenes_before": [
             "fin_10_01"
           ],
-          "ending": "bad_reflection"
+          "ending": "ending1"
         },
         {
           "id": "fin_07_final",
@@ -517,7 +496,9 @@
               "gu_qinglan",
               "xia_zhi"
             ],
-            "post_scenes": [],
+            "post_scenes": [
+              "fin_07_01c"
+            ],
             "start_delay": 0.6
           },
           "effect": {
@@ -551,7 +532,7 @@
             "TIME"
           ],
           "scenes_before": [
-            "fin_08_01"
+            "fin_08_00"
           ],
           "triggers": [
             {
@@ -559,21 +540,53 @@
               "type": "spot",
               "anchor": "mirror",
               "radius": 1.35,
-              "prompt": "闭镜之后，离开第 199 层",
+              "prompt": "把镜核按向镜门",
+              "scene": "fin_08_01",
               "required": true
             }
           ],
-          "objective": "闭镜之后，离开第 199 层"
+          "objective": "走到第 199 层的镜门前，把门关上"
         },
         {
-          "id": "fin_08_gate",
+          "id": "fin_08_ok",
+          "cond": {
+            "flag": "fin_persuade_ok"
+          },
           "map": "old_school",
           "spawn": "corridor",
           "yaw": 0,
           "slot": "night",
+          "scenes_before": [
+            "fin_08_02"
+          ],
           "triggers": [
             {
-              "id": "fin_08_home",
+              "id": "fin_08_home_ok",
+              "type": "spot",
+              "anchor": "gate",
+              "radius": 1.35,
+              "prompt": "回家",
+              "required": true
+            }
+          ],
+          "objective": "回家",
+          "finish_day": true
+        },
+        {
+          "id": "fin_08_fail",
+          "cond": {
+            "not_flag": "fin_persuade_ok"
+          },
+          "map": "old_school",
+          "spawn": "corridor",
+          "yaw": 0,
+          "slot": "night",
+          "scenes_before": [
+            "fin_08_03"
+          ],
+          "triggers": [
+            {
+              "id": "fin_08_home_fail",
               "type": "spot",
               "anchor": "gate",
               "radius": 1.35,
@@ -634,6 +647,7 @@
               "anchor": "yard",
               "radius": 1.25,
               "prompt": "去旧校舍操场边看看",
+              "scene": "fin_09_03",
               "required": true
             }
           ],
@@ -655,6 +669,7 @@
               "anchor": "living",
               "radius": 1.4,
               "prompt": "和家人一起吃饺子",
+              "scene": "fin_09_04",
               "required": true
             }
           ],
@@ -701,6 +716,9 @@
           "spawn": "default",
           "yaw": 180,
           "slot": "morning",
+          "scenes_before": [
+            "fin_09_02b"
+          ],
           "triggers": [
             {
               "id": "fin_09_gate_walk",
@@ -708,6 +726,7 @@
               "anchor": "gate",
               "radius": 1.3,
               "prompt": "走进校门",
+              "scene": "fin_09_05",
               "required": true
             }
           ],
@@ -730,11 +749,12 @@
               "anchor": "seat",
               "radius": 1.3,
               "prompt": "坐到靠窗第三排",
+              "scene": "fin_09_06",
               "required": true
             }
           ],
           "objective": "回到教室，坐到自己座位",
-          "ending": "auto_true"
+          "ending": "auto_ending"
         }
       ]
     }

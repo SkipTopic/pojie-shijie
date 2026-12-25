@@ -428,8 +428,7 @@
               "gu_qinglan"
             ],
             "post_scenes": [
-              "c3_04_05",
-              "c3_04_06"
+              "c3_04_05"
             ],
             "start_delay": 0.6
           },
@@ -453,7 +452,11 @@
               "required": true
             }
           ],
-          "objective": "离开镜中大厅，回家"
+          "objective": "离开镜中大厅，回家",
+          "scenes_before": [
+            "c3_04_06",
+            "c3_04_08"
+          ]
         },
         {
           "id": "c3_04_home_night",

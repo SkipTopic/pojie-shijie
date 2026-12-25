@@ -72,8 +72,11 @@ func _rebuild() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dim)
 
-	var ids: Array = GameState.SOCIAL_IDS
-	if not ids.has(_selected):
+	var ids: Array = GameState.SOCIAL_IDS.duplicate()
+	# v2.3：4/1 陆昭入队后才在头像列追加陆昭；之前不暴露
+	if GameState.party_unlocked("lu_zhao"):
+		ids.append("lu_zhao")
+	if _selected == "" or (not ids.has(_selected) and GameState.char_def(_selected).is_empty()):
 		_selected = str(ids[0])
 
 	# ---- 左侧大框：头像列（可上下滚动）+ 选中人物大立绘

@@ -1,7 +1,7 @@
 class_name WeaponPanel
 extends CanvasLayer
 ## 装备面板（状态面板 → 武器，v1.20：每角色 × 武器/防具）
-##  - 顶部：角色切换（林昼 / 顾清岚 / 夏栀 / 周航）+ 类型切换（武器 / 防具）+ 右上「返回」
+##  - 顶部：角色切换（林昼 / 顾清岚 / 夏栀 / 周航；v2.3 陆昭 4/1 入队后追加）+ 类型切换（武器 / 防具）+ 右上「返回」
 ##  - 左侧：当前角色 / 类型已拥有的装备清单（可滚动；当前装备显示「已装备」）
 ##  - 右上：图标 + 关键数值框；右下：详情 / 装备按钮
 
@@ -10,6 +10,7 @@ signal closed
 const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
 const CHARS := ["lin_zhou", "gu_qinglan", "xia_zhi", "zhou_hang"]
+const LU_ZHAO_ID := "lu_zhao"
 
 var _root: Control = null
 var _open := false
@@ -127,6 +128,14 @@ func _on_equip(id: String) -> void:
 	_rebuild()
 
 
+## v2.3：可选角色页签（陆昭 4/1 入队 flag lu_zhao_joined 之前不显示，避免提前暴露）
+func _char_ids() -> Array:
+	var ids: Array = CHARS.duplicate()
+	if GameState.party_unlocked(LU_ZHAO_ID) and not ids.has(LU_ZHAO_ID):
+		ids.append(LU_ZHAO_ID)
+	return ids
+
+
 func _rebuild() -> void:
 	if _root != null:
 		_root.queue_free()
@@ -144,10 +153,15 @@ func _rebuild() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dim)
 
-	# 顶部：角色选择
-	for i in CHARS.size():
-		var cid := str(CHARS[i])
-		var cb := UiKit.make_button(_root, Loc.char_name(cid), Vector2(36.0 + float(i) * 150.0, 22.0), Vector2(144.0, 52.0), 19, cid == _char)
+	# 顶部：角色选择（v2.3：陆昭 4/1 入队后 5 个页签，收窄避免压到右侧类型切换）
+	var char_ids := _char_ids()
+	var tab_n := char_ids.size()
+	var tab_w := 116.0 if tab_n >= 5 else 144.0
+	var tab_step := 124.0 if tab_n >= 5 else 150.0
+	var tab_x0 := 24.0 if tab_n >= 5 else 36.0
+	for i in tab_n:
+		var cid := str(char_ids[i])
+		var cb := UiKit.make_button(_root, Loc.char_name(cid), Vector2(tab_x0 + float(i) * tab_step, 22.0), Vector2(tab_w, 52.0), 19, cid == _char)
 		cb.name = "CharTab_" + cid
 		cb.clip_text = true
 		cb.pressed.connect(func() -> void: _on_char_pressed(cid))

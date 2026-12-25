@@ -27,9 +27,9 @@ def strip_en(s):
 
 NPCS = [
     # id, 中文名, 英文名, 模型, 出没地点, 身份（中/英）
-    ("npc_student_a", "同学甲", "Student A", "student_a", "school_walk", "高二（2）班同学", "Class 2-2"),
-    ("npc_student_b", "同学乙", "Student B", "student_b", "school_walk", "高二（2）班同学", "Class 2-2"),
-    ("npc_student_c", "同学丙", "Student C", "student_c", "school_walk", "高二（2）班同学", "Class 2-2"),
+    ("npc_student_a", "同学甲", "Student A", "student_a", "school_walk", "高一（2）班同学", "Grade 10, Class 2"),
+    ("npc_student_b", "同学乙", "Student B", "student_b", "school_walk", "高一（2）班同学", "Grade 10, Class 2"),
+    ("npc_student_c", "同学丙", "Student C", "student_c", "school_walk", "高一（2）班同学", "Grade 10, Class 2"),
     ("npc_wang_jie", "王姐", "Aunt Wang", "town_wang_jie", "supermarket", "超市老板娘", "Supermarket owner"),
     ("npc_xu_clerk", "店员小徐", "Xu the Clerk", "town_xu_clerk", "supermarket", "超市店员", "Supermarket clerk"),
     ("npc_liu_shen", "菜市场刘婶", "Aunt Liu", "town_liu_shen", "supermarket", "菜摊摊主", "Vegetable stall keeper"),
@@ -41,15 +41,15 @@ NPCS = [
     ("npc_kite_aunt", "放风筝的阿姨", "Kite Aunt", "town_kite_aunt", "park", "公园常客", "Park regular"),
     ("npc_jog_uncle", "晨跑大叔", "Jogging Uncle", "town_jog_uncle", "park", "晨跑的人", "Morning jogger"),
     # v1.15 学校 1 楼游走 NPC（学生：聊吃的 / 吐槽 / 游戏 / 小说漫画 / 音乐运动；office 老师）
-    ("npc_school_food", "陈昊", "Chen Hao", "student_a", "school_1f", "高二（3）班 · 吃货", "Class 2-3 · Food lover"),
-    ("npc_school_gamer", "周凯", "Zhou Kai", "student_b", "school_1f", "高二（4）班 · 游戏迷", "Class 2-4 · Gamer"),
-    ("npc_school_complainer", "吴磊", "Wu Lei", "student_c", "school_1f", "高二（3）班 · 爱吐槽", "Class 2-3 · Complainer"),
-    ("npc_school_reader", "许知微", "Xu Zhiwei", "student_a", "school_1f", "高二（1）班 · 小说迷", "Class 2-1 · Novel lover"),
-    ("npc_school_art", "苏小雅", "Su Xiaoya", "student_b", "school_1f", "高二（1）班 · 美术社", "Class 2-1 · Art club"),
-    ("npc_school_sports", "刘强", "Liu Qiang", "student_c", "school_1f", "高二（4）班 · 篮球队", "Class 2-4 · Basketball team"),
-    ("npc_school_music", "沈北", "Shen Bei", "student_b", "school_1f", "高二（2）班 · 音乐迷", "Class 2-2 · Music lover"),
-    ("npc_school_anime", "阿哲", "A Zhe", "student_a", "school_1f", "高二（3）班 · 漫画迷", "Class 2-3 · Manga fan"),
-    ("npc_school_club", "何乐", "He Le", "student_c", "school_1f", "高二（2）班 · 社团积极分子", "Class 2-2 · Club enthusiast"),
+    ("npc_school_food", "陈昊", "Chen Hao", "student_a", "school_1f", "高一（3）班 · 吃货", "Grade 10, Class 3 · Food lover"),
+    ("npc_school_gamer", "周凯", "Zhou Kai", "student_b", "school_1f", "高一（4）班 · 游戏迷", "Grade 10, Class 4 · Gamer"),
+    ("npc_school_complainer", "吴磊", "Wu Lei", "student_c", "school_1f", "高一（3）班 · 爱吐槽", "Grade 10, Class 3 · Complainer"),
+    ("npc_school_reader", "许知微", "Xu Zhiwei", "student_a", "school_1f", "高一（1）班 · 小说迷", "Grade 10, Class 1 · Novel lover"),
+    ("npc_school_art", "苏小雅", "Su Xiaoya", "student_b", "school_1f", "高一（1）班 · 美术社", "Grade 10, Class 1 · Art club"),
+    ("npc_school_sports", "刘强", "Liu Qiang", "student_c", "school_1f", "高一（4）班 · 篮球队", "Grade 10, Class 4 · Basketball team"),
+    ("npc_school_music", "沈北", "Shen Bei", "student_b", "school_1f", "高一（2）班 · 音乐迷", "Grade 10, Class 2 · Music lover"),
+    ("npc_school_anime", "阿哲", "A Zhe", "student_a", "school_1f", "高一（3）班 · 漫画迷", "Grade 10, Class 3 · Manga fan"),
+    ("npc_school_club", "何乐", "He Le", "student_c", "school_1f", "高一（2）班 · 社团积极分子", "Grade 10, Class 2 · Club enthusiast"),
     ("npc_teacher_zhou", "周老师", "Ms. Zhou", "town_walk_aunt", "school_1f_office", "语文老师", "Chinese teacher"),
     ("npc_teacher_he", "何老师", "Mr. He", "town_xu_clerk", "school_1f_office", "物理老师", "Physics teacher"),
 ]
@@ -241,7 +241,7 @@ AUTHORED = {
             ]),
         ],
         "default": [
-            ("小昼来啦？要什么自己拿，跟阿姨说一声。", "Lin Zhou! Take whatever you need and just tell me."),
+            ("林昼来啦？要什么自己拿，跟阿姨说一声。", "Lin Zhou! Take whatever you need and just tell me."),
             ("咖啡在收银台旁边那格，今天刚补的货。", "The coffee's on the shelf by the counter — just restocked today."),
         ],
     },

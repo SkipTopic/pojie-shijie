@@ -175,11 +175,11 @@
   },
   {
    "id": "c2_01_04",
-   "name": "上午 · 高二（2）班教室",
+   "name": "上午 · 高一（2）班教室",
    "lines": [
     {
      "speaker": "narration",
-     "text": "早读铃还没响。教室里吵吵嚷嚷，有人在补作业，有人在吃早饭。"
+     "text": "早读铃还没响。高一（2）班的教室里吵吵嚷嚷，有人在补作业，有人在吃早饭。"
     },
     {
      "speaker": "xia_zhi",
@@ -378,8 +378,40 @@
      "text": "正常。第一次进镜界的人，头几天都这样。"
     },
     {
+     "speaker": "zhong_huaiyuan",
+     "text": "不过你不一样。空手进来，捡了根铁管就把一圈镜屑全清了。你的身体，能承受镜界。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……这算好事？"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "算好事。七年了，你是第一个和那场事故毫无关系的适格者。所里管这个叫“自然适格者”。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……听起来像在说我天生适合加班。"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "哈哈。你要这么理解，也行。"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "对了，林昼。高一（2）班，刚搬来临江，今年十一月满十七岁。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……调查得挺清楚。"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "所里总得知道自己请来的是什么人。"
+    },
+    {
      "speaker": "narration",
-     "text": "他指了指旁边的屏幕。上面是一张灰白色的地图，标着\"1\"到\"200\"的层数。"
+     "text": "他指了指旁边的屏幕。上面是一张灰白色的地图，标着“1”到“200”的层数。"
     },
     {
      "speaker": "zhong_huaiyuan",
@@ -391,7 +423,7 @@
     },
     {
      "speaker": "zhong_huaiyuan",
-     "text": "嗯。越往下，越接近'门'。"
+     "text": "嗯。越往下，越接近“门”。"
     },
     {
      "speaker": "xia_zhi",
@@ -978,11 +1010,6 @@
     },
     {
      "speaker": "lin_zhou",
-     "text": "……他们今天，好像都没骂我。",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
      "text": "……他们今天，好像都没骂我。……原来他们本来就会做这些事。",
      "think": true,
      "effect": {
@@ -1293,7 +1320,7 @@
     },
     {
      "speaker": "guard_zhou",
-     "text": "找什么东西？这里都封了两年了。"
+     "text": "找什么东西？这里都封了好些年了。"
     },
     {
      "speaker": "gu_qinglan",
@@ -1364,7 +1391,7 @@
     },
     {
      "speaker": "zhou_hang",
-     "text": "失踪的人。我查了值日表和门禁记录。上个月二十五号、十七号、再上个月……都在旧校舍附近。"
+     "text": "失踪的人。我查了值日表和门禁记录。二月二十五号、三月八号，还有更早的几个……失踪的地方，都在旧校舍附近。"
     },
     {
      "speaker": "gu_qinglan",
@@ -1392,11 +1419,11 @@
     },
     {
      "speaker": "xia_zhi",
-     "text": "我姐以前……是不是也在这里上过课？"
+     "text": "我姐是高三（1）班的……她会不会也来过这里？"
     },
     {
      "speaker": "gu_qinglan",
-     "text": "她高三。在三楼。"
+     "text": "她没说过。但失踪的人，都来过这附近。"
     },
     {
      "speaker": "narration",
@@ -1561,12 +1588,306 @@
    "base": "c2_04"
   },
   {
-   "id": "c2_05_01",
-   "name": "4月4日 周六 · 清明",
+   "id": "c2_04a_01",
+   "name": "放学后 · 镜中大厅",
    "lines": [
     {
      "speaker": "narration",
-     "text": "4 月 4 日，清明。清明假期第一天，早上六点，天刚蒙蒙亮。"
+     "text": "4 月 1 日，放学后。林昼穿过社团教室的镜子，刚踏进大厅，就被守在门口的钟怀远叫住了。"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "来了。跟我来。有个人，你们该见见了。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "谁？"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "所里安排来的。等会儿你就知道了。"
+    },
+    {
+     "speaker": "narration",
+     "text": "大厅中央比平时安静。几个研究员停下手里的活，默契地让开一条路。侧门的指示灯闪了一下，一个研究员领着人走进来。"
+    },
+    {
+     "speaker": "narration",
+     "text": "那人穿着临江二中的校服，扣子一直扣到最上面一颗，背着书包。他走得不快，背却挺得很直。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……我们学校的？"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "嗯。高一（1）班的。"
+    },
+    {
+     "speaker": "narration",
+     "text": "男生在他们面前停下。钟怀远侧过身，示意林昼站近一点。"
+    }
+   ],
+   "base": "c2_04a"
+  },
+  {
+   "id": "c2_04a_02",
+   "name": "研究所 · 陆昭",
+   "lines": [
+    {
+     "speaker": "narration",
+     "text": "研究员把人带到，低声交代了两句，就转身走了。大厅的灯下，三个人站成了一个不太自然的三角。"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "林昼。这是陆昭。高一（1）班。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……你好。"
+    },
+    {
+     "speaker": "narration",
+     "text": "陆昭抬起眼，看了他一下。眉眼偏冷，目光在他脸上停了一瞬，像是在打量一件早就见过的东西。"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "陆昭是所里的“适格者 0 号”。也是我们所里第一个、也是唯一一个“老资格”的适格者。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "适格者……0 号？"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "七年前，三号镜室事故那晚，有个孩子被许闻推出了镜门。……就是他。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "许闻……是谁？"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "七年前留在门里的人。……以后你会知道的。"
+    },
+    {
+     "speaker": "narration",
+     "text": "林昼愣了一下。他下意识去看陆昭的脸。对方没有反驳，也没有任何表情，像是这句话早已被人重复过很多遍。"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "他父母都是所里的研究员。所以从七年前起，他就在所里了。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……那他也能进镜界？"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "能。以后，他会和你们一起下去。"
+    },
+    {
+     "speaker": "narration",
+     "text": "大厅里安静了一瞬。陆昭靠在墙边，一只手插在校服口袋里，终于开口。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "……又来一个。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "你好，我叫林昼。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "……随便你。"
+    },
+    {
+     "speaker": "narration",
+     "text": "说完，他别开视线，不再看林昼。钟怀远在旁边轻咳了一声，像是想打圆场。"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "陆昭话不多。你以后会习惯的。"
+    },
+    {
+     "speaker": "zhong_huaiyuan",
+     "text": "今天先带他下第 2 层，熟悉一下配合。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……好。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "七年前被许闻推出来的孩子……他看起来，和我一样大。",
+     "think": true
+    }
+   ],
+   "base": "c2_04a"
+  },
+  {
+   "id": "c2_04a_03",
+   "name": "第 2 层 · 第一次同行",
+   "lines": [
+    {
+     "speaker": "narration",
+     "text": "第 2 层的石台还是老样子。碎镜片在暗处慢慢转，空气里有一股冷冰冰的金属味。"
+    },
+    {
+     "speaker": "gu_qinglan",
+     "text": "第 2 层。镜屑群。你以前清过？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "清过。"
+    },
+    {
+     "speaker": "gu_qinglan",
+     "text": "那这次你走前面。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "……随便。"
+    },
+    {
+     "speaker": "narration",
+     "text": "陆昭从校服口袋里摸出一截冷白的东西。等看清了，林昼才发现那是一柄很短的刃，刃身薄得像一片月光。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "这是你的武器？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "归镜。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……名字挺好听。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "别废话。来了。"
+    },
+    {
+     "speaker": "narration",
+     "text": "石台两侧的碎镜片忽然聚拢。两只镜屑从暗处飘出来，红眼亮起。"
+    },
+    {
+     "speaker": "gu_qinglan",
+     "text": "林昼，左边。陆昭，右边。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "知道。"
+    },
+    {
+     "speaker": "narration",
+     "text": "他话音没落，人已经冲了出去——脚步很轻，像早就知道镜屑会在哪里落下来。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……好快。"
+    },
+    {
+     "speaker": "gu_qinglan",
+     "text": "别发呆。跟上。"
+    },
+    {
+     "speaker": "narration",
+     "text": "地面上的裂缝动了一下。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "别站裂缝边上。影手会从下面出来。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……你怎么知道？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "待久了就知道。"
+    }
+   ],
+   "base": "c2_04a"
+  },
+  {
+   "id": "c2_04a_04",
+   "name": "第 2 层 · 战后",
+   "lines": [
+    {
+     "speaker": "narration",
+     "text": "最后一只镜屑碎成光点。石台恢复安静。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "两只。比上次少。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……你一个人清过更深的地方？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "嗯。"
+    },
+    {
+     "speaker": "narration",
+     "text": "他把短刃收回袖口，动作很熟练。顾清岚收剑，看了他一眼。"
+    },
+    {
+     "speaker": "gu_qinglan",
+     "text": "配合还行。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "你们不拖后腿就行。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……这话应该我说吧。"
+    },
+    {
+     "speaker": "narration",
+     "text": "陆昭没接话。他站在石台边，抬头看了看头顶那片灰色的天空。碎镜片的光落在他脸上，看不出什么表情。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "回去吧。这里待久了，会冷。"
+    },
+    {
+     "speaker": "narration",
+     "text": "林昼愣了一下。等他反应过来，陆昭已经转身朝出口走去。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……他刚才，是在提醒我们？"
+    },
+    {
+     "speaker": "gu_qinglan",
+     "text": "……大概吧。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "陆昭。适格者 0 号。七年前被许闻推出来的孩子。……看起来，好像也没那么难相处。",
+     "think": true
+    },
+    {
+     "speaker": "narration",
+     "text": "第一次一起下第 2 层。虽然全程被嫌弃，但至少，谁也没掉队。"
+    }
+   ],
+   "base": "c2_04a"
+  },
+  {
+   "id": "c2_05_01",
+   "name": "4月4日 清明 · 认路",
+   "lines": [
+    {
+     "speaker": "narration",
+     "text": "4 月 4 日，清明。假期的清晨，天刚亮，林岳就把林昼从被窝里叫了起来。"
     },
     {
      "speaker": "lin_yue",
@@ -1574,183 +1895,193 @@
     },
     {
      "speaker": "lin_zhou",
-     "text": "……这么早。"
+     "text": "……这么早。今天不是放假吗？"
     },
     {
      "speaker": "lin_yue",
-     "text": "山上风大。穿厚点。"
-    },
-    {
-     "speaker": "narration",
-     "text": "车开了很久，停在一片山脚下的公墓。林岳从后备箱里拿出纸钱、香和一瓶酒。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "这是你爷爷的墓。……你小时候来过一次，大概不记得了。"
+     "text": "放假才带你出去。搬来快一个月了，学校到家的路你还没认全吧。"
     },
     {
      "speaker": "lin_zhou",
-     "text": "……嗯。"
-    },
-    {
-     "speaker": "narration",
-     "text": "林岳蹲下来，把墓前的杂草拔干净。他的动作很慢，很仔细。"
+     "text": "……认得差不多。"
     },
     {
      "speaker": "lin_yue",
-     "text": "你爷爷以前也是做建筑的。我这一行，是跟他学的。"
+     "text": "差不多就是没认全。穿外套，上车。"
+    },
+    {
+     "speaker": "narration",
+     "text": "车汇进清晨的车流。林岳开得很稳，一边开一边往窗外指。"
+    },
+    {
+     "speaker": "lin_yue",
+     "text": "这条路一直往南，是临江大道。过两个红绿灯，右转就是你们学校。"
     },
     {
      "speaker": "lin_zhou",
-     "text": "……你以前没说过。"
+     "text": "嗯。"
     },
     {
      "speaker": "lin_yue",
-     "text": "你也没问过。"
-    },
-    {
-     "speaker": "narration",
-     "text": "他点着香，插在墓前。风吹过来，烟斜斜地飘。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "我年轻的时候也想过别的。……后来还是干了这一行。"
+     "text": "刚才那个路口，往左是市一院。你妈上班走这条。"
     },
     {
      "speaker": "lin_zhou",
-     "text": "……后悔吗？"
+     "text": "她每天这么远？"
     },
     {
      "speaker": "lin_yue",
-     "text": "不后悔。……就是有时候会想，如果当初走了，会是什么样。"
+     "text": "坐公交四站。比你上学远一点。"
     },
     {
      "speaker": "narration",
-     "text": "他站起来，拍了拍手上的土。"
+     "text": "林昼看着窗外。陌生的店面、陌生的站牌、陌生的江风，被车灯一盏盏甩到后面。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……我以前一直觉得，临江就是张地图。"
     },
     {
      "speaker": "lin_yue",
-     "text": "走了。回去还有事。"
+     "text": "现在呢？"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "现在……比地图大一点。"
+    },
+    {
+     "speaker": "narration",
+     "text": "林岳从鼻子里哼笑了一声，打了下方向盘。"
+    },
+    {
+     "speaker": "lin_yue",
+     "text": "坐稳。前面是老城区，路窄。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "原来临江的早晨，是这个味道。",
+     "think": true
     }
    ],
    "base": "c2_05"
   },
   {
    "id": "c2_05_02",
-   "name": "回程 · 临江二中门口",
+   "name": "新区工地 · 扎根",
    "lines": [
     {
      "speaker": "narration",
-     "text": "车开到临江二中门口时，林岳忽然把车停在路边。他熄了火，从副驾驶的抽屉里抽出一卷旧图纸。"
+     "text": "车开出老城区，路一下子宽了。远处是一大片围着蓝色围挡的工地，塔吊缓缓转过半空。"
     },
     {
      "speaker": "lin_yue",
-     "text": "你看这个。"
+     "text": "那就是新区。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……好大。"
+    },
+    {
+     "speaker": "lin_yue",
+     "text": "规划里是新的市图书馆、体育中心，还有一片住宅。以后这边会热闹起来。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "你就是要来这里上班？"
+    },
+    {
+     "speaker": "lin_yue",
+     "text": "嗯。设计院把我调过来，就是盯这个项目。"
     },
     {
      "speaker": "narration",
-     "text": "图纸展开。是旧校舍的平面图。地下二层的位置，被人用红笔圈了一个圈。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "这是……旧校舍？"
+     "text": "林岳把车停在工地外的路边，熄了火，把车窗降下一半。风里夹着灰尘和水泥的味道。"
     },
     {
      "speaker": "lin_yue",
-     "text": "两年前，我参与过这栋楼的改造。……这个房间，图纸上没有。"
+     "text": "我原来那个设计院，待了十几二十年。调令下来的时候，我也犹豫过。"
     },
     {
      "speaker": "lin_zhou",
-     "text": "图纸上没有？"
+     "text": "那为什么还来？"
     },
     {
      "speaker": "lin_yue",
-     "text": "施工的时候，我亲眼见过那扇门。封死的。上面全是锈。"
+     "text": "这个项目，至少要做三到五年。方向是对的，能从头跟到尾的人不多。"
     },
     {
      "speaker": "narration",
-     "text": "他指了指那个红圈。"
+     "text": "他顿了顿，手指在方向盘上敲了一下。"
     },
     {
      "speaker": "lin_yue",
-     "text": "里面有什么，我不知道。但我测过墙体的厚度。……那下面，不像是一个普通的房间。"
+     "text": "你妈也有一份工作要重新开始。你也要重新适应新学校。……所以我们一家都来了。"
     },
     {
      "speaker": "lin_zhou",
-     "text": "……你告诉过别人吗？"
+     "text": "……嗯。"
     },
     {
      "speaker": "lin_yue",
-     "text": "没有。……后来项目就停了。"
+     "text": "这个项目做完，咱们就在这儿扎根了。"
     },
     {
      "speaker": "narration",
-     "text": "他把图纸卷起来，却没有立刻收回去。他看着旧校舍的方向，沉默了很久。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "林昼。"
+     "text": "林昼愣了一下。他以前没听爸爸用这种口气说过话——不是命令，也不是通知，只是很平常地，把以后的日子放在这儿。"
     },
     {
      "speaker": "lin_zhou",
-     "text": "嗯？"
+     "text": "……那要是我在这边上不好呢？"
     },
     {
      "speaker": "lin_yue",
-     "text": "你小时候，差点没从那栋楼里出来。"
+     "text": "上不好就换条路。人还能被一张卷子困死？"
     },
     {
      "speaker": "narration",
-     "text": "林昼的心跳漏了一拍。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "……什么意思？"
+     "text": "他说完，重新发动了车。"
     },
     {
      "speaker": "lin_yue",
-     "text": "七年前。你 11 岁。你在那栋楼里出了事。……你在医院躺了三天。醒来以后，什么都不记得了。"
+     "text": "走了。再带你去看江边。"
     },
     {
-     "speaker": "lin_zhou",
-     "text": "……你们从来没跟我说过。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "你妈不让说。她说，忘了就忘了。"
+     "choice": [
+      {
+       "text": "……那咱们家，以后就在这儿了？",
+       "reply": "林岳：「嗯。在这边了。」",
+       "effect": {
+        "parent_aff": {
+         "lin_yue": 2
+        }
+       }
+      },
+      {
+       "text": "那你喜欢这儿吗？",
+       "reply": "林岳：「谈不上喜欢不喜欢。先把项目做完。」",
+       "effect": {
+        "parent_aff": {
+         "lin_yue": 1
+        }
+       }
+      },
+      {
+       "text": "嗯。",
+       "reply": "林岳看了他一眼，把车窗升上去一点。"
+      }
+     ]
     },
     {
      "speaker": "narration",
-     "text": "他把图纸收回去，重新发动车子。"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "所以，别靠近那里。"
+     "text": "车沿着江堤往前开。江面很宽，阳光落在水上，碎成一片一片。"
     },
     {
      "speaker": "lin_zhou",
-     "text": "……里面到底有什么？"
-    },
-    {
-     "speaker": "lin_yue",
-     "text": "我不知道。也不想知道。"
-    },
-    {
-     "speaker": "narration",
-     "text": "车开出去很远。林昼从后视镜里看见旧校舍越来越小。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "七年前，我在那栋楼里出过事。……我为什么一点都不记得？",
-     "think": true
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "还有，那面镜子里的世界……和七年前，有什么关系？",
+     "text": "临江。……好像没那么陌生了。",
      "think": true,
      "effect": {
       "parent_aff": {
-       "lin_yue": 5
+       "lin_yue": 3
       }
      }
     }
@@ -1759,46 +2090,94 @@
   },
   {
    "id": "c2_05_03",
-   "name": "晚上 · 家",
+   "name": "晚上 · 家 · 一碗面",
    "lines": [
     {
+     "speaker": "narration",
+     "text": "晚上回到家，厨房里飘着葱花和酱油的香味。"
+    },
+    {
      "speaker": "su_qing",
-     "text": "回来了？扫墓累了吧。晚上给你煮了面。"
+     "text": "回来了？洗手，面马上好。"
     },
     {
      "speaker": "lin_zhou",
-     "text": "妈。……七年前，我在旧校舍出过事，对吧？"
+     "text": "妈，我来帮你。"
+    },
+    {
+     "speaker": "su_qing",
+     "text": "你坐着。跟你爸出去转了一天，累了吧？"
     },
     {
      "speaker": "narration",
-     "text": "苏晴手里的锅铲停了一下。"
+     "text": "苏晴把面端上来。白瓷碗里卧着一个荷包蛋，撒了一把翠绿的葱花。"
+    },
+    {
+     "speaker": "lin_yue",
+     "text": "今天带他把新区和老城区都转了一圈。"
     },
     {
      "speaker": "su_qing",
-     "text": "……你爸跟你说的？"
+     "text": "认了几条路？"
     },
     {
      "speaker": "lin_zhou",
-     "text": "嗯。"
+     "text": "……两条。"
     },
     {
      "speaker": "su_qing",
-     "text": "都过去了。你现在好好的，就行了。"
+     "text": "才两条？你爸这个人，带人认路跟报站名似的，一条一条讲。"
     },
     {
-     "speaker": "lin_zhou",
-     "text": "……嗯。"
+     "speaker": "lin_yue",
+     "text": "先讲主要的。剩下的慢慢认。"
     },
     {
      "speaker": "narration",
-     "text": "他低头吃面。面里放了很多葱花。"
+     "text": "林昼挑起一筷子面。热气扑在脸上。"
+    },
+    {
+     "speaker": "su_qing",
+     "text": "味道怎么样？我放了一点胡椒。"
     },
     {
      "speaker": "lin_zhou",
-     "text": "他们都在瞒着我。……可他们瞒着我，是因为怕我疼。",
+     "text": "好吃。"
+    },
+    {
+     "speaker": "su_qing",
+     "text": "好吃就多吃点。明天想吃什么？"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……都行。"
+    },
+    {
+     "speaker": "narration",
+     "text": "餐桌上的灯很亮。窗外是陌生的城市，楼下的路灯亮成一排。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "爸，妈。……临江好像也没我想的那么差。"
+    },
+    {
+     "speaker": "su_qing",
+     "text": "本来就不差。慢慢就熟了。"
+    },
+    {
+     "speaker": "lin_yue",
+     "text": "嗯。先吃饭。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "这里不是临时落脚的地方。……是要扎根的地方。",
      "think": true,
      "effect": {
-      "flag": "c2_qingming_done"
+      "flag": "c2_qingming_done",
+      "parent_aff": {
+       "lin_yue": 1,
+       "su_qing": 1
+      }
      }
     }
    ],
@@ -1822,7 +2201,19 @@
     },
     {
      "speaker": "zhou_hang",
-     "text": "我确定。"
+     "text": "上次你们说，明天放学、社团教室见。我去了。"
+    },
+    {
+     "speaker": "zhou_hang",
+     "text": "这半个月，我一直在帮你们整理记录、画旧校舍的图。可你们下镜界，从来没叫过我。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……那下面很危险。"
+    },
+    {
+     "speaker": "zhou_hang",
+     "text": "我知道。所以我准备了半个月。今天，我想跟你们一起进去。"
     },
     {
      "speaker": "gu_qinglan",
@@ -1937,7 +2328,7 @@
     },
     {
      "speaker": "narration",
-     "text": "他回身扑过去，用铁管挡住影手。影手一拧，铁管\"咔\"地一声，断成两截。"
+     "text": "他回身扑过去，用铁管挡住影手。影手一拧，铁管“咔”地一声，断成两截。"
     },
     {
      "speaker": "lin_zhou",
@@ -2060,11 +2451,39 @@
     },
     {
      "speaker": "xia_zhi",
-     "text": "欢迎加入！周航！以后我们就是四个人了！"
+     "text": "欢迎加入！周航！以后我们就是五个人了！"
     },
     {
      "speaker": "zhou_hang",
-     "text": "……请多指教。"
+     "text": "……五个人？"
+    },
+    {
+     "speaker": "narration",
+     "text": "夏栀往石柱那边努了努嘴。阴影里，不知道什么时候多了一个人——陆昭靠在石柱旁，像是从头看到了尾。"
+    },
+    {
+     "speaker": "xia_zhi",
+     "text": "陆昭！你别躲了！"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "……别把我算进去。"
+    },
+    {
+     "speaker": "narration",
+     "text": "林昼看向他。陆昭的目光落在林昼手里的短刀上，停了两秒。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "你什么时候来的？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "一开始就在。"
+    },
+    {
+     "speaker": "narration",
+     "text": "他没有再多说，转身退回了阴影里。"
     },
     {
      "speaker": "narration",
@@ -2082,6 +2501,77 @@
      "effect": {
       "flag": "c2_zhouhang_joined"
      }
+    }
+   ],
+   "base": "c2_06"
+  },
+  {
+   "id": "c2_06_02b",
+   "name": "镜界 · 石柱旁 · 陆昭",
+   "lines": [
+    {
+     "speaker": "narration",
+     "text": "陆昭靠在石柱的阴影里，手里转着一截冷白的短刃。刚才的动静，他好像真的从头看到了尾。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "陆昭。刚才你一直在看？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "嗯。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……怎么样？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "……跟我当年一样。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "什么？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "第一次觉醒，刀是从碎镜里凝出来的。……没什么。"
+    },
+    {
+     "speaker": "narration",
+     "text": "他把短刃收回袖口，转身往出口走。走了两步，又停下。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "刀收好。别让它沾地。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……谢谢？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "随便你。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "夏栀说，以后我们就是五个人了。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "……别把我算进去。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "这话你刚才说过了。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "……那你就当没听见。"
+    },
+    {
+     "speaker": "narration",
+     "text": "林昼低头看了看手里的裂镜。刀身上映出的那张脸，好像比刚才更清楚了一点。"
     }
    ],
    "base": "c2_06"
@@ -2218,7 +2708,7 @@
     },
     {
      "speaker": "student_a",
-     "text": "你们听说了吗？顾学姐好像休学过一年。"
+     "text": "你们听说了吗？高三（1）班的顾学姐好像休学过一年。"
     },
     {
      "speaker": "student_b",
@@ -2301,7 +2791,7 @@
     },
     {
      "speaker": "dean",
-     "text": "……你们两个。写检查。顾清岚，学生会副会长暂时保留。下不为例。"
+     "text": "……你们两个。林昼，记过，三千字检查。顾清岚，通报批评，两千字检查。学生会副会长暂时保留。下不为例。"
     },
     {
      "speaker": "gu_qinglan",
@@ -2363,6 +2853,10 @@
      "text": "顾清岚转过身。她的眼睛有点红，但表情还是那副冷冰冰的样子。"
     },
     {
+     "speaker": "narration",
+     "text": "走廊另一头的窗边，陆昭靠着墙站在那儿，不知道听了多久。顾清岚看了他一眼，没有赶他走。"
+    },
+    {
      "speaker": "gu_qinglan",
      "text": "林昼。你不好奇我为什么休学？"
     },
@@ -2416,59 +2910,67 @@
     },
     {
      "speaker": "narration",
-     "text": "林昼看着她。他忽然想起自己梦见的那间实验室。"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "学姐。我梦到过那栋楼。"
+     "text": "林昼看着她。他沉默了一会儿，没有像往常那样急着接话。"
     },
     {
      "speaker": "gu_qinglan",
-     "text": "……什么？"
+     "text": "林昼。……你不觉得我疯吗？"
     },
     {
      "speaker": "lin_zhou",
-     "text": "七年前。白光。金属塌下来的声音。还有一个人，把我往外推。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "……你也在那里？"
-    },
-    {
-     "speaker": "lin_zhou",
-     "text": "我不记得。可我一直做那个梦。"
+     "text": "我没来过临江，也没做过那种梦。但你说，我就信。"
     },
     {
      "speaker": "narration",
-     "text": "顾清岚看着他，看了很久。她的嘴唇动了动，最后只说了一句："
+     "text": "顾清岚抬起头，像是没料到他会这么回答。"
     },
     {
      "speaker": "gu_qinglan",
-     "text": "……那你比我有资格。"
+     "text": "……为什么？"
     },
     {
      "speaker": "lin_zhou",
-     "text": "什么？"
+     "text": "大概是因为，你说的时候不像在骗人。……而且，一个人找了七年，总得有人陪你一起找。"
     },
     {
      "speaker": "gu_qinglan",
-     "text": "没什么。"
-    },
-    {
-     "speaker": "narration",
-     "text": "她转身往楼下走。走了两步，又停下来。"
-    },
-    {
-     "speaker": "gu_qinglan",
-     "text": "林昼。……以后，别一个人来。也别让我一个人来。"
+     "text": "……你连她是谁都不知道。"
     },
     {
      "speaker": "lin_zhou",
-     "text": "……嗯。一起。"
+     "text": "那你告诉我。……那我陪你找。"
     },
     {
      "speaker": "narration",
-     "text": "她没回头，但林昼看见她的肩膀松了一点。"
+     "text": "顾清岚沉默了很久。夕阳从走廊尽头照进来，把那枚旧徽章照得发亮。"
+    },
+    {
+     "speaker": "gu_qinglan",
+     "text": "……随你。别拖后腿。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "嗯。一起。"
+    },
+    {
+     "speaker": "narration",
+     "text": "走廊另一头，陆昭一直没说话。他低着头，手指在袖口那里停了停。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "……她不是骗子。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "陆昭？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "七年前那晚，我也在那栋楼里。"
+    },
+    {
+     "speaker": "narration",
+     "text": "他说完，没再解释，转身先下了楼。"
     },
     {
      "speaker": "lin_zhou",
@@ -2477,7 +2979,7 @@
     },
     {
      "speaker": "lin_zhou",
-     "text": "……我也是。",
+     "text": "……陆昭也是。……我也是。",
      "think": true,
      "effect": {
       "flag": "c2_gu_secret_done",
@@ -2490,12 +2992,72 @@
    "base": "c2_08"
   },
   {
+   "id": "c2_08_02b",
+   "name": "旧校舍 · 院子 · 陆昭",
+   "lines": [
+    {
+     "speaker": "narration",
+     "text": "旧校舍的院子里，风把梧桐叶吹得沙沙响。陆昭站在树影下，手里捏着一片落叶。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "陆昭。你刚才都听见了？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "嗯。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "你认识顾学姐的姐姐？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "……见过。七年前，在那栋楼里。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "那顾学姐……"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "她那时候还小。我只记得她一直哭，一直不肯走。"
+    },
+    {
+     "speaker": "narration",
+     "text": "他把落叶松开。风把它卷到墙根。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "顾清晏的事，是真的。她没疯。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "……我知道。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "那就别让她一个人找。"
+    },
+    {
+     "speaker": "narration",
+     "text": "他说完，把手插回口袋，往旧校舍门口走去。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "陆昭知道的，好像比他说出来的多得多。",
+     "think": true
+    }
+   ],
+   "base": "c2_08"
+  },
+  {
    "id": "c2_09_01",
    "name": "4月30日 周四 · 第 10 层",
    "lines": [
     {
      "speaker": "narration",
-     "text": "4 月 30 日，周四。五一前一天。放学后，四个人站在第 10 层的入口。"
+     "text": "4 月 30 日，周四。五一前一天。放学后，五个人站在第 10 层的入口。"
     },
     {
      "speaker": "zhou_hang",
@@ -2512,6 +3074,26 @@
     {
      "speaker": "gu_qinglan",
      "text": "都小心点。别离队太远。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "……第 10 层。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "你来过？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "来过。上面那个东西……别盯着它看。"
+    },
+    {
+     "speaker": "lin_zhou",
+     "text": "上面？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "到了你就知道。"
     },
     {
      "speaker": "lin_zhou",
@@ -2538,12 +3120,28 @@
      "text": "七年前，三号镜室也有一面门。比这个小得多。"
     },
     {
+     "speaker": "lu_zhao",
+     "text": "……门不是越大越危险。"
+    },
+    {
+     "speaker": "xia_zhi",
+     "text": "陆昭，你今天话好多啊。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "……闭嘴。"
+    },
+    {
      "speaker": "narration",
      "text": "石柱后面，碎镜片开始旋转。一只巨大的窥眼从暗处浮出来，虹膜像镜头一样对准了他们。"
     },
     {
      "speaker": "zhou_hang",
      "text": "来了！它在看我们！"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "别看它的眼睛！"
     },
     {
      "speaker": "lin_zhou",
@@ -2587,6 +3185,14 @@
     {
      "speaker": "narration",
      "text": "他往左边一闪，光弹擦着他的肩膀飞过去。他顺势冲上去，裂镜从下往上撩。刀光切开窥眼的外壳。"
+    },
+    {
+     "speaker": "narration",
+     "text": "另一侧，陆昭的短刃贴着地面滑过去，在窥眼转向的瞬间切开了它侧面的镜膜。"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "它的壳裂了。打中间。"
     },
     {
      "speaker": "xia_zhi",
@@ -2649,17 +3255,29 @@
      "text": "第 20 层，我们会去。"
     },
     {
+     "speaker": "lu_zhao",
+     "text": "第 20 层。……到时候叫我。"
+    },
+    {
+     "speaker": "xia_zhi",
+     "text": "陆昭，你这是担心我们？"
+    },
+    {
+     "speaker": "lu_zhao",
+     "text": "……随便你。"
+    },
+    {
      "speaker": "narration",
-     "text": "他低头看着手里的裂镜。刀身上映出四个人的影子。"
+     "text": "他低头看着手里的裂镜。刀身上映出五个人的影子。"
     },
     {
      "speaker": "lin_zhou",
-     "text": "两个月前，我还只是一个转学生。现在，我站在第 10 层，身后有三个人。",
+     "text": "两个月前，我还只是一个转学生。现在，我站在第 10 层，身后有四个人。",
      "think": true
     },
     {
      "speaker": "lin_zhou",
-     "text": "……原来\"队长\"这两个字，是这么重的。",
+     "text": "……原来“队长”这两个字，是这么重的。",
      "think": true
     },
     {
@@ -2683,8 +3301,16 @@
      "text": "劳动节放假！林昼，明天去不去公园？"
     },
     {
+     "speaker": "lu_zhao",
+     "text": "我不去。"
+    },
+    {
+     "speaker": "xia_zhi",
+     "text": "又没问你！"
+    },
+    {
      "speaker": "narration",
-     "text": "四个人往回走。第 10 层的石柱在身后慢慢暗下去。"
+     "text": "五个人往回走。第 10 层的石柱在身后慢慢暗下去。"
     },
     {
      "speaker": "lin_zhou",

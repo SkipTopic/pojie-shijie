@@ -366,4 +366,7 @@ def build(lang, trans):
 
 
 if __name__ == "__main__":
-    build("en", EN)
+    # DEPRECATED（v2.3）：本脚本会覆写 data/i18n/dialogue_en.json，且内嵌译文只覆盖旧的 chapter0/1/2（含过时设定）。
+    # 请改用 tools/merge_dialogue_i18n.py（合并 tools/i18n_src/dialogue_en_zz_*.json 与既有译文）。
+    print("DEPRECATED: tools/build_i18n_dialogue.py no longer writes dialogue_en.json; run tools/merge_dialogue_i18n.py instead.")
+    raise SystemExit(1)

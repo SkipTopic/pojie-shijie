@@ -4,8 +4,8 @@
   "name_en": "Student B",
   "model": "student_b",
   "place": "school_walk",
-  "role": "高二（2）班同学",
-  "role_en": "Class 2-2",
+  "role": "高一（2）班同学",
+  "role_en": "Grade 10, Class 2",
   "entries": [
     {
       "id": "d20090303",
@@ -743,7 +743,7 @@
       "lines": [
         {
           "speaker": "npc_student_b",
-          "text": "高三第一天，我就困了。",
+          "text": "高一第一天，我就困了。",
           "key": "npc.npc_student_b.20090902.0"
         }
       ]
@@ -782,7 +782,7 @@
       "lines": [
         {
           "speaker": "npc_student_b",
-          "text": "高三的月考，排名要贴出来的吧？",
+          "text": "高一的月考，排名要贴出来的吧？",
           "key": "npc.npc_student_b.20090916.0"
         }
       ]
@@ -938,7 +938,7 @@
       "lines": [
         {
           "speaker": "npc_student_b",
-          "text": "高三还有运动会？",
+          "text": "高一还有运动会？",
           "key": "npc.npc_student_b.20091016.0"
         }
       ]
@@ -951,7 +951,7 @@
       "lines": [
         {
           "speaker": "npc_student_b",
-          "text": "这周日成人礼。你们家长来吗？",
+          "text": "这周日家长开放日。你们家长来吗？",
           "key": "npc.npc_student_b.20091019.0"
         }
       ]
@@ -964,7 +964,7 @@
       "lines": [
         {
           "speaker": "npc_student_b",
-          "text": "明天成人礼！",
+          "text": "明天家长开放日！",
           "key": "npc.npc_student_b.20091024.0"
         }
       ]
@@ -1029,7 +1029,7 @@
       "lines": [
         {
           "speaker": "npc_student_b",
-          "text": "高三的走廊好安静，我都不敢大声说话。",
+          "text": "高一的走廊好安静，我都不敢大声说话。",
           "key": "npc.npc_student_b.autumn.0"
         }
       ]

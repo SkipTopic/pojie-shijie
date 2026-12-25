@@ -31,6 +31,7 @@ const CHAR_BASE := {
 	"gu_qinglan": {"lv": 3, "hp": "120 / 120", "atk": 28, "def": 14},
 	"xia_zhi": {"lv": 2, "hp": "100 / 100", "atk": 24, "def": 10},
 	"zhou_hang": {"lv": 2, "hp": "90 / 90", "atk": 8, "def": 6},
+	"lu_zhao": {"lv": 3, "hp": "110 / 110", "atk": 26, "def": 12},
 	"chen_li": {"lv": 5, "hp": "110 / 110", "atk": 12, "def": 8},
 	"lin_yue": {"lv": 4, "hp": "120 / 120", "atk": 14, "def": 12},
 	"su_qing": {"lv": 4, "hp": "100 / 100", "atk": 10, "def": 10},
@@ -38,14 +39,15 @@ const CHAR_BASE := {
 ## 无独立模型时的替代模型（周航用学生模型 student_c）
 const CHAR_MODEL_OVERRIDE := {"zhou_hang": "student_c"}
 ## 大厅「队伍编成」可选队友（最多上阵 2 人；默认顾清岚 + 夏栀）
-const PARTY_CANDIDATES := ["gu_qinglan", "xia_zhi", "zhou_hang"]
+## v2.3：陆昭 4/1 起入队（flag lu_zhao_joined），未解锁前不显示、不能被编入
+const PARTY_CANDIDATES := ["gu_qinglan", "xia_zhi", "zhou_hang", "lu_zhao"]
 const PARTY_DEFAULT := ["gu_qinglan", "xia_zhi"]
-## v1.20：可装备角色（林昼 + 3 名队友，每人 1 武器槽 + 1 防具槽）
-const EQUIP_CHARS := ["lin_zhou", "gu_qinglan", "xia_zhi", "zhou_hang"]
+## v1.20：可装备角色（林昼 + 队友，每人 1 武器槽 + 1 防具槽）
+const EQUIP_CHARS := ["lin_zhou", "gu_qinglan", "xia_zhi", "zhou_hang", "lu_zhao"]
 ## v1.20：队友默认武器（初始拥有并装备）
-const TEAMMATE_DEFAULT_WEAPONS := {"gu_qinglan": "frost_line", "xia_zhi": "orange_flame", "zhou_hang": "iron_pipe"}
+const TEAMMATE_DEFAULT_WEAPONS := {"gu_qinglan": "frost_line", "xia_zhi": "orange_flame", "zhou_hang": "iron_pipe", "lu_zhao": "gui_mirror"}
 ## v1.20.1：队友基础等级（与 CHAR_BASE 展示一致；之后靠自身击杀经验与每日自然经验升级，规则同主角）
-const TEAMMATE_BASE_LEVEL := {"gu_qinglan": 3, "xia_zhi": 2, "zhou_hang": 2}
+const TEAMMATE_BASE_LEVEL := {"gu_qinglan": 3, "xia_zhi": 2, "zhou_hang": 2, "lu_zhao": 3}
 ## v1.20.2：队友每过一天自然获得的经验（只此两种来源：自己击杀怪物 + 每天自然 20 经验）
 const TEAMMATE_DAILY_XP := 20
 ## v1.20：五项评级的 12 级序列（index 0 = A+ 最好，末尾 D- 最差）
@@ -525,7 +527,7 @@ func add_teammate_xp(char_id: String, n: int) -> int:
 
 
 ## v1.20.2：每过一天，所有队友自然获得 TEAMMATE_DAILY_XP（20）经验；同一天只发一次（flag 入存档）
-## 返回本次共升了几级（三名队友合计）
+## 返回本次共升了几级（已解锁队友合计；v2.3：陆昭 4/1 入队前不发放）
 func grant_daily_teammate_xp(date_str: String) -> int:
 	if date_str == "":
 		return 0
@@ -535,7 +537,10 @@ func grant_daily_teammate_xp(date_str: String) -> int:
 	set_flag(fkey, true)
 	var total_gained := 0
 	for cid_v in PARTY_CANDIDATES:
-		total_gained += add_teammate_xp(str(cid_v), TEAMMATE_DAILY_XP)
+		var cid := str(cid_v)
+		if not party_unlocked(cid):
+			continue
+		total_gained += add_teammate_xp(cid, TEAMMATE_DAILY_XP)
 	return total_gained
 
 
@@ -1262,12 +1267,31 @@ func add_currency(n: int) -> void:
 
 # ---------------------------------------------------------------- 队伍编成（镜中大厅）
 
-## 当前生效的队友列表（过滤非法 id / 去重 / 最多 2 人；为空则回退默认）
+## v2.3：队友是否已解锁（陆昭需 flag lu_zhao_joined：2009-04-01 入队；其余候选默认解锁）
+func party_unlocked(id: String) -> bool:
+	if not PARTY_CANDIDATES.has(id):
+		return false
+	if id == "lu_zhao":
+		return bool(get_flag("lu_zhao_joined", false))
+	return true
+
+
+## v2.3：当前可编成的队友 id（保持 PARTY_CANDIDATES 顺序；4/1 前不含陆昭）
+func party_available_ids() -> Array:
+	var out: Array = []
+	for id_v in PARTY_CANDIDATES:
+		var id := str(id_v)
+		if party_unlocked(id):
+			out.append(id)
+	return out
+
+
+## 当前生效的队友列表（过滤非法/未解锁 id / 去重 / 最多 2 人；为空则回退默认）
 func party_ids_effective() -> Array:
 	var out: Array = []
 	for id_v in party_ids:
 		var id := str(id_v)
-		if PARTY_CANDIDATES.has(id) and not out.has(id):
+		if PARTY_CANDIDATES.has(id) and party_unlocked(id) and not out.has(id):
 			out.append(id)
 		if out.size() >= 2:
 			break
@@ -1276,12 +1300,12 @@ func party_ids_effective() -> Array:
 	return out
 
 
-## 设置上阵队友（最多 2 人；空/非法回退默认）
+## 设置上阵队友（最多 2 人；未解锁/非法 id 被忽略；空/非法回退默认）
 func set_party(ids: Array) -> void:
 	var out: Array = []
 	for id_v in ids:
 		var id := str(id_v)
-		if PARTY_CANDIDATES.has(id) and not out.has(id):
+		if PARTY_CANDIDATES.has(id) and party_unlocked(id) and not out.has(id):
 			out.append(id)
 		if out.size() >= 2:
 			break

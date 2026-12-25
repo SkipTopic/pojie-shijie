@@ -68,9 +68,11 @@ func _rebuild() -> void:
 	UiKit.make_label(panel, Loc.t("ui.party.title"), Vector2(40, 18), 34, Color(0.95, 0.97, 1.0), 500)
 	UiKit.make_wrap_label(panel, Loc.t("ui.party.hint"), Vector2(40, 64), 19, UiKit.C_DIM, 900, 48)
 
-	var ids: Array = GameState.PARTY_CANDIDATES
-	var card_w := 306.0
-	var gap := 22.0
+	var ids: Array = GameState.party_available_ids()
+	var n := ids.size()
+	var gap := 14.0 if n >= 4 else 22.0
+	var card_w := minf(306.0, (960.0 - gap * float(maxi(0, n - 1))) / float(maxi(1, n)))
+	var narrow := card_w < 280.0
 	var x0 := 40.0
 	for i in ids.size():
 		var id := str(ids[i])
@@ -79,21 +81,40 @@ func _rebuild() -> void:
 			Color(0.07, 0.1, 0.17, 0.95),
 			Color(1.0, 0.88, 0.55, 0.95) if in_party else Color(0.35, 0.45, 0.66, 0.8))
 		var prof := GameState.char_profile(id)
-		UiKit.make_label(card, str(prof.name), Vector2(18, 12), 26, Color(1.0, 0.93, 0.7) if in_party else Color(0.94, 0.96, 1.0), 180)
-		UiKit.make_label(card, Loc.tf("ui.teammates.lv_fmt", {"n": int(prof.lv)}), Vector2(180, 16), 20, UiKit.C_GOLD, 108, HORIZONTAL_ALIGNMENT_RIGHT)
-		var pv := CharPreview.new()
-		pv.setup(GameState.char_model_path(id), Vector2(card_w - 36.0, 196.0), "bust", true, 0.0, 0.0, 0.0)
-		pv.position = Vector2(18, 54)
-		card.add_child(pv)
-		UiKit.make_label(card, Loc.t("ui.teammates.hp") + "  " + str(prof.hp_text), Vector2(18, 256), 17, UiKit.C_TEXT, 270)
-		UiKit.make_label(card, Loc.t("ui.teammates.atk") + "  %d    %s  %d" % [int(prof.atk), Loc.t("ui.teammates.def"), int(prof.def)], Vector2(18, 278), 17, UiKit.C_TEXT, 270)
 		var wid := str(GameState.weapon_of(id))
 		var wname := Loc.t("weapon." + wid + ".name") if wid != "" else Loc.t("ui.common.none")
 		var aid := str(GameState.armor_of(id))
 		var aname := Loc.t("armor." + aid + ".name") if aid != "" else Loc.t("ui.common.none")
-		UiKit.make_label(card, Loc.tf("ui.party.weapon_fmt", {"name": wname}), Vector2(18, 302), 16, Color(0.82, 0.88, 1.0), 270)
-		UiKit.make_label(card, Loc.tf("ui.party.armor_fmt", {"name": aname}), Vector2(18, 324), 16, Color(0.82, 0.88, 1.0), 270)
-		var toggle := UiKit.make_button(card, Loc.t("ui.party.on") if in_party else Loc.t("ui.party.off"), Vector2(26, 346), Vector2(card_w - 52.0, 42), 21, in_party)
+		var hp_txt := str(prof.hp_text)
+		var toggle_pos := Vector2(26, 346)
+		var toggle_sz := Vector2(card_w - 52.0, 42)
+		var toggle_fs := 21
+		var pv := CharPreview.new()
+		if narrow:
+			# 4 人（陆昭入队后）窄卡布局：名字/等级一行，数值分两行，防溢出
+			UiKit.make_label(card, str(prof.name), Vector2(16, 12), 22, Color(1.0, 0.93, 0.7) if in_party else Color(0.94, 0.96, 1.0), card_w - 100.0)
+			UiKit.make_label(card, Loc.tf("ui.teammates.lv_fmt", {"n": int(prof.lv)}), Vector2(card_w - 84.0, 16), 17, UiKit.C_GOLD, 68.0, HORIZONTAL_ALIGNMENT_RIGHT)
+			pv.setup(GameState.char_model_path(id), Vector2(card_w - 32.0, 180.0), "bust", true, 0.0, 0.0, 0.0)
+			pv.position = Vector2(16, 52)
+			UiKit.make_label(card, Loc.t("ui.teammates.hp") + " " + hp_txt, Vector2(16, 236), 15, UiKit.C_TEXT, card_w - 32.0)
+			UiKit.make_label(card, Loc.t("ui.teammates.atk") + " %d" % int(prof.atk), Vector2(16, 257), 15, UiKit.C_TEXT, card_w - 32.0)
+			UiKit.make_label(card, Loc.t("ui.teammates.def") + " %d" % int(prof.def), Vector2(16, 277), 15, UiKit.C_TEXT, card_w - 32.0)
+			UiKit.make_label(card, Loc.tf("ui.party.weapon_fmt", {"name": wname}), Vector2(16, 299), 14, Color(0.82, 0.88, 1.0), card_w - 32.0)
+			UiKit.make_label(card, Loc.tf("ui.party.armor_fmt", {"name": aname}), Vector2(16, 318), 14, Color(0.82, 0.88, 1.0), card_w - 32.0)
+			toggle_pos = Vector2(20, 344)
+			toggle_sz = Vector2(card_w - 40.0, 42)
+			toggle_fs = 19
+		else:
+			UiKit.make_label(card, str(prof.name), Vector2(18, 12), 26, Color(1.0, 0.93, 0.7) if in_party else Color(0.94, 0.96, 1.0), 180)
+			UiKit.make_label(card, Loc.tf("ui.teammates.lv_fmt", {"n": int(prof.lv)}), Vector2(180, 16), 20, UiKit.C_GOLD, 108, HORIZONTAL_ALIGNMENT_RIGHT)
+			pv.setup(GameState.char_model_path(id), Vector2(card_w - 36.0, 196.0), "bust", true, 0.0, 0.0, 0.0)
+			pv.position = Vector2(18, 54)
+			UiKit.make_label(card, Loc.t("ui.teammates.hp") + "  " + hp_txt, Vector2(18, 256), 17, UiKit.C_TEXT, 270)
+			UiKit.make_label(card, Loc.t("ui.teammates.atk") + "  %d    %s  %d" % [int(prof.atk), Loc.t("ui.teammates.def"), int(prof.def)], Vector2(18, 278), 17, UiKit.C_TEXT, 270)
+			UiKit.make_label(card, Loc.tf("ui.party.weapon_fmt", {"name": wname}), Vector2(18, 302), 16, Color(0.82, 0.88, 1.0), 270)
+			UiKit.make_label(card, Loc.tf("ui.party.armor_fmt", {"name": aname}), Vector2(18, 324), 16, Color(0.82, 0.88, 1.0), 270)
+		card.add_child(pv)
+		var toggle := UiKit.make_button(card, Loc.t("ui.party.on") if in_party else Loc.t("ui.party.off"), toggle_pos, toggle_sz, toggle_fs, in_party)
 		toggle.pressed.connect(func() -> void:
 			AudioManager.play_sfx("ui_click.ogg", -10.0)
 			if _picked.has(id):

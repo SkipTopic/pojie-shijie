@@ -24,6 +24,7 @@ const ROW_H := 66.0
 const ROW_GAP := 8.0
 
 const TARGETS := ["lin_zhou", "gu_qinglan", "xia_zhi", "zhou_hang"]
+const LU_ZHAO_ID := "lu_zhao"
 
 var _root: Control = null
 var _page_root: Control = null
@@ -62,6 +63,8 @@ func open() -> void:
 	_msg = ""
 	_msg_ok = true
 	_flip_dir = 0
+	if not _target_ids().has(_target):
+		_target = "lin_zhou"
 	var cats := _categories()
 	if _cat_index(_cat) < 0:
 		_cat = str((cats[0] as Dictionary).get("id", "")) if not cats.is_empty() else ""
@@ -112,6 +115,14 @@ func _on_changed() -> void:
 
 
 # ---------------------------------------------------------------- 数据
+
+## v2.3：可购买/装备的角色（陆昭 4/1 入队 flag lu_zhao_joined 之前不显示）
+func _target_ids() -> Array:
+	var ids: Array = TARGETS.duplicate()
+	if GameState.party_unlocked(LU_ZHAO_ID) and not ids.has(LU_ZHAO_ID):
+		ids.append(LU_ZHAO_ID)
+	return ids
+
 
 func _shop() -> Dictionary:
 	if not _custom_shop.is_empty():
@@ -515,12 +526,23 @@ func _build_right_page() -> void:
 	else:
 		UiKit.make_label(page, Loc.tf("ui.backpack.count", {"n": GameState.item_count(id)}), Vector2(24, 242), 17, UiKit.C_DIM, 452)
 
-	# 目标选择 y272..310（仅武器 / 防具）
+	# 目标选择 y272..310（仅武器 / 防具；v2.3：陆昭 4/1 入队后 5 个目标，收窄避免溢出右页）
 	if is_gear:
 		UiKit.make_label(page, Loc.t("shop.target_label"), Vector2(20, 277), 17, UiKit.C_DIM, 44)
-		for i in TARGETS.size():
-			var tid := str(TARGETS[i])
-			var tb := UiKit.make_button(page, Loc.char_name(tid), Vector2(64.0 + float(i) * 104.0, 272.0), Vector2(100.0, 38.0), 15, tid == _target)
+		var tids := _target_ids()
+		var tn := tids.size()
+		var tb_x := 64.0
+		var tb_step := 104.0
+		var tb_w := 100.0
+		var tb_fs := 15
+		if tn >= 5:
+			tb_x = 50.0
+			tb_step = 88.0
+			tb_w = 84.0
+			tb_fs = 13
+		for i in tn:
+			var tid := str(tids[i])
+			var tb := UiKit.make_button(page, Loc.char_name(tid), Vector2(tb_x + float(i) * tb_step, 272.0), Vector2(tb_w, 38.0), tb_fs, tid == _target)
 			tb.name = "Btn_Target_" + tid
 			tb.clip_text = true
 			tb.pressed.connect(func() -> void: _on_target(tid))

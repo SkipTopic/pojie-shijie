@@ -78,8 +78,11 @@ func _rebuild() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dim)
 
-	var ids: Array = GameState.SOCIAL_IDS
-	if not ids.has(_selected):
+	var ids: Array = GameState.SOCIAL_IDS.duplicate()
+	# v2.3：4/1 陆昭入队（lu_zhao_joined）后才在选择页追加第 8 个竖条；之前不暴露
+	if GameState.party_unlocked("lu_zhao"):
+		ids.append("lu_zhao")
+	if _selected == "" or (not ids.has(_selected) and GameState.char_def(_selected).is_empty()):
 		_selected = str(ids[0])
 
 	if _page == 0:
@@ -100,10 +103,14 @@ func _rebuild() -> void:
 
 func _build_select(ids: Array) -> void:
 	UiKit.make_label(_root, Loc.t("ui.teammates.title"), Vector2(74, 46), 30, Color(0.95, 0.97, 1.0), 700)
-	var x := STRIP_X0
+	var many := ids.size() > STRIP_SIZES.size()
+	var x := 44.0 if many else STRIP_X0
+	var gap := 12.0 if many else STRIP_GAP
 	for i in ids.size():
 		var id := str(ids[i])
 		var sz: Vector2 = STRIP_SIZES[i % STRIP_SIZES.size()]
+		if many and i >= STRIP_SIZES.size():
+			sz = Vector2(126.0, 500.0)
 		var top := float(STRIP_TOP[i % STRIP_TOP.size()])
 		var b := Button.new()
 		b.name = "Strip_" + id
@@ -135,7 +142,7 @@ func _build_select(ids: Array) -> void:
 		l.add_theme_color_override("font_color", Color(0.9, 0.94, 1.0))
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(l)
-		x += sz.x + STRIP_GAP
+		x += sz.x + gap
 
 
 func _build_detail() -> void:

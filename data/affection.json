@@ -58,6 +58,12 @@
       "relation": "teammate",
       "initial": 0,
       "teammate": false
+    },
+    {
+      "id": "lu_zhao",
+      "relation": "teammate",
+      "initial": 10,
+      "teammate": true
     }
   ]
 }

@@ -397,7 +397,7 @@ func _enter_map(step: Dictionary, token: int) -> bool:
 	if floor_label != "":
 		var lb := st.get_node_or_null("FloorLabel") as Label3D
 		if lb != null:
-			lb.text = floor_label
+			lb.text = _text(floor_label)
 	# 时间 / 镜界标记
 	var date_str := str(_cur_day.get("date", TimeSystem.date_str()))
 	if not TimeSystem.active or TimeSystem.date_str() != date_str:

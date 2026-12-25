@@ -335,14 +335,26 @@ func _on_locale_changed(_loc: String) -> void:
 
 func choose_first() -> void:
 	if _choices_visible and _choices_box.get_child_count() > 0:
-		# 自动播放时优先选带 "prefer": true 的选项（例如终章第 200 层避免误入 Bad End）
 		var pick := 0
-		for idx in _shown_choice_idx.size():
-			var j := int(_shown_choice_idx[idx])
-			if j >= 0 and j < _cur_choices.size() and _cur_choices[j] is Dictionary:
-				if bool((_cur_choices[j] as Dictionary).get("prefer", false)):
-					pick = idx
-					break
+		# 调试/自动回归钩子：GameState.flags["debug_auto_choice"] 指定要选的选项 id（如 --story-test=e2 选 persuade_fail）
+		var dbg_id := str(GameState.get_flag("debug_auto_choice", ""))
+		var matched := false
+		if dbg_id != "":
+			for idx in _shown_choice_idx.size():
+				var j := int(_shown_choice_idx[idx])
+				if j >= 0 and j < _cur_choices.size() and _cur_choices[j] is Dictionary:
+					if str((_cur_choices[j] as Dictionary).get("id", "")) == dbg_id:
+						pick = idx
+						matched = true
+						break
+		if not matched:
+			# 自动播放时优先选带 "prefer": true 的选项（例如终章第 200 层避免误入 Bad End）
+			for idx in _shown_choice_idx.size():
+				var j := int(_shown_choice_idx[idx])
+				if j >= 0 and j < _cur_choices.size() and _cur_choices[j] is Dictionary:
+					if bool((_cur_choices[j] as Dictionary).get("prefer", false)):
+						pick = idx
+						break
 		var b := _choices_box.get_child(pick) as Button
 		if b != null:
 			b.emit_signal("pressed")
