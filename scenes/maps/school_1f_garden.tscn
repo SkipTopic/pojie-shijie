@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c8gbsmvnvwidt"]
 
-[ext_resource type="Script" path="res://scripts/stages/school_zone_stage.gd" id="1_k1n73"]
-[ext_resource type="FontFile" path="res://assets/fonts/fusion-pixel-12px-zh_hans.woff2" id="2_hvyw0"]
+[ext_resource type="Script" uid="uid://dwkp6p3bcftfq" path="res://scripts/stages/school_zone_stage.gd" id="1_k1n73"]
+[ext_resource type="FontFile" uid="uid://cpu6ght1107c0" path="res://assets/fonts/fusion-pixel-12px-zh_hans.woff2" id="2_hvyw0"]
 
 [sub_resource type="Environment" id="Environment_de0j8"]
 background_mode = 1
@@ -238,19 +238,22 @@ light_color = Color(1, 0.95, 0.84, 1)
 light_energy = 0.4
 
 [node name="@MeshInstance3D@1580" type="MeshInstance3D" parent="." unique_id=1968002435]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17387936, 0)
 material_override = SubResource("StandardMaterial3D_evf4e")
 mesh = SubResource("BoxMesh_77t63")
 
 [node name="@MeshInstance3D@1581" type="MeshInstance3D" parent="." unique_id=770635673]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.052633047, 0)
 material_override = SubResource("StandardMaterial3D_utnbj")
 mesh = SubResource("PlaneMesh_uwpao")
 
 [node name="@MeshInstance3D@1582" type="MeshInstance3D" parent="." unique_id=711998445]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.029240489, 0)
 material_override = SubResource("StandardMaterial3D_d75c4")
 mesh = SubResource("PlaneMesh_rvdbd")
 
 [node name="@MeshInstance3D@1583" type="MeshInstance3D" parent="." unique_id=434531735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.023183703, 0)
 material_override = SubResource("StandardMaterial3D_d75c4")
 mesh = SubResource("PlaneMesh_4goe2")
 
