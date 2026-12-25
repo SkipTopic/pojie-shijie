@@ -8,7 +8,8 @@
       "model": "res://assets/models/monsters/mirror_shard.glb",
       "weak": "斩",
       "color": "#bfe9f2",
-      "bio": "漂浮的三角碎镜片，中心一只红眼。镜界最常见的小怪，成群出现。"
+      "bio": "漂浮的三角碎镜片，中心一只红眼。镜界最常见的小怪，成群出现。",
+      "xp": 12
     },
     {
       "id": "shadow_hand",
@@ -17,7 +18,8 @@
       "model": "res://assets/models/monsters/shadow_hand.glb",
       "weak": "火",
       "color": "#5a4a8a",
-      "bio": "从地面裂缝伸出的黑手，指尖滴着黑雾。会抓人、束缚。"
+      "bio": "从地面裂缝伸出的黑手，指尖滴着黑雾。会抓人、束缚。",
+      "xp": 22
     },
     {
       "id": "watcher_eye",
@@ -26,7 +28,8 @@
       "model": "res://assets/models/monsters/watcher_eye.glb",
       "weak": "雷",
       "color": "#38c8c0",
-      "bio": "悬浮的大眼球，虹膜像镜头。监视恐惧的具象，会放光弹。"
+      "bio": "悬浮的大眼球，虹膜像镜头。监视恐惧的具象，会放光弹。",
+      "xp": 28
     },
     {
       "id": "cracked_mask",
@@ -35,7 +38,8 @@
       "model": "res://assets/models/monsters/cracked_mask.glb",
       "weak": "冰",
       "color": "#d9a441",
-      "bio": "悬浮的破裂面具，裂缝里透出金光。会嘲讽、分裂。"
+      "bio": "悬浮的破裂面具，裂缝里透出金光。会嘲讽、分裂。",
+      "xp": 24
     },
     {
       "id": "mirror_wisp",
@@ -44,7 +48,8 @@
       "model": "res://assets/models/monsters/mirror_wisp.glb",
       "weak": "斩",
       "color": "#9fe8ff",
-      "bio": "由碎镜灵气凝成的小型光团，动作轻快，会成群扑上来纠缠。"
+      "bio": "由碎镜灵气凝成的小型光团，动作轻快，会成群扑上来纠缠。",
+      "xp": 8
     },
     {
       "id": "glass_spider",
@@ -53,7 +58,8 @@
       "model": "res://assets/models/monsters/glass_spider.glb",
       "weak": "雷",
       "color": "#7fd8d0",
-      "bio": "从镜面裂纹里爬出的玻璃蜘蛛，会突然加速突进，从侧面扑咬。"
+      "bio": "从镜面裂纹里爬出的玻璃蜘蛛，会突然加速突进，从侧面扑咬。",
+      "xp": 16
     },
     {
       "id": "echo_bat",
@@ -62,7 +68,8 @@
       "model": "res://assets/models/monsters/echo_bat.glb",
       "weak": "光",
       "color": "#8f9dff",
-      "bio": "在镜界回廊里盘旋的蝙蝠，会保持距离，发出一枚枚回声光弹。"
+      "bio": "在镜界回廊里盘旋的蝙蝠，会保持距离，发出一枚枚回声光弹。",
+      "xp": 14
     },
     {
       "id": "reflect_mage",
@@ -71,7 +78,8 @@
       "model": "res://assets/models/monsters/reflect_mage.glb",
       "weak": "斩",
       "color": "#b28dff",
-      "bio": "披着镜面长袍的施法者，会拉开距离连发三枚扇形光弹，逼近时要小心。"
+      "bio": "披着镜面长袍的施法者，会拉开距离连发三枚扇形光弹，逼近时要小心。",
+      "xp": 26
     },
     {
       "id": "shard_knight",
@@ -80,7 +88,8 @@
       "model": "res://assets/models/monsters/shard_knight.glb",
       "weak": "雷",
       "color": "#8fa8c8",
-      "bio": "碎镜重甲拼成的骑士，护甲极厚；蓄力重斩之前会露出明显破绽。"
+      "bio": "碎镜重甲拼成的骑士，护甲极厚；蓄力重斩之前会露出明显破绽。",
+      "xp": 34
     },
     {
       "id": "mirror_priest",
@@ -89,7 +98,8 @@
       "model": "res://assets/models/monsters/mirror_priest.glb",
       "weak": "火",
       "color": "#d8c078",
-      "bio": "低声祷告的镜界祭司，会不断召唤镜灵，必须优先击倒。"
+      "bio": "低声祷告的镜界祭司，会不断召唤镜灵，必须优先击倒。",
+      "xp": 26
     },
     {
       "id": "mimic_chest",
@@ -98,7 +108,8 @@
       "model": "res://assets/models/monsters/mimic_chest.glb",
       "weak": "斩",
       "color": "#c98a3c",
-      "bio": "伪装成宝箱的怪物，靠近或受击后会突然张开利齿扑咬。"
+      "bio": "伪装成宝箱的怪物，靠近或受击后会突然张开利齿扑咬。",
+      "xp": 20
     },
     {
       "id": "crystal_golem",
@@ -107,7 +118,8 @@
       "model": "res://assets/models/monsters/crystal_golem.glb",
       "weak": "雷",
       "color": "#7de0d6",
-      "bio": "由镜晶块垒成的巨像，行动缓慢但护甲厚重，一记重拳能把人砸退。"
+      "bio": "由镜晶块垒成的巨像，行动缓慢但护甲厚重，一记重拳能把人砸退。",
+      "xp": 48
     },
     {
       "id": "shard_guardian",
@@ -116,7 +128,8 @@
       "model": "res://assets/models/monsters/shard_guardian.glb",
       "weak": "雷",
       "color": "#6c8aa0",
-      "bio": "由碎镜拼成的盔甲人形，肩部凸出镜片，手持镜盾。第二幕深层守门。"
+      "bio": "由碎镜拼成的盔甲人形，肩部凸出镜片，手持镜盾。第二幕深层守门。",
+      "xp": 120
     },
     {
       "id": "reflection_linzhou",
@@ -125,7 +138,8 @@
       "model": "res://assets/models/monsters/reflection_linzhou.glb",
       "weak": "暗",
       "color": "#ff2a2a",
-      "bio": "主角的镜中倒影：全黑校服、白脸、反手短刀。镜中的另一个你，想取代你过正常生活。"
+      "bio": "主角的镜中倒影：全黑校服、白脸、反手短刀。镜中的另一个你，想取代你过正常生活。",
+      "xp": 200
     }
   ]
 }

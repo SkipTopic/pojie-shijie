@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "items": [
     {
       "id": "low_heal",
@@ -69,6 +69,39 @@
         "invincible": 10.0
       },
       "price": 300,
+      "icon": "orb"
+    },
+    {
+      "id": "regen_potion",
+      "category": "consumable",
+      "usable_in": "mirror_only",
+      "effect": {
+        "regen": {
+          "hps": 10,
+          "sec": 10
+        }
+      },
+      "price": 120,
+      "icon": "orb"
+    },
+    {
+      "id": "xp_book",
+      "category": "consumable",
+      "usable_in": "mirror_only",
+      "effect": {
+        "xp": 60
+      },
+      "price": 160,
+      "icon": "shard"
+    },
+    {
+      "id": "mystery_box",
+      "category": "consumable",
+      "usable_in": "mirror_only",
+      "effect": {
+        "mystery_box": true
+      },
+      "price": 80,
       "icon": "orb"
     },
     {

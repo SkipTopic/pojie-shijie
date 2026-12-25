@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "shops": [
     {
       "id": "hall_shop",
@@ -15,6 +15,7 @@
             { "type": "item", "id": "bandage" },
             { "type": "item", "id": "high_heal" },
             { "type": "item", "id": "big_heal" },
+            { "type": "item", "id": "regen_potion" },
             { "type": "item", "id": "strange_medicine" },
             { "type": "item", "id": "unknown_potion" }
           ]
@@ -36,12 +37,109 @@
           ]
         },
         {
+          "id": "armor",
+          "name_key": "shop.cat.armor",
+          "entries": [
+            { "type": "armor", "id": "school_jacket" },
+            { "type": "armor", "id": "light_vest" },
+            { "type": "armor", "id": "kevlar_vest" },
+            { "type": "armor", "id": "mirror_mail" },
+            { "type": "armor", "id": "guardian_plate" }
+          ]
+        },
+        {
           "id": "item",
           "name_key": "shop.cat.item",
           "entries": [
             { "type": "item", "id": "return_orb" },
             { "type": "item", "id": "revive_potion" },
-            { "type": "item", "id": "coffee" }
+            { "type": "item", "id": "coffee" },
+            { "type": "item", "id": "xp_book" },
+            { "type": "item", "id": "mystery_box" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dungeon_merchant",
+      "name_key": "shop.merchant.name",
+      "page_size": 5,
+      "tiers": [
+        {
+          "id": "tier1",
+          "min_floor": 1,
+          "max_floor": 10,
+          "pool": [
+            { "type": "item", "id": "low_heal", "w": 4 },
+            { "type": "item", "id": "small_heal", "w": 4 },
+            { "type": "item", "id": "bandage", "w": 4 },
+            { "type": "item", "id": "coffee", "w": 2 },
+            { "type": "item", "id": "mystery_box", "w": 2 }
+          ]
+        },
+        {
+          "id": "tier2",
+          "min_floor": 11,
+          "max_floor": 30,
+          "pool": [
+            { "type": "item", "id": "bandage", "w": 3 },
+            { "type": "item", "id": "high_heal", "w": 3 },
+            { "type": "item", "id": "regen_potion", "w": 3 },
+            { "type": "item", "id": "strange_medicine", "w": 2 },
+            { "type": "item", "id": "return_orb", "w": 2 },
+            { "type": "item", "id": "mystery_box", "w": 2 },
+            { "type": "armor", "id": "school_jacket", "w": 1 }
+          ]
+        },
+        {
+          "id": "tier3",
+          "min_floor": 31,
+          "max_floor": 60,
+          "pool": [
+            { "type": "item", "id": "high_heal", "w": 3 },
+            { "type": "item", "id": "big_heal", "w": 2 },
+            { "type": "item", "id": "regen_potion", "w": 3 },
+            { "type": "item", "id": "strange_medicine", "w": 2 },
+            { "type": "item", "id": "revive_potion", "w": 2 },
+            { "type": "item", "id": "xp_book", "w": 2 },
+            { "type": "armor", "id": "light_vest", "w": 2 },
+            { "type": "item", "id": "mystery_box", "w": 2 },
+            { "type": "weapon", "id": "pistol", "w": 1 }
+          ]
+        },
+        {
+          "id": "tier4",
+          "min_floor": 61,
+          "max_floor": 100,
+          "pool": [
+            { "type": "item", "id": "big_heal", "w": 3 },
+            { "type": "item", "id": "unknown_potion", "w": 2 },
+            { "type": "item", "id": "regen_potion", "w": 3 },
+            { "type": "item", "id": "revive_potion", "w": 2 },
+            { "type": "item", "id": "xp_book", "w": 3 },
+            { "type": "item", "id": "mystery_box", "w": 2 },
+            { "type": "armor", "id": "kevlar_vest", "w": 2 },
+            { "type": "armor", "id": "mirror_mail", "w": 1 },
+            { "type": "weapon", "id": "machete", "w": 1 },
+            { "type": "weapon", "id": "shotgun", "w": 1 }
+          ]
+        },
+        {
+          "id": "tier5",
+          "min_floor": 101,
+          "max_floor": 200,
+          "pool": [
+            { "type": "item", "id": "unknown_potion", "w": 3 },
+            { "type": "item", "id": "revive_potion", "w": 3 },
+            { "type": "item", "id": "xp_book", "w": 4 },
+            { "type": "item", "id": "mystery_box", "w": 3 },
+            { "type": "item", "id": "regen_potion", "w": 2 },
+            { "type": "armor", "id": "mirror_mail", "w": 2 },
+            { "type": "armor", "id": "guardian_plate", "w": 1 },
+            { "type": "weapon", "id": "sword", "w": 1 },
+            { "type": "weapon", "id": "spear", "w": 1 },
+            { "type": "weapon", "id": "sniper", "w": 1 },
+            { "type": "weapon", "id": "ak47", "w": 1 }
           ]
         }
       ]

@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "weapons": [
     {
       "id": "iron_pipe",
@@ -26,7 +26,7 @@
       "dur": 0.26,
       "hit_t0": 0.08,
       "stagger_bonus": 1.5,
-      "price": 120,
+      "price": 200,
       "initial": false
     },
     {
@@ -40,7 +40,7 @@
       "dur": 0.36,
       "hit_t0": 0.12,
       "stagger_bonus": 1.5,
-      "price": 260,
+      "price": 500,
       "initial": false
     },
     {
@@ -54,7 +54,7 @@
       "dur": 0.48,
       "hit_t0": 0.18,
       "stagger_bonus": 1.7,
-      "price": 380,
+      "price": 700,
       "initial": false
     },
     {
@@ -68,7 +68,7 @@
       "dur": 0.38,
       "hit_t0": 0.13,
       "stagger_bonus": 1.5,
-      "price": 520,
+      "price": 900,
       "initial": false
     },
     {
@@ -82,7 +82,7 @@
       "dur": 0.34,
       "hit_t0": 0.12,
       "stagger_bonus": 1.6,
-      "price": 620,
+      "price": 1100,
       "initial": false
     },
     {
@@ -94,9 +94,11 @@
       "cooldown": 0.6,
       "dur": 0.24,
       "hit_t0": 0.06,
-      "price": 450,
+      "price": 200,
       "initial": false,
-      "projectile_speed": 16.0
+      "projectile_speed": 16.0,
+      "magazine": 12,
+      "reload": 2.0
     },
     {
       "id": "shotgun",
@@ -107,10 +109,12 @@
       "cooldown": 0.85,
       "dur": 0.32,
       "hit_t0": 0.08,
-      "price": 700,
+      "price": 1050,
       "initial": false,
       "projectile_speed": 22.0,
-      "spread": 0.36
+      "spread": 0.36,
+      "magazine": 6,
+      "reload": 3.0
     },
     {
       "id": "ak47",
@@ -121,9 +125,11 @@
       "cooldown": 0.22,
       "dur": 0.16,
       "hit_t0": 0.05,
-      "price": 1800,
+      "price": 2700,
       "initial": false,
-      "projectile_speed": 24.0
+      "projectile_speed": 24.0,
+      "magazine": 25,
+      "reload": 2.6
     },
     {
       "id": "sniper",
@@ -134,9 +140,11 @@
       "cooldown": 1.3,
       "dur": 0.42,
       "hit_t0": 0.1,
-      "price": 1400,
+      "price": 4750,
       "initial": false,
-      "projectile_speed": 40.0
+      "projectile_speed": 40.0,
+      "magazine": 5,
+      "reload": 4.0
     },
     {
       "id": "cracked_mirror",

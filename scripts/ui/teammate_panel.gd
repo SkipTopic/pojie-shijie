@@ -156,20 +156,26 @@ func _build_detail() -> void:
 	pv2.position = Vector2(12, 32)
 	photo.add_child(pv2)
 
-	# 右上：姓名 / 等级 / 血量 / 武器 / 攻击力 / 防御力
+	# 右上：姓名 / 等级 / 血量 / 武器 / 防具 / 攻击力 / 防御力
 	var info := UiKit.make_panel(_root, Vector2(512, 100), Vector2(664, 268), C_BOX, C_BOX_BORDER)
 	UiKit.make_label(info, str(prof.name), Vector2(26, 12), 34, Color(1, 1, 1), 320)
 	UiKit.make_label(info, Loc.tf("ui.teammates.lv_fmt", {"n": int(prof.lv)}), Vector2(420, 18), 26, UiKit.C_GOLD, 220, HORIZONTAL_ALIGNMENT_RIGHT)
+	var armor_id := str(GameState.armor_of(_selected))
+	var armor_name := Loc.t("armor." + armor_id + ".name") if armor_id != "" else Loc.t("ui.common.none")
 	var rows := [
 		["ui.teammates.hp", str(prof.hp_text)],
 		["ui.teammates.weapon", str(prof.weapon)],
+		["__armor__", Loc.tf("ui.party.armor_fmt", {"name": armor_name})],
 		["ui.teammates.atk", str(int(prof.atk))],
 		["ui.teammates.def", str(int(prof.def))],
 	]
 	for i in rows.size():
-		var y := 70.0 + i * 44.0
-		UiKit.make_label(info, Loc.t(str(rows[i][0])), Vector2(26, y), 25, UiKit.C_TEXT, 140)
-		UiKit.make_label(info, str(rows[i][1]), Vector2(150, y), 25, Color(0.94, 0.96, 1.0), 490)
+		var y := 62.0 + i * 38.0
+		if str(rows[i][0]) == "__armor__":
+			UiKit.make_label(info, str(rows[i][1]), Vector2(26, y), 24, UiKit.C_TEXT, 600)
+			continue
+		UiKit.make_label(info, Loc.t(str(rows[i][0])), Vector2(26, y), 24, UiKit.C_TEXT, 140)
+		UiKit.make_label(info, str(rows[i][1]), Vector2(150, y), 24, Color(0.94, 0.96, 1.0), 490)
 
 	# 下方：个人介绍
 	var intro := UiKit.make_panel(_root, Vector2(240, 384), Vector2(936, 296), C_BOX, C_BOX_BORDER)

@@ -85,9 +85,15 @@ func _rebuild() -> void:
 		pv.setup(GameState.char_model_path(id), Vector2(card_w - 36.0, 196.0), "bust", true, 0.0, 0.0, 0.0)
 		pv.position = Vector2(18, 54)
 		card.add_child(pv)
-		UiKit.make_label(card, Loc.t("ui.teammates.hp") + "  " + str(prof.hp_text), Vector2(18, 262), 18, UiKit.C_TEXT, 270)
-		UiKit.make_label(card, Loc.t("ui.teammates.atk") + "  %d    %s  %d" % [int(prof.atk), Loc.t("ui.teammates.def"), int(prof.def)], Vector2(18, 290), 18, UiKit.C_TEXT, 270)
-		var toggle := UiKit.make_button(card, Loc.t("ui.party.on") if in_party else Loc.t("ui.party.off"), Vector2(26, 330), Vector2(card_w - 52.0, 48), 22, in_party)
+		UiKit.make_label(card, Loc.t("ui.teammates.hp") + "  " + str(prof.hp_text), Vector2(18, 256), 17, UiKit.C_TEXT, 270)
+		UiKit.make_label(card, Loc.t("ui.teammates.atk") + "  %d    %s  %d" % [int(prof.atk), Loc.t("ui.teammates.def"), int(prof.def)], Vector2(18, 278), 17, UiKit.C_TEXT, 270)
+		var wid := str(GameState.weapon_of(id))
+		var wname := Loc.t("weapon." + wid + ".name") if wid != "" else Loc.t("ui.common.none")
+		var aid := str(GameState.armor_of(id))
+		var aname := Loc.t("armor." + aid + ".name") if aid != "" else Loc.t("ui.common.none")
+		UiKit.make_label(card, Loc.tf("ui.party.weapon_fmt", {"name": wname}), Vector2(18, 302), 16, Color(0.82, 0.88, 1.0), 270)
+		UiKit.make_label(card, Loc.tf("ui.party.armor_fmt", {"name": aname}), Vector2(18, 324), 16, Color(0.82, 0.88, 1.0), 270)
+		var toggle := UiKit.make_button(card, Loc.t("ui.party.on") if in_party else Loc.t("ui.party.off"), Vector2(26, 346), Vector2(card_w - 52.0, 42), 21, in_party)
 		toggle.pressed.connect(func() -> void:
 			AudioManager.play_sfx("ui_click.ogg", -10.0)
 			if _picked.has(id):

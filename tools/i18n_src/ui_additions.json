@@ -2892,28 +2892,28 @@
     "en": "Shotgun"
   },
   "weapon.shotgun.desc": {
-    "zh": "近距离扇形喷射的霰弹枪，一枪可以同时命中身前多个敌人；开枪时必须站定。",
-    "en": "A close-range shotgun that sprays a cone and can hit several enemies at once. You must stand still while firing."
+    "zh": "近距离扇形喷射的霰弹枪，一枪可以同时命中身前多个敌人；弹匣 6 发，打空后自动换弹；开枪时必须站定。",
+    "en": "A close-range shotgun that sprays a cone and can hit several enemies at once. 6-round magazine; reloads automatically when empty. You must stand still while firing."
   },
   "weapon.ak47.name": {
     "zh": "AK47",
     "en": "AK47"
   },
   "weapon.ak47.desc": {
-    "zh": "射速极快的突击步枪，价格昂贵，是清空镜室最有效率的武器之一；开枪时必须站定。",
-    "en": "A costly assault rifle with a very high fire rate, one of the most efficient ways to clear a mirror room. You must stand still while firing."
+    "zh": "射速极快的突击步枪，价格昂贵，是清空镜室最有效率的武器之一；弹匣 25 发，打空后自动换弹；开枪时必须站定。",
+    "en": "A costly assault rifle with a very high fire rate, one of the most efficient ways to clear a mirror room. 25-round magazine; reloads automatically when empty. You must stand still while firing."
   },
   "weapon.sniper.name": {
     "zh": "狙击步枪",
     "en": "Sniper Rifle"
   },
   "weapon.sniper.desc": {
-    "zh": "射程极远、单发威力惊人的狙击步枪，冷却较长；开枪时必须站定。",
-    "en": "A long-range sniper rifle with devastating single-shot damage and a long cooldown. You must stand still while firing."
+    "zh": "射程极远、单发威力惊人的狙击步枪，冷却较长；弹匣 5 发，打空后自动换弹；开枪时必须站定。",
+    "en": "A long-range sniper rifle with devastating single-shot damage and a long cooldown. 5-round magazine; reloads automatically when empty. You must stand still while firing."
   },
   "weapon.pistol.desc": {
-    "zh": "研究所配发的手枪，可以锁定远处的敌人进行射击；开枪时必须站定。",
-    "en": "A pistol issued by the Institute. Lock on to distant enemies and shoot. You must stand still while firing."
+    "zh": "研究所配发的手枪，可以锁定远处的敌人进行射击；弹匣 12 发，打空后自动换弹；开枪时必须站定。",
+    "en": "A pistol issued by the Institute. Lock on to distant enemies and shoot. 12-round magazine; reloads automatically when empty. You must stand still while firing."
   },
   "shop.cat.medical": {
     "zh": "医疗用品",
@@ -3118,5 +3118,357 @@
   "ui.end.game_over_line2": {
     "zh": "队友的阵亡可以用复活药剂挽回，但你自己的生命只有一次。",
     "en": "A fallen teammate can be saved with a Revive Potion, but your own life comes only once."
+  },
+  "ui.status.grade_hint": {
+    "zh": "五项评级会随日常行动变化；熬夜爬塔会让睡眠下降，晚上正常睡觉或课堂打盹可以恢复",
+    "en": "Your five grades change with daily actions. Climbing late lowers Sleep; sleeping normally at night or napping in class restores it."
+  },
+  "ui.skills.hint": {
+    "zh": "技能会随等级提升逐一解锁；点击下方按钮设为当前技能",
+    "en": "Skills unlock as you level up; tap below to set your active skill."
+  },
+  "ui.backpack.weapon_stats_ranged": {
+    "zh": "攻击 {atk} · 射程 {range}m · 冷却 {cd}s · 弹匣 {mag} · 换弹 {reload}s",
+    "en": "ATK {atk} · Range {range}m · CD {cd}s · Mag {mag} · Reload {reload}s"
+  },
+  "combat.ammo_fmt": {
+    "zh": "{cur}/{max}",
+    "en": "{cur}/{max}"
+  },
+  "combat.reload_fmt": {
+    "zh": "换弹中 {t}s",
+    "en": "Reloading {t}s"
+  },
+  "combat.reload_done": {
+    "zh": "换弹完成",
+    "en": "Reloaded"
+  },
+  "combat.buff.regen_fmt": {
+    "zh": "回复 {t} 秒",
+    "en": "Regen {t}s"
+  },
+  "combat.toast.regen_end": {
+    "zh": "回复效果结束",
+    "en": "Regen ended"
+  },
+  "combat.toast.level_up_fmt": {
+    "zh": "升级！升到 Lv.{lv}",
+    "en": "Level up! Now Lv.{lv}"
+  },
+  "skill.parry.name": {
+    "zh": "震刀",
+    "en": "Parry"
+  },
+  "skill.parry.desc": {
+    "zh": "短时间架刀弹反敌人的攻击，使其陷入硬直并立刻反击。",
+    "en": "Briefly raise your blade to parry an enemy attack, staggering it and striking back immediately."
+  },
+  "skill.parry.stats": {
+    "zh": "冷却 0.8s · 弹反窗口 0.42s · 反击 24",
+    "en": "CD 0.8s · Parry window 0.42s · Counter 24"
+  },
+  "skill.fireball.name": {
+    "zh": "火球术",
+    "en": "Fireball"
+  },
+  "skill.fireball.desc": {
+    "zh": "向前方最近敌人发射火球，命中后爆炸并对范围内敌人造成武器攻击 180% 的伤害。",
+    "en": "Launch a fireball at the nearest enemy ahead; it explodes on impact, dealing 180% weapon ATK to enemies in range."
+  },
+  "skill.fireball.stats": {
+    "zh": "冷却 4.0s · 范围 2.0m · 伤害 武器×1.8",
+    "en": "CD 4.0s · Radius 2.0m · DMG Weapon×1.8"
+  },
+  "skill.heal_wave.name": {
+    "zh": "群体回血",
+    "en": "Healing Wave"
+  },
+  "skill.heal_wave.desc": {
+    "zh": "为全队（自己与存活队友）恢复各自生命上限 30% 的生命。",
+    "en": "Restore 30% of max HP to you and all living teammates."
+  },
+  "skill.heal_wave.stats": {
+    "zh": "冷却 15.0s · 全队回复 30% 生命",
+    "en": "CD 15.0s · Party heal 30% HP"
+  },
+  "skill.whirlwind.name": {
+    "zh": "旋风斩",
+    "en": "Whirlwind"
+  },
+  "skill.whirlwind.desc": {
+    "zh": "以自身为中心横扫周围敌人，造成武器攻击 150% 的伤害。",
+    "en": "Sweep all nearby enemies around you, dealing 150% weapon ATK."
+  },
+  "skill.whirlwind.stats": {
+    "zh": "冷却 6.0s · 半径 2.7m · 伤害 武器×1.5",
+    "en": "CD 6.0s · Radius 2.7m · DMG Weapon×1.5"
+  },
+  "skill.frost_nova.name": {
+    "zh": "镜霜新星",
+    "en": "Frost Nova"
+  },
+  "skill.frost_nova.desc": {
+    "zh": "释放冰霜冲击，对周围敌人造成武器攻击 120% 的伤害并减速 50%，持续 3 秒。",
+    "en": "Release a frost burst, dealing 120% weapon ATK to nearby enemies and slowing them by 50% for 3 seconds."
+  },
+  "skill.frost_nova.stats": {
+    "zh": "冷却 8.0s · 半径 3.0m · 减速 50% / 3s",
+    "en": "CD 8.0s · Radius 3.0m · Slow 50% / 3s"
+  },
+  "skill.mirror_guard.name": {
+    "zh": "镜光护体",
+    "en": "Mirror Guard"
+  },
+  "skill.mirror_guard.desc": {
+    "zh": "展开镜光护盾，3 秒内无敌并恢复 15% 生命。",
+    "en": "Raise a mirror shield: become invincible for 3 seconds and restore 15% HP."
+  },
+  "skill.mirror_guard.stats": {
+    "zh": "冷却 20.0s · 无敌 3s · 回复 15% 生命",
+    "en": "CD 20.0s · Invincible 3s · Heal 15% HP"
+  },
+  "armor.school_jacket.name": {
+    "zh": "校服外套",
+    "en": "School Jacket"
+  },
+  "armor.school_jacket.desc": {
+    "zh": "临江二中的校服外套。虽然挡不了多少伤害，但总比单衣强一点。",
+    "en": "A Linjiang No. 2 school jacket. It won't stop much, but it beats a plain shirt."
+  },
+  "armor.light_vest.name": {
+    "zh": "轻型防弹衣",
+    "en": "Light Vest"
+  },
+  "armor.light_vest.desc": {
+    "zh": "研究所配发的轻型防弹背心，轻便贴身，能挡住镜屑的抓挠。",
+    "en": "A lightweight vest issued by the Institute. Easy to move in, and enough to stop mirror shards' claws."
+  },
+  "armor.kevlar_vest.name": {
+    "zh": "防弹背心",
+    "en": "Kevlar Vest"
+  },
+  "armor.kevlar_vest.desc": {
+    "zh": "厚实的凯夫拉防弹背心，能有效抵挡镜界怪物的冲击。",
+    "en": "A thick Kevlar vest that effectively absorbs blows from mirror-world monsters."
+  },
+  "armor.mirror_mail.name": {
+    "zh": "镜纹锁甲",
+    "en": "Mirror Mail"
+  },
+  "armor.mirror_mail.desc": {
+    "zh": "用镜界材料编织的锁甲，表面浮着细密的镜纹，防御与生命加成都相当可观。",
+    "en": "Mail woven from mirror-world materials, its surface traced with fine mirror patterns. Solid DEF and HP bonuses."
+  },
+  "armor.guardian_plate.name": {
+    "zh": "碎镜守卫甲",
+    "en": "Guardian Plate"
+  },
+  "armor.guardian_plate.desc": {
+    "zh": "仿照碎镜守卫的盔甲打造的重甲，沉重，却几乎坚不可摧。",
+    "en": "Heavy armor modeled after the Shard Guardian's plate. Heavy, yet nearly unbreakable."
+  },
+  "shop.cat.armor": {
+    "zh": "防具",
+    "en": "Armor"
+  },
+  "shop.armor_stats": {
+    "zh": "防御 +{def} · 生命 +{hp}",
+    "en": "DEF +{def} · HP +{hp}"
+  },
+  "shop.target_label": {
+    "zh": "给予",
+    "en": "For"
+  },
+  "shop.owned_for_fmt": {
+    "zh": "{name} 已拥有",
+    "en": "{name} owns this"
+  },
+  "shop.buy_for_fmt": {
+    "zh": "购买给 {name}",
+    "en": "Buy for {name}"
+  },
+  "shop.buy_ok_for_fmt": {
+    "zh": "已为 {name} 购买 {item}",
+    "en": "Bought {item} for {name}"
+  },
+  "shop.merchant.title_fmt": {
+    "zh": "镜界商人 · 第 {floor} 层",
+    "en": "Mirror Merchant · Floor {floor}"
+  },
+  "shop.merchant.name": {
+    "zh": "镜界商人",
+    "en": "Mirror Merchant"
+  },
+  "shop.merchant.shelf": {
+    "zh": "商人货架",
+    "en": "Merchant Stock"
+  },
+  "ui.backpack.empty_armors": {
+    "zh": "还没有防具。",
+    "en": "No armor owned yet."
+  },
+  "ui.common.none": {
+    "zh": "无",
+    "en": "None"
+  },
+  "ui.weapons.tab_weapon": {
+    "zh": "武器",
+    "en": "Weapons"
+  },
+  "ui.weapons.tab_armor": {
+    "zh": "防具",
+    "en": "Armor"
+  },
+  "ui.weapons.target_fmt": {
+    "zh": "装备对象：{name}",
+    "en": "Character: {name}"
+  },
+  "ui.weapons.armor_hint": {
+    "zh": "防具提供防御与生命上限加成，可给主角或队友装备。",
+    "en": "Armor grants DEF and max HP. Equip it on the protagonist or a teammate."
+  },
+  "ui.weapons.empty_armor": {
+    "zh": "未装备防具",
+    "en": "No armor equipped"
+  },
+  "ui.weapons.def_big": {
+    "zh": "防御 {def}",
+    "en": "DEF {def}"
+  },
+  "ui.weapons.hp_big": {
+    "zh": "生命 +{hp}",
+    "en": "HP +{hp}"
+  },
+  "item.regen_potion.name": {
+    "zh": "回复药剂",
+    "en": "Regen Potion"
+  },
+  "item.regen_potion.desc": {
+    "zh": "镜界研究所调制的回复药剂，喝下后 10 秒内每秒恢复 10 点生命。",
+    "en": "A regeneration potion brewed by the Institute. Restores 10 HP per second for 10 seconds."
+  },
+  "item.regen_potion.effect": {
+    "zh": "每秒恢复 10 点生命，持续 10 秒",
+    "en": "Restores 10 HP per second for 10 seconds"
+  },
+  "item.xp_book.name": {
+    "zh": "旧笔记",
+    "en": "Old Notes"
+  },
+  "item.xp_book.desc": {
+    "zh": "镜界商人收集的旧笔记，使用后获得 60 点经验。",
+    "en": "Old notes collected by the mirror merchant. Use to gain 60 EXP."
+  },
+  "item.xp_book.effect": {
+    "zh": "获得 60 点经验",
+    "en": "Gain 60 EXP"
+  },
+  "item.mystery_box.name": {
+    "zh": "镜界盲盒",
+    "en": "Mirror Mystery Box"
+  },
+  "item.mystery_box.desc": {
+    "zh": "商人也不清楚里面是什么的奇怪盒子，使用后随机获得奖励。",
+    "en": "A strange box even the merchant can't identify. Use it for a random reward."
+  },
+  "item.mystery_box.effect": {
+    "zh": "随机获得奖励",
+    "en": "Random reward"
+  },
+  "item.mystery_box.result_coins_fmt": {
+    "zh": "获得镜币 ×{n}",
+    "en": "Got {n} mirror coins"
+  },
+  "item.mystery_box.result_item_fmt": {
+    "zh": "获得 {name} ×{n}",
+    "en": "Got {name} ×{n}"
+  },
+  "item.mystery_box.result_xp_fmt": {
+    "zh": "获得 {n} 点经验",
+    "en": "Gained {n} EXP"
+  },
+  "ui.backpack.level_max": {
+    "zh": "已经达到最高等级",
+    "en": "Already at max level"
+  },
+  "ui.party.weapon_fmt": {
+    "zh": "武器：{name}",
+    "en": "Weapon: {name}"
+  },
+  "ui.party.armor_fmt": {
+    "zh": "防具：{name}",
+    "en": "Armor: {name}"
+  },
+  "ui.teammates.armor": {
+    "zh": "防具",
+    "en": "Armor"
+  },
+  "ui.status.level_line_fmt": {
+    "zh": "Lv.{lv} · EXP {xp}/{next} · HP {hp}/{max} · 攻击 {atk} · 防御 {def}",
+    "en": "Lv.{lv} · EXP {xp}/{next} · HP {hp}/{max} · ATK {atk} · DEF {def}"
+  },
+  "ui.skills.unlock_level_fmt": {
+    "zh": "Lv.{n} 解锁",
+    "en": "Unlocks at Lv.{n}"
+  },
+  "ui.skills.current_skill": {
+    "zh": "当前使用中",
+    "en": "Active skill"
+  },
+  "ui.skills.set_active": {
+    "zh": "设为当前技能",
+    "en": "Set as active"
+  },
+  "ui.skills.active_hint": {
+    "zh": "点击下方按钮设为当前技能",
+    "en": "Tap below to set as your active skill"
+  },
+  "ui.skills.locked": {
+    "zh": "未解锁",
+    "en": "Locked"
+  },
+  "ui.radio.too_fast": {
+    "zh": "你太快了，我快跟不上了！给我们一点缓冲的时间吧！",
+    "en": "You're too fast—I can't keep up! Give us a little buffer time!"
+  },
+  "dungeon.toast.climb_limit_reached": {
+    "zh": "今晚已经爬了 20 层，该回大厅休息了",
+    "en": "You've climbed 20 floors tonight—time to head back and rest"
+  },
+  "ui.debug.no_floor_limit": {
+    "zh": "解除20层爬塔上限",
+    "en": "Disable 20-floor limit"
+  },
+  "ui.debug.climb_fmt": {
+    "zh": "今晚已爬 {n}/20 层",
+    "en": "Climbed {n}/20 floors tonight"
+  },
+  "ui.end.sudden_death_title": {
+    "zh": "猝 死",
+    "en": "SUDDEN DEATH"
+  },
+  "ui.end.sudden_death_sub": {
+    "zh": "长期熬夜与透支，身体终于撑不住了",
+    "en": "Too many sleepless nights finally caught up with you"
+  },
+  "ui.end.sudden_death_line1": {
+    "zh": "在睡眠评为 D- 的状态下，你仍然选择了凌晨去爬塔。",
+    "en": "With your Sleep grade at D-, you still chose to climb at midnight."
+  },
+  "ui.end.sudden_death_line2": {
+    "zh": "请好好休息。身体不是可以无限透支的镜子。",
+    "en": "Rest. Your body is not a mirror that can be drained forever."
+  },
+  "shop.weapon_row_ranged": {
+    "zh": "攻击 {atk} · 射程 {range}m · 弹匣 {mag}",
+    "en": "ATK {atk} · Range {range}m · Mag {mag}"
+  },
+  "ui.common.empty": {
+    "zh": "空",
+    "en": "Empty"
+  },
+  "item.shard_fragment.effect": {
+    "zh": "可出售：12 镜币",
+    "en": "Sell value: 12 coins"
   }
 }

@@ -1,6 +1,7 @@
 class_name TeammateAI
 extends Node3D
 ## 队友 AI（镜中世界）：跟随玩家 + 自动攻击最近的敌人 + 受击 / 阵亡（v1.19 起阵亡跨层保持，需复活药剂或离开迷宫）
+## v1.20：按 GameState 装备读取武器（近战/远程）、弹药/换弹、防御减伤、最大生命（防具/好感）
 
 const DEFAULT_WEAPON := {
 	"gu_qinglan": "frost_line",
@@ -21,6 +22,19 @@ var move_speed := 2.6
 var attack_range := 1.5
 var body_radius := 0.3
 var _moving := false
+# v1.20：武器 / 防御 / 远程弹药
+var weapon_type := "melee"
+var weapon_atk := 10.0
+var weapon_range := 1.5
+var weapon_cd := 1.0
+var weapon_dur := 0.30
+var weapon_spread := 0.0
+var mag_size := 0
+var ammo := 0
+var reload_time := 0.0
+var reloading := false
+var _reload_t := 0.0
+var defense := 10
 
 
 func setup(p_id: String, model_id: String, pos: Vector3, p_weapon := "") -> void:
@@ -36,8 +50,61 @@ func setup(p_id: String, model_id: String, pos: Vector3, p_weapon := "") -> void
 	rig.moving = false
 	weapon_id = p_weapon
 	if weapon_id == "":
-		weapon_id = str(DEFAULT_WEAPON.get(p_id, "iron_pipe"))
+		var gs0 := get_node_or_null("/root/GameState")
+		if gs0 != null and gs0.has_method("weapon_of"):
+			weapon_id = str(gs0.weapon_of(p_id))
+		if weapon_id == "":
+			weapon_id = str(DEFAULT_WEAPON.get(p_id, "iron_pipe"))
+	_load_weapon_stats()
+	# 防御 / 生命上限（若 GameState 已提供；ActionCombat.spawn_party 会再显式覆盖）
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		if gs.has_method("max_hp_for"):
+			max_hp = maxi(1, int(gs.max_hp_for(p_id)))
+			hp = max_hp
+			if gs.has_method("total_def"):
+				defense = int(gs.total_def(p_id))
 	rig.set_weapon(weapon_id)
+
+
+## 按 GameState.weapon_def(weapon_id) 读取武器数值；近战 attack_range=range+0.2（1.5–2.5），
+## 远程 attack_range=min(range,6.0)、初始满弹匣；attack_interval=max(cooldown,0.35)
+func _load_weapon_stats() -> void:
+	weapon_type = "melee"
+	weapon_atk = 10.0
+	weapon_range = 1.5
+	weapon_cd = 1.0
+	weapon_dur = 0.30
+	weapon_spread = 0.0
+	mag_size = 0
+	ammo = 0
+	reload_time = 0.0
+	reloading = false
+	_reload_t = 0.0
+	attack_range = 1.5
+	attack_interval = 1.0
+	var d: Dictionary = {}
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("weapon_def"):
+		d = gs.weapon_def(weapon_id)
+	if d.is_empty():
+		return
+	weapon_type = str(d.get("type", "melee"))
+	weapon_atk = float(d.get("atk", 10.0))
+	weapon_range = float(d.get("range", 1.5))
+	weapon_cd = float(d.get("cooldown", 1.0))
+	weapon_dur = float(d.get("dur", 0.30))
+	weapon_spread = float(d.get("spread", 0.0))
+	attack_interval = maxf(weapon_cd, 0.35)
+	if weapon_type == "ranged":
+		attack_range = minf(weapon_range, 6.0)
+		mag_size = maxi(1, int(d.get("magazine", 1)))
+		reload_time = maxf(0.05, float(d.get("reload", 2.0)))
+		ammo = mag_size
+	else:
+		attack_range = clampf(weapon_range + 0.2, 1.5, 2.5)
+		mag_size = 0
+		ammo = 0
 
 
 func set_moving(on: bool) -> void:

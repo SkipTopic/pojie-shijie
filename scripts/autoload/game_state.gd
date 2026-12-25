@@ -1,6 +1,7 @@
 extends Node
 ## 全局游戏状态：目标提示、标记、对话计数、数值（stats）、好感（affection）、背包/武器/镜币
-## 数据表：data/items.json、data/weapons.json、data/affection.json、data/shops.json
+## 数据表：data/items.json、data/weapons.json、data/armors.json、data/skills.json、data/affection.json、data/shops.json
+## v1.20：等级/经验、每角色武器与防具、弹药、技能解锁、12 级评级序列、每日爬塔计数
 
 signal objective_changed(text: String)
 signal stats_changed
@@ -8,9 +9,12 @@ signal grades_changed
 signal inventory_changed
 signal affection_changed
 signal currency_changed
+signal leveled_up(new_level: int)
 
 const ITEMS_PATH := "res://data/items.json"
 const WEAPONS_PATH := "res://data/weapons.json"
+const ARMORS_PATH := "res://data/armors.json"
+const SKILLS_PATH := "res://data/skills.json"
 const AFFECTION_PATH := "res://data/affection.json"
 const SHOPS_PATH := "res://data/shops.json"
 const CHARACTERS_PATH := "res://data/characters.json"
@@ -35,6 +39,20 @@ const CHAR_MODEL_OVERRIDE := {"zhou_hang": "student_c"}
 ## 大厅「队伍编成」可选队友（最多上阵 2 人；默认顾清岚 + 夏栀）
 const PARTY_CANDIDATES := ["gu_qinglan", "xia_zhi", "zhou_hang"]
 const PARTY_DEFAULT := ["gu_qinglan", "xia_zhi"]
+## v1.20：可装备角色（林昼 + 3 名队友，每人 1 武器槽 + 1 防具槽）
+const EQUIP_CHARS := ["lin_zhou", "gu_qinglan", "xia_zhi", "zhou_hang"]
+## v1.20：队友默认武器（初始拥有并装备）
+const TEAMMATE_DEFAULT_WEAPONS := {"gu_qinglan": "frost_line", "xia_zhi": "orange_flame", "zhou_hang": "iron_pipe"}
+## v1.20：五项评级的 12 级序列（index 0 = A+ 最好，末尾 D- 最差）
+const GRADE_ORDER := ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-"]
+# ---- v1.20 成长 / 防御 / 爬塔常量 ----
+const MAX_LEVEL := 20
+const XP_BASE := 80
+const XP_PER_LEVEL := 40
+const HP_PER_LEVEL := 15
+const DEF_PER_LEVEL := 2
+const TEAMMATE_BASE_HP := 80
+const CLIMB_LIMIT := 20
 ## 调试作弊（Settings.debug_infinite_money / debug_infinite_hp）：金钱无限时货币保持至少这个数且不会被扣到以下
 const DEBUG_INFINITE_MONEY := 99999
 
@@ -56,6 +74,17 @@ var in_mirror_world := false        # 当前是否在镜世界（背包道具使
 var mirror_floor := 1               # 镜界已清理到第几层（第 1 层 = 第一天 3/1 已清）
 var party_ids: Array = []           # 当前上阵队友（大厅队伍编成选择，最多 2 人，入存档）
 var monsters_seen: Dictionary = {}  # 怪物图鉴：怪物 id -> 遭遇次数（入存档）
+# ---- v1.20：等级 / 经验 / 技能 / 每角色武器与防具 / 弹药 / 每日爬塔 ----
+var level := 1
+var xp := 0                             # 当前等级内已积累经验
+var active_skill := "parry"             # 当前选中的技能 id（ActionCombat 读取）
+var weapon_ammo: Dictionary = {}        # weapon_id -> 当前弹匣内子弹数（不存则默认满弹匣）
+var teammate_weapons: Dictionary = {}   # char_id -> 当前装备武器 id
+var teammate_owned_weapons: Dictionary = {} # char_id -> [已拥有武器 id]
+var owned_armors: Dictionary = {}       # char_id -> [已拥有防具 id]
+var equipped_armors: Dictionary = {}    # char_id -> 当前防具 id（"" = 无）
+var mirror_climb_date := ""             # 爬塔计数所属日期（YYYY-MM-DD）
+var mirror_climb_count := 0             # 当天已爬层数（每天最多 CLIMB_LIMIT 层）
 # 调试作弊（从 Settings 同步；不进存档：开新游戏/读档时按 Settings 重新套用）
 var debug_infinite_money := false
 var debug_infinite_hp := false
@@ -63,6 +92,10 @@ var debug_infinite_hp := false
 # ---- 数据表缓存 ----
 static var _items: Dictionary = {}
 static var _weapons: Dictionary = {}
+static var _armors: Dictionary = {}
+static var _armor_order: Array = []
+static var _skills: Dictionary = {}
+static var _skill_order: Array = []
 static var _affection_cfg: Dictionary = {}
 static var _shops: Dictionary = {}
 static var _characters: Dictionary = {}
@@ -89,6 +122,22 @@ func _load_tables() -> void:
 		for w in d.get("weapons", []):
 			if w is Dictionary:
 				_weapons[str(w.get("id", ""))] = w
+	d = _read_json(ARMORS_PATH)
+	if d is Dictionary:
+		for a in d.get("armors", []):
+			if a is Dictionary:
+				var aid := str(a.get("id", ""))
+				if aid != "" and not _armors.has(aid):
+					_armors[aid] = a
+					_armor_order.append(aid)
+	d = _read_json(SKILLS_PATH)
+	if d is Dictionary:
+		for sk_v in d.get("skills", []):
+			if sk_v is Dictionary:
+				var sid := str(sk_v.get("id", ""))
+				if sid != "" and not _skills.has(sid):
+					_skills[sid] = sk_v
+					_skill_order.append(sid)
 	d = _read_json(AFFECTION_PATH)
 	if d is Dictionary:
 		_affection_cfg = d
@@ -122,7 +171,7 @@ func _init_defaults() -> void:
 	_load_tables()
 	stats = {
 		"hp": 100, "max_hp": 100,
-		"atk": 20, "def": 10,
+		"def": 10,
 		"iq": 30, "eq": 30,
 		"health": 80, "energy": 100,
 	}
@@ -144,6 +193,42 @@ func _init_defaults() -> void:
 	mirror_floor = 1
 	party_ids = PARTY_DEFAULT.duplicate()
 	monsters_seen = {}
+	# ---- v1.20：等级 / 经验 / 技能 / 弹药 ----
+	level = 1
+	xp = 0
+	active_skill = "parry"
+	weapon_ammo = {}
+	# ---- v1.20：队友默认武器（初始拥有并装备）----
+	teammate_weapons = {}
+	teammate_owned_weapons = {}
+	for cid_v in PARTY_CANDIDATES:
+		var cid := str(cid_v)
+		var dw := _default_teammate_weapon(cid)
+		var owned_w: Array = []
+		if dw != "":
+			owned_w.append(dw)
+		teammate_owned_weapons[cid] = owned_w
+		teammate_weapons[cid] = dw
+	# ---- v1.20：防具初始全空（不自动给任何防具）----
+	owned_armors = {}
+	equipped_armors = {}
+	for ec_v in EQUIP_CHARS:
+		var ec := str(ec_v)
+		owned_armors[ec] = []
+		equipped_armors[ec] = ""
+	# ---- v1.20：每日爬塔计数 ----
+	mirror_climb_date = ""
+	mirror_climb_count = 0
+
+
+## 队友默认武器 id（数据缺省/无效时回退铁管；全无则返回空串）
+func _default_teammate_weapon(char_id: String) -> String:
+	var dw := str(TEAMMATE_DEFAULT_WEAPONS.get(char_id, "iron_pipe"))
+	if not weapon_def(dw).is_empty():
+		return dw
+	if not weapon_def("iron_pipe").is_empty():
+		return "iron_pipe"
+	return ""
 
 
 func reset() -> void:
@@ -153,6 +238,7 @@ func reset() -> void:
 	_obj_key = ""
 	_obj_args = {}
 	_init_defaults()
+	_sync_player_max_hp(false)
 	sync_debug_cheats()
 
 
@@ -244,6 +330,54 @@ func weapon_ids() -> Array:
 	return _weapons.keys()
 
 
+func armor_def(id: String) -> Dictionary:
+	_load_tables()
+	return _armors.get(id, {})
+
+
+func armor_ids() -> Array:
+	_load_tables()
+	return _armor_order.duplicate()
+
+
+func skill_def(id: String) -> Dictionary:
+	_load_tables()
+	return _skills.get(id, {})
+
+
+## 按 data/skills.json 顺序返回全部技能 id
+func skill_ids() -> Array:
+	_load_tables()
+	return _skill_order.duplicate()
+
+
+## 技能是否已解锁：unlock_level <= 当前等级
+func skill_unlocked(id: String) -> bool:
+	var d := skill_def(id)
+	if d.is_empty():
+		return false
+	return int(d.get("unlock_level", 1)) <= level
+
+
+## 已解锁的技能定义数组（按 skills.json 顺序）
+func skill_defs_unlocked() -> Array:
+	_load_tables()
+	var out: Array = []
+	for sid_v in _skill_order:
+		var sid := str(sid_v)
+		if skill_unlocked(sid):
+			out.append(_skills[sid])
+	return out
+
+
+## 设置当前技能（未解锁/不存在返回 false）
+func set_active_skill(id: String) -> bool:
+	if not skill_unlocked(id):
+		return false
+	active_skill = id
+	return true
+
+
 func shop_def(id: String) -> Dictionary:
 	_load_tables()
 	return _shops.get(id, {})
@@ -277,6 +411,51 @@ func heal(amount: int) -> void:
 	add_stat("hp", amount)
 
 
+# ---------------------------------------------------------------- 等级 / 经验（v1.20）
+
+## 林昼基础最大生命（不含防具）：100 + (level-1) * 15
+func base_max_hp() -> int:
+	return 100 + maxi(0, level - 1) * HP_PER_LEVEL
+
+
+## 升到下一级所需经验：80 + (lv-1) * 40；lv<0 用当前 level；满级返回 0
+func xp_to_next(lv: int = -1) -> int:
+	var l := level if lv < 0 else lv
+	if l >= MAX_LEVEL:
+		return 0
+	l = maxi(1, l)
+	return XP_BASE + (l - 1) * XP_PER_LEVEL
+
+
+## 增加经验并升级：返回本次共升了几级
+## 升级效果：level+1、max_hp+15、hp+15；满 20 级后溢出经验清零；emit leveled_up(level) + stats_changed
+func add_xp(n: int) -> int:
+	if level >= MAX_LEVEL:
+		xp = 0
+		return 0
+	if n <= 0:
+		return 0
+	xp += n
+	var gained := 0
+	while level < MAX_LEVEL:
+		var need := xp_to_next(level)
+		if need <= 0 or xp < need:
+			break
+		xp -= need
+		level += 1
+		gained += 1
+		stats["max_hp"] = int(stats.get("max_hp", 100)) + HP_PER_LEVEL
+		stats["hp"] = int(stats.get("hp", 0)) + HP_PER_LEVEL
+		stats["hp"] = clampi(int(stats["hp"]), 0, int(stats["max_hp"]))
+	if level >= MAX_LEVEL:
+		level = MAX_LEVEL
+		xp = 0
+	if gained > 0:
+		leveled_up.emit(level)
+		stats_changed.emit()
+	return gained
+
+
 # ---------------------------------------------------------------- 五项评级（个人状态栏）
 
 func grade(key: String) -> String:
@@ -286,6 +465,40 @@ func grade(key: String) -> String:
 func set_grade(key: String, value: String) -> void:
 	grades[key] = value
 	grades_changed.emit()
+
+
+## 评级在 GRADE_ORDER 中的序号（0 = A+ 最好，11 = D- 最差；未知返回 -1）
+func grade_index(g: String) -> int:
+	return GRADE_ORDER.find(g)
+
+
+## 调整评级：delta +1 = 变好（向 A+），-1 = 变差（向 D-）；clamp 在 12 级序列内；emit grades_changed
+func shift_grade(key: String, delta: int) -> String:
+	var cur := grade(key)
+	var idx := GRADE_ORDER.find(cur)
+	if idx < 0:
+		idx = GRADE_ORDER.find(str(GRADE_DEFAULTS.get(key, "C")))
+	if idx < 0:
+		idx = GRADE_ORDER.size() - 1
+	var nidx := clampi(idx - delta, 0, GRADE_ORDER.size() - 1)
+	var out := str(GRADE_ORDER[nidx])
+	grades[key] = out
+	grades_changed.emit()
+	return out
+
+
+func sleep_grade() -> String:
+	return grade("sleep")
+
+
+## 睡眠评级调整：+1 = 变好（向 A+），-1 = 变差（向 D-）
+func shift_sleep_grade(delta: int) -> String:
+	return shift_grade("sleep", delta)
+
+
+## 睡眠是否已到最差（D-）：此时凌晨再选去打怪会猝死
+func is_sleep_exhausted() -> bool:
+	return sleep_grade() == "D-"
 
 
 # ---------------------------------------------------------------- 人物卡（社交 / 队友状态展示）
@@ -359,7 +572,10 @@ func _aff_relation(id: String) -> String:
 
 
 ## 展示用人物卡：{id, name, title, lv, hp_text, weapon, atk, def, bio, relation, aff, is_player}
-## 林昼取实时数值（等级 / 血量 / 当前武器 / 攻防）；其余人取 CHAR_BASE，好感对象叠加好感等级与加成
+## 林昼：lv = level，hp/max_hp 实时，weapon = 当前装备武器名，atk = 武器攻击，def = total_def()
+## 队友（顾清岚/夏栀/周航）：lv = base lv + aff_rank - 1，weapon = 当前装备武器名（无 "—"），
+##   atk = 武器 atk（无武器回退 CHAR_BASE 基础 atk），def = total_def(id)，hp = 80 + 防具 hp
+## 其余人取 CHAR_BASE，好感对象叠加好感等级与攻击/防御百分比加成
 func char_profile(id: String) -> Dictionary:
 	var d := char_def(id)
 	var bio := Loc.char_bio(id)
@@ -380,28 +596,44 @@ func char_profile(id: String) -> Dictionary:
 		"is_player": id == "lin_zhou",
 	}
 	if id == "lin_zhou":
-		out.lv = 1 + int((stat("iq") + stat("eq")) / 40.0)
+		out.lv = level
 		out.hp_text = "%d / %d" % [stat("hp"), stat("max_hp")]
-		out.weapon = Loc.t("weapon." + equipped_weapon + ".name")
+		if equipped_weapon != "" and not weapon_def(equipped_weapon).is_empty():
+			out.weapon = Loc.t("weapon." + equipped_weapon + ".name")
+		else:
+			out.weapon = "—"
 		out.atk = total_atk()
 		out.def = total_def()
 		return out
 	var base: Dictionary = CHAR_BASE.get(id, {})
 	var lv := int(base.get("lv", 1))
 	var atk := int(base.get("atk", 10))
-	var df := int(base.get("def", 10))
 	if affection.has(id):
 		out.aff = aff_value(id)
 		lv += aff_rank(id) - 1
-		var b := aff_bonus(id)
-		atk = int(round(float(atk) * (1.0 + float(b.get("atk", 0)) / 100.0)))
-		df = int(round(float(df) * (1.0 + float(b.get("def", 0)) / 100.0)))
 		var rel := _aff_relation(id)
 		if rel != "":
 			out.relation = Loc.t("aff.relation." + rel)
+	if EQUIP_CHARS.has(id):
+		# 队友：武器决定攻击；血量 = 80 + 防具 hp；防御含防具/好感加成
+		var wid := weapon_of(id)
+		if wid != "" and not weapon_def(wid).is_empty():
+			out.weapon = Loc.t("weapon." + wid + ".name")
+			atk = total_atk(wid)
+		else:
+			out.weapon = "—"
+		out.lv = lv
+		out.atk = atk
+		out.def = total_def(id)
+		var mh := max_hp_for(id)
+		out.hp_text = "%d / %d" % [mh, mh]
+		return out
+	if affection.has(id):
+		var b := aff_bonus(id)
+		atk = int(round(float(atk) * (1.0 + float(b.get("atk", 0)) / 100.0)))
 	out.lv = lv
 	out.atk = atk
-	out.def = df
+	out.def = total_def(id)
 	out.hp_text = str(base.get("hp", "100 / 100"))
 	var w := str(d.get("weapon", ""))
 	out.weapon = w if w != "" else "—"
@@ -413,8 +645,8 @@ func damage_player(amount: int) -> int:
 		stats["hp"] = stat("max_hp")
 		stats_changed.emit()
 		return 0
-	# 防御力：def 10 为基准（不减免），超过 10 的部分按比例减伤
-	var d := maxi(0, stat("def") - 10)
+	# 防御力：total_def()（含等级成长/防具/好感加成），def 10 为基准（不减免），超过 10 的部分按比例减伤
+	var d := maxi(0, total_def() - 10)
 	var final_dmg := maxi(1, int(round(float(amount) * 100.0 / (100.0 + float(d)))))
 	stats["hp"] = maxi(0, stat("hp") - final_dmg)
 	stats_changed.emit()
@@ -496,7 +728,8 @@ func unlock_heart(id: String) -> void:
 
 ## 统一应用剧情效果（对白选项 / 台词行 / 日常循环 / 剧情导演共用）
 ## 支持：flag、flags、affection、parent_aff、parent_aff_short、set_affection、unlock_heart、
-##       stat、items、weapon、weapons、equip、currency、mirror_floor、counter；未知 key 当作 flag 写入
+##       stat、items、weapon、weapons、equip、currency、mirror_floor、xp、sleep_grade、counter；
+##       未知 key 当作 flag 写入
 func apply_effect(eff: Dictionary) -> void:
 	if eff.is_empty():
 		return
@@ -554,6 +787,10 @@ func apply_effect(eff: Dictionary) -> void:
 				add_currency(int(v))
 			"mirror_floor":
 				mirror_floor = maxi(mirror_floor, int(v))
+			"xp":
+				add_xp(int(v))
+			"sleep_grade":
+				shift_sleep_grade(int(v))
 			"counter":
 				if v is Dictionary:
 					for ck in (v as Dictionary).keys():
@@ -584,26 +821,271 @@ func party_bonus() -> Dictionary:
 	return out
 
 
-## 玩家当前总攻击力（基础 + 武器 + 好感加成）
-func total_atk() -> int:
-	var w := weapon_def(equipped_weapon)
-	var base_atk := stat("atk") + int(w.get("atk", 0)) - 20
-	var b := party_bonus()
-	return maxi(1, int(round(float(maxi(1, base_atk)) * (1.0 + float(b.get("atk", 0)) / 100.0))))
+## 玩家当前总攻击力：只看当前武器攻击（weapon_id 空 = equipped_weapon；空/无效返回 1）
+func total_atk(weapon_id: String = "") -> int:
+	var wid := weapon_id
+	if wid == "":
+		wid = equipped_weapon
+	var d := weapon_def(wid)
+	if d.is_empty():
+		return 1
+	return maxi(1, int(d.get("atk", 1)))
 
 
-## 实际防御力（基础 + 好感加成）
-func total_def() -> int:
-	var b := party_bonus()
-	return maxi(0, int(round(float(stat("def")) * (1.0 + float(b.get("def", 0)) / 100.0))))
-
-
-## 战斗伤害：武器攻击 + (攻击力属性 - 20) 后按好感加成放大
+## 战斗伤害：纯武器攻击（不再加旧 stats.atk，不再乘好感攻击加成）
 func attack_damage(weapon_id: String) -> float:
-	var w := weapon_def(weapon_id)
-	var base := float(int(w.get("atk", 20))) + float(stat("atk") - 20)
-	var b := party_bonus()
-	return maxf(1.0, base * (1.0 + float(b.get("atk", 0)) / 100.0))
+	var d := weapon_def(weapon_id)
+	if d.is_empty():
+		return 1.0
+	return maxf(1.0, float(d.get("atk", 1)))
+
+
+## 实际防御力：
+##  林昼 = stats.def + (level-1)*2 + 防具 def，再乘好感防御百分比加成（队伍好感）
+##  队友 = CHAR_BASE 基础 def + 防具 def，再乘该角色好感防御百分比加成
+func total_def(char_id: String = "lin_zhou") -> int:
+	if char_id == "lin_zhou":
+		var bd := stat("def") + maxi(0, level - 1) * DEF_PER_LEVEL + armor_def_bonus("lin_zhou", "def")
+		var pb := party_bonus()
+		var def_pct := float(pb.get("def", 0))
+		return maxi(0, int(round(float(bd) * (1.0 + def_pct / 100.0))))
+	var base: Dictionary = CHAR_BASE.get(char_id, {})
+	var d := int(base.get("def", 10)) + armor_def_bonus(char_id, "def")
+	var b := aff_bonus(char_id)
+	var def_pct2 := int(b.get("def", 0))
+	if def_pct2 != 0:
+		d = int(round(float(d) * (1.0 + float(def_pct2) / 100.0)))
+	return maxi(0, d)
+
+
+## 最大生命上限：林昼 = 100 + (level-1)*15 + 防具 hp；队友 = 80 + 防具 hp
+func max_hp_for(char_id: String) -> int:
+	if char_id == "lin_zhou":
+		return base_max_hp() + armor_def_bonus("lin_zhou", "hp")
+	return TEAMMATE_BASE_HP + armor_def_bonus(char_id, "hp")
+
+
+# ---------------------------------------------------------------- 防具（v1.20：每角色 1 槽）
+
+func armor_of(char_id: String) -> String:
+	var a := str(equipped_armors.get(char_id, ""))
+	if a != "" and armor_def(a).is_empty():
+		return ""
+	return a
+
+
+## 当前防具提供的属性加成（key: "def" / "hp"）
+func armor_def_bonus(char_id: String, key: String) -> int:
+	var a := armor_of(char_id)
+	if a == "":
+		return 0
+	return int(armor_def(a).get(key, 0))
+
+
+func owned_armors_for(char_id: String) -> Array:
+	var v: Variant = owned_armors.get(char_id, [])
+	if v is Array:
+		return (v as Array).duplicate()
+	return []
+
+
+func owns_armor(char_id: String, id: String) -> bool:
+	if id == "":
+		return false
+	return owned_armors_for(char_id).has(id)
+
+
+func add_armor_for(char_id: String, id: String, auto_equip: bool = false) -> bool:
+	if not EQUIP_CHARS.has(char_id) or id == "" or armor_def(id).is_empty():
+		return false
+	if owns_armor(char_id, id):
+		return false
+	if not owned_armors.has(char_id) or not (owned_armors[char_id] is Array):
+		owned_armors[char_id] = []
+	var arr: Array = owned_armors[char_id]
+	arr.append(id)
+	inventory_changed.emit()
+	if auto_equip:
+		equip_armor_for(char_id, id)
+	return true
+
+
+## 装备/卸下防具（id "" = 卸下）；林昼换防具时同步 stats.max_hp（变高时 hp 同加差值，变低时 clamp）
+func equip_armor_for(char_id: String, id: String) -> bool:
+	if not EQUIP_CHARS.has(char_id):
+		return false
+	if id != "":
+		if armor_def(id).is_empty() or not owns_armor(char_id, id):
+			return false
+	var prev := armor_of(char_id)
+	if prev == id:
+		inventory_changed.emit()
+		return true
+	equipped_armors[char_id] = id
+	inventory_changed.emit()
+	if char_id == "lin_zhou":
+		_sync_player_max_hp(true)
+		stats_changed.emit()
+	return true
+
+
+## 林昼别名
+func equip_armor(id: String) -> bool:
+	return equip_armor_for("lin_zhou", id)
+
+
+## 为角色购买防具（成功后自动装备）；price_override >= 0 时覆盖定义价格
+func buy_armor_for(char_id: String, id: String, price_override: int = -1) -> Dictionary:
+	var d := armor_def(id)
+	if d.is_empty() or not EQUIP_CHARS.has(char_id):
+		return {"ok": false, "reason": "ui.common.error"}
+	if owns_armor(char_id, id):
+		return {"ok": false, "reason": "ui.shop.owned"}
+	var price := int(d.get("price", 0)) if price_override < 0 else price_override
+	if currency < price:
+		return {"ok": false, "reason": "ui.shop.no_money"}
+	add_currency(-price)
+	add_armor_for(char_id, id, true)
+	return {"ok": true, "reason": ""}
+
+
+## 校正林昼 stats.max_hp = max_hp_for("lin_zhou")
+## gain_hp=true 且上限变高时把差值同步加到当前 hp（换防具）；否则只 clamp（不回血）
+func _sync_player_max_hp(gain_hp: bool = false) -> void:
+	var old_max := int(stats.get("max_hp", 0))
+	var new_max := max_hp_for("lin_zhou")
+	stats["max_hp"] = new_max
+	var cur := int(stats.get("hp", 0))
+	if gain_hp and new_max > old_max:
+		cur += new_max - old_max
+	stats["hp"] = clampi(cur, 0, maxi(0, new_max))
+
+
+# ---------------------------------------------------------------- 每角色武器（v1.20：1 武器槽）
+
+## 已拥有武器列表：林昼沿用 weapons；队友读 teammate_owned_weapons
+func owned_weapons_for(char_id: String) -> Array:
+	if char_id == "lin_zhou":
+		return weapons.duplicate()
+	var v: Variant = teammate_owned_weapons.get(char_id, [])
+	if v is Array:
+		return (v as Array).duplicate()
+	return []
+
+
+func owns_weapon(char_id: String, id: String) -> bool:
+	if id == "":
+		return false
+	return owned_weapons_for(char_id).has(id)
+
+
+## 当前装备武器：林昼 -> equipped_weapon；队友 -> teammate_weapons
+func weapon_of(char_id: String) -> String:
+	if char_id == "lin_zhou":
+		return equipped_weapon
+	return str(teammate_weapons.get(char_id, ""))
+
+
+func add_weapon_for(char_id: String, id: String, auto_equip: bool = false) -> bool:
+	if not EQUIP_CHARS.has(char_id) or id == "" or weapon_def(id).is_empty():
+		return false
+	if char_id == "lin_zhou":
+		if weapons.has(id):
+			return false
+		weapons.append(id)
+	else:
+		if not teammate_owned_weapons.has(char_id) or not (teammate_owned_weapons[char_id] is Array):
+			teammate_owned_weapons[char_id] = []
+		var arr: Array = teammate_owned_weapons[char_id]
+		if arr.has(id):
+			return false
+		arr.append(id)
+	inventory_changed.emit()
+	if auto_equip:
+		equip_weapon_for(char_id, id)
+	return true
+
+
+func equip_weapon_for(char_id: String, id: String) -> bool:
+	if not EQUIP_CHARS.has(char_id) or id == "":
+		return false
+	if not owns_weapon(char_id, id):
+		return false
+	if char_id == "lin_zhou":
+		equipped_weapon = id
+	else:
+		teammate_weapons[char_id] = id
+	inventory_changed.emit()
+	return true
+
+
+## 为角色购买武器（成功后自动装备）；price_override >= 0 时覆盖定义价格
+func buy_weapon_for(char_id: String, id: String, price_override: int = -1) -> Dictionary:
+	var d := weapon_def(id)
+	if d.is_empty() or not EQUIP_CHARS.has(char_id):
+		return {"ok": false, "reason": "ui.common.error"}
+	if owns_weapon(char_id, id):
+		return {"ok": false, "reason": "ui.shop.owned"}
+	var price := int(d.get("price", 0)) if price_override < 0 else price_override
+	if currency < price:
+		return {"ok": false, "reason": "ui.shop.no_money"}
+	add_currency(-price)
+	add_weapon_for(char_id, id, true)
+	return {"ok": true, "reason": ""}
+
+
+# ---------------------------------------------------------------- 弹药（v1.20：无限备弹，只看弹匣）
+
+## 热兵器弹匣容量（冷兵器/无效武器 0）
+func magazine_size(weapon_id: String) -> int:
+	var d := weapon_def(weapon_id)
+	if d.is_empty():
+		return 0
+	if str(d.get("type", "melee")) != "ranged":
+		return 0
+	return maxi(0, int(d.get("magazine", 0)))
+
+
+## 当前弹匣内子弹数（weapon_ammo 里没有则返回满弹匣；冷兵器 0）
+func ammo_for(weapon_id: String) -> int:
+	var mag := magazine_size(weapon_id)
+	if mag <= 0:
+		return 0
+	if weapon_ammo.has(weapon_id):
+		return clampi(int(weapon_ammo[weapon_id]), 0, mag)
+	return mag
+
+
+func set_ammo(weapon_id: String, n: int) -> void:
+	var mag := magazine_size(weapon_id)
+	if mag <= 0:
+		weapon_ammo.erase(weapon_id)
+		return
+	weapon_ammo[weapon_id] = clampi(n, 0, mag)
+
+
+# ---------------------------------------------------------------- 每日爬塔计数（v1.20：每天 20 层）
+
+## 今天已爬层数；跨天自动清零（按 TimeSystem.date_str()）
+func climb_today() -> int:
+	var ts := get_node_or_null("/root/TimeSystem")
+	if ts == null:
+		return mirror_climb_count
+	var ds := str(ts.date_str())
+	if mirror_climb_date != ds:
+		mirror_climb_date = ds
+		mirror_climb_count = 0
+	return mirror_climb_count
+
+
+func climb_add(n: int = 1) -> int:
+	climb_today()
+	mirror_climb_count = maxi(0, mirror_climb_count + n)
+	return mirror_climb_count
+
+
+func climb_remaining() -> int:
+	return maxi(0, CLIMB_LIMIT - climb_today())
 
 
 # ---------------------------------------------------------------- 背包 / 武器 / 货币
@@ -642,6 +1124,8 @@ func can_use_item(id: String) -> bool:
 
 
 ## 使用道具：返回 {ok: bool, reason: key, effect: {...}}（不处理传送等场景效果，由调用方处理）
+## v1.20：effect.xp 在此直接结算（满级返回 ui.backpack.level_max 且不消耗）；
+##        mystery_box / regen / invincible 仍扣道具并返回 effect，由 main 的 effect_applied 处理
 func use_item(id: String) -> Dictionary:
 	var d := item_def(id)
 	if d.is_empty() or int(items.get(id, 0)) <= 0:
@@ -657,6 +1141,10 @@ func use_item(id: String) -> Dictionary:
 		if stat("energy") >= 100:
 			return {"ok": false, "reason": "ui.backpack.energy_full"}
 		add_stat("energy", int(eff["energy"]))
+	if eff.has("xp"):
+		if level >= MAX_LEVEL:
+			return {"ok": false, "reason": "ui.backpack.level_max"}
+		add_xp(int(eff["xp"]))
 	add_item(id, -1)
 	return {"ok": true, "reason": "", "effect": eff}
 
@@ -665,20 +1153,14 @@ func own_weapon(id: String) -> bool:
 	return weapons.has(id)
 
 
+## 玩家旧接口：委托给 add_weapon_for("lin_zhou", id)
 func add_weapon(id: String) -> bool:
-	if weapons.has(id) or weapon_def(id).is_empty():
-		return false
-	weapons.append(id)
-	inventory_changed.emit()
-	return true
+	return add_weapon_for("lin_zhou", id)
 
 
+## 玩家旧接口：委托给 equip_weapon_for("lin_zhou", id)
 func equip_weapon(id: String) -> bool:
-	if not weapons.has(id):
-		return false
-	equipped_weapon = id
-	inventory_changed.emit()
-	return true
+	return equip_weapon_for("lin_zhou", id)
 
 
 func add_currency(n: int) -> void:
@@ -718,30 +1200,30 @@ func set_party(ids: Array) -> void:
 	party_ids = out
 
 
+## 玩家旧接口：= buy_weapon_for("lin_zhou", id)（购买成功后自动装备）
 func buy_weapon(id: String) -> Dictionary:
-	var d := weapon_def(id)
-	if d.is_empty():
-		return {"ok": false, "reason": "ui.common.error"}
-	if weapons.has(id):
-		return {"ok": false, "reason": "ui.shop.owned"}
-	var price := int(d.get("price", 0))
-	if currency < price:
-		return {"ok": false, "reason": "ui.shop.no_money"}
-	add_currency(-price)
-	add_weapon(id)
-	return {"ok": true, "reason": ""}
+	return buy_weapon_for("lin_zhou", id)
 
 
-func buy_item(id: String, n: int = 1) -> Dictionary:
+## 按指定单价购买道具（price 为单价，总价 = price * n）
+func buy_item_at(id: String, price: int, n: int = 1) -> Dictionary:
 	var d := item_def(id)
-	if d.is_empty():
+	if d.is_empty() or n <= 0:
 		return {"ok": false, "reason": "ui.common.error"}
-	var price := int(d.get("price", 0)) * n
-	if currency < price:
+	var total := maxi(0, price) * n
+	if currency < total:
 		return {"ok": false, "reason": "ui.shop.no_money"}
-	add_currency(-price)
+	add_currency(-total)
 	add_item(id, n)
 	return {"ok": true, "reason": ""}
+
+
+## 玩家旧接口：按道具定义价格调用 buy_item_at
+func buy_item(id: String, n: int = 1) -> Dictionary:
+	var d := item_def(id)
+	if d.is_empty() or n <= 0:
+		return {"ok": false, "reason": "ui.common.error"}
+	return buy_item_at(id, int(d.get("price", 0)), n)
 
 
 # ---------------------------------------------------------------- 存档序列化
@@ -764,39 +1246,72 @@ func to_dict() -> Dictionary:
 		"in_mirror_world": in_mirror_world,
 		"party_ids": party_ids_effective(),
 		"monsters_seen": monsters_seen.duplicate(true),
+		# ---- v1.20 新字段 ----
+		"level": level,
+		"xp": xp,
+		"active_skill": active_skill,
+		"weapon_ammo": weapon_ammo.duplicate(true),
+		"teammate_weapons": teammate_weapons.duplicate(true),
+		"teammate_owned_weapons": teammate_owned_weapons.duplicate(true),
+		"owned_armors": owned_armors.duplicate(true),
+		"equipped_armors": equipped_armors.duplicate(true),
+		"mirror_climb_date": mirror_climb_date,
+		"mirror_climb_count": mirror_climb_count,
 	}
 
 
 func from_dict(d: Dictionary) -> void:
 	_init_defaults()
-	flags = (d.get("flags", {}) as Dictionary).duplicate(true)
+	flags = {}
+	if d.get("flags") is Dictionary:
+		flags = (d.get("flags") as Dictionary).duplicate(true)
 	# JSON 读回的数字全是 float：整数值统一还原成 int，避免存档后显示/比较出现 12.0 之类的值
 	for fk in flags.keys():
 		var fv: Variant = flags[fk]
 		if fv is float and float(fv) == float(int(fv)):
 			flags[fk] = int(fv)
-	talk_count = (d.get("talk_count", {}) as Dictionary).duplicate(true)
+	talk_count = {}
+	if d.get("talk_count") is Dictionary:
+		talk_count = (d.get("talk_count") as Dictionary).duplicate(true)
 	for tk in talk_count.keys():
 		talk_count[tk] = int(talk_count[tk])
 	_obj_key = str(d.get("obj_key", ""))
-	_obj_args = (d.get("obj_args", {}) as Dictionary).duplicate(true)
+	_obj_args = {}
+	if d.get("obj_args") is Dictionary:
+		_obj_args = (d.get("obj_args") as Dictionary).duplicate(true)
 	for ok in _obj_args.keys():
 		var ov: Variant = _obj_args[ok]
 		if ov is float and float(ov) == float(int(ov)):
 			_obj_args[ok] = int(ov)
 	objective = str(d.get("objective", ""))
-	stats = (d.get("stats", stats) as Dictionary).duplicate(true)
+	if d.get("stats") is Dictionary:
+		stats = (d.get("stats") as Dictionary).duplicate(true)
 	for sk in stats.keys():
 		stats[sk] = int(stats[sk])
-	grades = (d.get("grades", GRADE_DEFAULTS) as Dictionary).duplicate(true)
-	affection = (d.get("affection", affection) as Dictionary).duplicate(true)
-	for ak in affection.keys():
-		affection[ak] = int(affection[ak])
-	items = (d.get("items", items) as Dictionary).duplicate(true)
-	for ik in items.keys():
-		items[ik] = int(items[ik])
-	weapons = (d.get("weapons", weapons) as Array).duplicate()
-	equipped_weapon = str(d.get("equipped_weapon", "iron_pipe"))
+	# v1.20：攻击力只看武器，旧存档里的 stats.atk 丢弃
+	stats.erase("atk")
+	if d.get("grades") is Dictionary:
+		grades = (d.get("grades") as Dictionary).duplicate(true)
+	if d.get("affection") is Dictionary:
+		affection = (d.get("affection") as Dictionary).duplicate(true)
+		for ak in affection.keys():
+			affection[ak] = int(affection[ak])
+	if d.get("items") is Dictionary:
+		items = (d.get("items") as Dictionary).duplicate(true)
+		for ik in items.keys():
+			items[ik] = int(items[ik])
+	# ---- 林昼武器（旧字段 weapons / equipped_weapon 迁移为林昼的拥有 / 装备）----
+	if d.get("weapons") is Array:
+		weapons = []
+		for wv in (d.get("weapons") as Array):
+			var wid := str(wv)
+			if wid != "" and not weapon_def(wid).is_empty() and not weapons.has(wid):
+				weapons.append(wid)
+	if weapons.is_empty() and not weapon_def("iron_pipe").is_empty():
+		weapons = ["iron_pipe"]
+	equipped_weapon = str(d.get("equipped_weapon", equipped_weapon))
+	if not weapons.has(equipped_weapon):
+		equipped_weapon = str(weapons[0]) if not weapons.is_empty() else "iron_pipe"
 	currency = int(d.get("currency", 0))
 	mirror_floor = maxi(1, int(d.get("mirror_floor", 1)))
 	in_mirror_world = bool(d.get("in_mirror_world", false))
@@ -814,6 +1329,82 @@ func from_dict(d: Dictionary) -> void:
 	elif mirror_floor >= 2 or bool(flags.get("ch1_done", false)) or bool(flags.get("stealth_tutorial_done", false)):
 		# 旧存档迁移：至少已经遭遇过教学/前两层必出现的镜屑
 		monsters_seen["mirror_shard"] = 1
+	# ---- v1.20：等级 / 经验 / 技能 / 弹药（旧档缺省用默认值）----
+	level = clampi(int(d.get("level", 1)), 1, MAX_LEVEL)
+	xp = maxi(0, int(d.get("xp", 0)))
+	if level >= MAX_LEVEL:
+		xp = 0
+	active_skill = "parry"
+	var asaved := str(d.get("active_skill", "parry"))
+	if asaved != "" and skill_unlocked(asaved):
+		active_skill = asaved
+	weapon_ammo = {}
+	if d.get("weapon_ammo") is Dictionary:
+		var wasaved: Dictionary = d.get("weapon_ammo", {})
+		for wk in wasaved.keys():
+			var wid2 := str(wk)
+			var mag := magazine_size(wid2)
+			if mag > 0:
+				weapon_ammo[wid2] = clampi(int(wasaved[wk]), 0, mag)
+	# ---- v1.20：队友武器（缺字段 → 默认武器；装备不在已拥有列表 → 回退默认）----
+	teammate_weapons = {}
+	teammate_owned_weapons = {}
+	var saved_tow: Variant = d.get("teammate_owned_weapons", null)
+	var saved_tw: Variant = d.get("teammate_weapons", null)
+	for cid_v in PARTY_CANDIDATES:
+		var cid := str(cid_v)
+		var dw := _default_teammate_weapon(cid)
+		var owned_w: Array = []
+		if saved_tow is Dictionary and (saved_tow as Dictionary).has(cid):
+			var ow_v: Variant = (saved_tow as Dictionary)[cid]
+			if ow_v is Array:
+				for wv2 in (ow_v as Array):
+					var wid3 := str(wv2)
+					if wid3 != "" and not weapon_def(wid3).is_empty() and not owned_w.has(wid3):
+						owned_w.append(wid3)
+		# 队友始终拥有默认武器（旧档/损坏存档兜底）
+		if dw != "" and not owned_w.has(dw):
+			owned_w.append(dw)
+		teammate_owned_weapons[cid] = owned_w
+		var eq := ""
+		if saved_tw is Dictionary and (saved_tw as Dictionary).has(cid):
+			eq = str((saved_tw as Dictionary)[cid])
+		if eq != "" and owned_w.has(eq) and not weapon_def(eq).is_empty():
+			teammate_weapons[cid] = eq
+		elif dw != "" and owned_w.has(dw):
+			teammate_weapons[cid] = dw
+		elif not owned_w.is_empty():
+			teammate_weapons[cid] = str(owned_w[0])
+		else:
+			teammate_weapons[cid] = ""
+	# ---- v1.20：防具（旧档缺字段 → 全空，不自动给任何防具）----
+	owned_armors = {}
+	equipped_armors = {}
+	var saved_oa: Variant = d.get("owned_armors", null)
+	var saved_ea: Variant = d.get("equipped_armors", null)
+	for ec_v in EQUIP_CHARS:
+		var ec := str(ec_v)
+		var oa: Array = []
+		if saved_oa is Dictionary and (saved_oa as Dictionary).has(ec):
+			var oa_v: Variant = (saved_oa as Dictionary)[ec]
+			if oa_v is Array:
+				for av in (oa_v as Array):
+					var aid := str(av)
+					if aid != "" and not armor_def(aid).is_empty() and not oa.has(aid):
+						oa.append(aid)
+		owned_armors[ec] = oa
+		var ea := ""
+		if saved_ea is Dictionary and (saved_ea as Dictionary).has(ec):
+			ea = str((saved_ea as Dictionary)[ec])
+		if ea != "" and oa.has(ea) and not armor_def(ea).is_empty():
+			equipped_armors[ec] = ea
+		else:
+			equipped_armors[ec] = ""
+	# ---- v1.20：每日爬塔计数 ----
+	mirror_climb_date = str(d.get("mirror_climb_date", ""))
+	mirror_climb_count = maxi(0, int(d.get("mirror_climb_count", 0)))
+	# 校正林昼最大生命（100 + 等级成长 + 防具 hp），hp 只做 clamp、不自动回血
+	_sync_player_max_hp(false)
 	sync_debug_cheats()
 	objective_changed.emit(objective_text())
 	stats_changed.emit()

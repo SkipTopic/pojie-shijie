@@ -1,15 +1,20 @@
 class_name WeaponPanel
 extends CanvasLayer
-## 武器面板（状态面板 → 武器）：左侧已拥有武器清单 + 右侧图标 / 武器介绍 / 装备按钮 + 右上「返回」
-## 与背包面板同一套版式（按手绘「背包」示意图）
+## 装备面板（状态面板 → 武器，v1.20：每角色 × 武器/防具）
+##  - 顶部：角色切换（林昼 / 顾清岚 / 夏栀 / 周航）+ 类型切换（武器 / 防具）+ 右上「返回」
+##  - 左侧：当前角色 / 类型已拥有的装备清单（可滚动；当前装备显示「已装备」）
+##  - 右上：图标 + 关键数值框；右下：详情 / 装备按钮
 
 signal closed
 
 const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
+const CHARS := ["lin_zhou", "gu_qinglan", "xia_zhi", "zhou_hang"]
 
 var _root: Control = null
 var _open := false
+var _char := "lin_zhou"
+var _kind := "weapon"
 var _selected := ""
 var _msg := ""
 
@@ -31,6 +36,9 @@ func open() -> void:
 	_open = true
 	visible = true
 	_msg = ""
+	_char = "lin_zhou"
+	_kind = "weapon"
+	_selected = ""
 	_pick_default()
 	_rebuild()
 
@@ -54,12 +62,69 @@ func _on_inventory_changed() -> void:
 		_rebuild()
 
 
+func _owned_ids() -> Array:
+	var out: Array = []
+	var src: Array = GameState.owned_armors_for(_char) if _kind == "armor" else GameState.owned_weapons_for(_char)
+	for id_v in src:
+		out.append(str(id_v))
+	return out
+
+
+func _equipped_id() -> String:
+	if _kind == "armor":
+		return str(GameState.armor_of(_char))
+	return str(GameState.weapon_of(_char))
+
+
 func _pick_default() -> void:
-	if not GameState.weapons.has(_selected):
-		if GameState.weapons.has(GameState.equipped_weapon):
-			_selected = GameState.equipped_weapon
-		else:
-			_selected = str(GameState.weapons[0]) if not GameState.weapons.is_empty() else ""
+	var owned := _owned_ids()
+	if _selected != "" and owned.has(_selected):
+		return
+	var eq := _equipped_id()
+	if eq != "" and owned.has(eq):
+		_selected = eq
+		return
+	_selected = str(owned[0]) if not owned.is_empty() else ""
+
+
+func _on_char_pressed(cid: String) -> void:
+	if cid == _char:
+		return
+	_char = cid
+	_selected = ""
+	_msg = ""
+	_pick_default()
+	AudioManager.play_sfx("ui_click.ogg", -12.0)
+	_rebuild()
+
+
+func _on_kind_pressed(kind: String) -> void:
+	if kind == _kind:
+		return
+	_kind = kind
+	_selected = ""
+	_msg = ""
+	_pick_default()
+	AudioManager.play_sfx("ui_click.ogg", -12.0)
+	_rebuild()
+
+
+func _on_equip(id: String) -> void:
+	var ok := false
+	var nm := ""
+	if _kind == "armor":
+		ok = GameState.equip_armor_for(_char, id)
+		nm = Loc.t("armor." + id + ".name")
+	else:
+		ok = GameState.equip_weapon_for(_char, id)
+		nm = Loc.t("weapon." + id + ".name")
+	if ok:
+		_msg = Loc.t("ui.backpack.equipped_msg", {"name": nm})
+		AudioManager.play_sfx("ui_confirm.ogg", -9.0)
+	else:
+		_msg = Loc.t("ui.common.error")
+		AudioManager.play_sfx("ui_error.ogg", -10.0)
+	_rebuild()
 
 
 func _rebuild() -> void:
@@ -79,11 +144,35 @@ func _rebuild() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dim)
 
-	var list_panel := UiKit.make_panel(_root, Vector2(36, 40), Vector2(660, 632), C_BOX, C_BOX_BORDER)
+	# 顶部：角色选择
+	for i in CHARS.size():
+		var cid := str(CHARS[i])
+		var cb := UiKit.make_button(_root, Loc.char_name(cid), Vector2(36.0 + float(i) * 150.0, 22.0), Vector2(144.0, 52.0), 19, cid == _char)
+		cb.name = "CharTab_" + cid
+		cb.clip_text = true
+		cb.pressed.connect(func() -> void: _on_char_pressed(cid))
+
+	# 顶部：类型切换（武器 / 防具）
+	var kw := UiKit.make_button(_root, Loc.t("ui.weapons.tab_weapon"), Vector2(748, 22), Vector2(140, 52), 20, _kind == "weapon")
+	kw.name = "Kind_weapon"
+	kw.pressed.connect(func() -> void: _on_kind_pressed("weapon"))
+	var ka := UiKit.make_button(_root, Loc.t("ui.weapons.tab_armor"), Vector2(896, 22), Vector2(140, 52), 20, _kind == "armor")
+	ka.name = "Kind_armor"
+	ka.pressed.connect(func() -> void: _on_kind_pressed("armor"))
+
+	var close_btn := UiKit.make_button(_root, Loc.t("ui.common.back"), Vector2(1090, 22), Vector2(150, 52), 24)
+	close_btn.name = "BtnBack"
+	close_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click.ogg", -9.0)
+		close())
+
+	# 左侧：已拥有清单（可滚动）
+	var list_panel := UiKit.make_panel(_root, Vector2(36, 86), Vector2(660, 586), C_BOX, C_BOX_BORDER)
+	list_panel.name = "ListPanel"
 	var scroll := ScrollContainer.new()
 	scroll.name = "ListScroll"
 	scroll.position = Vector2(14, 14)
-	scroll.size = Vector2(632, 604)
+	scroll.size = Vector2(632, 558)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.scroll_deadzone = 10
@@ -95,18 +184,23 @@ func _rebuild() -> void:
 	list.add_theme_constant_override("separation", 10)
 	scroll.add_child(list)
 
-	if GameState.weapons.is_empty():
-		UiKit.make_label(list, Loc.t("ui.backpack.empty_weapons"), Vector2(16, 16), 24, UiKit.C_DIM, 560, HORIZONTAL_ALIGNMENT_CENTER)
+	var owned := _owned_ids()
+	if _selected == "" or not owned.has(_selected):
+		_pick_default()
+	var empty_key := "ui.backpack.empty_armors" if _kind == "armor" else "ui.backpack.empty_weapons"
+	if owned.is_empty():
+		UiKit.make_label(list, Loc.t(empty_key), Vector2(16, 16), 24, UiKit.C_DIM, 560, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
-		if _selected == "":
-			_selected = str(GameState.weapons[0])
-		for id_v in GameState.weapons:
+		var cur := _equipped_id()
+		for id_v in owned:
 			var id := str(id_v)
-			var label := Loc.t("weapon." + id + ".name")
-			if GameState.equipped_weapon == id:
+			var label := Loc.t(("armor." if _kind == "armor" else "weapon.") + id + ".name")
+			if cur == id:
 				label += "　· " + Loc.t("ui.common.equipped")
 			var b := UiKit.make_button(list, label, Vector2.ZERO, Vector2(596, 60), 24, id == _selected)
+			b.name = "Row_" + id
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.clip_text = true
 			b.pressed.connect(func() -> void:
 				_selected = id
 				_msg = ""
@@ -125,58 +219,96 @@ func _rebuild() -> void:
 	vs.add_theme_stylebox_override("grabber_highlight", sb_grab)
 	vs.add_theme_stylebox_override("grabber_pressed", sb_grab)
 
-	var icon_box := UiKit.make_panel(_root, Vector2(748, 44), Vector2(300, 280), C_BOX, C_BOX_BORDER)
-	var desc_box := UiKit.make_panel(_root, Vector2(700, 340), Vector2(496, 332), C_BOX, C_BOX_BORDER)
+	# 右侧：图标 / 数值框 + 详情框
+	var icon_box := UiKit.make_panel(_root, Vector2(748, 86), Vector2(300, 264), C_BOX, C_BOX_BORDER)
+	icon_box.name = "IconBox"
+	var desc_box := UiKit.make_panel(_root, Vector2(700, 366), Vector2(496, 306), C_BOX, C_BOX_BORDER)
+	desc_box.name = "DetailBox"
 	if _selected == "":
-		UiKit.make_label(desc_box, Loc.t("ui.backpack.empty_weapons"), Vector2(0, 130), 26, UiKit.C_DIM, 496, HORIZONTAL_ALIGNMENT_CENTER)
+		UiKit.make_label(desc_box, Loc.t(empty_key), Vector2(0, 130), 26, UiKit.C_DIM, 496, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		_build_detail(icon_box, desc_box, _selected)
 
-	var close_btn := UiKit.make_button(_root, Loc.t("ui.common.back"), Vector2(1090, 36), Vector2(140, 58), 26)
-	close_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx("ui_click.ogg", -9.0)
-		close())
-
 
 func _build_detail(icon_box: Control, parent: Control, id: String) -> void:
-	var d := GameState.weapon_def(id)
+	var is_armor := _kind == "armor"
+	var d: Dictionary = GameState.armor_def(id) if is_armor else GameState.weapon_def(id)
+	var prefix := "armor." if is_armor else "weapon."
 	var wtype := str(d.get("type", "melee"))
-	var tex := UiKit.item_icon_texture("pistol" if wtype == "ranged" else "blade", Color(0.95, 0.9, 0.78))
+	var icon_key := "bandage"
+	var icon_col := Color(0.85, 0.92, 1.0)
+	if is_armor:
+		icon_key = str(d.get("icon", "bandage"))
+	else:
+		if wtype == "ranged":
+			icon_key = "pistol"
+			icon_col = Color(1.0, 0.86, 0.66)
+		else:
+			icon_key = "blade"
+			icon_col = Color(0.95, 0.9, 0.78)
+	var tex := UiKit.item_icon_texture(icon_key, icon_col)
 	var tr := TextureRect.new()
 	tr.name = "WeaponIcon"
 	tr.texture = tex
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.position = Vector2(70, 30)
+	tr.position = Vector2(70, 16)
 	tr.size = Vector2(160, 160)
 	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon_box.add_child(tr)
-	UiKit.make_label(icon_box, Loc.tf("ui.weapons.atk_big", {"atk": int(d.get("atk", 0))}), Vector2(0, 212), 28, UiKit.C_GOLD, 300, HORIZONTAL_ALIGNMENT_CENTER)
-
-	UiKit.make_label(parent, Loc.t("weapon." + id + ".name"), Vector2(26, 16), 30, Color(1, 1, 1), 444)
-	UiKit.make_label(parent, Loc.t("ui.backpack.type." + wtype), Vector2(26, 56), 20, UiKit.C_DIM, 444)
-	UiKit.make_wrap_label(parent, Loc.t("weapon." + id + ".desc"), Vector2(26, 84), 21, UiKit.C_TEXT, 444, 84)
-	var stats := Loc.tf("ui.backpack.weapon_stats", {
-		"atk": int(d.get("atk", 0)),
-		"range": "%.2f" % float(d.get("range", 0.0)),
-		"cd": "%.2f" % float(d.get("cooldown", 0.0)),
-	})
-	UiKit.make_label(parent, stats, Vector2(26, 176), 20, UiKit.C_GOLD, 444)
-	var trait_col := Color(1.0, 0.72, 0.45) if wtype == "ranged" else Color(0.62, 0.95, 0.72)
-	UiKit.make_label(parent, Loc.t("shop.trait.ranged" if wtype == "ranged" else "shop.trait.melee"), Vector2(26, 204), 18, trait_col, 444)
-	UiKit.make_label(parent, Loc.t("ui.weapons.hint"), Vector2(26, 230), 17, UiKit.C_DIM, 444)
-	if _msg != "":
-		UiKit.make_label(parent, _msg, Vector2(26, 250), 18, Color(0.55, 0.95, 0.65), 444)
-	if GameState.equipped_weapon == id:
-		UiKit.make_label(parent, Loc.t("ui.common.equipped"), Vector2(176, 280), 24, UiKit.C_GOLD, 144, HORIZONTAL_ALIGNMENT_CENTER)
+	if is_armor:
+		UiKit.make_label(icon_box, Loc.tf("shop.armor_stats", {"def": int(d.get("def", 0)), "hp": int(d.get("hp", 0))}), Vector2(0, 182), 20, UiKit.C_GOLD, 300, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
-		var btn := UiKit.make_button(parent, Loc.t("ui.common.equip"), Vector2(176, 274), Vector2(144, 48), 24)
-		btn.pressed.connect(func() -> void:
-			GameState.equip_weapon(id)
-			_msg = Loc.t("ui.backpack.equipped_msg", {"name": Loc.t("weapon." + id + ".name")})
-			AudioManager.play_sfx("ui_confirm.ogg", -9.0)
-			_rebuild())
+		UiKit.make_label(icon_box, Loc.tf("ui.weapons.atk_big", {"atk": int(d.get("atk", 0))}), Vector2(0, 182), 28, UiKit.C_GOLD, 300, HORIZONTAL_ALIGNMENT_CENTER)
+	UiKit.make_label(icon_box, Loc.tf("ui.weapons.target_fmt", {"name": Loc.char_name(_char)}), Vector2(0, 224), 16, UiKit.C_DIM, 300, HORIZONTAL_ALIGNMENT_CENTER)
+
+	UiKit.make_label(parent, Loc.t(prefix + id + ".name"), Vector2(26, 6), 27, Color(1, 1, 1), 444)
+	var kind_text := ""
+	if is_armor:
+		kind_text = Loc.t("ui.weapons.tab_armor")
+	else:
+		kind_text = Loc.t("ui.backpack.type." + wtype)
+	UiKit.make_label(parent, kind_text, Vector2(26, 42), 16, UiKit.C_DIM, 444)
+	UiKit.make_wrap_label(parent, Loc.t(prefix + id + ".desc"), Vector2(26, 64), 18, UiKit.C_TEXT, 444, 72)
+
+	var stats := ""
+	var trait_text := ""
+	var hint_text := ""
+	if is_armor:
+		stats = Loc.tf("shop.armor_stats", {"def": int(d.get("def", 0)), "hp": int(d.get("hp", 0))})
+		hint_text = Loc.t("ui.weapons.armor_hint")
+	else:
+		var atk := int(d.get("atk", 0))
+		var rng := "%.2f" % float(d.get("range", 0.0))
+		var cd := "%.2f" % float(d.get("cooldown", 0.0))
+		if wtype == "ranged":
+			stats = Loc.tf("ui.backpack.weapon_stats_ranged", {
+				"atk": atk,
+				"range": rng,
+				"cd": cd,
+				"mag": int(d.get("magazine", 0)),
+				"reload": "%.1f" % float(d.get("reload", 0.0)),
+			})
+		else:
+			stats = Loc.tf("ui.backpack.weapon_stats", {"atk": atk, "range": rng, "cd": cd})
+		trait_text = Loc.t("shop.trait.ranged" if wtype == "ranged" else "shop.trait.melee")
+		hint_text = Loc.t("ui.weapons.hint")
+	var stats_fs := 15 if (not is_armor and wtype == "ranged") else 18
+	UiKit.make_label(parent, stats, Vector2(26, 140), stats_fs, UiKit.C_GOLD, 444)
+	if trait_text != "":
+		UiKit.make_label(parent, trait_text, Vector2(26, 166), 15, UiKit.C_DIM, 444)
+	UiKit.make_wrap_label(parent, hint_text, Vector2(26, 186), 13, UiKit.C_DIM, 444, 30)
+	if _msg != "":
+		UiKit.make_label(parent, _msg, Vector2(26, 222), 15, Color(0.55, 0.95, 0.65), 444)
+
+	var equipped_id := _equipped_id()
+	if equipped_id == id:
+		UiKit.make_label(parent, Loc.t("ui.common.equipped"), Vector2(166, 256), 22, UiKit.C_GOLD, 164, HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		var btn := UiKit.make_button(parent, Loc.t("ui.common.equip"), Vector2(166, 248), Vector2(164, 46), 22)
+		btn.name = "BtnEquip"
+		btn.pressed.connect(func() -> void: _on_equip(id))
 
 
 func _input(event: InputEvent) -> void:

@@ -4,7 +4,7 @@ extends Control
 ##  - 章节直达（0..5，与主菜单/章节选择一致）
 ##  - 跳到星期六 / 跳到星期日（下一个周六/周日，方便测试周末）
 ##  - 传送到场景…（分类页 → 可滚动目的地列表：城镇/校园/家与日常/主线/剧情地图，含广场等全部地图）
-##  - 无限金钱 / 无限血量（写入 Settings 并即时生效；开始新游戏/读档后仍生效）
+##  - 无限金钱 / 无限血量 / 解除 20 层爬塔上限（写入 Settings 并即时生效；开始新游戏/读档后仍生效）
 ##  - 游戏内（in_game=true）额外显示：跳过当前日期（明天 +1 / 后天 +2）与当前日期
 ## 由父级（TitleMenu / SettingsPanel）把它挂到自己的全屏根节点上。
 
@@ -23,8 +23,8 @@ const VIEW_H := 720.0
 const PANEL_POS := Vector2(24.0, 84.0)
 const PANEL_W := 640.0
 const BTN_W := 296.0
-const BTN_H := 54.0
-const ROW_STEP := 62.0
+const BTN_H := 50.0
+const ROW_STEP := 56.0
 const FIRST_ROW_Y := 50.0
 const CHAPTERS := [
 	["ui.title.ch0", 0],
@@ -65,6 +65,7 @@ var _panel: Panel = null
 var _date_label: Label = null
 var _money_btn: Button = null
 var _hp_btn: Button = null
+var _no_floor_btn: Button = null
 var _page := "main"       # main / tp_cat / tp_list
 var _tp_cat := ""
 
@@ -98,6 +99,7 @@ func _build() -> void:
 	_date_label = null
 	_money_btn = null
 	_hp_btn = null
+	_no_floor_btn = null
 	match _page:
 		"tp_cat":
 			_build_tp_cat()
@@ -108,10 +110,10 @@ func _build() -> void:
 
 
 func _build_main() -> void:
-	# 行数：章节 3 行 + 周末/传送 2 行 + 作弊 1 行（游戏内额外 1 行跳过日期；镜界地牢内再额外 1 行升/下一层楼）
-	var total_rows := 7 if in_game else 6
+	# 行数：章节 3 行 + 周末/传送 2 行 + 作弊 2 行（游戏内额外 1 行跳过日期；镜界地牢内再额外 1 行升/下一层楼）
+	var total_rows := 8 if in_game else 7
 	if in_game and in_dungeon:
-		total_rows = 8
+		total_rows = 9
 	var close_y := FIRST_ROW_Y + float(total_rows - 1) * ROW_STEP + BTN_H + 16.0
 	var panel_h := close_y + 46.0 + 16.0
 	_panel = UiKit.make_panel(self, PANEL_POS, Vector2(PANEL_W, panel_h), Color(0.04, 0.055, 0.10, 0.985), Color(0.55, 0.68, 0.92, 0.95))
@@ -184,7 +186,7 @@ func _build_main() -> void:
 			floor_down_requested.emit())
 		row_i += 1
 
-	# ---- 作弊开关（金钱 / 血量）----
+	# ---- 作弊开关（第 1 行：金钱 / 血量；第 2 行：解除 20 层爬塔上限）----
 	var money_on := bool(Settings.debug_infinite_money)
 	var hp_on := bool(Settings.debug_infinite_hp)
 	_money_btn = _menu_button_in(_panel, _toggle_text("ui.debug.infinite_money", money_on), _row_pos(row_i, 0), Vector2(BTN_W, BTN_H), 18, money_on)
@@ -197,6 +199,13 @@ func _build_main() -> void:
 	_hp_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -10.0)
 		cheat_toggled.emit("hp", not bool(Settings.debug_infinite_hp)))
+	row_i += 1
+	var floor_limit_on := bool(Settings.debug_no_floor_limit)
+	_no_floor_btn = _menu_button_in(_panel, _toggle_text("ui.debug.no_floor_limit", floor_limit_on), _row_pos(row_i, 0), Vector2(BTN_W * 2.0 + 10.0, BTN_H), 18, floor_limit_on)
+	_no_floor_btn.name = "Btn_NoFloorLimit"
+	_no_floor_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click.ogg", -10.0)
+		cheat_toggled.emit("floor_limit", not bool(Settings.debug_no_floor_limit)))
 
 	# ---- 关闭 + 当前日期（游戏内）----
 	var close_b := _menu_button_in(_panel, Loc.t("ui.common.close"), Vector2(PANEL_W - 20.0 - 140.0, close_y), Vector2(140.0, 46.0), 21, false, false)
@@ -211,8 +220,14 @@ func _build_main() -> void:
 			# 地牢内加层数时缩短并略缩字号，避免和右下角「关闭」按钮重叠
 			date_txt = Loc.tf("ui.debug.dungeon_floor_fmt", {"n": dungeon_floor}) + "  ·  " + TimeSystem.time_text()
 			date_fs = 16
+		if Loc.has_key("ui.debug.climb_fmt") and GameState.has_method("climb_today"):
+			var climbed := int(GameState.climb_today())
+			if climbed > 0:
+				date_txt += "  ·  " + Loc.tf("ui.debug.climb_fmt", {"n": climbed})
+				date_fs = mini(date_fs, 14)
 		_date_label = UiKit.make_label(_panel, date_txt, Vector2(20.0, close_y + 10.0), date_fs, UiKit.C_GOLD, 440)
 		_date_label.name = "DebugDate"
+		_date_label.clip_text = true
 
 
 func _build_tp_cat() -> void:

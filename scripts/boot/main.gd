@@ -137,6 +137,7 @@ var _debug_chapter := -1
 var _debug_panel := ""
 var _debug_tab := ""
 var _debug_weapon := ""
+var _debug_level := 0
 var _debug_battle_test := false
 var _debug_save_test := false
 var _debug_title_debug := false
@@ -210,6 +211,13 @@ var _dungeon_auto_leg_phase := 0
 var _dungeon_finish_notified := false
 # v1.19：地牢内队伍状态跨层保持 {member_id: {alive, hp, max_hp}}（阵亡不会因上楼/换房复活；离开迷宫才重置）
 var _dungeon_party_state: Dictionary = {}
+# v1.20：地牢商人（复用 ShopPanel）/ 20 层爬塔上限无线电 / 睡眠 & 猝死
+var _shop_from_dungeon := false
+var _merchant_room: Dictionary = {}
+var _merchant_room_id := ""
+var _climb_radio_cooling := false
+var _hall_tower_need_leave := false
+var _dungeon_climb_need_leave := false
 # ---- 学校 1 楼探索（新分区地图：最南部/南部/中部/办公室/北部/东部上/东下/社团部门/中间花园）----
 var _zone_guard := 0.0          # 切换分区后的短暂保护时间（避免出生点立刻再次触发出口）
 var _near_door: Dictionary = {} # 当前靠近的门（提示/进入）
@@ -233,6 +241,8 @@ var _town_from_daily := false       # true = 从日常循环面板进入（离�
 func _ready() -> void:
 	_font = Loc.font()
 	GameState.sync_debug_cheats()
+	if not GameState.leveled_up.is_connected(_on_leveled_up):
+		GameState.leveled_up.connect(_on_leveled_up)
 	if not Loc.locale_changed.is_connected(_on_locale_changed):
 		Loc.locale_changed.connect(_on_locale_changed)
 	for a in OS.get_cmdline_user_args():
@@ -275,6 +285,8 @@ func _ready() -> void:
 			_debug_tab = a.substr(6)
 		elif a.begins_with("--weapon="):
 			_debug_weapon = a.substr(9)
+		elif a.begins_with("--debug-level="):
+			_debug_level = int(a.substr(14))
 		elif a == "--battle-test":
 			_debug_battle_test = true
 		elif a == "--save-test":
@@ -299,6 +311,8 @@ func _ready() -> void:
 	if _debug_weapon != "":
 		GameState.add_weapon(_debug_weapon)
 		GameState.equip_weapon(_debug_weapon)
+	if _debug_level > 0:
+		_debug_apply_level(_debug_level)
 	_build_ui()
 	cam = CameraRig.new()
 	cam.name = "CameraRig"
@@ -847,7 +861,7 @@ func _on_debug_dungeon_floor_step(delta: int) -> void:
 	if ctx == "":
 		ctx = "debug"
 	_close_settings_for_debug()
-	await _enter_mirror_dungeon(target, ctx)
+	await _enter_mirror_dungeon(target, ctx, true)
 
 
 ## 调试菜单：传送到场景（主菜单 / 游戏内设置→调试 均可；覆盖城镇、校园、家与日常、主线、剧情地图）
@@ -978,6 +992,13 @@ func _show_end_screen(mode := "ch1") -> void:
 		_make_label(root, Loc.t("ui.end.game_over_line1"), Vector2(0, 370), 26, Color(0.86, 0.9, 1.0))
 		_make_label(root, Loc.t("ui.end.game_over_line2"), Vector2(0, 418), 22, Color(0.72, 0.78, 0.9))
 		_make_label(root, Loc.t("ui.end.thanks"), Vector2(0, 466), 20, Color(0.6, 0.66, 0.78))
+	elif mode == "sudden_death":
+		# v1.20：睡眠评级 D- 仍选择凌晨爬塔 → 猝死 Game Over
+		_make_label(root, Loc.t("ui.end.sudden_death_title"), Vector2(0, 140), 88, Color(1.0, 0.74, 0.68))
+		_make_label(root, Loc.t("ui.end.sudden_death_sub"), Vector2(0, 286), 32, Color(0.95, 0.9, 0.92))
+		_make_label(root, Loc.t("ui.end.sudden_death_line1"), Vector2(0, 370), 24, Color(0.86, 0.9, 1.0))
+		_make_label(root, Loc.t("ui.end.sudden_death_line2"), Vector2(0, 418), 22, Color(0.72, 0.78, 0.9))
+		_make_label(root, Loc.t("ui.end.thanks"), Vector2(0, 466), 20, Color(0.6, 0.66, 0.78))
 	elif mode == "ch2":
 		_make_label(root, Loc.t("ui.end.ch2_title"), Vector2(0, 150), 80, Color(1, 1, 1))
 		_make_label(root, Loc.t("ui.end.ch2_tbd"), Vector2(0, 286), 40, Color(1.0, 0.9, 0.6))
@@ -989,7 +1010,7 @@ func _show_end_screen(mode := "ch1") -> void:
 		_make_label(root, Loc.t("ui.end.ch1_line2"), Vector2(0, 306), 26, Color(0.76, 0.84, 0.98))
 		_make_label(root, Loc.t("ui.end.ch1_next"), Vector2(0, 384), 28, Color(1.0, 0.9, 0.62))
 		_make_label(root, Loc.t("ui.end.thanks"), Vector2(0, 440), 20, Color(0.6, 0.66, 0.78))
-	var by := 548.0 if (ending_modes.has(mode) or mode == "game_over") else 516.0
+	var by := 548.0 if (ending_modes.has(mode) or mode == "game_over" or mode == "sudden_death") else 516.0
 	var btn := _make_button(root, Loc.t("ui.end.back"), Vector2(540, by), Vector2(200, 64), 26)
 	btn.pressed.connect(_on_restart_pressed)
 
@@ -1231,7 +1252,24 @@ func _on_return_hub_requested() -> void:
 
 
 ## v1.19：背包使用道具后的战斗内效果（奇异药品 5 秒无敌 / 不知名的药剂 10 秒无敌）
+## v1.20：新增回复药剂（regen：每秒回血持续若干秒）与镜界盲盒（随机奖励）
 func _on_item_effect_applied(id: String, eff: Dictionary) -> void:
+	if eff.has("mystery_box"):
+		_apply_mystery_box()
+		return
+	if eff.has("regen"):
+		var rg: Dictionary = eff.get("regen", {})
+		var rsec := float(rg.get("sec", 10.0))
+		var rhps := float(rg.get("hps", 10.0))
+		var cr := _stage_action_combat()
+		if cr == null or not cr.active:
+			GameState.add_item(id, 1)
+			call_deferred("_show_backpack_message", Loc.t("ui.backpack.combat_only"), false)
+			return
+		cr.grant_buff("regen", rsec, rhps)
+		if action_hud != null:
+			action_hud.toast(Loc.t("item.regen_potion.effect"), Color(0.55, 0.95, 0.68))
+		return
 	if not eff.has("invincible"):
 		return
 	var secs := float(eff.get("invincible", 0.0))
@@ -1244,6 +1282,54 @@ func _on_item_effect_applied(id: String, eff: Dictionary) -> void:
 	c.grant_invincible(secs)
 	if action_hud != null:
 		action_hud.toast(Loc.tf("combat.toast.invincible_start_fmt", {"t": str(int(round(secs)))}), Color(0.6, 0.95, 1.0))
+
+
+## 镜界盲盒：随机获得镜币 / 消耗品 / 经验（在背包里直接生效）
+func _apply_mystery_box() -> void:
+	var roll := randf()
+	var text := ""
+	if roll < 0.32:
+		var coins := randi_range(40, 100)
+		GameState.add_currency(coins)
+		text = Loc.tf("item.mystery_box.result_coins_fmt", {"n": coins})
+	elif roll < 0.58:
+		var pool := ["bandage", "small_heal", "high_heal", "regen_potion", "strange_medicine", "return_orb"]
+		var iid: String = str(pool[randi() % pool.size()])
+		GameState.add_item(iid, 1)
+		text = Loc.tf("item.mystery_box.result_item_fmt", {"name": Loc.t("item." + iid + ".name"), "n": 1})
+	elif roll < 0.82:
+		var xp_n := randi_range(25, 65)
+		GameState.add_xp(xp_n)
+		text = Loc.tf("item.mystery_box.result_xp_fmt", {"n": xp_n})
+	else:
+		var pool2 := ["revive_potion", "xp_book", "unknown_potion"]
+		var iid2: String = str(pool2[randi() % pool2.size()])
+		GameState.add_item(iid2, 1)
+		text = Loc.tf("item.mystery_box.result_item_fmt", {"name": Loc.t("item." + iid2 + ".name"), "n": 1})
+	AudioManager.play_sfx("ui_confirm.ogg", -8.0)
+	if backpack_panel != null and backpack_panel.is_open():
+		backpack_panel.show_message(text, true)
+	else:
+		call_deferred("_toast_line", text)
+
+
+## 玩家升级（GameState.add_xp 触发）：战斗 HUD 弹 toast；非战斗且空闲时用对白框旁白提示
+func _on_leveled_up(lv: int) -> void:
+	var txt := Loc.tf("combat.toast.level_up_fmt", {"lv": lv})
+	if action_hud != null and action_hud.visible:
+		action_hud.toast(txt, Color(1.0, 0.9, 0.55))
+		var c := _stage_action_combat()
+		if c != null and c.has_method("refresh_skill_hud"):
+			c.call("refresh_skill_hud")
+		return
+	if not busy and not dialogue.active and current_stage != STAGE_TITLE and current_stage != STAGE_END:
+		call_deferred("_level_up_toast_line", txt)
+
+
+func _level_up_toast_line(txt: String) -> void:
+	if busy or dialogue.active:
+		return
+	_toast_line(txt)
 
 
 func _show_backpack_message(text: String, ok: bool) -> void:
@@ -1438,6 +1524,12 @@ func _clear_world() -> void:
 	_dungeon_auto_leg_to = ""
 	_dungeon_auto_leg_phase = 0
 	_dungeon_finish_notified = false
+	_shop_from_dungeon = false
+	_merchant_room = {}
+	_merchant_room_id = ""
+	_climb_radio_cooling = false
+	_hall_tower_need_leave = false
+	_dungeon_climb_need_leave = false
 	GameState.set_objective("")
 	hud.set_alarm(false)
 	hud.set_prompt("")
@@ -2320,6 +2412,7 @@ func _enter_hall_from_home() -> void:
 	_hall_exit_armed = false
 	_hall_tower_armed = true
 	_hall_teleport_need_leave = false
+	_hall_tower_need_leave = false
 	GameState.set_objective_key("obj.hall.tower")
 	_update_time_hud()
 	busy = false
@@ -2360,6 +2453,7 @@ func _enter_daily_hall(start_floor := -1, from_dungeon := false) -> void:
 	_hall_exit_armed = true
 	_hall_teleport_need_leave = false
 	_hall_exit_need_leave = false
+	_hall_tower_need_leave = false
 	GameState.set_objective_key("obj.hall.daily_tower_fmt", {"n": _hall_daily_floor})
 	_update_time_hud()
 	await hud.fade_to(0.0, 0.45)
@@ -2372,7 +2466,7 @@ func _enter_daily_hall(start_floor := -1, from_dungeon := false) -> void:
 
 ## 左侧镜界阶梯：永远从第 1 层开始爬（与门牌「通往镜界第 1 层」一致）
 func _on_hall_tower_enter() -> void:
-	if busy or not _hall_tower_armed:
+	if busy or not _hall_tower_armed or _hall_tower_need_leave:
 		return
 	_hall_tower_armed = false
 	_start_hall_floor(1)
@@ -2396,12 +2490,22 @@ func _on_hall_teleport_enter() -> void:
 		return
 	_hall_teleport_need_leave = false
 	_hall_tower_armed = false
-	_start_hall_floor(tf)
+	_start_hall_floor(tf, true)
 
 
 ## 从镜中大厅进入指定层（左侧阶梯=第 1 层 / 右侧传送装置=最高到达层）
-func _start_hall_floor(floor_no: int) -> void:
+func _start_hall_floor(floor_no: int, from_teleport := false) -> void:
 	var f := clampi(floor_no, 1, 200)
+	var ctx := "daily" if _hall_daily_active else "hall"
+	# v1.20：一个晚上最多爬 20 层（日常/大厅自由爬塔；剧情/调试/测试与 debug 开关不受限）
+	if not await _climb_gate(ctx):
+		_hall_tower_armed = true
+		if from_teleport:
+			_hall_teleport_need_leave = true
+		else:
+			_hall_tower_need_leave = true
+		_unlock_player()
+		return
 	if _hall_daily_active:
 		# 日常凌晨：先在大厅整备，再进入所选层数
 		_daily3d_phase = "night_dungeon"
@@ -2484,6 +2588,105 @@ func _on_floor_return_portal() -> void:
 	_enter_hall_quiet(true)
 
 
+# ---------------------------------------------------------------- v1.20 防沉迷（20 层）/ 睡眠 & 猝死 / 升级提示
+
+## 是否在调试/自动回归模式下解除 20 层爬塔上限
+func _climb_limit_disabled() -> bool:
+	if Settings.debug_no_floor_limit:
+		return true
+	if _auto_story or _debug_flow:
+		return true
+	return false
+
+
+## 只有日常/大厅自由爬塔受 20 层上限约束；关键日剧情/调试/测试不限制
+func _climb_context_limited(ctx: String) -> bool:
+	if ctx != "daily" and ctx != "hall":
+		return false
+	return not _climb_limit_disabled()
+
+
+## 进入下一层前的上限检查：返回 true 可进入；false 表示已弹无线电提示并阻止
+func _climb_gate(ctx: String) -> bool:
+	if not _climb_context_limited(ctx):
+		return true
+	GameState.climb_today()
+	if GameState.climb_remaining() > 0:
+		return true
+	await _show_climb_limit_radio()
+	return false
+
+
+## 博士无线电（复用 DialogueUI）：今晚已爬满 20 层
+func _show_climb_limit_radio() -> void:
+	if _climb_radio_cooling:
+		return
+	_climb_radio_cooling = true
+	_lock_player()
+	var key := "ui.radio.too_fast"
+	dialogue.play_lines([{"speaker": "zhong_huaiyuan", "text": Loc.t(key), "key": key}], "__radio_climb_limit")
+	if dialogue.active:
+		await dialogue.finished
+	_clear_dialogue_focus()
+	_unlock_player()
+	_climb_radio_cooling = false
+
+
+## 标记当天凌晨去镜界爬过塔（第二天睡眠评级 -1）
+func _sleep_mark_climbed(date_str: String) -> void:
+	if date_str != "":
+		GameState.set_flag("sleep_climbed_" + date_str, true)
+
+
+## 一天结束时结算睡眠评级：当天爬过塔 → -1 格；正常睡觉/未爬塔 → +1 格（最高 A+，最低 D-）
+func _apply_sleep_day_end(date_str: String) -> void:
+	if date_str == "":
+		return
+	if bool(GameState.get_flag("sleep_climbed_" + date_str, false)):
+		GameState.shift_sleep_grade(-1)
+	else:
+		GameState.shift_sleep_grade(1)
+
+
+## 课堂趴睡：每天第一次恢复一格睡眠（最高 A+）
+func _maybe_class_nap_recover() -> void:
+	var ds := _daily3d_date
+	if ds == "":
+		return
+	var key := "daily_nap_" + ds
+	if bool(GameState.get_flag(key, false)):
+		return
+	GameState.set_flag(key, true)
+	GameState.shift_sleep_grade(1)
+
+
+## 睡眠评级 D- 仍选择凌晨去打怪 → 猝死 Game Over
+func _run_sudden_death() -> void:
+	_daily3d_night_mode = ""
+	_lock_player()
+	AudioManager.play_sfx("ui_error.ogg", -6.0)
+	GameState.set_flag("sleep_sudden_death", true)
+	var ds := _daily3d_date
+	if ds != "":
+		GameState.set_flag("sleep_sudden_death_" + ds, true)
+	_daily3d_active = false
+	_daily3d_date = ""
+	_daily3d_phase = ""
+	_daily3d_pending_line = ""
+	_hall_daily_active = false
+	_hall_daily_floor = 1
+	_clear_night_patrols()
+	await hud.black_text(Loc.t("ui.end.sudden_death_line1"), 1.0)
+	await hud.fade_to(1.0, 0.35)
+	_clear_world()
+	current_stage = STAGE_END
+	joystick.visible = false
+	joystick.enabled = false
+	_show_end_screen("sudden_death")
+	await hud.fade_to(0.0, 0.4)
+	busy = false
+
+
 # ---------------------------------------------------------------- v1.6 镜界 200 层地牢（元气骑士式）
 
 func _dungeon_auto_enabled() -> bool:
@@ -2508,7 +2711,8 @@ func _dungeon_apply_difficulty(combat: ActionCombat) -> void:
 
 
 ## 进入镜界第 floor_no 层（context：daily=日常凌晨 / hall=大厅镜梯 / story=关键日剧情 / debug / test）
-func _enter_mirror_dungeon(floor_no: int, context: String) -> void:
+## bypass_climb=true：调试跳层不计数、不受 20 层上限影响
+func _enter_mirror_dungeon(floor_no: int, context: String, bypass_climb := false) -> void:
 	# v1.19：判断是否同一轮爬塔的续层（上楼/调试跳层）——阵亡队友必须保持阵亡
 	var continuing := _dungeon_active and current_stage == STAGE_DUNGEON
 	if continuing:
@@ -2517,6 +2721,10 @@ func _enter_mirror_dungeon(floor_no: int, context: String) -> void:
 			var pstate := old_st.combat.get_party_state()
 			if not pstate.is_empty():
 				_dungeon_party_state = pstate
+	# v1.20：日常/大厅自由爬塔每进入一层计数一次（每天最多 20 层；入口已由 _climb_gate 检查）
+	var counted_climb := context in ["daily", "hall"] and not bypass_climb and not _climb_limit_disabled()
+	if counted_climb:
+		GameState.climb_add(1)
 	_lock_player()
 	await hud.fade_to(1.0, 0.3)
 	_clear_world()
@@ -2531,6 +2739,7 @@ func _enter_mirror_dungeon(floor_no: int, context: String) -> void:
 	_dungeon_auto_leg_to = ""
 	_dungeon_auto_leg_phase = 0
 	_dungeon_finish_notified = false
+	_dungeon_climb_need_leave = false
 	if not continuing:
 		_dungeon_party_state = {}
 	else:
@@ -2577,6 +2786,8 @@ func _enter_mirror_dungeon(floor_no: int, context: String) -> void:
 	_dungeon_update_objective(st)
 	if action_hud != null:
 		action_hud.toast(Loc.tf("dungeon.toast.enter_fmt", {"n": _dungeon_floor, "theme": theme_name}), Color(0.82, 0.94, 1.0))
+		if counted_climb and GameState.climb_today() >= GameState.CLIMB_LIMIT:
+			action_hud.toast(Loc.t("dungeon.toast.climb_limit_reached"), Color(0.95, 0.85, 0.55))
 	_unlock_player()
 	_update_time_hud()
 
@@ -2724,12 +2935,19 @@ func _on_dungeon_room_cleared() -> void:
 		st.combat.snap_teammates_near(player.position, 3.2)
 	_dungeon_party_state = st.combat.get_party_state()
 	var rtype := str(room.get("type", "combat"))
-	var reward := 8 + _dungeon_floor / 2 + int(room.get("depth", 0)) * 2
+	# v1.20：上调镜界镜币掉落，匹配 CS2 武器定价（AK47 2700 / AWP 4750）
+	var reward := 40 + _dungeon_floor * 4 + int(room.get("depth", 0)) * 8
 	if rtype == "elite":
-		reward += 20
-	elif rtype == "boss":
 		reward += 60
+	elif rtype == "boss":
+		reward += 200
 	GameState.add_currency(reward)
+	var xp_gain := 10 + _dungeon_floor * 2
+	if rtype == "elite":
+		xp_gain += 25
+	elif rtype == "boss":
+		xp_gain += 60
+	GameState.add_xp(xp_gain)
 	if rtype == "boss":
 		st.set_next_portal_unlocked(true)
 		if action_hud != null:
@@ -2808,7 +3026,9 @@ func _dungeon_manual_interactions(st: MirrorDungeonStage) -> void:
 	# 下一层镜梯
 	if str(room.get("portal", "")) == "next":
 		var npos := st.portal_pos("next")
-		if npos != Vector3.ZERO and player.position.distance_to(npos) < 1.35 and _dungeon_portal_cd <= 0.0:
+		if _dungeon_climb_need_leave and (npos == Vector3.ZERO or player.position.distance_to(npos) > 2.2):
+			_dungeon_climb_need_leave = false
+		if npos != Vector3.ZERO and player.position.distance_to(npos) < 1.35 and _dungeon_portal_cd <= 0.0 and not _dungeon_climb_need_leave:
 			if _dungeon_floor >= 200:
 				_dungeon_portal_cd = 1.5
 				if action_hud != null:
@@ -2877,6 +3097,10 @@ func _dungeon_use_next_portal() -> void:
 				_dungeon_portal_cd = 1.5
 				return
 			# v1.7：日常凌晨走下一层镜梯也继续爬塔（不再直接跳到第二天；要结束今晚从返回镜门回大厅离开）
+			if not await _climb_gate("daily"):
+				_dungeon_portal_cd = 1.5
+				_dungeon_climb_need_leave = true
+				return
 			await _enter_mirror_dungeon(_dungeon_floor + 1, "daily")
 		"story", "test":
 			GameState.mirror_floor = maxi(GameState.mirror_floor, _dungeon_floor)
@@ -2887,6 +3111,10 @@ func _dungeon_use_next_portal() -> void:
 					action_hud.toast(Loc.t("dungeon.portal.floor_max"), Color(0.95, 0.85, 0.55))
 				_dungeon_portal_cd = 1.5
 				return
+			if not await _climb_gate(_dungeon_context):
+				_dungeon_portal_cd = 1.5
+				_dungeon_climb_need_leave = true
+				return
 			await _enter_mirror_dungeon(_dungeon_floor + 1, _dungeon_context)
 
 
@@ -2896,6 +3124,8 @@ func _dungeon_advance_floor_same_context() -> void:
 	if _dungeon_floor >= 200:
 		if action_hud != null:
 			action_hud.toast(Loc.t("dungeon.portal.floor_max"), Color(0.95, 0.85, 0.55))
+		return
+	if not await _climb_gate(_dungeon_context):
 		return
 	await _enter_mirror_dungeon(_dungeon_floor + 1, _dungeon_context)
 
@@ -2991,9 +3221,10 @@ func _dungeon_open_chest(room: Dictionary) -> void:
 	var rid := str(room.get("id", ""))
 	if not st.open_chest(rid):
 		return
-	var coins := 18 + _dungeon_floor * 2 + int(room.get("depth", 0)) * 4
+	var coins := 80 + _dungeon_floor * 6 + int(room.get("depth", 0)) * 12
 	GameState.add_currency(coins)
 	GameState.add_item("bandage", 1)
+	GameState.add_xp(8 + _dungeon_floor)
 	if action_hud != null:
 		action_hud.toast(Loc.tf("dungeon.toast.chest_fmt", {"name": Loc.t("item.bandage.name"), "n": 1}), Color(1.0, 0.9, 0.58))
 	_dungeon_delayed_toast(Loc.tf("dungeon.toast.chest_coins_fmt", {"n": coins}), Color(0.95, 0.86, 0.52), 0.75)
@@ -3017,28 +3248,26 @@ func _dungeon_play_choice(prompt_key: String, choices: Array) -> String:
 	return picked
 
 
+## v1.20：地牢商人——按楼层与玩家等级生成货架，复用镜中大厅的翻书式 ShopPanel
 func _dungeon_shop_choice(room: Dictionary) -> void:
-	if busy or dialogue.active:
+	if busy or dialogue.active or _active_panel != "":
 		return
-	var choices: Array = [
-		{"id": "buy", "text": Loc.t("dungeon.shop.buy_bandage"), "key": "dungeon.shop.buy_bandage",
-			"effect": {"dungeon_choice_pick": "buy"}},
-		{"id": "leave", "text": Loc.t("dungeon.shop.leave"), "key": "dungeon.shop.leave",
-			"effect": {"dungeon_choice_pick": "leave"}},
-	]
-	var picked := await _dungeon_play_choice("dungeon.shop.prompt", choices)
-	room["event_done"] = true
-	if not _dungeon_active:
+	if shop_panel == null or shop_panel.is_open():
 		return
-	if picked == "buy":
-		if GameState.currency >= 30:
-			GameState.add_currency(-30)
-			GameState.add_item("bandage", 1)
-			if action_hud != null:
-				action_hud.toast(Loc.t("dungeon.toast.shop_bought"), Color(0.95, 0.88, 0.58))
-		else:
-			if action_hud != null:
-				action_hud.toast(Loc.tf("dungeon.toast.shop_poor_fmt", {"n": 30}), Color(1.0, 0.68, 0.52))
+	_merchant_room = room
+	_merchant_room_id = str(room.get("id", ""))
+	var floor_no := maxi(1, _dungeon_floor)
+	var shop_data := MerchantDB.build_shop(floor_no, GameState.level, _merchant_room_id)
+	_shop_from_dungeon = true
+	_lock_player()
+	_active_panel = "shop"
+	top_menu.set_panel_open(true)
+	_set_action_combat_ui_paused(true)
+	if player != null:
+		player.locked = true
+	joystick.enabled = false
+	interact_btn.visible = false
+	shop_panel.open_merchant(shop_data)
 
 
 func _dungeon_rest_choice(room: Dictionary) -> void:
@@ -3068,7 +3297,7 @@ func _dungeon_rift_choice(room: Dictionary) -> void:
 	if busy or dialogue.active:
 		return
 	var nf := mini(200, _dungeon_floor + 1)
-	var reward := 30 + _dungeon_floor * 3
+	var reward := 120 + _dungeon_floor * 10
 	var choices: Array = [
 		{"id": "reward", "text": Loc.tf("dungeon.rift.take_reward", {"n": reward}),
 			"effect": {"dungeon_choice_pick": "reward"}},
@@ -3274,6 +3503,7 @@ func _enter_hall_quiet(from_floor := false, hall_state := "") -> void:
 	_hall_exit_armed = state == "exit" or state == "tower_exit"
 	_hall_exit_need_leave = false
 	_hall_teleport_need_leave = false
+	_hall_tower_need_leave = false
 	st.set_teleport_visible(_hall_tower_armed)
 	if state == "doctor":
 		GameState.set_objective_key("obj.hall.doctor")
@@ -3433,6 +3663,19 @@ func _on_shop_panel_closed() -> void:
 	if _teleporting:
 		return
 	top_menu.set_panel_open(false)
+	if _shop_from_dungeon:
+		# v1.20：地牢商人面板关闭 → 标记该商店房已访问，恢复战斗/玩家
+		_shop_from_dungeon = false
+		if not _merchant_room.is_empty():
+			_merchant_room["event_done"] = true
+		_merchant_room = {}
+		_merchant_room_id = ""
+		if _active_panel == "shop":
+			_active_panel = ""
+		_set_action_combat_ui_paused(false)
+		_dungeon_portal_cd = 0.8
+		_unlock_player()
+		return
 	_unlock_player()
 
 
@@ -4948,6 +5191,10 @@ func _daily3d_run_exam() -> void:
 	var prompt: Array = [{"speaker": "narration", "text": Loc.tf("ui.daily.exam_fmt", {"kind": ek_name}), "key": "__raw"}]
 	if not bool(GameState.get_flag(_daily3d_slot_flag_key("class"), false)):
 		await _daily3d_play_slot_choice("class", prompt)
+		var ex_key := "daily_exam_xp_" + _daily3d_date
+		if _daily3d_date != "" and not bool(GameState.get_flag(ex_key, false)):
+			GameState.set_flag(ex_key, true)
+			GameState.add_xp(20)
 	if not _daily3d_active:
 		return
 	_daily3d_goto_after_school()
@@ -4961,7 +5208,11 @@ func _daily3d_after_quiz() -> void:
 	if not bool(GameState.get_flag(_daily3d_slot_flag_key(slot_id), false)):
 		if not busy:
 			_lock_player()
-		await _daily3d_play_slot_choice(slot_id)
+		var picked := await _daily3d_play_slot_choice(slot_id)
+		if picked == "sleep":
+			_maybe_class_nap_recover()
+		elif picked == "listen":
+			GameState.add_xp(3)
 	if not _daily3d_active:
 		return
 	if phase == "class_am":
@@ -5038,6 +5289,7 @@ func _daily3d_mirror_go() -> void:
 	if busy or dialogue.active or not _daily3d_active:
 		return
 	_lock_player()
+	_sleep_mark_climbed(_daily3d_date)
 	var ch := _daily3d_choice("late", "go")
 	if ch.get("effect") is Dictionary and not (ch.get("effect") as Dictionary).is_empty():
 		GameState.apply_effect(ch.get("effect"))
@@ -5084,6 +5336,10 @@ func _daily3d_night_choice() -> void:
 		picked = "rest"
 	GameState.set_flag(_daily3d_slot_flag_key("late"), picked)
 	if picked == "go":
+		# v1.20：睡眠评级 D- 还继续爬塔不休息 → 直接猝死 Game Over
+		if GameState.is_sleep_exhausted():
+			_run_sudden_death()
+			return
 		_daily3d_start_night_stealth()
 	else:
 		_daily3d_night_rest()
@@ -5158,6 +5414,8 @@ func _daily3d_on_mirror_reached() -> void:
 	hud.flash(Color(0.8, 0.92, 1.0), 0.4)
 	await _wait(0.25)
 	GameState.set_flag("stealth_tutorial_done", true)
+	# v1.20：凌晨去镜界爬塔 → 第二天睡眠评级 -1
+	_sleep_mark_climbed(_daily3d_date)
 	# v1.7：先进入镜中大厅（存档/商店/队伍编成/镜界阶梯/传送装置），由玩家自己选择入口再进地牢
 	var nf := clampi(maxi(1, GameState.mirror_floor), 1, 200)
 	GameState.set_flag("daily_mirror_" + _daily3d_date, true)
@@ -5176,6 +5434,11 @@ func _daily3d_finish_day() -> void:
 	if not _daily3d_active:
 		return
 	var date_str := _daily3d_date
+	# v1.20：睡眠评级结算——当天爬过塔 → -1 格；正常睡觉/未爬塔 → +1 格
+	var climbed_today := bool(GameState.get_flag("sleep_climbed_" + date_str, false))
+	_apply_sleep_day_end(date_str)
+	if climbed_today:
+		GameState.set_flag("sleep_penalty_date_" + date_str, true)
 	GameState.set_flag("daily_done_" + date_str, true)
 	_lock_player()
 	_daily3d_night_mode = ""
@@ -5487,6 +5750,7 @@ func _on_quiz_answered(qid: String, chosen: int, correct: bool) -> void:
 			skill = 2
 			imp = 1
 	GameState.add_stat("iq", iq)
+	GameState.add_xp(5 if correct else 2)
 	var subj := _daily_quiz_subject if _daily_quiz_subject != "" else str(q.get("subject", ""))
 	if subj != "":
 		GameState.flags["skill_" + subj] = int(GameState.flags.get("skill_" + subj, 50)) + skill
@@ -5821,9 +6085,11 @@ func _check_triggers() -> void:
 				_hall_exit_need_leave = false
 			if _hall_teleport_need_leave and player.position.distance_to(MirrorHallStage.TELEPORT_POS) > 2.0:
 				_hall_teleport_need_leave = false
+			if _hall_tower_need_leave and player.position.distance_to(MirrorHallStage.TOWER_POS) > 2.0:
+				_hall_tower_need_leave = false
 			if _hall_doctor_armed and player.position.distance_to(MirrorHallStage.DOCTOR_POS) < MirrorHallStage.DOCTOR_TALK_DIST:
 				_on_hall_doctor()
-			elif _hall_tower_armed and player.position.distance_to(MirrorHallStage.TOWER_POS) < MirrorHallStage.TOWER_DIST:
+			elif _hall_tower_armed and not _hall_tower_need_leave and player.position.distance_to(MirrorHallStage.TOWER_POS) < MirrorHallStage.TOWER_DIST:
 				_on_hall_tower_enter()
 			elif _hall_tower_armed and not _hall_teleport_need_leave and player.position.distance_to(MirrorHallStage.TELEPORT_POS) < MirrorHallStage.TELEPORT_DIST:
 				_on_hall_teleport_enter()
@@ -6308,6 +6574,10 @@ func _debug_run_ui_test(name: String) -> void:
 		return
 	if name == "weapontest":
 		await _debug_weapon_test()
+		get_tree().quit()
+		return
+	if name == "v20test":
+		await _debug_v20_test()
 		get_tree().quit()
 		return
 	if name != "hubflow":
@@ -9100,6 +9370,8 @@ func _debug_jump(stage_id: String) -> void:
 				shop_panel._on_tab(sp_parts[0])
 				if sp_parts.size() > 1:
 					shop_panel._flip(int(sp_parts[1]))
+		"merchant":
+			_debug_enter_merchant(3)
 		"save":
 			_debug_enter_hall()
 			_open_save_panel()
@@ -9209,13 +9481,49 @@ func _debug_enter_story_location(key: String) -> void:
 
 
 ## 调试/截图：直接进入镜界第 f 层地牢（--stage=dungeon[ _N ]）
+## 调试/截图：把林昼设为指定等级（1..20），按正常升级公式补发经验并校正生命上限
+func _debug_apply_level(lv: int) -> void:
+	var n := clampi(lv, 1, GameState.MAX_LEVEL)
+	GameState.level = 1
+	GameState.xp = 0
+	GameState.stats["max_hp"] = GameState.max_hp_for("lin_zhou")
+	GameState.stats["hp"] = int(GameState.stats["max_hp"])
+	var need := 0
+	for l in range(1, n):
+		need += GameState.xp_to_next(l)
+	if need > 0:
+		GameState.add_xp(need)
+
+
 func _debug_enter_dungeon(f: int) -> void:
 	_prep_story_state("2009-03-03")
 	TimeSystem.begin("2009-03-03", "late_night")
 	_daily3d_active = false
 	_daily3d_date = ""
 	_daily3d_phase = ""
+	# 截图/调试：--weapon=ak47 --debug-level=8 在地牢调试入口仍生效（_prep_story_state 会重置 GameState）
+	if _debug_weapon != "":
+		GameState.add_weapon(_debug_weapon)
+		GameState.equip_weapon(_debug_weapon)
+	if _debug_level > 0:
+		_debug_apply_level(_debug_level)
 	_enter_mirror_dungeon(f, "debug")
+
+
+## 调试/截图：进入第 floor_no 层并直接打开地牢商人面板（--stage=merchant）
+func _debug_enter_merchant(floor_no := 3) -> void:
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	_daily3d_active = false
+	_daily3d_date = ""
+	_daily3d_phase = ""
+	await _enter_mirror_dungeon(floor_no, "debug")
+	if not _dungeon_active:
+		return
+	var ok := await _wait_until(func() -> bool:
+		return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked, 30.0)
+	if ok:
+		_dungeon_shop_choice({"id": "debug_merchant", "type": "shop", "event": "shop"})
 
 
 ## 调试自测（v1.6）：--ui-test=dungeonflow
@@ -10441,6 +10749,629 @@ func _flow_talk_all() -> void:
 	await _wait(0.1)
 
 
+## 调试自测（v1.20）：--ui-test=v20test
+## 覆盖：CS2 定价/弹匣换弹、每角色武器+防具与商店目标购买、经验等级（只加血防/攻击只看武器）、
+## 6 技能、回复/无敌 Buff、击退、冷兵器土狼时间、队友远程武器、地牢商人分档、20 层上限+无线电+debug 开关、
+## 睡眠评级+课堂趴睡+猝死、存档字段与旧档兼容。
+func _debug_v20_test() -> void:
+	var ok := true
+	dialogue.auto_play = false
+	_auto_story = false
+	_auto_combat = false
+	_debug_flow = false
+	var orig_no_limit := bool(Settings.debug_no_floor_limit)
+	Settings.set_debug_cheat("floor_limit", false)
+
+	# ---- 1) 数据：CS2 定价 / 弹匣与换弹 / 道具 / 防具 / 技能 / 商人分档
+	var prices := {"iron_pipe": 0, "knife": 200, "machete": 500, "axe": 700, "sword": 900, "spear": 1100,
+		"pistol": 200, "shotgun": 1050, "ak47": 2700, "sniper": 4750}
+	for wid_v in prices.keys():
+		var wid := str(wid_v)
+		var wd := GameState.weapon_def(wid)
+		if int(wd.get("price", -1)) != int(prices[wid]):
+			print("UI_TEST fail v20test price ", wid, "=", wd.get("price", -1), " want=", prices[wid])
+			ok = false
+	for wid2 in ["pistol", "shotgun", "ak47", "sniper"]:
+		var wd2 := GameState.weapon_def(str(wid2))
+		var mag := int(wd2.get("magazine", 0))
+		var rl := float(wd2.get("reload", 0.0))
+		if mag <= 0 or rl < 2.0 or rl > 5.0:
+			print("UI_TEST fail v20test ranged ammo data ", wid2, " mag=", mag, " reload=", rl)
+			ok = false
+	if int(GameState.weapon_def("ak47").get("magazine", 0)) != 25:
+		print("UI_TEST fail v20test ak47 magazine != 25")
+		ok = false
+	for iid in ["regen_potion", "xp_book", "mystery_box"]:
+		if GameState.item_def(str(iid)).is_empty():
+			print("UI_TEST fail v20test item missing ", iid)
+			ok = false
+	for aid in ["school_jacket", "light_vest", "kevlar_vest", "mirror_mail", "guardian_plate"]:
+		if GameState.armor_def(str(aid)).is_empty():
+			print("UI_TEST fail v20test armor missing ", aid)
+			ok = false
+	var sids := GameState.skill_ids()
+	if sids.size() != 6:
+		print("UI_TEST fail v20test skill count=", sids.size())
+		ok = false
+	var unlock_expect := {"parry": 1, "fireball": 2, "heal_wave": 3, "whirlwind": 4, "frost_nova": 6, "mirror_guard": 8}
+	for sid_v in unlock_expect.keys():
+		var sid := str(sid_v)
+		if int(GameState.skill_def(sid).get("unlock_level", 0)) != int(unlock_expect[sid]):
+			print("UI_TEST fail v20test skill unlock ", sid, "=", GameState.skill_def(sid).get("unlock_level", 0))
+			ok = false
+	if MerchantDB.tier_index_for(1, 1) != 0 or MerchantDB.tier_index_for(25, 1) != 1 or MerchantDB.tier_index_for(45, 1) != 2 or MerchantDB.tier_index_for(80, 1) != 3 or MerchantDB.tier_index_for(150, 1) != 4:
+		print("UI_TEST fail v20test merchant floor tiers ", [MerchantDB.tier_index_for(1, 1), MerchantDB.tier_index_for(25, 1), MerchantDB.tier_index_for(45, 1), MerchantDB.tier_index_for(80, 1), MerchantDB.tier_index_for(150, 1)])
+		ok = false
+	if MerchantDB.tier_index_for(1, 8) != 1 or MerchantDB.tier_index_for(1, 14) != 2:
+		print("UI_TEST fail v20test merchant level tiers ", [MerchantDB.tier_index_for(1, 8), MerchantDB.tier_index_for(1, 14)])
+		ok = false
+	var ms1 := MerchantDB.build_shop(5, 1, "r1")
+	var ms2 := MerchantDB.build_shop(5, 1, "r1")
+	var ms3 := MerchantDB.build_shop(150, 10, "r1")
+	var mcats1: Array = ms1.get("categories", [])
+	var ment1: Array = (mcats1[0] as Dictionary).get("entries", []) if not mcats1.is_empty() else []
+	var mcats3: Array = ms3.get("categories", [])
+	var ment3: Array = (mcats3[0] as Dictionary).get("entries", []) if not mcats3.is_empty() else []
+	if ment1.size() != 5 or ment3.size() != 5 or JSON.stringify(ms1) != JSON.stringify(ms2):
+		print("UI_TEST fail v20test merchant build n1=", ment1.size(), " n3=", ment3.size())
+		ok = false
+
+	# ---- 2) GameState：攻击只看武器 / 升级 / 每角色装备 / 防具 / 弹药 / 存档兼容
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	if GameState.stats.has("atk") or GameState.total_atk() != 20 or absf(GameState.attack_damage("ak47") - 26.0) > 0.01:
+		print("UI_TEST fail v20test attack base stats_has_atk=", GameState.stats.has("atk"), " total=", GameState.total_atk(), " ak_dmg=", GameState.attack_damage("ak47"))
+		ok = false
+	if GameState.xp_to_next() != 80 or GameState.level != 1:
+		print("UI_TEST fail v20test xp start next=", GameState.xp_to_next(), " lv=", GameState.level)
+		ok = false
+	var gained := GameState.add_xp(80)
+	if not GameState.has_signal("leveled_up") or gained != 1 or GameState.level != 2 or GameState.stat("max_hp") != 115 or GameState.total_def() != 12:
+		print("UI_TEST fail v20test levelup gained=", gained, " lv=", GameState.level, " sig=", GameState.has_signal("leveled_up"), " max_hp=", GameState.stat("max_hp"), " def=", GameState.total_def())
+		ok = false
+	if not GameState.skill_unlocked("fireball") or GameState.skill_unlocked("heal_wave") or not GameState.set_active_skill("fireball") or GameState.set_active_skill("heal_wave"):
+		print("UI_TEST fail v20test skill unlock/active level=", GameState.level, " active=", GameState.active_skill)
+		ok = false
+	GameState.add_currency(10000)
+	var cur_a := GameState.currency
+	var r_w := GameState.buy_weapon_for("xia_zhi", "ak47")
+	if not bool(r_w.get("ok", false)) or GameState.weapon_of("xia_zhi") != "ak47" or GameState.currency != cur_a - 2700 or GameState.own_weapon("ak47"):
+		print("UI_TEST fail v20test buy weapon for xia_zhi ok=", r_w, " weapon=", GameState.weapon_of("xia_zhi"), " cur=", GameState.currency, " before=", cur_a)
+		ok = false
+	var r_a := GameState.buy_armor_for("xia_zhi", "light_vest")
+	if not bool(r_a.get("ok", false)) or GameState.armor_of("xia_zhi") != "light_vest" or GameState.max_hp_for("xia_zhi") != 105:
+		print("UI_TEST fail v20test buy armor xia_zhi ok=", r_a, " armor=", GameState.armor_of("xia_zhi"), " maxhp=", GameState.max_hp_for("xia_zhi"))
+		ok = false
+	var r_a2 := GameState.buy_armor_for("lin_zhou", "light_vest")
+	if not bool(r_a2.get("ok", false)) or GameState.armor_of("lin_zhou") != "light_vest" or GameState.stat("max_hp") != 140 or GameState.stat("hp") != 140:
+		print("UI_TEST fail v20test buy armor player ok=", r_a2, " armor=", GameState.armor_of("lin_zhou"), " hp=", GameState.stat("hp"), "/", GameState.stat("max_hp"))
+		ok = false
+	var prof_p := GameState.char_profile("lin_zhou")
+	var prof_x := GameState.char_profile("xia_zhi")
+	if int(prof_p.get("lv", 0)) != 2 or int(prof_p.get("atk", 0)) != 20 or int(prof_x.get("atk", 0)) != 26:
+		print("UI_TEST fail v20test profile lv/atk ", prof_p.get("lv"), " ", prof_p.get("atk"), " / ", prof_x.get("atk"))
+		ok = false
+	if GameState.ammo_for("ak47") != 25:
+		print("UI_TEST fail v20test ammo default=", GameState.ammo_for("ak47"))
+		ok = false
+	GameState.set_ammo("ak47", 7)
+	if GameState.ammo_for("ak47") != 7:
+		print("UI_TEST fail v20test ammo set/get=", GameState.ammo_for("ak47"))
+		ok = false
+	GameState.set_ammo("ak47", 25)
+	# 存档往返
+	var saved_new := GameState.to_dict()
+	for need_k in ["level", "xp", "active_skill", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
+		if not saved_new.has(str(need_k)):
+			print("UI_TEST fail v20test save field missing ", need_k)
+			ok = false
+	saved_new["mirror_climb_date"] = "2009-03-03"
+	saved_new["mirror_climb_count"] = 5
+	GameState.from_dict(saved_new)
+	if GameState.level != 2 or GameState.active_skill != "fireball" or GameState.weapon_of("xia_zhi") != "ak47" or GameState.armor_of("lin_zhou") != "light_vest" or GameState.stat("max_hp") != 140 or int(GameState.climb_today()) != 5:
+		print("UI_TEST fail v20test save roundtrip lv=", GameState.level, " active=", GameState.active_skill, " wx=", GameState.weapon_of("xia_zhi"), " armor=", GameState.armor_of("lin_zhou"), " maxhp=", GameState.stat("max_hp"), " climb=", GameState.climb_today())
+		ok = false
+	# 旧档兼容（缺所有新字段 + 旧 stats.atk）
+	var oldd := saved_new.duplicate(true)
+	for rm_k in ["level", "xp", "active_skill", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
+		oldd.erase(rm_k)
+	oldd["stats"] = {"hp": 100, "max_hp": 100, "atk": 20, "def": 10, "iq": 30, "eq": 30, "health": 80, "energy": 100}
+	oldd["weapons"] = ["iron_pipe", "knife"]
+	oldd["equipped_weapon"] = "knife"
+	GameState.from_dict(oldd)
+	if GameState.level != 1 or GameState.xp != 0 or GameState.weapon_of("gu_qinglan") != "frost_line" or GameState.armor_of("lin_zhou") != "" or GameState.stats.has("atk") or GameState.total_atk() != 16 or GameState.stat("max_hp") != 100:
+		print("UI_TEST fail v20test old save migrate lv=", GameState.level, " gq=", GameState.weapon_of("gu_qinglan"), " armor=", GameState.armor_of("lin_zhou"), " has_atk=", GameState.stats.has("atk"), " atk=", GameState.total_atk(), " maxhp=", GameState.stat("max_hp"))
+		ok = false
+
+	# ---- 3) 大厅商店：4 分类（含防具）/ 目标角色购买
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "after_school")
+	_debug_jump("hall")
+	var hall_ok := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and player != null and not busy, 25.0)
+	if not hall_ok:
+		print("UI_TEST fail v20test hall not ready")
+		ok = false
+	else:
+		GameState.add_currency(12000)
+		_open_shop_panel()
+		await _wait(0.2)
+		if not shop_panel.is_open():
+			print("UI_TEST fail v20test hall shop not open")
+			ok = false
+		else:
+			var has_armor_tab := false
+			for c_v in shop_panel._categories():
+				if c_v is Dictionary and str((c_v as Dictionary).get("id", "")) == "armor":
+					has_armor_tab = true
+			if not has_armor_tab:
+				print("UI_TEST fail v20test shop armor tab missing")
+				ok = false
+			shop_panel._on_tab("weapon")
+			await _wait(0.1)
+			shop_panel._on_select("ak47")
+			await _wait(0.06)
+			shop_panel._target = "xia_zhi"
+			var cur_s0 := GameState.currency
+			shop_panel._on_buy("ak47", true)
+			await _wait(0.08)
+			if not GameState.owns_weapon("xia_zhi", "ak47") or GameState.weapon_of("xia_zhi") != "ak47" or GameState.currency != cur_s0 - 2700 or GameState.own_weapon("ak47"):
+				print("UI_TEST fail v20test shop buy ak47 for xia_zhi owned=", GameState.owns_weapon("xia_zhi", "ak47"), " eq=", GameState.weapon_of("xia_zhi"), " cur=", GameState.currency, " before=", cur_s0)
+				ok = false
+			shop_panel._on_tab("armor")
+			await _wait(0.1)
+			shop_panel._on_select("light_vest")
+			await _wait(0.06)
+			shop_panel._target = "zhou_hang"
+			var cur_s1 := GameState.currency
+			var armor_entries: Array = shop_panel._entries()
+			shop_panel._on_buy("light_vest", false)
+			await _wait(0.08)
+			if not GameState.owns_armor("zhou_hang", "light_vest") or GameState.armor_of("zhou_hang") != "light_vest" or GameState.currency != cur_s1 - 320:
+				print("UI_TEST fail v20test shop buy armor for zhou_hang owns=", GameState.owns_armor("zhou_hang", "light_vest"), " eq=", GameState.armor_of("zhou_hang"), " cur=", GameState.currency, " before=", cur_s1, " entries=", armor_entries.size())
+				ok = false
+			shop_panel.close()
+			await _wait(0.2)
+
+	# ---- 4) 战斗：弹匣/换弹 / 击退 / 土狼时间 / Buff / 队友远程 / 技能 / 击杀经验
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	GameState.add_weapon("ak47")
+	GameState.equip_weapon("ak47")
+	await _enter_mirror_dungeon(1, "debug")
+	var ready_c := await _wait_until(func() -> bool:
+		return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked and _stage_action_combat() != null, 45.0)
+	if not ready_c:
+		print("UI_TEST fail v20test dungeon not ready stage=", current_stage, " active=", _dungeon_active, " busy=", busy)
+		ok = false
+	else:
+		var c := _stage_action_combat()
+		c.auto = false
+		await _wait(0.15)
+		c._clear_enemies()
+		# 4.1 弹药与换弹
+		GameState.set_ammo("ak47", 25)
+		c._loaded_weapon_key = ""
+		c._load_weapon()
+		if c.mag_size != 25 or c.ammo != 25 or c.is_reloading():
+			print("UI_TEST fail v20test ak ammo init mag=", c.mag_size, " ammo=", c.ammo)
+			ok = false
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c.try_attack()
+		await _wait(0.3)
+		if c.ammo != 24 or c.get_ammo_text() != "24/25" or GameState.ammo_for("ak47") != 24:
+			print("UI_TEST fail v20test ak shot1 ammo=", c.ammo, " text=", c.get_ammo_text(), " gs=", GameState.ammo_for("ak47"))
+			ok = false
+		if player.locked:
+			print("UI_TEST fail v20test player still locked after shot")
+			ok = false
+		c._clear_enemies()
+		c.ammo = 1
+		GameState.set_ammo("ak47", 1)
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c.try_attack()
+		await _wait(0.35)
+		if not c.is_reloading() or c.ammo != 0:
+			print("UI_TEST fail v20test auto reload not started ammo=", c.ammo, " reloading=", c.is_reloading())
+			ok = false
+		else:
+			if c.get_ammo_text() == "0/25":
+				print("UI_TEST fail v20test reload text still ammo")
+				ok = false
+			if player.locked:
+				print("UI_TEST fail v20test reload locked player")
+				ok = false
+			await _wait(c.reload_time + 0.2)
+			if c.is_reloading() or c.ammo != 25 or GameState.ammo_for("ak47") != 25:
+				print("UI_TEST fail v20test reload finish reloading=", c.is_reloading(), " ammo=", c.ammo)
+				ok = false
+		c.ammo = 10
+		GameState.set_ammo("ak47", 10)
+		c.try_reload()
+		await _wait(0.2)
+		if not c.is_reloading():
+			print("UI_TEST fail v20test manual reload not started")
+			ok = false
+		else:
+			await _wait(c.reload_time + 0.2)
+			if c.ammo != 25:
+				print("UI_TEST fail v20test manual reload finish ammo=", c.ammo)
+				ok = false
+
+		# 4.2 击退（不穿墙/不出界）
+		GameState.equip_weapon("iron_pipe")
+		c._load_weapon()
+		c._clear_enemies()
+		c._buffs.clear()
+		c._invincible_t = 0.0
+		c._knock_t = 0.0
+		c._knock_vel = Vector3.ZERO
+		GameState.stats["hp"] = 100
+		c._player_hp = 100
+		c._update_party_hud()
+		var st_c := stage_obj as MirrorDungeonStage
+		var room_c: Dictionary = st_c.get_room(_dungeon_room_id) if st_c != null else {}
+		var center_c: Vector3 = room_c.get("center", player.position)
+		var kb_dir := center_c - player.position
+		kb_dir.y = 0.0
+		if kb_dir.length() < 0.2:
+			kb_dir = Vector3(0.0, 0.0, -1.0)
+		kb_dir = kb_dir.normalized()
+		var pos_before := player.position
+		c.apply_player_knockback(kb_dir, 9.0)
+		await _wait(0.3)
+		var kb_moved := player.position.distance_to(pos_before)
+		if kb_moved < 0.12 or not c._is_free(player.position, player.body_radius):
+			print("UI_TEST fail v20test knockback moved=", kb_moved, " free=", c._is_free(player.position, player.body_radius))
+			ok = false
+		c._player_hp = 100
+		GameState.stats["hp"] = 100
+		c._update_party_hud()
+		var pos_b2 := player.position
+		var hp_b2 := int(c._player_hp)
+		c._damage_player(10, kb_dir)
+		await _wait(0.3)
+		if int(c._player_hp) >= hp_b2 or player.position.distance_to(pos_b2) < 0.12:
+			print("UI_TEST fail v20test damage knockback hp=", hp_b2, "->", c._player_hp, " moved=", player.position.distance_to(pos_b2))
+			ok = false
+
+		# 4.3 冷兵器土狼时间：输入缓冲 + 命中宽容
+		c._clear_enemies()
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c._attack_buffered = false
+		c._parry_t = -1.0
+		if player.model != null:
+			player.model.rotation.y = PI
+		var fwd_c := Vector3(0.0, 0.0, -1.0)
+		c._spawn_enemy(player.position + fwd_c * 1.15, "mirror_shard")
+		c.try_attack()
+		if c._attack_t < 0.0:
+			print("UI_TEST fail v20test melee attack did not start")
+			ok = false
+		c._attack_t = -1.0
+		c._attack_cd = 0.1
+		c._attack_buffered = false
+		c.try_attack()
+		if not c._attack_buffered:
+			print("UI_TEST fail v20test coyote buffer not set")
+			ok = false
+		await _wait(0.18)
+		if not (c._attack_t >= 0.0 or c._attack_cd > 0.2):
+			print("UI_TEST fail v20test coyote buffer did not fire atk_t=", c._attack_t, " cd=", c._attack_cd)
+			ok = false
+		await _wait(0.45)
+		c._clear_enemies()
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c._attack_buffered = false
+		var e_grace: Dictionary = c._spawn_enemy(player.position + fwd_c * 1.15, "mirror_shard")
+		var hp_grace := float(e_grace.hp)
+		c.try_attack()
+		var enode: Node3D = e_grace.node
+		if enode != null:
+			enode.position = player.position + fwd_c * (c.w_range + 0.55)
+		await _wait(0.28)
+		if float(e_grace.hp) >= hp_grace:
+			print("UI_TEST fail v20test coyote hit grace hp=", e_grace.hp, "/", hp_grace)
+			ok = false
+		c._clear_enemies()
+		await _wait(0.2)
+
+		# 4.4 Buff：回复药剂每秒 +10（10 秒）与暂停不流逝
+		c._player_hp = 40
+		GameState.stats["hp"] = 40
+		c._update_party_hud()
+		c.grant_buff("regen", 10.0, 10.0)
+		await _wait(0.6)
+		var hp_after_regen := int(c._player_hp)
+		if hp_after_regen < 43 or hp_after_regen > 50 or not c.is_buff_active("regen"):
+			print("UI_TEST fail v20test regen hp 40->", hp_after_regen, " active=", c.is_buff_active("regen"))
+			ok = false
+		var hp_pause0 := int(c._player_hp)
+		c.set_ui_paused(true)
+		await _wait(0.35)
+		c.set_ui_paused(false)
+		if int(c._player_hp) != hp_pause0:
+			print("UI_TEST fail v20test regen not paused ", hp_pause0, "->", c._player_hp)
+			ok = false
+		c._buffs.clear()
+		c._player_hp = 40
+		GameState.stats["hp"] = 40
+		c.grant_buff("regen", 0.25, 10.0)
+		await _wait(0.55)
+		if c.is_buff_active("regen") or int(c._player_hp) < 41 or int(c._player_hp) > 47:
+			print("UI_TEST fail v20test regen expire hp=", c._player_hp, " active=", c.is_buff_active("regen"))
+			ok = false
+		c._player_hp = 100
+		GameState.stats["hp"] = 100
+		c._update_party_hud()
+
+		# 4.5 队友武器/防具/远程
+		GameState.add_weapon_for("xia_zhi", "ak47", true)
+		GameState.buy_armor_for("xia_zhi", "light_vest")
+		c.start_battle(["gu_qinglan", "xia_zhi"], {})
+		c.auto = false
+		await _wait(0.15)
+		var tm_x := _find_teammate(c, "xia_zhi")
+		var tm_g := _find_teammate(c, "gu_qinglan")
+		if tm_x == null or tm_x.weapon_id != "ak47" or tm_x.weapon_type != "ranged" or tm_x.mag_size != 25 or tm_x.max_hp != GameState.max_hp_for("xia_zhi"):
+			print("UI_TEST fail v20test teammate xia_zhi ranged setup weapon=", (tm_x.weapon_id if tm_x != null else "null"), " type=", (tm_x.weapon_type if tm_x != null else "?"), " mag=", (tm_x.mag_size if tm_x != null else -1), " hp=", (tm_x.max_hp if tm_x != null else -1))
+			ok = false
+		if tm_g == null or tm_g.weapon_id != "frost_line" or tm_g.weapon_type != "melee":
+			print("UI_TEST fail v20test teammate gu_qinglan default weapon=", (tm_g.weapon_id if tm_g != null else "null"))
+			ok = false
+		c._clear_enemies()
+		var e_tm: Dictionary = c._spawn_enemy(player.position + fwd_c * (-3.5), "crystal_golem")
+		var hp_tm0 := float(e_tm.hp)
+		for tm_v in c._teammates:
+			var tm_a := tm_v as TeammateAI
+			if tm_a != null:
+				tm_a.attack_cd = 0.0
+		await _wait(1.2)
+		if float(e_tm.hp) >= hp_tm0 or (tm_x != null and tm_x.ammo >= tm_x.mag_size):
+			print("UI_TEST fail v20test ranged teammate attack enemy_hp=", e_tm.hp, "/", hp_tm0, " ammo=", (tm_x.ammo if tm_x != null else -1))
+			ok = false
+		c._clear_enemies()
+
+		# 4.6 升级解锁技能 + 击杀经验
+		var lv_before := GameState.level
+		GameState.add_xp(2000)
+		if GameState.level < 8 or not GameState.skill_unlocked("mirror_guard"):
+			print("UI_TEST fail v20test level unlock skills lv=", GameState.level)
+			ok = false
+		var e_kill: Dictionary = c._spawn_enemy(player.position + fwd_c * 1.5, "mirror_shard")
+		var lv_k0 := GameState.level
+		var xp_k0 := GameState.xp
+		c._damage_enemy(e_kill, 9999.0, fwd_c)
+		if GameState.level == lv_k0 and GameState.xp == xp_k0:
+			print("UI_TEST fail v20test kill gave no xp")
+			ok = false
+		c._clear_enemies()
+		GameState.stats["hp"] = GameState.stat("max_hp")
+		c._player_hp = c.player_max_hp()
+		c._update_party_hud()
+
+		# 4.7 技能：火球 / 旋风斩 / 霜冻新星减速 / 群体回血 / 镜光护体 + HUD
+		c._clear_enemies()
+		c.select_skill("fireball")
+		if c.active_skill_id() != "fireball" or GameState.active_skill != "fireball":
+			print("UI_TEST fail v20test select fireball active=", c.active_skill_id(), " gs=", GameState.active_skill)
+			ok = false
+		var e_fb: Dictionary = c._spawn_enemy(player.position + fwd_c * 3.0, "crystal_golem")
+		var hp_fb0 := float(e_fb.hp)
+		c.try_skill()
+		if c.skill_cooldown_left("fireball") <= 0.0:
+			print("UI_TEST fail v20test fireball cooldown not set")
+			ok = false
+		await _wait(0.9)
+		if float(e_fb.hp) >= hp_fb0:
+			print("UI_TEST fail v20test fireball did no damage hp=", e_fb.hp, "/", hp_fb0)
+			ok = false
+		c._clear_enemies()
+		c.select_skill("whirlwind")
+		var e_ww: Dictionary = c._spawn_enemy(player.position + fwd_c * 1.2, "crystal_golem")
+		var hp_ww0 := float(e_ww.hp)
+		c.try_skill()
+		await _wait(0.2)
+		if float(e_ww.hp) >= hp_ww0:
+			print("UI_TEST fail v20test whirlwind did no damage")
+			ok = false
+		c._clear_enemies()
+		c.select_skill("frost_nova")
+		var e_fn: Dictionary = c._spawn_enemy(player.position + fwd_c * 1.5, "crystal_golem")
+		var hp_fn0 := float(e_fn.hp)
+		c.try_skill()
+		await _wait(0.2)
+		if float(e_fn.hp) >= hp_fn0 or float(e_fn.get("slow_t", 0.0)) <= 0.0:
+			print("UI_TEST fail v20test frost nova hp=", e_fn.hp, "/", hp_fn0, " slow_t=", e_fn.get("slow_t", 0.0))
+			ok = false
+		c._clear_enemies()
+		c.select_skill("heal_wave")
+		c._player_hp = 30
+		GameState.stats["hp"] = 30
+		c._update_party_hud()
+		var tm_heal: TeammateAI = _find_teammate(c, "xia_zhi")
+		if tm_heal != null:
+			tm_heal.hp = 20
+		c.try_skill()
+		await _wait(0.15)
+		if int(c._player_hp) <= 30 or (tm_heal != null and tm_heal.alive and tm_heal.hp <= 20):
+			print("UI_TEST fail v20test heal wave player=", c._player_hp, " tm=", (tm_heal.hp if tm_heal != null else -1))
+			ok = false
+		c._buffs.clear()
+		c._invincible_t = 0.0
+		c.select_skill("mirror_guard")
+		c._player_hp = 30
+		GameState.stats["hp"] = 30
+		c.try_skill()
+		await _wait(0.15)
+		if not c.is_invincible() or int(c._player_hp) <= 30:
+			print("UI_TEST fail v20test mirror guard inv=", c.is_invincible(), " hp=", c._player_hp)
+			ok = false
+		await _wait(0.12)
+		if action_hud != null and action_hud.find_child("SkillChip_mirror_guard", true, false) == null:
+			print("UI_TEST fail v20test HUD skill chip mirror_guard missing")
+			ok = false
+		c.select_skill("parry")
+		c._buffs.clear()
+		c._invincible_t = 0.0
+
+	# ---- 5) 地牢商人（复用 ShopPanel；按楼层/等级分档；关闭后恢复）
+	await _debug_enter_merchant(3)
+	var m_ok := await _wait_until(func() -> bool: return shop_panel != null and shop_panel.is_open() and _active_panel == "shop" and _shop_from_dungeon, 30.0)
+	if not m_ok:
+		print("UI_TEST fail v20test merchant panel not open active=", _active_panel, " open=", (shop_panel != null and shop_panel.is_open()))
+		ok = false
+	else:
+		var mc: Array = shop_panel._categories()
+		var me: Array = (mc[0] as Dictionary).get("entries", []) if not mc.is_empty() else []
+		if me.size() != 5:
+			print("UI_TEST fail v20test merchant entries=", me.size())
+			ok = false
+		var c_m := _stage_action_combat()
+		if c_m != null and not c_m.ui_paused:
+			print("UI_TEST fail v20test merchant did not pause combat")
+			ok = false
+		if player != null and not player.locked:
+			print("UI_TEST fail v20test merchant did not lock player")
+			ok = false
+		# 买第一个 item 条目
+		for ev in me:
+			if ev is Dictionary and str((ev as Dictionary).get("type", "")) == "item":
+				var iid_m := str((ev as Dictionary).get("id", ""))
+				var price_m := int(shop_panel._price_of(ev as Dictionary))
+				GameState.add_currency(price_m + 50)
+				var cur_m := GameState.currency
+				var cnt_m := GameState.item_count(iid_m)
+				shop_panel._on_buy(iid_m, false)
+				await _wait(0.08)
+				if GameState.item_count(iid_m) != cnt_m + 1 or GameState.currency != cur_m - price_m:
+					print("UI_TEST fail v20test merchant buy ", iid_m, " cnt=", GameState.item_count(iid_m), " cur=", GameState.currency)
+					ok = false
+				break
+		shop_panel.close()
+		await _wait(0.2)
+		if _shop_from_dungeon or _active_panel != "" or busy or (player != null and player.locked) or (c_m != null and c_m.ui_paused):
+			print("UI_TEST fail v20test merchant close state from_dungeon=", _shop_from_dungeon, " active=", _active_panel, " busy=", busy, " paused=", (c_m != null and c_m.ui_paused))
+			ok = false
+
+	# ---- 6) 防沉迷：20 层上限 + 博士无线电 + debug 开关
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	_daily3d_active = true
+	_daily3d_date = "2009-03-03"
+	_daily3d_phase = "night_dungeon"
+	_hall_daily_active = true
+	GameState.mirror_climb_date = "2009-03-03"
+	GameState.mirror_climb_count = 20
+	Settings.set_debug_cheat("floor_limit", false)
+	dialogue.auto_play = true
+	var gate1: bool = await _climb_gate("daily")
+	dialogue.auto_play = false
+	if gate1 or GameState.climb_today() != 20:
+		print("UI_TEST fail v20test climb gate at 20 returned=", gate1, " count=", GameState.climb_today())
+		ok = false
+	var radio_txt := Loc.t("ui.radio.too_fast")
+	if radio_txt == "" or radio_txt.begins_with("⟦") or not (radio_txt.contains("太快") or radio_txt.to_lower().contains("too fast")):
+		print("UI_TEST fail v20test radio text=", radio_txt)
+		ok = false
+	if _climb_context_limited("story") or _climb_context_limited("debug") or _climb_context_limited("test"):
+		print("UI_TEST fail v20test story/debug/test should bypass climb limit")
+		ok = false
+	Settings.set_debug_cheat("floor_limit", true)
+	var gate2: bool = await _climb_gate("daily")
+	Settings.set_debug_cheat("floor_limit", false)
+	if not gate2:
+		print("UI_TEST fail v20test debug floor_limit toggle did not bypass")
+		ok = false
+	# 进入第 1 层计数 + 第 21 层被无线电阻止
+	GameState.mirror_climb_count = 0
+	GameState.mirror_climb_date = "2009-03-03"
+	_hall_daily_active = true
+	_daily3d_active = true
+	_daily3d_date = "2009-03-03"
+	await _enter_mirror_dungeon(1, "daily")
+	var c_d := await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and _stage_action_combat() != null and player != null and not player.locked, 40.0)
+	if not c_d or GameState.climb_today() != 1:
+		print("UI_TEST fail v20test climb count entry=", GameState.climb_today(), " ready=", c_d)
+		ok = false
+	else:
+		GameState.mirror_climb_count = 20
+		dialogue.auto_play = true
+		await _dungeon_use_next_portal()
+		dialogue.auto_play = false
+		await _wait(0.15)
+		if _dungeon_floor != 1 or not _dungeon_climb_need_leave:
+			print("UI_TEST fail v20test 21st floor not blocked floor=", _dungeon_floor, " need_leave=", _dungeon_climb_need_leave)
+			ok = false
+
+	# ---- 7) 睡眠评级 / 课堂趴睡 / 猝死 Game Over / 存档字段
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "morning")
+	if GameState.grade("sleep") != "B":
+		print("UI_TEST fail v20test sleep default=", GameState.grade("sleep"))
+		ok = false
+	if GameState.shift_sleep_grade(-1) != "B-" or GameState.is_sleep_exhausted():
+		print("UI_TEST fail v20test sleep shift down=", GameState.grade("sleep"))
+		ok = false
+	_daily3d_active = true
+	_daily3d_date = "2009-03-03"
+	GameState.set_flag("daily_nap_2009-03-03", false)
+	_maybe_class_nap_recover()
+	if GameState.grade("sleep") != "B":
+		print("UI_TEST fail v20test class nap recover=", GameState.grade("sleep"))
+		ok = false
+	GameState.shift_sleep_grade(-1)
+	_maybe_class_nap_recover()
+	if GameState.grade("sleep") != "B-":
+		print("UI_TEST fail v20test class nap should once per day=", GameState.grade("sleep"))
+		ok = false
+	GameState.set_grade("sleep", "A+")
+	GameState.shift_sleep_grade(1)
+	if GameState.grade("sleep") != "A+":
+		print("UI_TEST fail v20test sleep cap A+=", GameState.grade("sleep"))
+		ok = false
+	GameState.set_grade("sleep", "B")
+	GameState.set_flag("sleep_climbed_2009-03-03", true)
+	_apply_sleep_day_end("2009-03-03")
+	if GameState.grade("sleep") != "B-":
+		print("UI_TEST fail v20test sleep day end climb=", GameState.grade("sleep"))
+		ok = false
+	GameState.set_flag("sleep_climbed_2009-03-04", false)
+	_apply_sleep_day_end("2009-03-04")
+	if GameState.grade("sleep") != "B":
+		print("UI_TEST fail v20test sleep day end rest=", GameState.grade("sleep"))
+		ok = false
+	# 猝死 Game Over
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	_daily3d_active = true
+	_daily3d_date = "2009-03-03"
+	_daily3d_phase = "night_home"
+	GameState.set_grade("sleep", "D-")
+	await _run_sudden_death()
+	await _wait(0.2)
+	if current_stage != STAGE_END or _end_mode != "sudden_death" or end_layer == null:
+		print("UI_TEST fail v20test sudden death stage=", current_stage, " mode=", _end_mode, " layer=", (end_layer != null))
+		ok = false
+	Settings.set_debug_cheat("floor_limit", orig_no_limit)
+	dialogue.auto_play = false
+	_auto_story = false
+	print("UI_TEST v20test ", "OK" if ok else "FAIL")
+
+
+func _find_teammate(c: ActionCombat, id: String) -> TeammateAI:
+	if c == null:
+		return null
+	for tm_v in c._teammates:
+		var tm := tm_v as TeammateAI
+		if tm != null and tm.member_id == id:
+			return tm
+	return null
+
+
 ## 调试自测（v1.19）：--ui-test=weapontest
 ## 覆盖：10 把武器/模型数据、商店翻书式分页（分类/翻页/购买）、角色挂载 3D 武器、
 ## 冷兵器可移动攻击 / 热武器射击锁移动、霰弹枪扇形多目标、无敌药剂、队友碰撞（不穿墙）、
@@ -10511,7 +11442,7 @@ func _debug_weapon_test() -> void:
 			var cur0 := GameState.currency
 			shop_panel._on_buy("ak47", true)
 			await _wait(0.08)
-			if not GameState.own_weapon("ak47") or GameState.currency != cur0 - 1800:
+			if not GameState.own_weapon("ak47") or GameState.currency != cur0 - 2700:
 				print("UI_TEST fail weapontest buy ak47 owned=", GameState.own_weapon("ak47"), " cur=", GameState.currency, " before=", cur0)
 				ok = false
 			shop_panel._on_tab("medical")

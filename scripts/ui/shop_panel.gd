@@ -1,9 +1,10 @@
 class_name ShopPanel
 extends CanvasLayer
-## 镜中大厅商店（v1.19 翻书式分页）
+## 商店面板（v1.20：镜中大厅商店 + 地牢商人）
 ##  - 一本书：左页商品清单（每页 5 项），右页选中商品详情 + 购买 / 装备
-##  - 分类页签：医疗用品 / 武器 / 道具；每类可多页，底部「上一页 / 下一页」或键盘 ←/→ 像翻书一样翻页
-##  - 武器 10 种（冷兵器可移动攻击 / 热武器射击时需站定），医疗用品（伤药 / 无敌药剂），道具（返地灵 / 复活药剂 / 咖啡）
+##  - 分类页签：医疗用品 / 武器 / 防具 / 道具；每类可多页，底部「上一页 / 下一页」或键盘 ←/→ 翻页，1..4 切换分类
+##  - 支持 item / weapon / armor 三类条目；武器 / 防具可选择给予角色（主角或队友），按角色购买与装备
+##  - open() 打开镜中大厅商店（hall_shop）；open_merchant(shop_data) 打开地牢商人等自定义商店数据
 
 signal closed
 
@@ -22,6 +23,8 @@ const PAGE_H := 432.0
 const ROW_H := 66.0
 const ROW_GAP := 8.0
 
+const TARGETS := ["lin_zhou", "gu_qinglan", "xia_zhi", "zhou_hang"]
+
 var _root: Control = null
 var _page_root: Control = null
 var _open := false
@@ -31,6 +34,9 @@ var _selected := ""
 var _msg := ""
 var _msg_ok := true
 var _flip_dir := 0
+var _target := "lin_zhou"
+var _custom_shop: Dictionary = {}
+var _merchant_mode := false
 
 
 func _ready() -> void:
@@ -49,13 +55,39 @@ func is_open() -> bool:
 
 
 func open() -> void:
+	_custom_shop = {}
+	_merchant_mode = false
 	_open = true
 	visible = true
 	_msg = ""
+	_msg_ok = true
 	_flip_dir = 0
 	var cats := _categories()
 	if _cat_index(_cat) < 0:
 		_cat = str((cats[0] as Dictionary).get("id", "")) if not cats.is_empty() else ""
+	_page = clampi(_page, 0, _page_count() - 1)
+	_ensure_selected()
+	_rebuild()
+
+
+## 打开自定义商店（例如地牢商人 MerchantDB.build_shop 生成的数据）
+func open_merchant(shop_data: Dictionary) -> void:
+	if shop_data.is_empty():
+		open()
+		return
+	_custom_shop = shop_data.duplicate(true)
+	_merchant_mode = true
+	_open = true
+	visible = true
+	_cat = ""
+	_page = 0
+	_selected = ""
+	_msg = ""
+	_msg_ok = true
+	_flip_dir = 0
+	var cats := _categories()
+	if not cats.is_empty() and cats[0] is Dictionary:
+		_cat = str((cats[0] as Dictionary).get("id", ""))
 	_page = clampi(_page, 0, _page_count() - 1)
 	_ensure_selected()
 	_rebuild()
@@ -82,6 +114,8 @@ func _on_changed() -> void:
 # ---------------------------------------------------------------- 数据
 
 func _shop() -> Dictionary:
+	if not _custom_shop.is_empty():
+		return _custom_shop
 	return GameState.shop_def("hall_shop")
 
 
@@ -145,15 +179,78 @@ func _ensure_selected() -> void:
 	_selected = str((all[0] as Dictionary).get("id", "")) if not all.is_empty() else ""
 
 
+func _entry_type(e: Dictionary) -> String:
+	var t := str(e.get("type", "item"))
+	if t == "weapon" or t == "armor":
+		return t
+	return "item"
+
+
 func _def_of(e: Dictionary) -> Dictionary:
-	if str(e.get("type", "")) == "weapon":
-		return GameState.weapon_def(str(e.get("id", "")))
-	return GameState.item_def(str(e.get("id", "")))
+	var id := str(e.get("id", ""))
+	match _entry_type(e):
+		"weapon":
+			return GameState.weapon_def(id)
+		"armor":
+			return GameState.armor_def(id)
+		_:
+			return GameState.item_def(id)
 
 
 func _name_of(e: Dictionary) -> String:
 	var id := str(e.get("id", ""))
-	return Loc.t(("weapon." if str(e.get("type", "")) == "weapon" else "item.") + id + ".name")
+	return Loc.t(_entry_type(e) + "." + id + ".name")
+
+
+func _price_of(e: Dictionary) -> int:
+	if e.has("price"):
+		return int(e.get("price", 0))
+	var d := _def_of(e)
+	return int(d.get("price", 0))
+
+
+func _weapon_stats_text(d: Dictionary) -> String:
+	var atk := int(d.get("atk", 0))
+	var rng := "%.2f" % float(d.get("range", 0.0))
+	var cd := "%.2f" % float(d.get("cooldown", 0.0))
+	if str(d.get("type", "melee")) == "ranged":
+		return Loc.tf("ui.backpack.weapon_stats_ranged", {
+			"atk": atk,
+			"range": rng,
+			"cd": cd,
+			"mag": int(d.get("magazine", 0)),
+			"reload": "%.1f" % float(d.get("reload", 0.0)),
+		})
+	return Loc.tf("ui.backpack.weapon_stats", {"atk": atk, "range": rng, "cd": cd})
+
+
+func _armor_stats_text(d: Dictionary) -> String:
+	return Loc.tf("shop.armor_stats", {"def": int(d.get("def", 0)), "hp": int(d.get("hp", 0))})
+
+
+func _sub_of(e: Dictionary, d: Dictionary) -> String:
+	match _entry_type(e):
+		"weapon":
+			return _weapon_stats_text(d)
+		"armor":
+			return _armor_stats_text(d)
+		_:
+			var ek := "item." + str(e.get("id", "")) + ".effect"
+			return Loc.t(ek) if Loc.has_key(ek) else ""
+
+
+func _shop_title() -> String:
+	if not _custom_shop.is_empty():
+		var tk := str(_custom_shop.get("title_key", ""))
+		if tk != "":
+			var ta_v: Variant = _custom_shop.get("title_args", {})
+			var ta: Dictionary = ta_v if ta_v is Dictionary else {}
+			return Loc.tf(tk, ta)
+		var nk := str(_custom_shop.get("name_key", ""))
+		if nk != "":
+			return Loc.t(nk)
+		return Loc.t("shop.merchant.name")
+	return Loc.t("shop.hall.name")
 
 
 # ---------------------------------------------------------------- 构建
@@ -192,14 +289,15 @@ func _rebuild() -> void:
 	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cover.add_child(inner)
 
-	UiKit.make_label(cover, Loc.t("shop.hall.name"), Vector2(36, 16), 32, UiKit.C_GOLD, 440)
+	UiKit.make_label(cover, _shop_title(), Vector2(36, 16), 32, UiKit.C_GOLD, 440)
 	UiKit.make_label(cover, Loc.tf("shop.currency", {"n": GameState.currency}), Vector2(740, 24), 23, UiKit.C_GOLD, 270, HORIZONTAL_ALIGNMENT_RIGHT)
 	var close_btn := UiKit.make_button(cover, Loc.t("ui.common.close"), Vector2(1026, 14), Vector2(110, 44), 22)
+	close_btn.name = "BtnClose"
 	close_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
 		close())
 
-	# 分类页签
+	# 分类页签（最多 4 个：36 + i*204，宽 192 → 到 x=840）
 	var cats := _categories()
 	for i in cats.size():
 		if not (cats[i] is Dictionary):
@@ -278,7 +376,9 @@ func _build_left_page() -> void:
 
 func _make_entry_row(page: Control, e: Dictionary, y: float) -> void:
 	var id := str(e.get("id", ""))
-	var is_w := str(e.get("type", "")) == "weapon"
+	var etype := _entry_type(e)
+	var is_w := etype == "weapon"
+	var is_a := etype == "armor"
 	var d := _def_of(e)
 	var b := UiKit.make_button(page, "", Vector2(22, y), Vector2(456, ROW_H), 22, id == _selected)
 	b.name = "Row_" + id
@@ -294,24 +394,41 @@ func _make_entry_row(page: Control, e: Dictionary, y: float) -> void:
 	b.add_child(ic)
 	var nm := UiKit.make_label(b, _name_of(e), Vector2(60, 6), 22, Color(1, 1, 1), 250)
 	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sub := ""
+	var sub := _sub_of(e, d)
+	var sub_fs := 15
 	if is_w:
-		sub = Loc.tf("ui.backpack.weapon_stats", {"atk": int(d.get("atk", 0)), "range": "%.2f" % float(d.get("range", 0.0)), "cd": "%.2f" % float(d.get("cooldown", 0.0))})
-	else:
-		var ek := "item." + id + ".effect"
-		sub = Loc.t(ek) if Loc.has_key(ek) else ""
-	var sl := UiKit.make_label(b, sub, Vector2(60, 36), 15, UiKit.C_DIM, 280)
+		sub_fs = 14
+	if is_w and str(d.get("type", "melee")) == "ranged":
+		# 左侧列表空间有限：热兵器用紧凑一行（完整属性在右页详情）
+		sub = Loc.tf("shop.weapon_row_ranged", {
+			"atk": int(d.get("atk", 0)),
+			"range": "%.2f" % float(d.get("range", 0.0)),
+			"mag": int(d.get("magazine", 0)),
+		})
+		sub_fs = 14
+	var sl := UiKit.make_label(b, sub, Vector2(60, 36), sub_fs, UiKit.C_DIM, 250)
+	sl.clip_text = true
 	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var right_text := ""
 	var right_col := UiKit.C_GOLD
-	if is_w and GameState.own_weapon(id):
-		right_text = Loc.t("shop.owned")
-		right_col = Color(0.62, 0.92, 0.7)
-	elif not is_w and GameState.item_count(id) > 0:
-		right_text = "×%d  ·  %s" % [GameState.item_count(id), Loc.tf("shop.price", {"n": int(d.get("price", 0))})]
+	if is_w:
+		if GameState.owns_weapon(_target, id):
+			right_text = Loc.t("shop.owned")
+			right_col = Color(0.62, 0.92, 0.7)
+		else:
+			right_text = Loc.tf("shop.price", {"n": _price_of(e)})
+	elif is_a:
+		if GameState.owns_armor(_target, id):
+			right_text = Loc.t("shop.owned")
+			right_col = Color(0.62, 0.92, 0.7)
+		else:
+			right_text = Loc.tf("shop.price", {"n": _price_of(e)})
 	else:
-		right_text = Loc.tf("shop.price", {"n": int(d.get("price", 0))})
-	var rl := UiKit.make_label(b, right_text, Vector2(292, 19), 19, right_col, 150, HORIZONTAL_ALIGNMENT_RIGHT)
+		if GameState.item_count(id) > 0:
+			right_text = "×%d  ·  %s" % [GameState.item_count(id), Loc.tf("shop.price", {"n": _price_of(e)})]
+		else:
+			right_text = Loc.tf("shop.price", {"n": _price_of(e)})
+	var rl := UiKit.make_label(b, right_text, Vector2(316, 19), 18, right_col, 126, HORIZONTAL_ALIGNMENT_RIGHT)
 	rl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -329,56 +446,107 @@ func _build_right_page() -> void:
 		UiKit.make_label(page, Loc.t("shop.empty"), Vector2(24, 190), 24, UiKit.C_DIM, 452, HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	var id := str(sel.get("id", ""))
-	var is_w := str(sel.get("type", "")) == "weapon"
+	var etype := _entry_type(sel)
+	var is_w := etype == "weapon"
+	var is_a := etype == "armor"
+	var is_gear := is_w or is_a
 	var d := _def_of(sel)
-	UiKit.make_label(page, _name_of(sel), Vector2(24, 16), 29, Color(1, 1, 1), 452)
-	var wtype := str(d.get("type", "melee"))
+
+	# 标题 y12 / 类别 y46
+	UiKit.make_label(page, _name_of(sel), Vector2(24, 10), 26, Color(1, 1, 1), 452)
 	var kind_text := ""
 	if is_w:
-		kind_text = Loc.t("ui.backpack.type.ranged" if wtype == "ranged" else "ui.backpack.type.melee")
+		var wtype_a := str(d.get("type", "melee"))
+		kind_text = Loc.t("ui.backpack.type.ranged" if wtype_a == "ranged" else "ui.backpack.type.melee")
+	elif is_a:
+		kind_text = Loc.t("ui.weapons.tab_armor")
 	else:
 		kind_text = Loc.t("ui.backpack.cat." + str(d.get("category", "consumable")))
-	UiKit.make_label(page, kind_text, Vector2(24, 56), 19, UiKit.C_DIM, 452)
-	var desc := UiKit.make_wrap_label(page, Loc.t(("weapon." if is_w else "item.") + id + ".desc"), Vector2(24, 88), 20, UiKit.C_TEXT, 452, 88)
+	UiKit.make_label(page, kind_text, Vector2(24, 46), 17, UiKit.C_DIM, 452)
+
+	# 描述 y70..148（最多约 3 行）
+	var desc := UiKit.make_wrap_label(page, Loc.t(etype + "." + id + ".desc"), Vector2(24, 70), 18, UiKit.C_TEXT, 452, 78)
 	desc.name = "DetailDesc"
 	var div := ColorRect.new()
 	div.color = Color(0.46, 0.56, 0.82, 0.35)
-	div.position = Vector2(24, 182)
+	div.position = Vector2(24, 156)
 	div.size = Vector2(452, 2)
 	div.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(div)
 
+	# 数值行 y164 / y190
 	if is_w:
-		var stats := Loc.tf("ui.backpack.weapon_stats", {"atk": int(d.get("atk", 0)), "range": "%.2f" % float(d.get("range", 0.0)), "cd": "%.2f" % float(d.get("cooldown", 0.0))})
-		UiKit.make_label(page, stats, Vector2(24, 194), 20, UiKit.C_GOLD, 452)
-		var trait_col := Color(0.62, 0.95, 0.72) if wtype != "ranged" else Color(1.0, 0.72, 0.45)
-		UiKit.make_label(page, Loc.t("shop.trait.ranged" if wtype == "ranged" else "shop.trait.melee"), Vector2(24, 224), 19, trait_col, 452)
-		if wtype == "ranged" and float(d.get("spread", 0.0)) > 0.0:
-			UiKit.make_label(page, Loc.t("shop.trait.spread"), Vector2(24, 250), 17, UiKit.C_DIM, 452)
+		var wtype_b := str(d.get("type", "melee"))
+		var stats := _weapon_stats_text(d)
+		UiKit.make_label(page, stats, Vector2(24, 164), 15 if wtype_b == "ranged" else 19, UiKit.C_GOLD, 452)
+		var trait_text := Loc.t("shop.trait.ranged" if wtype_b == "ranged" else "shop.trait.melee")
+		UiKit.make_label(page, trait_text, Vector2(24, 190), 15 if wtype_b == "ranged" else 17, UiKit.C_DIM, 452)
+	elif is_a:
+		UiKit.make_label(page, _armor_stats_text(d), Vector2(24, 164), 20, UiKit.C_GOLD, 452)
+		var cur_aid := str(GameState.armor_of(_target))
+		var cur_text := Loc.t("ui.weapons.empty_armor")
+		if cur_aid != "":
+			cur_text = Loc.tf("ui.party.armor_fmt", {"name": Loc.t("armor." + cur_aid + ".name")})
+		UiKit.make_label(page, cur_text, Vector2(24, 190), 16, UiKit.C_DIM, 452)
 	else:
 		var ek := "item." + id + ".effect"
 		if Loc.has_key(ek):
-			UiKit.make_label(page, Loc.t(ek), Vector2(24, 194), 20, UiKit.C_GOLD, 452)
-		UiKit.make_label(page, Loc.tf("ui.backpack.count", {"n": GameState.item_count(id)}), Vector2(24, 224), 18, UiKit.C_DIM, 452)
+			var eff := UiKit.make_label(page, Loc.t(ek), Vector2(24, 164), 18, UiKit.C_GOLD, 452)
+			eff.clip_text = true
 
-	UiKit.make_label(page, Loc.tf("shop.price_fmt", {"n": int(d.get("price", 0))}), Vector2(24, 276), 25, UiKit.C_GOLD, 452)
+	# 价格 y216
+	UiKit.make_label(page, Loc.tf("shop.price_fmt", {"n": _price_of(sel)}), Vector2(24, 214), 21, UiKit.C_GOLD, 452)
 
-	var owned := is_w and GameState.own_weapon(id)
-	if owned:
-		UiKit.make_label(page, Loc.t("shop.owned"), Vector2(24, 314), 19, Color(0.62, 0.92, 0.7), 452)
-		if GameState.equipped_weapon == id:
-			UiKit.make_label(page, Loc.t("ui.common.equipped"), Vector2(24, 344), 24, UiKit.C_GOLD, 190, HORIZONTAL_ALIGNMENT_CENTER)
+	# 持有 / 已拥有（含是否已装备）y242
+	var owned := false
+	var equipped := false
+	if is_gear:
+		if is_w:
+			owned = GameState.owns_weapon(_target, id)
+			equipped = str(GameState.weapon_of(_target)) == id
 		else:
-			var eq := UiKit.make_button(page, Loc.t("ui.common.equip"), Vector2(24, 340), Vector2(170, 50), 23)
+			owned = GameState.owns_armor(_target, id)
+			equipped = str(GameState.armor_of(_target)) == id
+		if owned:
+			var ot := Loc.tf("shop.owned_for_fmt", {"name": Loc.char_name(_target)})
+			if equipped:
+				ot += " · " + Loc.t("ui.common.equipped")
+			UiKit.make_label(page, ot, Vector2(24, 242), 17, Color(0.62, 0.92, 0.7), 452)
+	else:
+		UiKit.make_label(page, Loc.tf("ui.backpack.count", {"n": GameState.item_count(id)}), Vector2(24, 242), 17, UiKit.C_DIM, 452)
+
+	# 目标选择 y272..310（仅武器 / 防具）
+	if is_gear:
+		UiKit.make_label(page, Loc.t("shop.target_label"), Vector2(20, 277), 17, UiKit.C_DIM, 44)
+		for i in TARGETS.size():
+			var tid := str(TARGETS[i])
+			var tb := UiKit.make_button(page, Loc.char_name(tid), Vector2(64.0 + float(i) * 104.0, 272.0), Vector2(100.0, 38.0), 15, tid == _target)
+			tb.name = "Btn_Target_" + tid
+			tb.clip_text = true
+			tb.pressed.connect(func() -> void: _on_target(tid))
+
+	# 操作按钮 y326..372
+	if is_gear:
+		if equipped:
+			UiKit.make_label(page, Loc.t("ui.common.equipped"), Vector2(24, 334), 22, UiKit.C_GOLD, 190, HORIZONTAL_ALIGNMENT_CENTER)
+		elif owned:
+			var eq := UiKit.make_button(page, Loc.t("ui.common.equip"), Vector2(24, 326), Vector2(190, 46), 22)
 			eq.name = "BtnEquip"
 			eq.pressed.connect(func() -> void: _on_equip(id))
+		else:
+			var buy_btn := UiKit.make_button(page, Loc.tf("shop.buy_for_fmt", {"name": Loc.char_name(_target)}), Vector2(24, 326), Vector2(190, 46), 20)
+			buy_btn.name = "BtnBuy"
+			buy_btn.clip_text = true
+			buy_btn.pressed.connect(func() -> void: _on_buy(id, is_w))
 	else:
-		var buy := UiKit.make_button(page, Loc.t("shop.buy"), Vector2(24, 340), Vector2(170, 50), 24)
-		buy.name = "BtnBuy"
-		buy.pressed.connect(func() -> void: _on_buy(id, is_w))
+		var buy_item_btn := UiKit.make_button(page, Loc.t("shop.buy"), Vector2(24, 326), Vector2(190, 46), 22)
+		buy_item_btn.name = "BtnBuy"
+		buy_item_btn.pressed.connect(func() -> void: _on_buy(id, false))
 
+	# 消息 y382..426
 	if _msg != "":
-		UiKit.make_wrap_label(page, _msg, Vector2(206, 338), 18, Color(0.55, 0.95, 0.65) if _msg_ok else Color(1.0, 0.55, 0.45), 270, 56)
+		var ml := UiKit.make_wrap_label(page, _msg, Vector2(24, 382), 16, Color(0.55, 0.95, 0.65) if _msg_ok else Color(1.0, 0.55, 0.45), 452, 44)
+		ml.name = "MsgLabel"
 
 
 func _build_footer(cover: Control) -> void:
@@ -396,11 +564,15 @@ func _build_footer(cover: Control) -> void:
 
 
 func _entry_icon(e: Dictionary, d: Dictionary) -> Texture2D:
-	if str(e.get("type", "")) == "weapon":
-		if str(d.get("type", "melee")) == "ranged":
-			return UiKit.item_icon_texture("pistol", Color(1.0, 0.86, 0.66))
-		return UiKit.item_icon_texture("blade", Color(0.95, 0.9, 0.78))
-	return UiKit.item_icon_texture(str(d.get("icon", "shard")), Color(0.82, 0.9, 1.0))
+	match _entry_type(e):
+		"weapon":
+			if str(d.get("type", "melee")) == "ranged":
+				return UiKit.item_icon_texture("pistol", Color(1.0, 0.86, 0.66))
+			return UiKit.item_icon_texture("blade", Color(0.95, 0.9, 0.78))
+		"armor":
+			return UiKit.item_icon_texture(str(d.get("icon", "bandage")), Color(0.85, 0.92, 1.0))
+		_:
+			return UiKit.item_icon_texture(str(d.get("icon", "shard")), Color(0.82, 0.9, 1.0))
 
 
 # ---------------------------------------------------------------- 交互
@@ -427,6 +599,15 @@ func _on_select(id: String) -> void:
 	_rebuild()
 
 
+func _on_target(tid: String) -> void:
+	if tid == _target:
+		return
+	_target = tid
+	_msg = ""
+	AudioManager.play_sfx("ui_click.ogg", -13.0)
+	_rebuild()
+
+
 func _flip(delta: int) -> void:
 	var np := clampi(_page + delta, 0, _page_count() - 1)
 	if np == _page:
@@ -441,13 +622,25 @@ func _flip(delta: int) -> void:
 
 
 func _on_buy(id: String, is_weapon: bool) -> void:
+	var e := _find_entry(id)
+	var etype := "item"
+	if not e.is_empty():
+		etype = _entry_type(e)
+	elif is_weapon:
+		etype = "weapon"
+	if e.is_empty():
+		e = {"type": etype, "id": id}
+	var price := _price_of(e)
 	var res: Dictionary
-	if is_weapon:
-		res = GameState.buy_weapon(id)
-	else:
-		res = GameState.buy_item(id, 1)
+	match etype:
+		"weapon":
+			res = GameState.buy_weapon_for(_target, id, price)
+		"armor":
+			res = GameState.buy_armor_for(_target, id, price)
+		_:
+			res = GameState.buy_item_at(id, price)
 	if bool(res.get("ok", false)):
-		_msg = Loc.tf("shop.buy_ok", {"name": Loc.t(("weapon." if is_weapon else "item.") + id + ".name")})
+		_msg = Loc.tf("shop.buy_ok", {"name": Loc.t(etype + "." + id + ".name")})
 		_msg_ok = true
 		AudioManager.play_sfx("ui_confirm.ogg", -9.0)
 	else:
@@ -458,10 +651,21 @@ func _on_buy(id: String, is_weapon: bool) -> void:
 
 
 func _on_equip(id: String) -> void:
-	if GameState.equip_weapon(id):
-		_msg = Loc.t("ui.backpack.equipped_msg", {"name": Loc.t("weapon." + id + ".name")})
+	var e := _find_entry(id)
+	var etype := _entry_type(e) if not e.is_empty() else "weapon"
+	var ok := false
+	if etype == "armor":
+		ok = GameState.equip_armor_for(_target, id)
+	elif etype == "weapon":
+		ok = GameState.equip_weapon_for(_target, id)
+	if ok:
+		_msg = Loc.t("ui.backpack.equipped_msg", {"name": Loc.t(etype + "." + id + ".name")})
 		_msg_ok = true
 		AudioManager.play_sfx("ui_confirm.ogg", -9.0)
+	else:
+		_msg = Loc.t("ui.common.error")
+		_msg_ok = false
+		AudioManager.play_sfx("ui_error.ogg", -10.0)
 	_rebuild()
 
 
@@ -478,7 +682,7 @@ func _input(event: InputEvent) -> void:
 		elif event.keycode in [KEY_RIGHT, KEY_D]:
 			_flip(1)
 			get_viewport().set_input_as_handled()
-		elif event.keycode in [KEY_1, KEY_2, KEY_3]:
+		elif event.keycode in [KEY_1, KEY_2, KEY_3, KEY_4]:
 			var idx := int(event.keycode - KEY_1)
 			var cats := _categories()
 			if idx >= 0 and idx < cats.size() and cats[idx] is Dictionary:

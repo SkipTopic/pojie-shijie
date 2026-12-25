@@ -5,7 +5,7 @@
 
 ![标题画面](docs/reports/v10_title_zh.png)
 
-**当前版本：v1.19 正式版**（2026-12-24）· 最新发布：[`v1.19`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.19) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
+**当前开发版本：v1.20 测试版**（2026-12-25，本地 APK `build/android/pojie_shijie_v1.20.apk`）· 最新正式发布：[`v1.19`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.19) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
 
 ---
 
@@ -33,7 +33,7 @@
 - **画面**：640×360 内部渲染放大到 1280×720，低模 + 顶点色 / 纯色材质
 - **体量**：41 个独立地图场景（`scenes/maps/*.tscn`）、70 个 GDScript 文件（`scripts/`）、约 3700 条双语对白（3674 key）
 - **语言**：简体中文 / English（UI 与对白全量双语，设置内即时切换）
-- **版本**：v1.19 正式版，Android APK 约 41.8 MB，另提供 Windows 64 位包
+- **版本**：v1.20 测试版（CS2 武器定价/弹匣换弹、6 技能、等级成长、每角色武器+防具、地牢商人、20 层防沉迷、睡眠评级/猝死），Android APK 约 41.9 MB；v1.19 正式版另提供 Windows 64 位包
 
 ### 故事背景
 

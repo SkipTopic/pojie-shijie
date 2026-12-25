@@ -4,11 +4,14 @@ extends CanvasLayer
 ##  - 左侧：队伍血条（玩家 + 最多 2 名队友）+ 剩余镜屑数量
 ##  - 顶部居中：锁定目标（怪物名 + 血条）
 ##  - 中上：教学提示条
-##  - 右下：两个圆形按钮「挥刀/射击」「震刀」（手机触屏；键盘 J/空格=攻击，K/Shift=震刀）
+##  - 右下：两个圆形按钮「挥刀/射击」「技能（原震刀按钮）」（手机触屏；键盘 J/空格=攻击，K/L/Shift/X=技能，R=换弹，Q/E=切技能）
+##  - v1.20：技能按钮文本显示当前技能名/冷却倒计时；上方技能 chips（SkillChip_<id>，仅已解锁）+ 弹药标签
 ##  - 受击红屏闪、提示 toast
 
 signal attack_pressed
 signal parry_pressed
+signal skill_pressed
+signal skill_selected(skill_id: String)
 
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
 const MAX_ROWS := 3
@@ -24,7 +27,8 @@ var _prompt_label: Label
 var _toast_label: Label
 var _hit_flash: ColorRect
 var _btn_attack: Button
-var _btn_parry: Button
+var _btn_skill: Button
+var _btn_parry: Button   # 兼容旧变量名：与 _btn_skill 指向同一个按钮（原震刀按钮现为技能按钮）
 var _btn_attack_rect := Rect2()
 var _btn_parry_rect := Rect2()
 var _active := false
@@ -33,6 +37,19 @@ var _toast_t := 0.0
 var _hp_ratio := 1.0
 var _enemy_count := 0
 var _name_label: Label
+# v1.20：弹药标签 / 技能按钮 / 技能 chips
+var _ammo_label: Label
+var _ammo_text := ""
+var _ammo_show := false
+var _ammo_reloading := false
+var _skill_active_id := "parry"
+var _skill_active_name := ""
+var _skill_cd_left := 0.0
+var _skill_cd_max := 0.0
+var _skill_btn_fsize := 22
+var _skills_cache: Array = []
+var _skill_chips: Dictionary = {}
+var _chips_sig := ""
 
 # 队伍血条（玩家 + 队友）
 var _party_panel: Panel
@@ -173,13 +190,27 @@ func _ready() -> void:
 	_toast_label.modulate = Color(1, 1, 1, 0)
 	_toast_label.text = ""
 
-	# 右下：攻击 / 震刀
+	# 弹药标签（热兵器；位于技能 chips 上方右侧；冷兵器隐藏）
+	_ammo_label = _mk_label(_root, Vector2(1050, 438), 26, Color(1.0, 0.86, 0.45), HORIZONTAL_ALIGNMENT_RIGHT)
+	_ammo_label.name = "AmmoLabel"
+	_ammo_label.size = Vector2(190, 34)
+	_ammo_label.text = ""
+	_ammo_label.visible = false
+
+	# 右下：攻击 / 技能（原震刀按钮）
 	_btn_attack = _make_round_btn(Loc.t("combat.attack"), Vector2(1280 - 40 - 164, 720 - 40 - 164), 164, 36, Color(0.86, 0.3, 0.22, 0.92), Color(1.0, 0.72, 0.5, 0.98))
+	_btn_attack.name = "Btn_attack"
 	_btn_attack.pressed.connect(func() -> void: attack_pressed.emit())
 	_root.add_child(_btn_attack)
-	_btn_parry = _make_round_btn(Loc.t("combat.parry"), Vector2(1280 - 40 - 164 - 28 - 120, 720 - 40 - 120 - 14), 120, 28, Color(0.16, 0.42, 0.62, 0.92), Color(0.55, 0.86, 1.0, 0.98))
-	_btn_parry.pressed.connect(func() -> void: parry_pressed.emit())
-	_root.add_child(_btn_parry)
+	if _skill_active_name == "":
+		_skill_active_name = _skill_display_name("parry")
+	_btn_skill = _make_round_btn(_skill_active_name, Vector2(1280 - 40 - 164 - 28 - 120, 720 - 40 - 120 - 14), 120, 22, Color(0.16, 0.42, 0.62, 0.92), Color(0.55, 0.86, 1.0, 0.98))
+	_btn_skill.name = "Btn_skill"
+	_btn_skill.pressed.connect(func() -> void: skill_pressed.emit())
+	_btn_parry = _btn_skill
+	_root.add_child(_btn_skill)
+	_apply_skill_button_text()
+	_rebuild_skill_chips(false)
 
 
 func _mk_label(parent: Control, pos: Vector2, fsize: int, color: Color, align := HORIZONTAL_ALIGNMENT_CENTER) -> Label:
@@ -326,6 +357,133 @@ func set_attack_label(text: String) -> void:
 		_btn_attack.text = text
 
 
+## 弹药标签：text 为空/ show_ammo=false 时隐藏（冷兵器）；reloading=true 时用橙色显示换弹倒计时
+func set_ammo(text: String, show_ammo: bool, reloading: bool = false) -> void:
+	_ammo_text = text
+	_ammo_show = show_ammo
+	_ammo_reloading = reloading
+	if _ammo_label == null:
+		return
+	_ammo_label.visible = show_ammo
+	if _ammo_label.text != text:
+		_ammo_label.text = text
+	_ammo_label.add_theme_color_override("font_color", Color(1.0, 0.64, 0.3) if reloading else Color(1.0, 0.86, 0.45))
+
+
+## 技能按钮 + 技能 chips 状态：skills = [{id, name, unlocked, selected, cd}]（HUD 只显示 unlocked 的 chips）
+func set_skill_state(active_id: String, skill_name: String, cd_left: float, cd_max: float, skills: Array) -> void:
+	_skill_active_id = active_id
+	_skill_active_name = skill_name
+	_skill_cd_left = maxf(0.0, cd_left)
+	_skill_cd_max = maxf(0.0, cd_max)
+	_skills_cache = skills
+	_apply_skill_button_text()
+	_rebuild_skill_chips(false)
+
+
+func _skill_display_name(id: String) -> String:
+	var key := "skill." + id + ".name"
+	if Loc.has_key(key):
+		return Loc.t(key)
+	if id == "parry":
+		return Loc.t("combat.parry")
+	return Loc.t(key)
+
+
+func _apply_skill_button_text() -> void:
+	if _btn_skill == null:
+		return
+	var nm := _skill_active_name
+	if nm == "":
+		nm = _skill_display_name(_skill_active_id)
+	var txt := nm
+	if _skill_cd_left > 0.05:
+		txt = "%s\n%.1fs" % [nm, _skill_cd_left]
+	if _btn_skill.text != txt:
+		_btn_skill.text = txt
+	var fs := 22
+	if nm.length() > 5:
+		fs = 18
+	elif nm.length() > 3:
+		fs = 20
+	if fs != _skill_btn_fsize:
+		_skill_btn_fsize = fs
+		_btn_skill.add_theme_font_size_override("font_size", fs)
+
+
+## 技能切换 chips（SkillChip_<id>）：仅显示已解锁技能；选中金色高亮；点击 emit skill_selected(id)
+func _rebuild_skill_chips(force: bool) -> void:
+	if _root == null:
+		return
+	var unlocked: Array = []
+	for s_v in _skills_cache:
+		if s_v is Dictionary:
+			var s: Dictionary = s_v
+			if bool(s.get("unlocked", true)):
+				unlocked.append(s)
+	var sig := ""
+	for s_v in unlocked:
+		var s: Dictionary = s_v
+		sig += "%s:%s|" % [str(s.get("id", "")), "1" if bool(s.get("selected", false)) else "0"]
+	if not force and sig == _chips_sig:
+		return
+	_chips_sig = sig
+	for c_v in _skill_chips.values():
+		if c_v != null and is_instance_valid(c_v):
+			var cb := c_v as Button
+			if cb.get_parent() != null:
+				cb.get_parent().remove_child(cb)
+			cb.queue_free()
+	_skill_chips.clear()
+	var idx := 0
+	for s_v in unlocked:
+		var s: Dictionary = s_v
+		var sid := str(s.get("id", ""))
+		if sid == "":
+			continue
+		var btn := Button.new()
+		btn.name = "SkillChip_" + sid
+		var nm := str(s.get("name", ""))
+		if nm == "":
+			nm = _skill_display_name(sid)
+		btn.text = nm
+		btn.position = Vector2(780 + idx * 77, 470)
+		btn.size = Vector2(74, 34)
+		btn.custom_minimum_size = Vector2(74, 34)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.clip_text = true
+		btn.add_theme_font_override("font", _font)
+		var fsz := 15
+		if nm.length() > 10:
+			fsz = 11
+		elif nm.length() > 6:
+			fsz = 13
+		btn.add_theme_font_size_override("font_size", fsz)
+		var selected := bool(s.get("selected", false))
+		var sb := StyleBoxFlat.new()
+		if selected:
+			sb.bg_color = Color(0.66, 0.5, 0.16, 0.96)
+			sb.border_color = Color(1.0, 0.88, 0.5, 0.98)
+		else:
+			sb.bg_color = Color(0.1, 0.14, 0.24, 0.92)
+			sb.border_color = Color(0.48, 0.6, 0.82, 0.9)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(8)
+		btn.add_theme_stylebox_override("normal", sb)
+		var sbh := sb.duplicate() as StyleBoxFlat
+		sbh.bg_color = sb.bg_color.lightened(0.14)
+		btn.add_theme_stylebox_override("hover", sbh)
+		btn.add_theme_stylebox_override("pressed", sbh)
+		btn.add_theme_stylebox_override("focus", sbh)
+		btn.add_theme_color_override("font_color", Color(1.0, 0.96, 0.82) if selected else Color(0.86, 0.9, 1.0))
+		btn.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+		btn.add_theme_constant_override("outline_size", 4)
+		btn.pressed.connect(func() -> void: skill_selected.emit(sid))
+		_root.add_child(btn)
+		_skill_chips[sid] = btn
+		idx += 1
+
+
 func set_prompt(text: String) -> void:
 	_prompt_label.text = text
 	_prompt_panel.visible = text != ""
@@ -355,7 +513,7 @@ func _process(delta: float) -> void:
 	# 按钮脉动提示
 	var pulse := 0.5 + 0.5 * sin(_t * 5.0)
 	_btn_attack.modulate = Color(1, 1, 1, 0.92 + 0.08 * pulse)
-	_btn_parry.modulate = Color(1, 1, 1, 0.92 + 0.08 * pulse)
+	_btn_skill.modulate = Color(1, 1, 1, 0.92 + 0.08 * pulse)
 
 
 ## 触屏兜底：Godot 只把第一根手指模拟为鼠标；这里用原始触摸判断两个圆形按钮（与交互按钮同一套思路）
@@ -367,8 +525,8 @@ func _input(event: InputEvent) -> void:
 		if _in_btn(p, _btn_attack):
 			attack_pressed.emit()
 			get_viewport().set_input_as_handled()
-		elif _in_btn(p, _btn_parry):
-			parry_pressed.emit()
+		elif _in_btn(p, _btn_skill):
+			skill_pressed.emit()
 			get_viewport().set_input_as_handled()
 
 
@@ -381,20 +539,29 @@ func _in_btn(p: Vector2, b: Button) -> bool:
 ## 语言切换：刷新字体与文字
 func _on_locale_changed(_loc: String) -> void:
 	_font = Loc.font()
-	var all_labels: Array = [_name_label, _hp_label, _enemy_label, _buff_label, _prompt_label, _toast_label, _target_name, _target_hp_label]
+	var all_labels: Array = [_name_label, _hp_label, _enemy_label, _buff_label, _prompt_label, _toast_label, _target_name, _target_hp_label, _ammo_label]
 	for r in _rows:
 		all_labels.append((r as Dictionary)["name_label"])
 		all_labels.append((r as Dictionary)["hp_label"])
 	for l in all_labels:
 		if l != null:
 			l.add_theme_font_override("font", _font)
-	for b in [_btn_attack, _btn_parry]:
+	for b in [_btn_attack, _btn_skill]:
 		if b != null:
 			b.add_theme_font_override("font", _font)
 	if _enemy_label != null:
 		_enemy_label.text = Loc.tf("combat.enemy_left", {"n": _enemy_count})
-	if _btn_parry != null:
-		_btn_parry.text = Loc.t("combat.parry")
+	# 技能按钮 / chips 用缓存按新语言重译（技能 id 不变）
+	if _skill_active_id != "":
+		_skill_active_name = _skill_display_name(_skill_active_id)
+	for s_v in _skills_cache:
+		if s_v is Dictionary:
+			var s: Dictionary = s_v
+			var sid := str(s.get("id", ""))
+			if sid != "":
+				s["name"] = _skill_display_name(sid)
+	_apply_skill_button_text()
+	_rebuild_skill_chips(true)
 	if _target_text != "":
 		_target_text = ""
 		set_target(Loc.t("mon.mirror_shard.name"), maxi(_target_hp, 0), maxi(_target_max, 1))

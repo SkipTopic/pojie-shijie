@@ -26,6 +26,10 @@ func _ready() -> void:
 		GameState.grades_changed.connect(_on_changed)
 	if not GameState.stats_changed.is_connected(_on_changed):
 		GameState.stats_changed.connect(_on_changed)
+	if not GameState.inventory_changed.is_connected(_on_changed):
+		GameState.inventory_changed.connect(_on_changed)
+	if not GameState.leveled_up.is_connected(_on_leveled_up):
+		GameState.leveled_up.connect(_on_leveled_up)
 
 
 func is_open() -> bool:
@@ -56,6 +60,11 @@ func _on_changed() -> void:
 		_rebuild()
 
 
+func _on_leveled_up(_new_level: int) -> void:
+	if _open:
+		_rebuild()
+
+
 func _rebuild() -> void:
 	if _root != null:
 		_root.queue_free()
@@ -75,6 +84,19 @@ func _rebuild() -> void:
 
 	# 顶部标题
 	UiKit.make_label(_root, Loc.t("ui.status.title_person"), Vector2(0, 22), 34, Color(1.0, 0.86, 0.64), 1280, HORIZONTAL_ALIGNMENT_CENTER)
+
+	# 标题下状态行：等级 / 经验 / 生命 / 攻击（当前武器）/ 防御（含防具）
+	var status_line := Loc.tf("ui.status.level_line_fmt", {
+		"lv": int(GameState.level),
+		"xp": int(GameState.xp),
+		"next": int(GameState.xp_to_next()),
+		"hp": int(GameState.stat("hp")),
+		"max": int(GameState.stat("max_hp")),
+		"atk": int(GameState.total_atk()),
+		"def": int(GameState.total_def()),
+	})
+	var sl := UiKit.make_label(_root, status_line, Vector2(380, 80), 18, Color(0.82, 0.9, 1.0), 620, HORIZONTAL_ALIGNMENT_CENTER)
+	sl.name = "LevelLine"
 
 	# 中间人物立绘（3D 预览，轻微摇摆）
 	var preview := CharPreview.new()

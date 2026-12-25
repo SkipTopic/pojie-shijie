@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "id": "parry",
+      "kind": "parry",
+      "unlock_level": 1,
+      "cooldown": 0.8,
+      "icon": "blade"
+    },
+    {
+      "id": "fireball",
+      "kind": "fireball",
+      "unlock_level": 2,
+      "cooldown": 4.0,
+      "mult": 1.8,
+      "radius": 2.0,
+      "range": 8.5,
+      "icon": "orb"
+    },
+    {
+      "id": "heal_wave",
+      "kind": "heal_party",
+      "unlock_level": 3,
+      "cooldown": 15.0,
+      "heal_ratio": 0.3,
+      "icon": "bandage"
+    },
+    {
+      "id": "whirlwind",
+      "kind": "aoe_self",
+      "unlock_level": 4,
+      "cooldown": 6.0,
+      "mult": 1.5,
+      "radius": 2.7,
+      "icon": "blade"
+    },
+    {
+      "id": "frost_nova",
+      "kind": "frost_nova",
+      "unlock_level": 6,
+      "cooldown": 8.0,
+      "mult": 1.2,
+      "radius": 3.0,
+      "slow": 0.5,
+      "slow_dur": 3.0,
+      "icon": "shard"
+    },
+    {
+      "id": "mirror_guard",
+      "kind": "guard",
+      "unlock_level": 8,
+      "cooldown": 20.0,
+      "invincible": 3.0,
+      "heal_ratio": 0.15,
+      "icon": "orb"
+    }
+  ]
+}

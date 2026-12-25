@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "armors": [
+    {
+      "id": "school_jacket",
+      "def": 2,
+      "hp": 10,
+      "price": 80,
+      "icon": "bandage"
+    },
+    {
+      "id": "light_vest",
+      "def": 6,
+      "hp": 25,
+      "price": 320,
+      "icon": "bandage"
+    },
+    {
+      "id": "kevlar_vest",
+      "def": 12,
+      "hp": 50,
+      "price": 780,
+      "icon": "bandage"
+    },
+    {
+      "id": "mirror_mail",
+      "def": 18,
+      "hp": 90,
+      "price": 1500,
+      "icon": "shard"
+    },
+    {
+      "id": "guardian_plate",
+      "def": 26,
+      "hp": 140,
+      "price": 2600,
+      "icon": "orb"
+    }
+  ]
+}

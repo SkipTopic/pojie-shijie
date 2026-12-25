@@ -11,6 +11,8 @@ var locale := "zh_CN"
 # 调试作弊开关（主菜单 debug / 游戏内设置「调试」共用；仅测试用，持久化到 settings.cfg）
 var debug_infinite_money := false
 var debug_infinite_hp := false
+## v1.20：解除每日 20 层爬塔上限（true = 解除上限；false = 正常限制 20 层）
+var debug_no_floor_limit := false
 
 
 func _ready() -> void:
@@ -26,6 +28,7 @@ func load_settings() -> void:
 		locale = str(cf.get_value("general", "locale", "zh_CN"))
 		debug_infinite_money = bool(cf.get_value("debug", "infinite_money", false))
 		debug_infinite_hp = bool(cf.get_value("debug", "infinite_hp", false))
+		debug_no_floor_limit = bool(cf.get_value("debug", "no_floor_limit", false))
 	if not Loc.SUPPORTED.has(locale):
 		locale = "zh_CN"
 
@@ -37,6 +40,7 @@ func save_settings() -> void:
 	cf.set_value("general", "locale", locale)
 	cf.set_value("debug", "infinite_money", debug_infinite_money)
 	cf.set_value("debug", "infinite_hp", debug_infinite_hp)
+	cf.set_value("debug", "no_floor_limit", debug_no_floor_limit)
 	cf.save(PATH)
 
 
@@ -71,13 +75,15 @@ func set_locale(loc: String) -> void:
 	changed.emit()
 
 
-## 调试作弊开关：kind = "money"（金钱无限）/ "hp"（血量无限）
+## 调试作弊开关：kind = "money"（金钱无限）/ "hp"（血量无限）/ "floor_limit"（on = 解除 20 层爬塔上限）
 func set_debug_cheat(kind: String, on: bool) -> void:
 	match kind:
 		"money":
 			debug_infinite_money = on
 		"hp":
 			debug_infinite_hp = on
+		"floor_limit":
+			debug_no_floor_limit = on
 		_:
 			return
 	save_settings()
