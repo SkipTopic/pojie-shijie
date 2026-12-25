@@ -162,20 +162,24 @@ func _build_detail() -> void:
 	UiKit.make_label(info, Loc.tf("ui.teammates.lv_fmt", {"n": int(prof.lv)}), Vector2(420, 18), 26, UiKit.C_GOLD, 220, HORIZONTAL_ALIGNMENT_RIGHT)
 	var armor_id := str(GameState.armor_of(_selected))
 	var armor_name := Loc.t("armor." + armor_id + ".name") if armor_id != "" else Loc.t("ui.common.none")
+	var xp_txt := Loc.t("ui.teammates.xp_max")
+	if not bool(prof.get("xp_max", false)):
+		xp_txt = Loc.tf("ui.teammates.xp_fmt", {"xp": int(prof.get("xp", 0)), "next": int(prof.get("xp_next", 0))})
 	var rows := [
 		["ui.teammates.hp", str(prof.hp_text)],
+		["ui.teammates.xp", xp_txt],
 		["ui.teammates.weapon", str(prof.weapon)],
 		["__armor__", Loc.tf("ui.party.armor_fmt", {"name": armor_name})],
 		["ui.teammates.atk", str(int(prof.atk))],
 		["ui.teammates.def", str(int(prof.def))],
 	]
 	for i in rows.size():
-		var y := 62.0 + i * 38.0
+		var y := 54.0 + i * 33.0
 		if str(rows[i][0]) == "__armor__":
-			UiKit.make_label(info, str(rows[i][1]), Vector2(26, y), 24, UiKit.C_TEXT, 600)
+			UiKit.make_label(info, str(rows[i][1]), Vector2(26, y), 22, UiKit.C_TEXT, 600)
 			continue
-		UiKit.make_label(info, Loc.t(str(rows[i][0])), Vector2(26, y), 24, UiKit.C_TEXT, 140)
-		UiKit.make_label(info, str(rows[i][1]), Vector2(150, y), 24, Color(0.94, 0.96, 1.0), 490)
+		UiKit.make_label(info, Loc.t(str(rows[i][0])), Vector2(26, y), 22, UiKit.C_TEXT, 140)
+		UiKit.make_label(info, str(rows[i][1]), Vector2(150, y), 22, Color(0.94, 0.96, 1.0), 490)
 
 	# 下方：个人介绍
 	var intro := UiKit.make_panel(_root, Vector2(240, 384), Vector2(936, 296), C_BOX, C_BOX_BORDER)

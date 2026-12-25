@@ -1179,6 +1179,15 @@ func spawn_party(ids: Array) -> void:
 	_update_party_hud()
 
 
+## v1.20.1：队友升级后刷新在场队友的血量上限 / 防御并同步队伍血条（member_id 为空 = 刷新全部）
+func refresh_teammate_stats(member_id := "") -> void:
+	for tm_v in _teammates:
+		var tm: TeammateAI = tm_v as TeammateAI
+		if tm != null and (member_id == "" or tm.member_id == member_id):
+			tm.refresh_from_state(true)
+	_update_party_hud()
+
+
 ## 导出当前队伍状态（用于跨房间 / 跨层保持阵亡与血量）
 func get_party_state() -> Dictionary:
 	var out := {}

@@ -3470,5 +3470,21 @@
   "item.shard_fragment.effect": {
     "zh": "可出售：12 镜币",
     "en": "Sell value: 12 coins"
+  },
+  "combat.toast.teammate_level_up_fmt": {
+    "zh": "{name} 升到了 Lv.{lv}！",
+    "en": "{name} reached Lv.{lv}!"
+  },
+  "ui.teammates.xp": {
+    "zh": "经验",
+    "en": "EXP"
+  },
+  "ui.teammates.xp_fmt": {
+    "zh": "{xp} / {next}",
+    "en": "{xp} / {next}"
+  },
+  "ui.teammates.xp_max": {
+    "zh": "已满级",
+    "en": "MAX"
   }
 }

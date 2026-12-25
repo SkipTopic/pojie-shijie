@@ -10,6 +10,7 @@ signal inventory_changed
 signal affection_changed
 signal currency_changed
 signal leveled_up(new_level: int)
+signal teammate_leveled_up(member_id: String, new_level: int)
 
 const ITEMS_PATH := "res://data/items.json"
 const WEAPONS_PATH := "res://data/weapons.json"
@@ -43,6 +44,8 @@ const PARTY_DEFAULT := ["gu_qinglan", "xia_zhi"]
 const EQUIP_CHARS := ["lin_zhou", "gu_qinglan", "xia_zhi", "zhou_hang"]
 ## v1.20：队友默认武器（初始拥有并装备）
 const TEAMMATE_DEFAULT_WEAPONS := {"gu_qinglan": "frost_line", "xia_zhi": "orange_flame", "zhou_hang": "iron_pipe"}
+## v1.20.1：队友基础等级（与 CHAR_BASE 展示一致；之后随共享经验升级，规则同主角）
+const TEAMMATE_BASE_LEVEL := {"gu_qinglan": 3, "xia_zhi": 2, "zhou_hang": 2}
 ## v1.20：五项评级的 12 级序列（index 0 = A+ 最好，末尾 D- 最差）
 const GRADE_ORDER := ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-"]
 # ---- v1.20 成长 / 防御 / 爬塔常量 ----
@@ -81,6 +84,8 @@ var active_skill := "parry"             # 当前选中的技能 id（ActionComba
 var weapon_ammo: Dictionary = {}        # weapon_id -> 当前弹匣内子弹数（不存则默认满弹匣）
 var teammate_weapons: Dictionary = {}   # char_id -> 当前装备武器 id
 var teammate_owned_weapons: Dictionary = {} # char_id -> [已拥有武器 id]
+var teammate_levels: Dictionary = {}    # v1.20.1：char_id -> 队友等级（1..MAX_LEVEL）
+var teammate_xp: Dictionary = {}        # v1.20.1：char_id -> 队友当前等级内经验
 var owned_armors: Dictionary = {}       # char_id -> [已拥有防具 id]
 var equipped_armors: Dictionary = {}    # char_id -> 当前防具 id（"" = 无）
 var mirror_climb_date := ""             # 爬塔计数所属日期（YYYY-MM-DD）
@@ -209,6 +214,13 @@ func _init_defaults() -> void:
 			owned_w.append(dw)
 		teammate_owned_weapons[cid] = owned_w
 		teammate_weapons[cid] = dw
+	# ---- v1.20.1：队友等级 / 经验（初始为基础等级，0 经验）----
+	teammate_levels = {}
+	teammate_xp = {}
+	for cid_v in PARTY_CANDIDATES:
+		var cid2 := str(cid_v)
+		teammate_levels[cid2] = teammate_base_level(cid2)
+		teammate_xp[cid2] = 0
 	# ---- v1.20：防具初始全空（不自动给任何防具）----
 	owned_armors = {}
 	equipped_armors = {}
@@ -429,11 +441,14 @@ func xp_to_next(lv: int = -1) -> int:
 
 ## 增加经验并升级：返回本次共升了几级
 ## 升级效果：level+1、max_hp+15、hp+15；满 20 级后溢出经验清零；emit leveled_up(level) + stats_changed
+## v1.20.1：队伍共享经验——顾清岚 / 夏栀 / 周航同时获得等量经验并各自升级（emit teammate_leveled_up）
 func add_xp(n: int) -> int:
+	if n <= 0:
+		return 0
+	for cid_v in PARTY_CANDIDATES:
+		add_teammate_xp(str(cid_v), n)
 	if level >= MAX_LEVEL:
 		xp = 0
-		return 0
-	if n <= 0:
 		return 0
 	xp += n
 	var gained := 0
@@ -453,6 +468,58 @@ func add_xp(n: int) -> int:
 	if gained > 0:
 		leveled_up.emit(level)
 		stats_changed.emit()
+	return gained
+
+
+## v1.20.1：队友基础等级（新档 / 旧档缺字段时的初始等级）
+func teammate_base_level(char_id: String) -> int:
+	return clampi(int(TEAMMATE_BASE_LEVEL.get(char_id, 1)), 1, MAX_LEVEL)
+
+
+## v1.20.1：队友当前等级（1..MAX_LEVEL）
+func teammate_level(char_id: String) -> int:
+	if teammate_levels.has(char_id):
+		return clampi(int(teammate_levels[char_id]), 1, MAX_LEVEL)
+	return teammate_base_level(char_id)
+
+
+## v1.20.1：队友当前等级内的经验值
+func teammate_xp_value(char_id: String) -> int:
+	if teammate_xp.has(char_id):
+		return maxi(0, int(teammate_xp[char_id]))
+	return 0
+
+
+## v1.20.1：队友升到下一级所需经验（满级返回 0）
+func teammate_xp_to_next(char_id: String) -> int:
+	return xp_to_next(teammate_level(char_id))
+
+
+## v1.20.1：给单个队友加经验并升级（满 20 级溢出清零）；返回本次升了几级
+func add_teammate_xp(char_id: String, n: int) -> int:
+	if not PARTY_CANDIDATES.has(char_id) or n <= 0:
+		return 0
+	var lv := teammate_level(char_id)
+	if lv >= MAX_LEVEL:
+		teammate_levels[char_id] = MAX_LEVEL
+		teammate_xp[char_id] = 0
+		return 0
+	var cur := teammate_xp_value(char_id) + n
+	var gained := 0
+	while lv < MAX_LEVEL:
+		var need := xp_to_next(lv)
+		if need <= 0 or cur < need:
+			break
+		cur -= need
+		lv += 1
+		gained += 1
+	if lv >= MAX_LEVEL:
+		lv = MAX_LEVEL
+		cur = 0
+	teammate_levels[char_id] = lv
+	teammate_xp[char_id] = cur
+	if gained > 0:
+		teammate_leveled_up.emit(char_id, lv)
 	return gained
 
 
@@ -573,8 +640,9 @@ func _aff_relation(id: String) -> String:
 
 ## 展示用人物卡：{id, name, title, lv, hp_text, weapon, atk, def, bio, relation, aff, is_player}
 ## 林昼：lv = level，hp/max_hp 实时，weapon = 当前装备武器名，atk = 武器攻击，def = total_def()
-## 队友（顾清岚/夏栀/周航）：lv = base lv + aff_rank - 1，weapon = 当前装备武器名（无 "—"），
-##   atk = 武器 atk（无武器回退 CHAR_BASE 基础 atk），def = total_def(id)，hp = 80 + 防具 hp
+## 队友（顾清岚/夏栀/周航）：lv = 实际等级（v1.20.1 起随共享经验升级），weapon = 当前装备武器名（无 "—"），
+##   atk = 武器 atk（无武器回退 CHAR_BASE 基础 atk），def = total_def(id)，hp = 80 + (lv-1)*15 + 防具 hp
+##   v1.20.1 额外返回 xp / xp_next / xp_max（队友经验条）
 ## 其余人取 CHAR_BASE，好感对象叠加好感等级与攻击/防御百分比加成
 func char_profile(id: String) -> Dictionary:
 	var d := char_def(id)
@@ -622,7 +690,11 @@ func char_profile(id: String) -> Dictionary:
 			atk = total_atk(wid)
 		else:
 			out.weapon = "—"
-		out.lv = lv
+		var tlv := teammate_level(id)
+		out.lv = tlv
+		out.xp = teammate_xp_value(id)
+		out.xp_next = xp_to_next(tlv)
+		out.xp_max = tlv >= MAX_LEVEL
 		out.atk = atk
 		out.def = total_def(id)
 		var mh := max_hp_for(id)
@@ -842,7 +914,7 @@ func attack_damage(weapon_id: String) -> float:
 
 ## 实际防御力：
 ##  林昼 = stats.def + (level-1)*2 + 防具 def，再乘好感防御百分比加成（队伍好感）
-##  队友 = CHAR_BASE 基础 def + 防具 def，再乘该角色好感防御百分比加成
+##  队友 = CHAR_BASE 基础 def + (队友等级-1)*2 + 防具 def，再乘该角色好感防御百分比加成
 func total_def(char_id: String = "lin_zhou") -> int:
 	if char_id == "lin_zhou":
 		var bd := stat("def") + maxi(0, level - 1) * DEF_PER_LEVEL + armor_def_bonus("lin_zhou", "def")
@@ -850,7 +922,8 @@ func total_def(char_id: String = "lin_zhou") -> int:
 		var def_pct := float(pb.get("def", 0))
 		return maxi(0, int(round(float(bd) * (1.0 + def_pct / 100.0))))
 	var base: Dictionary = CHAR_BASE.get(char_id, {})
-	var d := int(base.get("def", 10)) + armor_def_bonus(char_id, "def")
+	var tlv := teammate_level(char_id)
+	var d := int(base.get("def", 10)) + maxi(0, tlv - 1) * DEF_PER_LEVEL + armor_def_bonus(char_id, "def")
 	var b := aff_bonus(char_id)
 	var def_pct2 := int(b.get("def", 0))
 	if def_pct2 != 0:
@@ -858,11 +931,12 @@ func total_def(char_id: String = "lin_zhou") -> int:
 	return maxi(0, d)
 
 
-## 最大生命上限：林昼 = 100 + (level-1)*15 + 防具 hp；队友 = 80 + 防具 hp
+## 最大生命上限：林昼 = 100 + (level-1)*15 + 防具 hp；队友 = 80 + (队友等级-1)*15 + 防具 hp
 func max_hp_for(char_id: String) -> int:
 	if char_id == "lin_zhou":
 		return base_max_hp() + armor_def_bonus("lin_zhou", "hp")
-	return TEAMMATE_BASE_HP + armor_def_bonus(char_id, "hp")
+	var tlv := teammate_level(char_id)
+	return TEAMMATE_BASE_HP + maxi(0, tlv - 1) * HP_PER_LEVEL + armor_def_bonus(char_id, "hp")
 
 
 # ---------------------------------------------------------------- 防具（v1.20：每角色 1 槽）
@@ -1253,6 +1327,8 @@ func to_dict() -> Dictionary:
 		"weapon_ammo": weapon_ammo.duplicate(true),
 		"teammate_weapons": teammate_weapons.duplicate(true),
 		"teammate_owned_weapons": teammate_owned_weapons.duplicate(true),
+		"teammate_levels": teammate_levels.duplicate(true),
+		"teammate_xp": teammate_xp.duplicate(true),
 		"owned_armors": owned_armors.duplicate(true),
 		"equipped_armors": equipped_armors.duplicate(true),
 		"mirror_climb_date": mirror_climb_date,
@@ -1377,6 +1453,23 @@ func from_dict(d: Dictionary) -> void:
 			teammate_weapons[cid] = str(owned_w[0])
 		else:
 			teammate_weapons[cid] = ""
+	# ---- v1.20.1：队友等级 / 经验（旧档缺字段 → 基础等级 / 0 经验）----
+	teammate_levels = {}
+	teammate_xp = {}
+	var saved_tl: Variant = d.get("teammate_levels", null)
+	var saved_tx: Variant = d.get("teammate_xp", null)
+	for cid3_v in PARTY_CANDIDATES:
+		var cid3 := str(cid3_v)
+		var tlv2 := teammate_base_level(cid3)
+		if saved_tl is Dictionary and (saved_tl as Dictionary).has(cid3):
+			tlv2 = clampi(int((saved_tl as Dictionary)[cid3]), 1, MAX_LEVEL)
+		teammate_levels[cid3] = tlv2
+		var tx2 := 0
+		if saved_tx is Dictionary and (saved_tx as Dictionary).has(cid3):
+			tx2 = maxi(0, int((saved_tx as Dictionary)[cid3]))
+		if tlv2 >= MAX_LEVEL:
+			tx2 = 0
+		teammate_xp[cid3] = tx2
 	# ---- v1.20：防具（旧档缺字段 → 全空，不自动给任何防具）----
 	owned_armors = {}
 	equipped_armors = {}

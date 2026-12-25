@@ -1246,5 +1246,9 @@
   "ui.end.sudden_death_line2": "Rest. Your body is not a mirror that can be drained forever.",
   "shop.weapon_row_ranged": "ATK {atk} · Range {range}m · Mag {mag}",
   "ui.common.empty": "Empty",
-  "item.shard_fragment.effect": "Sell value: 12 coins"
+  "item.shard_fragment.effect": "Sell value: 12 coins",
+  "combat.toast.teammate_level_up_fmt": "{name} reached Lv.{lv}!",
+  "ui.teammates.xp": "EXP",
+  "ui.teammates.xp_fmt": "{xp} / {next}",
+  "ui.teammates.xp_max": "MAX"
 }

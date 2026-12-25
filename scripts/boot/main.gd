@@ -243,6 +243,8 @@ func _ready() -> void:
 	GameState.sync_debug_cheats()
 	if not GameState.leveled_up.is_connected(_on_leveled_up):
 		GameState.leveled_up.connect(_on_leveled_up)
+	if not GameState.teammate_leveled_up.is_connected(_on_teammate_leveled_up):
+		GameState.teammate_leveled_up.connect(_on_teammate_leveled_up)
 	if not Loc.locale_changed.is_connected(_on_locale_changed):
 		Loc.locale_changed.connect(_on_locale_changed)
 	for a in OS.get_cmdline_user_args():
@@ -1330,6 +1332,19 @@ func _level_up_toast_line(txt: String) -> void:
 	if busy or dialogue.active:
 		return
 	_toast_line(txt)
+
+
+## v1.20.1：队友升级（GameState 共享经验触发）：刷新在场队友血量上限/防御，并提示
+func _on_teammate_leveled_up(member_id: String, lv: int) -> void:
+	var c := _stage_action_combat()
+	if c != null and c.has_method("refresh_teammate_stats"):
+		c.refresh_teammate_stats(member_id)
+	var txt := Loc.tf("combat.toast.teammate_level_up_fmt", {"name": Loc.char_name(member_id), "lv": lv})
+	if action_hud != null and action_hud.visible:
+		action_hud.toast(txt, Color(0.82, 0.95, 1.0))
+		return
+	if not busy and not dialogue.active and current_stage != STAGE_TITLE and current_stage != STAGE_END:
+		call_deferred("_level_up_toast_line", txt)
 
 
 func _show_backpack_message(text: String, ok: bool) -> void:
@@ -2599,9 +2614,10 @@ func _climb_limit_disabled() -> bool:
 	return false
 
 
-## 只有日常/大厅自由爬塔受 20 层上限约束；关键日剧情/调试/测试不限制
+## 20 层上限覆盖所有可手动爬塔的上下文（含调试传送进入的地牢「debug」）；
+## 仅关键日剧情（story）/自动化测试（test）不受限，且 Settings.debug_no_floor_limit / 自动回归可解除
 func _climb_context_limited(ctx: String) -> bool:
-	if ctx != "daily" and ctx != "hall":
+	if ctx == "story" or ctx == "test":
 		return false
 	return not _climb_limit_disabled()
 
@@ -2721,8 +2737,8 @@ func _enter_mirror_dungeon(floor_no: int, context: String, bypass_climb := false
 			var pstate := old_st.combat.get_party_state()
 			if not pstate.is_empty():
 				_dungeon_party_state = pstate
-	# v1.20：日常/大厅自由爬塔每进入一层计数一次（每天最多 20 层；入口已由 _climb_gate 检查）
-	var counted_climb := context in ["daily", "hall"] and not bypass_climb and not _climb_limit_disabled()
+	# v1.20.1：日常/大厅/调试传送进入的地牢都按层计数（每天最多 20 层；入口已由 _climb_gate 检查）
+	var counted_climb := context in ["daily", "hall", "debug"] and not bypass_climb and not _climb_limit_disabled()
 	if counted_climb:
 		GameState.climb_add(1)
 	_lock_player()
@@ -6578,6 +6594,10 @@ func _debug_run_ui_test(name: String) -> void:
 		return
 	if name == "v20test":
 		await _debug_v20_test()
+		get_tree().quit()
+		return
+	if name == "climbtest":
+		await _debug_climb_test()
 		get_tree().quit()
 		return
 	if name != "hubflow":
@@ -10829,6 +10849,10 @@ func _debug_v20_test() -> void:
 	if not GameState.has_signal("leveled_up") or gained != 1 or GameState.level != 2 or GameState.stat("max_hp") != 115 or GameState.total_def() != 12:
 		print("UI_TEST fail v20test levelup gained=", gained, " lv=", GameState.level, " sig=", GameState.has_signal("leveled_up"), " max_hp=", GameState.stat("max_hp"), " def=", GameState.total_def())
 		ok = false
+	# v1.20.1：共享经验——队友同时获得 80 经验（xia_zhi/zhou_hang Lv.2 攒 80/120，gu_qinglan Lv.3 攒 80/160）
+	if GameState.teammate_level("xia_zhi") != 2 or GameState.teammate_xp_value("xia_zhi") != 80 or GameState.teammate_level("zhou_hang") != 2 or GameState.teammate_xp_value("zhou_hang") != 80 or GameState.teammate_level("gu_qinglan") != 3 or GameState.teammate_xp_value("gu_qinglan") != 80 or GameState.max_hp_for("xia_zhi") != 95 or GameState.total_def("xia_zhi") != 12:
+		print("UI_TEST fail v20test teammate xp share xia=", GameState.teammate_level("xia_zhi"), "/", GameState.teammate_xp_value("xia_zhi"), " zhou=", GameState.teammate_level("zhou_hang"), "/", GameState.teammate_xp_value("zhou_hang"), " gu=", GameState.teammate_level("gu_qinglan"), "/", GameState.teammate_xp_value("gu_qinglan"), " xia_hp=", GameState.max_hp_for("xia_zhi"), " xia_def=", GameState.total_def("xia_zhi"))
+		ok = false
 	if not GameState.skill_unlocked("fireball") or GameState.skill_unlocked("heal_wave") or not GameState.set_active_skill("fireball") or GameState.set_active_skill("heal_wave"):
 		print("UI_TEST fail v20test skill unlock/active level=", GameState.level, " active=", GameState.active_skill)
 		ok = false
@@ -10839,7 +10863,7 @@ func _debug_v20_test() -> void:
 		print("UI_TEST fail v20test buy weapon for xia_zhi ok=", r_w, " weapon=", GameState.weapon_of("xia_zhi"), " cur=", GameState.currency, " before=", cur_a)
 		ok = false
 	var r_a := GameState.buy_armor_for("xia_zhi", "light_vest")
-	if not bool(r_a.get("ok", false)) or GameState.armor_of("xia_zhi") != "light_vest" or GameState.max_hp_for("xia_zhi") != 105:
+	if not bool(r_a.get("ok", false)) or GameState.armor_of("xia_zhi") != "light_vest" or GameState.max_hp_for("xia_zhi") != 120:
 		print("UI_TEST fail v20test buy armor xia_zhi ok=", r_a, " armor=", GameState.armor_of("xia_zhi"), " maxhp=", GameState.max_hp_for("xia_zhi"))
 		ok = false
 	var r_a2 := GameState.buy_armor_for("lin_zhou", "light_vest")
@@ -10861,26 +10885,26 @@ func _debug_v20_test() -> void:
 	GameState.set_ammo("ak47", 25)
 	# 存档往返
 	var saved_new := GameState.to_dict()
-	for need_k in ["level", "xp", "active_skill", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
+	for need_k in ["level", "xp", "active_skill", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "teammate_levels", "teammate_xp", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
 		if not saved_new.has(str(need_k)):
 			print("UI_TEST fail v20test save field missing ", need_k)
 			ok = false
 	saved_new["mirror_climb_date"] = "2009-03-03"
 	saved_new["mirror_climb_count"] = 5
 	GameState.from_dict(saved_new)
-	if GameState.level != 2 or GameState.active_skill != "fireball" or GameState.weapon_of("xia_zhi") != "ak47" or GameState.armor_of("lin_zhou") != "light_vest" or GameState.stat("max_hp") != 140 or int(GameState.climb_today()) != 5:
-		print("UI_TEST fail v20test save roundtrip lv=", GameState.level, " active=", GameState.active_skill, " wx=", GameState.weapon_of("xia_zhi"), " armor=", GameState.armor_of("lin_zhou"), " maxhp=", GameState.stat("max_hp"), " climb=", GameState.climb_today())
+	if GameState.level != 2 or GameState.active_skill != "fireball" or GameState.weapon_of("xia_zhi") != "ak47" or GameState.armor_of("lin_zhou") != "light_vest" or GameState.stat("max_hp") != 140 or int(GameState.climb_today()) != 5 or GameState.teammate_level("xia_zhi") != 2 or GameState.teammate_xp_value("xia_zhi") != 80 or GameState.teammate_xp_value("gu_qinglan") != 80:
+		print("UI_TEST fail v20test save roundtrip lv=", GameState.level, " active=", GameState.active_skill, " wx=", GameState.weapon_of("xia_zhi"), " armor=", GameState.armor_of("lin_zhou"), " maxhp=", GameState.stat("max_hp"), " climb=", GameState.climb_today(), " tl=", GameState.teammate_level("xia_zhi"), " tx=", GameState.teammate_xp_value("xia_zhi"), " tgu=", GameState.teammate_xp_value("gu_qinglan"))
 		ok = false
 	# 旧档兼容（缺所有新字段 + 旧 stats.atk）
 	var oldd := saved_new.duplicate(true)
-	for rm_k in ["level", "xp", "active_skill", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
+	for rm_k in ["level", "xp", "active_skill", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "teammate_levels", "teammate_xp", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
 		oldd.erase(rm_k)
 	oldd["stats"] = {"hp": 100, "max_hp": 100, "atk": 20, "def": 10, "iq": 30, "eq": 30, "health": 80, "energy": 100}
 	oldd["weapons"] = ["iron_pipe", "knife"]
 	oldd["equipped_weapon"] = "knife"
 	GameState.from_dict(oldd)
-	if GameState.level != 1 or GameState.xp != 0 or GameState.weapon_of("gu_qinglan") != "frost_line" or GameState.armor_of("lin_zhou") != "" or GameState.stats.has("atk") or GameState.total_atk() != 16 or GameState.stat("max_hp") != 100:
-		print("UI_TEST fail v20test old save migrate lv=", GameState.level, " gq=", GameState.weapon_of("gu_qinglan"), " armor=", GameState.armor_of("lin_zhou"), " has_atk=", GameState.stats.has("atk"), " atk=", GameState.total_atk(), " maxhp=", GameState.stat("max_hp"))
+	if GameState.level != 1 or GameState.xp != 0 or GameState.weapon_of("gu_qinglan") != "frost_line" or GameState.armor_of("lin_zhou") != "" or GameState.stats.has("atk") or GameState.total_atk() != 16 or GameState.stat("max_hp") != 100 or GameState.teammate_level("gu_qinglan") != 3 or GameState.teammate_level("xia_zhi") != 2 or GameState.teammate_xp_value("xia_zhi") != 0:
+		print("UI_TEST fail v20test old save migrate lv=", GameState.level, " gq=", GameState.weapon_of("gu_qinglan"), " armor=", GameState.armor_of("lin_zhou"), " has_atk=", GameState.stats.has("atk"), " atk=", GameState.total_atk(), " maxhp=", GameState.stat("max_hp"), " tlv=", GameState.teammate_level("gu_qinglan"), "/", GameState.teammate_level("xia_zhi"))
 		ok = false
 
 	# ---- 3) 大厅商店：4 分类（含防具）/ 目标角色购买
@@ -11277,8 +11301,8 @@ func _debug_v20_test() -> void:
 	if radio_txt == "" or radio_txt.begins_with("⟦") or not (radio_txt.contains("太快") or radio_txt.to_lower().contains("too fast")):
 		print("UI_TEST fail v20test radio text=", radio_txt)
 		ok = false
-	if _climb_context_limited("story") or _climb_context_limited("debug") or _climb_context_limited("test"):
-		print("UI_TEST fail v20test story/debug/test should bypass climb limit")
+	if _climb_context_limited("story") or _climb_context_limited("test") or not _climb_context_limited("debug"):
+		print("UI_TEST fail v20test story/test should bypass climb limit, debug should be limited")
 		ok = false
 	Settings.set_debug_cheat("floor_limit", true)
 	var gate2: bool = await _climb_gate("daily")
@@ -11305,6 +11329,25 @@ func _debug_v20_test() -> void:
 		await _wait(0.15)
 		if _dungeon_floor != 1 or not _dungeon_climb_need_leave:
 			print("UI_TEST fail v20test 21st floor not blocked floor=", _dungeon_floor, " need_leave=", _dungeon_climb_need_leave)
+			ok = false
+	# v1.20.1：调试传送进入的地牢（debug 上下文）同样受 20 层上限约束
+	_daily3d_active = false
+	_daily3d_date = ""
+	_hall_daily_active = false
+	_debug_enter_dungeon(1)
+	var c_dbg := await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and _stage_action_combat() != null and player != null and not player.locked, 40.0)
+	if not c_dbg or _dungeon_context != "debug" or GameState.climb_today() != 1:
+		print("UI_TEST fail v20test debug dungeon entry ready=", c_dbg, " ctx=", _dungeon_context, " count=", GameState.climb_today())
+		ok = false
+	else:
+		GameState.mirror_climb_count = 20
+		GameState.mirror_climb_date = TimeSystem.date_str()
+		dialogue.auto_play = true
+		await _dungeon_use_next_portal()
+		dialogue.auto_play = false
+		await _wait(0.15)
+		if _dungeon_floor != 1 or not _dungeon_climb_need_leave:
+			print("UI_TEST fail v20test debug context 21st floor not blocked floor=", _dungeon_floor, " need_leave=", _dungeon_climb_need_leave)
 			ok = false
 
 	# ---- 7) 睡眠评级 / 课堂趴睡 / 猝死 Game Over / 存档字段
@@ -11360,6 +11403,162 @@ func _debug_v20_test() -> void:
 	dialogue.auto_play = false
 	_auto_story = false
 	print("UI_TEST v20test ", "OK" if ok else "FAIL")
+
+
+## 调试自测（v1.20.1）：--ui-test=climbtest
+## 覆盖：日常凌晨大厅左侧镜界阶梯→第 1 层起逐层爬到第 20 层，第 21 层被博士无线电（钟怀远）阻止；
+##      调试传送进入的地牢（debug 上下文）同样受限并计数；Settings.debug_no_floor_limit 解除上限；
+##      story/test 上下文不受限；队友共享经验升级、在场队友血量/防御刷新、队友等级入档与旧档默认。
+func _debug_climb_test() -> void:
+	var ok := true
+	var orig_no_limit := bool(Settings.debug_no_floor_limit)
+	Settings.set_debug_cheat("floor_limit", false)
+	dialogue.auto_play = false
+	_auto_story = false
+	_auto_combat = false
+	_debug_flow = false
+
+	# 1) 上下文判定
+	if not _climb_context_limited("daily") or not _climb_context_limited("hall") or not _climb_context_limited("debug"):
+		print("UI_TEST fail climbtest daily/hall/debug should be limited")
+		ok = false
+	if _climb_context_limited("story") or _climb_context_limited("test"):
+		print("UI_TEST fail climbtest story/test should bypass")
+		ok = false
+
+	# 2) 日常凌晨大厅：左侧阶梯进第 1 层 → 逐层爬镜梯到第 20 层 → 第 21 层被无线电阻止
+	_prep_story_state("2009-03-07")
+	TimeSystem.begin("2009-03-07", "late_night")
+	_daily3d_active = true
+	_daily3d_date = "2009-03-07"
+	_daily3d_phase = "night_hall"
+	_hall_daily_active = true
+	_hall_daily_floor = 1
+	GameState.mirror_climb_date = "2009-03-07"
+	GameState.mirror_climb_count = 0
+	await _enter_daily_hall(1, false)
+	var hall_ok := await _wait_until(func() -> bool: return current_stage == STAGE_HALL and not busy and player != null and not player.locked, 30.0)
+	if not hall_ok:
+		print("UI_TEST fail climbtest daily hall not ready")
+		Settings.set_debug_cheat("floor_limit", orig_no_limit)
+		print("UI_TEST climbtest FAIL")
+		return
+	_on_hall_tower_enter()
+	var f1_ok := await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and _stage_action_combat() != null and player != null and not player.locked, 40.0)
+	if not f1_ok or _dungeon_floor != 1 or GameState.climb_today() != 1:
+		print("UI_TEST fail climbtest tower floor1=", _dungeon_floor, " count=", GameState.climb_today(), " ready=", f1_ok)
+		ok = false
+	else:
+		Engine.time_scale = 6.0
+		for i in 19:
+			await _dungeon_use_next_portal()
+			var want_floor := i + 2
+			var ready := await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked and _dungeon_floor == want_floor, 30.0)
+			if not ready:
+				print("UI_TEST fail climbtest floor not ready want=", want_floor, " got=", _dungeon_floor)
+				ok = false
+				break
+		Engine.time_scale = 1.0
+		if _dungeon_floor != 20 or GameState.climb_today() != 20:
+			print("UI_TEST fail climbtest climb to 20 floor=", _dungeon_floor, " count=", GameState.climb_today())
+			ok = false
+		else:
+			dialogue.auto_play = true
+			await _dungeon_use_next_portal()
+			dialogue.auto_play = false
+			await _wait(0.15)
+			if _dungeon_floor != 20 or not _dungeon_climb_need_leave or GameState.climb_today() != 20:
+				print("UI_TEST fail climbtest 21st floor not blocked floor=", _dungeon_floor, " count=", GameState.climb_today(), " need_leave=", _dungeon_climb_need_leave)
+				ok = false
+		Engine.time_scale = 1.0
+
+	# 3) 调试传送进入的地牢（debug 上下文）同样受 20 层上限约束
+	_daily3d_active = false
+	_daily3d_date = ""
+	_hall_daily_active = false
+	_debug_enter_dungeon(1)
+	var d_ok := await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and _stage_action_combat() != null and player != null and not player.locked, 40.0)
+	if not d_ok or _dungeon_context != "debug" or GameState.climb_today() != 1:
+		print("UI_TEST fail climbtest debug entry ready=", d_ok, " ctx=", _dungeon_context, " count=", GameState.climb_today())
+		ok = false
+	else:
+		GameState.mirror_climb_count = 20
+		GameState.mirror_climb_date = TimeSystem.date_str()
+		dialogue.auto_play = true
+		await _dungeon_use_next_portal()
+		dialogue.auto_play = false
+		await _wait(0.15)
+		if _dungeon_floor != 1 or not _dungeon_climb_need_leave:
+			print("UI_TEST fail climbtest debug 21st floor not blocked floor=", _dungeon_floor, " need_leave=", _dungeon_climb_need_leave)
+			ok = false
+
+	# 4) 调试开关解除上限
+	Settings.set_debug_cheat("floor_limit", true)
+	var g_open: bool = await _climb_gate("debug")
+	if not g_open:
+		print("UI_TEST fail climbtest debug floor_limit toggle did not bypass")
+		ok = false
+	Settings.set_debug_cheat("floor_limit", orig_no_limit)
+
+	# 5) 队友共享经验升级 + 在场队友属性刷新 + 存档
+	_prep_story_state("2009-03-07")
+	TimeSystem.begin("2009-03-07", "late_night")
+	if GameState.teammate_level("gu_qinglan") != 3 or GameState.teammate_level("xia_zhi") != 2 or GameState.teammate_level("zhou_hang") != 2 or GameState.max_hp_for("xia_zhi") != 95 or GameState.total_def("xia_zhi") != 12:
+		print("UI_TEST fail climbtest teammate base lv=", GameState.teammate_level("xia_zhi"), "/", GameState.teammate_level("gu_qinglan"), " hp=", GameState.max_hp_for("xia_zhi"), " def=", GameState.total_def("xia_zhi"))
+		ok = false
+	var lv_flags := [false]
+	GameState.teammate_leveled_up.connect(func(cid: String, _lv: int) -> void:
+		if cid == "xia_zhi":
+			lv_flags[0] = true)
+	GameState.add_xp(120)
+	if not bool(lv_flags[0]) or GameState.teammate_level("xia_zhi") != 3 or GameState.teammate_xp_value("xia_zhi") != 0 or GameState.teammate_level("zhou_hang") != 3 or GameState.teammate_level("gu_qinglan") != 3 or GameState.teammate_xp_value("gu_qinglan") != 120:
+		print("UI_TEST fail climbtest teammate xp share xia=", GameState.teammate_level("xia_zhi"), " zhou=", GameState.teammate_level("zhou_hang"), " gu=", GameState.teammate_level("gu_qinglan"), "/", GameState.teammate_xp_value("gu_qinglan"), " sig=", lv_flags[0])
+		ok = false
+	if GameState.max_hp_for("xia_zhi") != 110 or GameState.total_def("xia_zhi") != 14:
+		print("UI_TEST fail climbtest teammate growth hp=", GameState.max_hp_for("xia_zhi"), " def=", GameState.total_def("xia_zhi"))
+		ok = false
+	var sdict := GameState.to_dict()
+	if not sdict.has("teammate_levels") or not sdict.has("teammate_xp"):
+		print("UI_TEST fail climbtest save missing teammate fields")
+		ok = false
+	GameState.from_dict(sdict)
+	if GameState.teammate_level("xia_zhi") != 3 or GameState.teammate_xp_value("gu_qinglan") != 120:
+		print("UI_TEST fail climbtest save roundtrip xia=", GameState.teammate_level("xia_zhi"), " gu_xp=", GameState.teammate_xp_value("gu_qinglan"))
+		ok = false
+	var oldd := sdict.duplicate(true)
+	oldd.erase("teammate_levels")
+	oldd.erase("teammate_xp")
+	GameState.from_dict(oldd)
+	if GameState.teammate_level("gu_qinglan") != 3 or GameState.teammate_level("xia_zhi") != 2 or GameState.teammate_xp_value("xia_zhi") != 0:
+		print("UI_TEST fail climbtest old save teammate defaults gu=", GameState.teammate_level("gu_qinglan"), " xia=", GameState.teammate_level("xia_zhi"))
+		ok = false
+	# 在场队友升级：血量上限 +15、当前生命 +15、防御 +2
+	_prep_story_state("2009-03-07")
+	TimeSystem.begin("2009-03-07", "late_night")
+	await _enter_mirror_dungeon(1, "test")
+	var c_ok := await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and _stage_action_combat() != null and player != null and not player.locked, 40.0)
+	if not c_ok:
+		print("UI_TEST fail climbtest combat not ready")
+		ok = false
+	else:
+		var cb := _stage_action_combat()
+		var tm := _find_teammate(cb, "xia_zhi")
+		if tm == null:
+			print("UI_TEST fail climbtest teammate missing")
+			ok = false
+		else:
+			var mh0 := tm.max_hp
+			var hp0 := tm.hp
+			var df0 := tm.defense
+			GameState.add_xp(120)
+			if tm.max_hp != mh0 + 15 or tm.hp != hp0 + 15 or tm.defense != df0 + 2:
+				print("UI_TEST fail climbtest teammate combat refresh max ", mh0, "->", tm.max_hp, " hp ", hp0, "->", tm.hp, " def ", df0, "->", tm.defense)
+				ok = false
+	Engine.time_scale = 1.0
+	dialogue.auto_play = false
+	Settings.set_debug_cheat("floor_limit", orig_no_limit)
+	_auto_story = false
+	print("UI_TEST climbtest ", "OK" if ok else "FAIL")
 
 
 func _find_teammate(c: ActionCombat, id: String) -> TeammateAI:

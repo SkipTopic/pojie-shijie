@@ -138,3 +138,20 @@ func revive(hp_value: int) -> void:
 	if rig != null:
 		rig.visible = true
 	set_moving(false)
+
+
+## v1.20.1：队友升级 / 换防具后刷新上限与防御；上限变高时存活队友把差值补进当前生命
+func refresh_from_state(heal_gain := true) -> void:
+	var gs := get_node_or_null("/root/GameState")
+	if gs == null:
+		return
+	if gs.has_method("total_def"):
+		defense = int(gs.total_def(member_id))
+	if gs.has_method("max_hp_for"):
+		var new_max := maxi(1, int(gs.max_hp_for(member_id)))
+		if new_max != max_hp:
+			var diff := new_max - max_hp
+			max_hp = new_max
+			if alive:
+				var add_hp := diff if (heal_gain and diff > 0) else 0
+				hp = clampi(hp + add_hp, 1, max_hp)

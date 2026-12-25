@@ -1246,5 +1246,9 @@
   "ui.end.sudden_death_line2": "请好好休息。身体不是可以无限透支的镜子。",
   "shop.weapon_row_ranged": "攻击 {atk} · 射程 {range}m · 弹匣 {mag}",
   "ui.common.empty": "空",
-  "item.shard_fragment.effect": "可出售：12 镜币"
+  "item.shard_fragment.effect": "可出售：12 镜币",
+  "combat.toast.teammate_level_up_fmt": "{name} 升到了 Lv.{lv}！",
+  "ui.teammates.xp": "经验",
+  "ui.teammates.xp_fmt": "{xp} / {next}",
+  "ui.teammates.xp_max": "已满级"
 }
