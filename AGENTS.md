@@ -572,3 +572,9 @@
   - 文档：`docs/design/游戏完整流程.md`（v2.3 重写 539 行）、`docs/design/角色与怪物设定.md`、`docs/design/story_flow_schema.md`、`docs/design/2026-12-25-v2.3-story-rewrite-brief.md`、`docs/handoff/2026-12-25-v2.3-story-redesign.md`、`交接文档.md`、`README-手机版验收.md`。
   - 验证（2026-12-25）：`validate.py` PASS（74 脚本 0 失败 / 67 JSON / UI 1279×2 / 对白 4313×1 / 冒烟 OK）；`check_story_data.py` errors=0；`--check-spawns` total=138 blocked=0；`--story-test=2009-04-01` OK（8.6s）；`vol1` 119.0s、`vol2` 62.6s、`vol3` 90.4s、`vol4` 71.7s；`bad`→ending1 15.7s、`e2`→ending2 71.3s、`e3`→ending3 71.3s；`--flow` FLOW_OK stage=story 93.8s；`--ui-test=prologuetest|halltest|nighttest|saveflow|v20test|daily3dflow` OK。独立子代理审计 P0/P1 已全部修复（6/21 医院旧设定、11/9 后旧结局回退、ending1 共用屏文案、文档/schema、旧生成脚本保护）。
   - 设计取舍（作者可改）：父母好感阈值沿用 100/100；恢复道具选 `high_heal`×2+`bandage`×2；结局 1 屏幕文案用通用表述（同时兼容 11/1 报警线与 11/6 倒影线，具体过程在 `fin_01_04`/`fin_02_bad`/`fin_10_01` 对白中）；版本号暂留 `1.20.2` 未升、未导出 APK/Windows、未 push（等作者验收）。
+
+## 测试版发布（2026-12-26 · v2.3-beta）
+
+- 按作者指令把 `story-redesign` 分支（v2.3 剧本重写）推送到 GitHub 并发布 **Pre-release `v2.3-beta`**（https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.3-beta ，`prerelease=true`，不覆盖 `v1.20.2` 正式版 Latest）；`main` 仍为 `037bafe`。
+- 版本号：`project.godot config/version="2.3"`；`export_presets.cfg` Android `2.3(36)` 路径 `build/android/pojie_shijie_v2.3.apk`、Windows `export_path="build/windows/pojie_shijie_v2.3.exe"`；存档 `game_version=2.3`（可读 v1.20.2 旧档，旧版拒绝读 v2.3 新档）。
+- 产物与哈希见 `docs/handoff/2026-12-26-step63-v2.3-beta-release.md`、`README-手机版验收.md` 顶部、`交接文档.md` 顶部；本地 `build/` 只保留 v2.3（旧 v1.20.2 已清理）。

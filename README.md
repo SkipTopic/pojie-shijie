@@ -5,7 +5,7 @@
 
 ![标题画面](docs/reports/v10_title_zh.png)
 
-**当前版本：v1.20.2 正式版**（2026-12-25）· 最新发布：[`v1.20.2`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.20.2) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
+**当前版本：v2.3-beta 测试版**（2026-12-26，剧本第二次修改重写 · `story-redesign` 分支）· 最新测试版：[`v2.3-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.3-beta) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
 
 ---
 
@@ -31,9 +31,9 @@
 - **类型**：校园日常 + 镜中世界探索 + 实时动作战斗（PS1 低模 3D、上帝俯视 2.5D 微缩沙盘、固定 / 跟随机位）
 - **引擎**：Godot 4.7.2-stable（纯 GDScript，无 C#、无插件依赖）
 - **画面**：640×360 内部渲染放大到 1280×720，低模 + 顶点色 / 纯色材质
-- **体量**：41 个独立地图场景（`scenes/maps/*.tscn`）、70 个 GDScript 文件（`scripts/`）、约 3700 条双语对白（3674 key）
+- **体量**：41 个独立地图场景（`scenes/maps/*.tscn`）、74 个 GDScript 文件（`scripts/`）、约 4300 条双语对白（4313 key）
 - **语言**：简体中文 / English（UI 与对白全量双语，设置内即时切换）
-- **版本**：v1.20.2 正式版（CS2 武器定价/弹匣换弹、6 技能、等级成长、队友击杀经验+每日自然 20 经验升级、每角色武器+防具、地牢商人、20 层防沉迷、睡眠评级/猝死），Android APK 约 41.9 MB，另提供 Windows 64 位包
+- **版本**：v2.3-beta 测试版（剧本第二次修改全量重写：4/1 陆昭入队、三结局、11/1 父母好感判定与支持、17 岁高一设定；系统沿用 v1.20.2），Android APK 约 41.9 MB，另提供 Windows 64 位包
 
 ### 故事背景
 
@@ -87,15 +87,15 @@
 
 ### GitHub Releases（推荐）
 
-最新正式版：[**v1.20.2 · v1.20.2 正式版**](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.20.2)
+最新测试版：[**v2.3-beta · 剧本第二次修改重写 测试版**](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.3-beta)（来自 `story-redesign` 分支；正式版仍为 [`v1.20.2`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.20.2)）
 
 | 平台 | 文件 | 说明 |
 |---|---|---|
-| Android | `pojie_shijie_v1.20.2.apk` | 约 41.9 MB；`com.pojieshijie.mobile` 1.20.2(35)；Android 7.0+；arm64-v8a；横屏；debug 签名（v2+v3） |
-| Windows 64 位 | `pojie_shijie_v1.20.2_windows_x64.zip` | 约 47.1 MB；解压后运行单文件 `pojie_shijie_v1.20.2.exe`（内嵌 pck） |
+| Android | `pojie_shijie_v2.3.apk` | 约 41.9 MB；`com.pojieshijie.mobile` 2.3(36)；Android 7.0+；arm64-v8a；横屏；debug 签名（v2+v3） |
+| Windows 64 位 | `pojie_shijie_v2.3_windows_x64.zip` | 约 47.3 MB；解压后运行单文件 `pojie_shijie_v2.3.exe`（内嵌 pck） |
 
-- Android 安装时如提示「未知来源」，允许安装即可；与之前版本同一签名，可直接覆盖安装，主存档在应用内部目录、升级不丢档。
-- 历史版本见 [Releases](https://github.com/SkipTopic/pojie-shijie/releases)（v1.20.2 正式版 / v1.19 正式版 / v1.18 正式版 / v1.16.1 正式版 / v1.11-beta / v1.8.1-beta / v1.6-beta / v1.1-beta / v0.8）。
+- Android 安装时如提示「未知来源」，允许安装即可；与之前版本同一签名，可直接覆盖安装，主存档在应用内部目录、升级不丢档（v2.3 可读 v1.20.2 旧档，旧版本拒绝读 v2.3 新档）。
+- 历史版本见 [Releases](https://github.com/SkipTopic/pojie-shijie/releases)（v2.3-beta / v1.20.2 正式版 / v1.19 正式版 / v1.18 正式版 / v1.16.1 正式版 / v1.11-beta / v1.8.1-beta / v1.6-beta / v1.1-beta / v0.8）。
 - 手机端更详细的安装与验收说明见 [`README-手机版验收.md`](README-手机版验收.md)。
 
 ### 用 Godot 编辑器打开
@@ -156,8 +156,8 @@ python tools/validate.py
 "$GODOT" --headless --path . -- --stage=home --panel=compendium --tab=demo:shard_guardian   # 怪物图鉴
 
 # 导出（版本号在 export_presets.cfg；Android 需要 JDK 17 + Android SDK + debug keystore）
-"$GODOT" --headless --path . --export-debug "Android" "build/android/pojie_shijie_v1.20.2.apk"
-"$GODOT" --headless --path . --export-release "Windows Desktop" "build/windows/pojie_shijie_v1.20.2.exe"
+"$GODOT" --headless --path . --export-debug "Android" "build/android/pojie_shijie_v2.3.apk"
+"$GODOT" --headless --path . --export-release "Windows Desktop" "build/windows/pojie_shijie_v2.3.exe"
 ```
 
 - 改校园地图（1 楼 9 分区 / 教室 / 值日教室 / 社团教室）：改 `scripts/stages/school_zone_stage.gd` 等舞台脚本后运行 `tools/bake_school_zones.gd` 重烘 12 张场景。
