@@ -481,6 +481,9 @@
           },
           "spawn": "spawn",
           "slot": "afternoon",
+          "effect": {
+            "mirror_floor": 50
+          },
           "triggers": [
             {
               "id": "shen_yan_floor50",
@@ -1004,6 +1007,9 @@
           "spawn": "west",
           "yaw": 90,
           "slot": "afternoon",
+          "effect": {
+            "mirror_floor": 100
+          },
           "triggers": [
             {
               "id": "lu_zhao_floor100",

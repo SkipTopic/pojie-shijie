@@ -20,7 +20,7 @@
       "title": "高三（1）班 · 学生会副会长 · 镜界研究所成员",
       "model": "res://assets/models/characters/gu_qinglan.glb",
       "color": "#a8323e",
-      "bio": "嘴硬心软，最怕暴露。七年前姐姐顾清晏在事故中失踪，她休学一年后重读高一；如今在高三（1）班，袖口别着姐姐的旧徽章。",
+      "bio": "嘴硬心软，最怕暴露。七年前姐姐顾清晏在事故中失踪，她休学一年后复学回原班；如今在高三（1）班，袖口别着姐姐的旧徽章。",
       "weapon": "细剑「霜线」"
     },
     {
@@ -207,7 +207,7 @@
       "title": "高三（1）班",
       "model": "res://assets/models/characters/student_b.glb",
       "color": "#e08a2e",
-      "bio": "夏栀的姐姐，顾清岚休学前的同班好友。2 月 25 日失踪，被困在第 198 层的镜茧里。",
+      "bio": "夏栀的姐姐，顾清岚的同班好友。2 月 25 日失踪，被困在第 198 层的镜茧里。",
       "weapon": ""
     },
     {
@@ -405,7 +405,7 @@
       "title": "临江二中 · 高三",
       "model": "res://assets/models/characters/student_b.glb",
       "color": "#8a7a9a",
-      "bio": "顾清岚休学前的同班同学，今年参加高考。",
+      "bio": "顾清岚的同班同学，今年参加高考。",
       "weapon": ""
     },
     {
@@ -416,7 +416,7 @@
       "title": "临江二中 · 高三",
       "model": "res://assets/models/characters/student_b.glb",
       "color": "#8a7a9a",
-      "bio": "顾清岚以前班上的班长。",
+      "bio": "顾清岚班上的班长。",
       "weapon": ""
     },
     {

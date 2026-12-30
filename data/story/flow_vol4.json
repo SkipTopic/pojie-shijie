@@ -654,6 +654,9 @@
           "spawn": "south",
           "yaw": 180,
           "slot": "night",
+          "effect": {
+            "mirror_floor": 150
+          },
           "title": [
             "第 150 层 · 回声廊",
             "TIME"
@@ -699,6 +702,9 @@
           "spawn": "south",
           "yaw": 180,
           "slot": "night",
+          "effect": {
+            "mirror_floor": 195
+          },
           "title": [
             "第 195 层 · 最后一扇门",
             "TIME"

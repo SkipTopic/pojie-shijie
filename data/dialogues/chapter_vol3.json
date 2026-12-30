@@ -66,7 +66,7 @@
         },
         {
           "speaker": "gu_qinglan",
-          "text": "我以前的朋友，明天在考场里。"
+          "text": "我同班同学，明天在考场里。"
         },
         {
           "speaker": "xia_zhi",
@@ -630,7 +630,7 @@
         },
         {
           "speaker": "gu_qinglan",
-          "text": "明年，就轮到我们了。"
+          "text": "明年……就轮到我了。你还得再等一年。"
         },
         {
           "speaker": "lin_zhou",
@@ -642,7 +642,7 @@
         },
         {
           "speaker": "lin_zhou",
-          "text": "……一起。"
+          "text": "……嗯。到时候，我在外面等你。"
         },
         {
           "speaker": "narration",
@@ -676,8 +676,8 @@
         {
           "choice": [
             {
-              "text": "明年，我们一起坐进去。",
-              "reply": "顾清岚脚步一顿，没回头：“……一起。”她说完就加快脚步走了。",
+              "text": "明年，我在校门口给你送冰水。",
+              "reply": "顾清岚脚步一顿，没回头：“……嗯。说好了。”她说完就加快脚步走了。",
               "effect": {
                 "affection": {
                   "gu_qinglan": 3
@@ -2317,7 +2317,7 @@
         },
         {
           "speaker": "lin_zhou",
-          "text": "今年三月。放学后，在旧校舍的社团教室里。"
+          "text": "今年三月。放学后，在社团教室里。"
         },
         {
           "speaker": "narration",
@@ -2563,7 +2563,7 @@
         },
         {
           "speaker": "fang_lan",
-          "text": "下周日，同一时间。别迟到。"
+          "text": "有情况，打我电话。"
         },
         {
           "speaker": "narration",
@@ -3380,7 +3380,7 @@
         },
         {
           "speaker": "narration",
-          "text": "陆昭握刀的手，几不可察地抖了一下。"
+          "text": "陆昭盯着镜子里的人影，很久没有移开视线。"
         },
         {
           "speaker": "lu_zhao",

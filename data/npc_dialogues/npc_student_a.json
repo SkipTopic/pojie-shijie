@@ -275,7 +275,7 @@
       "lines": [
         {
           "speaker": "npc_student_a",
-          "text": "不会吧，她可是学生会长。",
+          "text": "不会吧，她可是副会长。",
           "key": "npc.npc_student_a.20090425.0"
         }
       ]
@@ -327,7 +327,7 @@
       "lines": [
         {
           "speaker": "npc_student_a",
-          "text": "高三那个夏棠，好像好几天没来上学了。",
+          "text": "高三那个夏棠，都两个多月了还没消息。",
           "key": "npc.npc_student_a.20090507.0"
         }
       ]

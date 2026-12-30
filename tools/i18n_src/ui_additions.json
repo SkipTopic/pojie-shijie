@@ -1,11 +1,11 @@
 {
   "char.gu_qinglan.title": {
     "zh": "高三（1）班 · 学生会副会长 · 镜界研究所成员",
-    "en": "Class 3-1 · Student Council VP · Mirror Institute"
+    "en": "Grade 12, Class 1 · Student Council VP · Mirror Institute"
   },
   "char.gu_qinglan.bio": {
-    "zh": "嘴硬心软，最怕暴露。七年前姐姐顾清晏在事故中失踪，她休学一年后重读高一；如今在高三（1）班，袖口别着姐姐的旧徽章。",
-    "en": "Sharp tongue, soft heart — terrified of being exposed. Her sister Gu Qingyan vanished seven years ago; she took a year off school and is now in Class 3-1, wearing her sister's old badge on her sleeve."
+    "zh": "嘴硬心软，最怕暴露。七年前姐姐顾清晏在事故中失踪，她休学一年后复学回原班；如今在高三（1）班，袖口别着姐姐的旧徽章。",
+    "en": "Sharp tongue, soft heart — terrified of being exposed. Her sister Gu Qingyan vanished seven years ago; she took a year off and then returned to her original class. She is now in Grade 12, Class 1, wearing her sister's old badge on her sleeve."
   },
   "char.xia_zhi.bio": {
     "zh": "活泼话多、胆大，先斩后奏型。姐姐夏棠在 2 月 25 日失踪后，她拼命想把人带回来。",
@@ -73,11 +73,11 @@
   },
   "char.xia_tang.title": {
     "zh": "夏栀的姐姐 · 高三（1）班",
-    "en": "Xia Zhi's Sister · Class 3-1"
+    "en": "Xia Zhi's Sister · Grade 12, Class 1"
   },
   "char.xia_tang.bio": {
-    "zh": "夏栀的姐姐，顾清岚休学前的同班好友。2 月 25 日失踪，被困在第 198 层的镜茧里。",
-    "en": "Xia Zhi's older sister and Gu Qinglan's former classmate. Vanished on Feb 25 and trapped in a mirror cocoon on Floor 198."
+    "zh": "夏栀的姐姐，顾清岚的同班好友。2 月 25 日失踪，被困在第 198 层的镜茧里。",
+    "en": "Xia Zhi's older sister and Gu Qinglan's classmate and close friend. Vanished on Feb 25 and trapped in a mirror cocoon on Floor 198."
   },
   "char.shen_yao.name": {
     "zh": "沈遥",
@@ -292,8 +292,8 @@
     "en": "Senior Student"
   },
   "char.npc_girl.bio": {
-    "zh": "顾清岚休学前的同班同学，今年参加高考。",
-    "en": "Gu Qinglan's former classmate, taking this year's college entrance exam."
+    "zh": "顾清岚的同班同学，今年参加高考。",
+    "en": "Gu Qinglan's classmate, taking this year's college entrance exam."
   },
   "char.npc_monitor.name": {
     "zh": "班长",
@@ -304,8 +304,8 @@
     "en": "Gu Qinglan's Friend"
   },
   "char.npc_monitor.bio": {
-    "zh": "顾清岚以前班上的班长。",
-    "en": "The class monitor of Gu Qinglan's old class."
+    "zh": "顾清岚班上的班长。",
+    "en": "The class monitor of Gu Qinglan's class."
   },
   "char.npc_sales.name": {
     "zh": "售货员",
@@ -500,8 +500,8 @@
     "en": "Finale · Nov 1 | 17th Birthday & Seven Days Till the Mirror Closes"
   },
   "ui.title.footer": {
-    "zh": "移动版 v2.4 ｜ 2009 · 临江 ｜ 720P 横屏",
-    "en": "Mobile v2.4 | 2009 · Linjiang | 720P Landscape"
+    "zh": "移动版 v2.5 ｜ 2009 · 临江 ｜ 720P 横屏",
+    "en": "Mobile v2.5 | 2009 · Linjiang | 720P Landscape"
   },
   "ui.title.subtitle": {
     "zh": "序章 · 镜界研究所　→　第一天 · 临江二中　→　第一章 · 镜之门　→　五卷主线 · 3月—11月",
@@ -3722,6 +3722,10 @@
   "quest.claim_ok_fmt": {
     "zh": "已领取：{reward}",
     "en": "Claimed: {reward}"
+  },
+  "quest.auto_claimed_fmt": {
+    "zh": "上周委托奖励已自动发放：{reward}",
+    "en": "Last week's commission reward was granted automatically: {reward}"
   },
   "quest.none": {
     "zh": "本周还没有委托。",
