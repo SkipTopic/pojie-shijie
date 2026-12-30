@@ -55,6 +55,60 @@ static func _claimed_key(week: int) -> String:
 	return "wq_%d_claimed" % week
 
 
+## 纯日期平移（不修改 TimeSystem 当前日期）：按公历日序加减天数，返回 YYYY-MM-DD
+static func _shift_date(ds: String, delta_days: int) -> String:
+	var parts := ds.split("-")
+	if parts.size() != 3:
+		return ""
+	var y := int(parts[0])
+	var m := int(parts[1])
+	var d := int(parts[2])
+	if m < 1 or m > 12 or d < 1 or d > 31:
+		return ""
+	# 公历日期 → JDN（Howard Hinnant 算法）
+	var a := int((14 - m) / 12.0)
+	var yy := y + 4800 - a
+	var mm := m + 12 * a - 3
+	var jdn := d + int((153 * mm + 2) / 5.0) + 365 * yy + int(yy / 4.0) - int(yy / 100.0) + int(yy / 400.0) - 32045
+	jdn += delta_days
+	# JDN → 公历日期
+	var a2 := jdn + 32044
+	var b := int((4 * a2 + 3) / 146097.0)
+	var c := a2 - int((146097 * b) / 4.0)
+	var d2 := int((4 * c + 3) / 1461.0)
+	var e := c - int((1461 * d2) / 4.0)
+	var m2 := int((5 * e + 2) / 153.0)
+	var day := e - int((153 * m2 + 2) / 5.0) + 1
+	var month := m2 + 3 - 12 * int(m2 / 10.0)
+	var year := 100 * b + d2 - 4800 + int(m2 / 10.0)
+	return "%04d-%02d-%02d" % [year, month, day]
+
+
+## 上一周的某一天（用于 roll_for_week；不修改 TimeSystem 当前日期）。
+## 优先在日历表里找同一年、周号 == prev 的一天（避免 2009-02 越界日期不在日历表、days_between 返回 0 导致周号失准）。
+static func _prev_week_date(ds: String, prev: int) -> String:
+	var year_s := ds.substr(0, 4) if ds.length() >= 4 else ""
+	# 运行时经 /root/TimeSystem 取日历表（不直接写 autoload 成员访问，避免 --check-only 独立模式误报）
+	var days_list: Array = []
+	var ml := Engine.get_main_loop()
+	if ml is SceneTree:
+		var ts: Node = (ml as SceneTree).root.get_node_or_null("TimeSystem")
+		if ts != null:
+			var dv: Variant = ts.get("days")
+			if dv is Array:
+				days_list = dv
+	for d_v in days_list:
+		if not (d_v is Dictionary):
+			continue
+		var d := str((d_v as Dictionary).get("date", ""))
+		if d != "" and d.substr(0, 4) == year_s and week_no(d) == prev:
+			return d
+	var cand := _shift_date(ds, -7)
+	if cand != "" and week_no(cand) == prev:
+		return cand
+	return ""
+
+
 static func _loc_text(v: Variant, fallback: String = "") -> String:
 	if v is String:
 		var s := str(v)
@@ -181,6 +235,41 @@ static func claim() -> Dictionary:
 		GameState.apply_effect(eff)
 	GameState.set_flag(_claimed_key(wn), true)
 	return {"ok": true, "reward": reward}
+
+
+## v2.5：跨周补发——上一周委托若「已达标但未领取」，进入新一周时自动发放奖励（幂等，不重复发）。
+## 返回 {ok: true, week, quest, reward}；无上一周 / 已领 / 未达标 / 无数据 → {}。
+static func settle_previous_week(date_str: String = "") -> Dictionary:
+	var ds := date_str
+	if ds == "":
+		ds = TimeSystem.date_str()
+	var wn := week_no(ds)
+	var prev := wn - 1
+	if prev < 0:
+		return {}
+	if bool(GameState.get_flag(_claimed_key(prev), false)):
+		return {}
+	var prev_date := _prev_week_date(ds, prev)
+	if prev_date == "":
+		return {}
+	var q := roll_for_week(prev_date)
+	if q.is_empty():
+		return {}
+	var qid := str(q.get("id", ""))
+	if qid == "":
+		return {}
+	var need := maxi(1, int(q.get("count", 1)))
+	var done := int(GameState.get_flag(_progress_key(prev, qid), 0))
+	if done < need:
+		return {}
+	var reward: Dictionary = {}
+	if q.get("reward") is Dictionary:
+		reward = (q.get("reward") as Dictionary).duplicate(true)
+	var eff := _reward_to_effect(reward)
+	if not eff.is_empty():
+		GameState.apply_effect(eff)
+	GameState.set_flag(_claimed_key(prev), true)
+	return {"ok": true, "week": prev, "quest": q, "reward": reward}
 
 
 # ---------------------------------------------------------------- 面板/展示辅助（SYS 新增，不改桩签名）

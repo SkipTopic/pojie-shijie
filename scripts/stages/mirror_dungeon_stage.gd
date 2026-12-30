@@ -25,6 +25,33 @@ const REPLICA_HOLD := 2.5
 const REPLICA_FADE_OUT := 0.8
 const REPLICA_MAX_ALPHA := 0.92
 
+# v2.5 迷宫主题场景包（Blender 低模 GLB）：floor / corridor / wall / door + 5 个主题道具 + 8 个共享交互道具。
+# 所有 GLB 纯装饰（无碰撞）；墙仍按旧 _wall 的占地 append 障碍矩形（保持原有墙体阻挡语义）。
+const GLB_DUNGEON_DIR := "res://assets/models/dungeon/"
+const GLB_SHARED_DIR := "res://assets/models/dungeon/shared/"
+const THEME_PROPS := {
+	"mirror_corridor": ["prop_cracked_frame", "prop_lantern_post", "prop_mirror_mobile", "prop_shard_arch", "prop_shard_pile"],
+	"shadow_nest": ["prop_bone_spire", "prop_cocoon", "prop_hand_pod", "prop_vine_pillar", "prop_web_arch"],
+	"glass_garden": ["prop_crystal_planter", "prop_dew_lamp", "prop_glass_bloom", "prop_glass_vine_arch", "prop_leaf_fan"],
+	"echo_abyss": ["prop_echo_horn", "prop_resonance_ring", "prop_ripple_basin", "prop_sound_bell", "prop_wave_stele"],
+	"reflection_hall": ["prop_candelabra", "prop_gilt_mirror", "prop_gold_frame", "prop_offset_column", "prop_velvet_bench"],
+	"deep_mirror": ["prop_drowned_lamp", "prop_mirror_ladder", "prop_nested_gate", "prop_water_obelisk", "prop_well_ring"],
+	"cracked_vault": ["prop_amulet_stand", "prop_broken_pillar", "prop_coin_fountain", "prop_cracked_safe", "prop_treasure_pile"],
+	"frozen_glass": ["prop_frost_bloom", "prop_frozen_pillar", "prop_ice_arch", "prop_ice_spire", "prop_snow_lantern"],
+	"void_throne": ["prop_crimson_brazier", "prop_floating_shards", "prop_obsidian_spike", "prop_throne_banner", "prop_void_throne"],
+	"final_glass": ["prop_altar_steps", "prop_crown_arch", "prop_glass_saint", "prop_halo_ring", "prop_light_pillar"],
+}
+# 主题道具候选槽位（房间本地坐标，13×9 房中心为原点）：四角 + 贴北/南墙；全部避开中央通道带与战斗区
+const PROP_SLOTS: Array = [
+	Vector2(-4.9, -2.9), Vector2(4.9, -2.9), Vector2(-4.9, 2.9), Vector2(4.9, 2.9),
+	Vector2(-3.1, -3.4), Vector2(3.1, -3.4), Vector2(-3.1, 3.4), Vector2(3.1, 3.4),
+	Vector2(-2.1, -3.55), Vector2(2.1, -3.55), Vector2(-2.1, 3.55), Vector2(2.1, 3.55),
+]
+# 本层内 GLB/粒子资源缓存（随舞台实例一起释放；引擎自带 ResourceCache，重复 load() 不会反复读磁盘）
+var _glb_cache: Dictionary = {}
+var _particle_mat_cache: Dictionary = {}
+var _particle_mesh_cache: Dictionary = {}
+
 var floor_num := 1
 var layout: Dictionary = {}
 var rooms: Dictionary = {}
@@ -144,10 +171,68 @@ func _style_for(id: String) -> Dictionary:
 			return {"floor": Color(0.16, 0.19, 0.30), "corridor": Color(0.12, 0.14, 0.23), "grid": Color(0.34, 0.42, 0.62), "wall": Color(0.09, 0.11, 0.19), "trim": Color(0.46, 0.82, 1.0), "accent": Color(0.48, 0.86, 1.0), "bg": Color(0.045, 0.055, 0.11), "fog": Color(0.05, 0.07, 0.14)}
 
 
+## v2.5 每主题氛围参数（雾密度 / 环境光 / 太阳光 / 粒子），数值取 docs/design/2026-12-31-迷宫主题场景重制.md 第 2 章
+func _theme_fx(id: String) -> Dictionary:
+	match id:
+		"shadow_nest":
+			return {"fog": 0.019, "ambient": Color(0.64, 0.60, 0.90), "ambient_energy": 0.82, "sun": Color(0.80, 0.72, 1.0), "sun_energy": 0.36, "p_color": Color(0.62, 0.40, 0.95), "p_amount": 22, "p_life": 6.5, "p_speed": 0.15, "p_grav": 0.015, "p_dir": Vector3(0, 1, 0), "p_spread": 40.0, "p_size": 0.10, "p_alpha": 0.50}
+		"glass_garden":
+			return {"fog": 0.012, "ambient": Color(0.60, 0.76, 0.76), "ambient_energy": 0.84, "sun": Color(0.80, 0.94, 0.88), "sun_energy": 0.40, "p_color": Color(0.44, 0.95, 0.80), "p_amount": 20, "p_life": 6.0, "p_speed": 0.18, "p_grav": 0.01, "p_dir": Vector3(0, 1, 0), "p_spread": 35.0, "p_size": 0.075, "p_alpha": 0.60}
+		"echo_abyss":
+			return {"fog": 0.021, "ambient": Color(0.58, 0.64, 0.94), "ambient_energy": 0.80, "sun": Color(0.70, 0.80, 1.0), "sun_energy": 0.36, "p_color": Color(0.46, 0.62, 1.0), "p_amount": 15, "p_life": 6.5, "p_speed": 0.22, "p_grav": 0.01, "p_dir": Vector3(0, 1, 0), "p_spread": 50.0, "p_size": 0.085, "p_alpha": 0.55}
+		"reflection_hall":
+			return {"fog": 0.012, "ambient": Color(0.74, 0.68, 0.62), "ambient_energy": 0.84, "sun": Color(0.98, 0.88, 0.72), "sun_energy": 0.40, "p_color": Color(1.0, 0.86, 0.52), "p_amount": 15, "p_life": 5.5, "p_speed": 0.12, "p_grav": 0.01, "p_dir": Vector3(0, 1, 0), "p_spread": 40.0, "p_size": 0.08, "p_alpha": 0.60}
+		"deep_mirror":
+			return {"fog": 0.024, "ambient": Color(0.54, 0.64, 0.82), "ambient_energy": 0.80, "sun": Color(0.62, 0.78, 0.96), "sun_energy": 0.36, "p_color": Color(0.34, 0.85, 1.0), "p_amount": 13, "p_life": 5.5, "p_speed": 0.20, "p_grav": 0.02, "p_dir": Vector3(0, 1, 0), "p_spread": 22.0, "p_size": 0.08, "p_alpha": 0.55}
+		"cracked_vault":
+			return {"fog": 0.014, "ambient": Color(0.76, 0.68, 0.56), "ambient_energy": 0.84, "sun": Color(0.98, 0.82, 0.62), "sun_energy": 0.40, "p_color": Color(1.0, 0.72, 0.34), "p_amount": 17, "p_life": 6.0, "p_speed": 0.14, "p_grav": 0.01, "p_dir": Vector3(0, 1, 0), "p_spread": 35.0, "p_size": 0.085, "p_alpha": 0.60}
+		"frozen_glass":
+			return {"fog": 0.016, "ambient": Color(0.66, 0.74, 0.86), "ambient_energy": 0.86, "sun": Color(0.84, 0.92, 1.0), "sun_energy": 0.42, "p_color": Color(0.78, 0.95, 1.0), "p_amount": 24, "p_life": 6.5, "p_speed": 0.30, "p_grav": 0.06, "p_dir": Vector3(0, -1, 0), "p_spread": 30.0, "p_size": 0.085, "p_alpha": 0.62}
+		"void_throne":
+			return {"fog": 0.019, "ambient": Color(0.72, 0.56, 0.58), "ambient_energy": 0.80, "sun": Color(0.98, 0.70, 0.66), "sun_energy": 0.36, "p_color": Color(1.0, 0.42, 0.48), "p_amount": 17, "p_life": 5.0, "p_speed": 0.35, "p_grav": 0.03, "p_dir": Vector3(0, 1, 0), "p_spread": 20.0, "p_size": 0.08, "p_alpha": 0.65}
+		"final_glass":
+			return {"fog": 0.012, "ambient": Color(0.80, 0.79, 0.76), "ambient_energy": 0.88, "sun": Color(1.0, 0.96, 0.84), "sun_energy": 0.44, "p_color": Color(1.0, 0.97, 0.80), "p_amount": 21, "p_life": 6.5, "p_speed": 0.18, "p_grav": 0.015, "p_dir": Vector3(0, 1, 0), "p_spread": 30.0, "p_size": 0.09, "p_alpha": 0.62}
+		_:
+			return {"fog": 0.014, "ambient": Color(0.62, 0.68, 0.92), "ambient_energy": 0.82, "sun": Color(0.74, 0.84, 1.0), "sun_energy": 0.38, "p_color": Color(0.62, 0.86, 1.0), "p_amount": 18, "p_life": 6.0, "p_speed": 0.20, "p_grav": 0.02, "p_dir": Vector3(0, 1, 0), "p_spread": 26.0, "p_size": 0.09, "p_alpha": 0.60}
+
+
+## 主题 GLB 场景缓存（同一路径只 load 一次；缺失/失败缓存 false，走兜底几何）
+func _glb_scene(path: String) -> PackedScene:
+	if _glb_cache.has(path):
+		var cached: Variant = _glb_cache[path]
+		return cached as PackedScene if cached is PackedScene else null
+	var ps: PackedScene = null
+	if ResourceLoader.exists(path):
+		var res: Resource = load(path)
+		if res is PackedScene:
+			ps = res as PackedScene
+	_glb_cache[path] = ps if ps != null else false
+	return ps
+
+
+## 实例化一个 GLB 并挂到场景根（失败返回 null，由调用方走旧几何兜底）
+func _spawn_glb(path: String, pos: Vector3, yaw := 0.0, name_hint := "") -> Node3D:
+	var ps := _glb_scene(path)
+	if ps == null:
+		return null
+	var inst: Node = ps.instantiate()
+	var n3 := inst as Node3D
+	if n3 == null:
+		inst.free()
+		return null
+	if name_hint != "":
+		n3.name = name_hint
+	n3.position = pos
+	n3.rotation = Vector3(0.0, yaw, 0.0)
+	add_child(n3)
+	return n3
+
+
 # ---------------------------------------------------------------- 3D 搭建
 
 func _build_world() -> void:
 	var style := _style_for(theme_id)
+	var fx := _theme_fx(theme_id)
 	_world_built = false
 	_clear_echo_whispers()
 	_clear_replica_whispers()
@@ -162,12 +247,12 @@ func _build_world() -> void:
 	_return_ring_mat = null
 	_rift_ring_mat = null
 	var bg_c: Color = style["bg"]
-	add_env(bg_c, Color(0.62, 0.68, 0.92), 0.80, true, style["fog"], 0.014)
+	add_env(bg_c, fx["ambient"], float(fx["ambient_energy"]), true, style["fog"], float(fx["fog"]))
 	add_plane(Vector3(0.0, -0.06, 0.0), Vector2(150.0, 120.0), Color(0.02, 0.025, 0.045))
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-58.0, 24.0, 0.0)
-	sun.light_energy = 0.36
-	sun.light_color = Color(0.74, 0.84, 1.0)
+	sun.light_energy = float(fx["sun_energy"])
+	sun.light_color = fx["sun"]
 	add_child(sun)
 
 	var raw_rooms: Array = layout.get("rooms", [])
@@ -312,16 +397,18 @@ func _build_room(rid: String, style: Dictionary) -> void:
 	var accent: Color = style["accent"]
 	var floor_c: Color = style["floor"]
 	var grid_c: Color = style["grid"]
-	# 地板 + 网格 + 边线
-	add_plane(Vector3(c.x, 0.0, c.z), Vector2(ROOM_HALF_W * 2.0, ROOM_HALF_H * 2.0), floor_c)
-	for i in range(-2, 3):
-		var gx := c.x + float(i) * 2.2
-		add_box(Vector3(gx, 0.012, c.z), Vector3(0.025, 0.012, ROOM_HALF_H * 2.0 - 0.6), grid_c)
-	for j in range(-1, 2):
-		var gz := c.z + float(j) * 2.2
-		add_box(Vector3(c.x, 0.012, gz), Vector3(ROOM_HALF_W * 2.0 - 0.6, 0.012, 0.025), grid_c)
-	add_box(Vector3(c.x, 0.016, c.z - ROOM_HALF_H + 0.12), Vector3(ROOM_HALF_W * 2.0 - 0.5, 0.02, 0.05), accent, 0.8)
-	add_box(Vector3(c.x, 0.016, c.z + ROOM_HALF_H - 0.12), Vector3(ROOM_HALF_W * 2.0 - 0.5, 0.02, 0.05), accent, 0.8)
+	# v2.5 地板：主题 floor.glb（13×9，顶面 y=0，自带纹样/描边）；缺失时退回旧平面 + 网格 + 边线
+	var floor_node := _spawn_glb(GLB_DUNGEON_DIR + theme_id + "/floor.glb", Vector3(c.x, 0.0, c.z), 0.0, "Floor")
+	if floor_node == null:
+		add_plane(Vector3(c.x, 0.0, c.z), Vector2(ROOM_HALF_W * 2.0, ROOM_HALF_H * 2.0), floor_c)
+		for i in range(-2, 3):
+			var gx := c.x + float(i) * 2.2
+			add_box(Vector3(gx, 0.012, c.z), Vector3(0.025, 0.012, ROOM_HALF_H * 2.0 - 0.6), grid_c)
+		for j in range(-1, 2):
+			var gz := c.z + float(j) * 2.2
+			add_box(Vector3(c.x, 0.012, gz), Vector3(ROOM_HALF_W * 2.0 - 0.6, 0.012, 0.025), grid_c)
+		add_box(Vector3(c.x, 0.016, c.z - ROOM_HALF_H + 0.12), Vector3(ROOM_HALF_W * 2.0 - 0.5, 0.02, 0.05), accent, 0.8)
+		add_box(Vector3(c.x, 0.016, c.z + ROOM_HALF_H - 0.12), Vector3(ROOM_HALF_W * 2.0 - 0.5, 0.02, 0.05), accent, 0.8)
 
 	_build_room_walls(rid, style)
 
@@ -338,20 +425,21 @@ func _build_room(rid: String, style: Dictionary) -> void:
 		"entrance":
 			var ppos := Vector3(c.x - 4.0, 0.0, c.z - 2.6)
 			room["portal_pos"] = ppos
-			_return_ring_mat = _add_portal(ppos, Color(0.36, 0.86, 1.0), Loc.t("dungeon.portal.return"), false)
+			_return_ring_mat = _add_portal(ppos, Color(0.36, 0.86, 1.0), Loc.t("dungeon.portal.return"), false, "return")
 			_add_room_label(Vector3(c.x, 1.85, c.z - ROOM_HALF_H + 1.15), Loc.t("dungeon.room.entrance"), accent, 38)
-			# 入口地面导引条 + 中央镜纹
-			add_box(Vector3(c.x, 0.018, c.z + 1.0), Vector3(0.12, 0.02, 3.4), accent, 1.1)
+			# 中央镜纹（地面导引条已由 floor.glb 自带花纹承担）
 			_add_floor_ring(c, 2.1, accent.darkened(0.15), 0.55)
 		"exit":
 			var npos := Vector3(c.x, 0.0, c.z - 0.3)
 			room["portal_pos"] = npos
 			var nfloor := mini(200, floor_num + 1)
-			_next_ring_mat = _add_portal(npos, Color(0.46, 0.86, 1.0), Loc.tf("dungeon.portal.next", {"n": nfloor}), true)
+			_next_ring_mat = _add_portal(npos, Color(0.46, 0.86, 1.0), Loc.tf("dungeon.portal.next", {"n": nfloor}), true, "next")
 			_add_room_label(Vector3(c.x, 1.9, c.z - ROOM_HALF_H + 1.15), Loc.t("dungeon.room.exit"), accent, 38)
 		"boss":
 			room["boss_pos"] = Vector3(c.x, 0.0, c.z - 0.6)
-			_add_floor_ring(c, 3.0, Color(1.0, 0.34, 0.38), 1.2)
+			# v2.5：boss_dais.glb 自带双层圆台/符文环/尖柱（替代旧 _add_floor_ring(c, 3.0)）；缺失时退回旧红环
+			if _spawn_glb(GLB_SHARED_DIR + "boss_dais.glb", Vector3(c.x, 0.0, c.z), 0.0, "BossDais") == null:
+				_add_floor_ring(c, 3.0, Color(1.0, 0.34, 0.38), 1.2)
 			_add_room_label(Vector3(c.x, 1.9, c.z - ROOM_HALF_H + 1.15), Loc.t("dungeon.room.boss"), Color(1.0, 0.58, 0.52), 42)
 		"elite":
 			_add_floor_ring(c, 2.6, Color(1.0, 0.62, 0.30), 0.95)
@@ -372,14 +460,20 @@ func _build_room(rid: String, style: Dictionary) -> void:
 		"rift":
 			var rpos := Vector3(c.x + 3.6, 0.0, c.z - 2.4)
 			room["portal_pos"] = rpos
-			_rift_ring_mat = _add_portal(rpos, Color(0.86, 0.46, 1.0), Loc.t("dungeon.portal.rift"), false)
+			_rift_ring_mat = _add_portal(rpos, Color(0.86, 0.46, 1.0), Loc.t("dungeon.portal.rift"), false, "rift")
 			_add_floor_ring(rpos, 1.5, Color(0.82, 0.42, 1.0), 0.9)
+			# v2.5 裂隙旁的裂隙水晶簇（纯装饰）
+			_spawn_glb(GLB_SHARED_DIR + "rift_crystal.glb", Vector3(c.x + 4.95, 0.0, c.z - 2.05), 0.0, "RiftCrystal")
 			_add_room_label(Vector3(c.x, 1.85, c.z - ROOM_HALF_H + 1.15), Loc.t("dungeon.room.rift"), Color(0.88, 0.62, 1.0), 36)
 		"replica":
 			# v2.4 复制品教室：纯演出（无战斗/无奖励/无交互）；进房后由 _process 触发 replica_lines 低语
 			_add_replica_room_decor(rid, c)
 			_add_floor_ring(c, 2.2, Color(0.72, 0.76, 0.88), 0.35)
 			_add_room_label(Vector3(c.x, 1.85, c.z - ROOM_HALF_H + 1.15), Loc.t("dungeon.room.replica"), Color(0.82, 0.86, 0.95), 36)
+
+	# v2.5 主题装饰道具（确定性摆放、全无碰撞）+ 主题氛围粒子
+	_add_theme_props(rid, style)
+	_add_theme_particles(c, _theme_fx(theme_id))
 
 
 func _add_replica_room_decor(rid: String, c: Vector3) -> void:
@@ -452,9 +546,35 @@ func _build_room_walls(rid: String, style: Dictionary) -> void:
 			if seg_len2 > 0.2:
 				_wall(Vector3(x, 0.0, c.z - (CORRIDOR_HALF + seg_len2 * 0.5)), Vector3(WALL_T, WALL_H, seg_len2), style)
 				_wall(Vector3(x, 0.0, c.z + (CORRIDOR_HALF + seg_len2 * 0.5)), Vector3(WALL_T, WALL_H, seg_len2), style)
+	# v2.5 门框（door.glb，2.8m 宽 × 中空净空 2.32×1.30）：每条通往走廊的口放 1 个（对齐墙中线）
+	var door_path := GLB_DUNGEON_DIR + theme_id + "/door.glb"
+	if str(dirs["n"]) != "":
+		_spawn_glb(door_path, Vector3(c.x, 0.0, c.z - (ROOM_HALF_H + WALL_T * 0.5)), 0.0, "Door_n")
+	if str(dirs["s"]) != "":
+		_spawn_glb(door_path, Vector3(c.x, 0.0, c.z + (ROOM_HALF_H + WALL_T * 0.5)), 0.0, "Door_s")
+	if str(dirs["e"]) != "":
+		_spawn_glb(door_path, Vector3(c.x + (ROOM_HALF_W + WALL_T * 0.5), 0.0, c.z), PI * 0.5, "Door_e")
+	if str(dirs["w"]) != "":
+		_spawn_glb(door_path, Vector3(c.x - (ROOM_HALF_W + WALL_T * 0.5), 0.0, c.z), PI * 0.5, "Door_w")
 
 
 func _wall(pos: Vector3, size: Vector3, style: Dictionary) -> void:
+	# v2.5：主题 wall.glb（1.0m 长模块，沿 X 缩放到段长；Z 向墙转 90°）。碰撞语义与旧 add_solid_box 完全一致：
+	# 旧实现会 append 一个同样占地的障碍矩形，这里保留（墙仍阻挡玩家，房间/走廊连通关系不变）。
+	var along_x := size.x >= size.z
+	var seg_len := size.x if along_x else size.z
+	var ps := _glb_scene(GLB_DUNGEON_DIR + theme_id + "/wall.glb")
+	if ps != null:
+		var inst := ps.instantiate() as Node3D
+		if inst != null:
+			inst.name = "Wall"
+			inst.position = Vector3(pos.x, 0.0, pos.z)
+			inst.rotation = Vector3(0.0, 0.0 if along_x else PI * 0.5, 0.0)
+			inst.scale = Vector3(maxf(seg_len, 0.05), 1.0, 1.0)
+			add_child(inst)
+			obstacles.append(Rect2(pos.x - size.x * 0.5, pos.z - size.z * 0.5, size.x, size.z))
+			return
+	# 兜底：旧盒子墙（同样 append 障碍）
 	var wall_c: Color = style["wall"]
 	var trim_c: Color = style["trim"]
 	add_solid_box(Vector3(pos.x, WALL_H * 0.5, pos.z), Vector3(size.x, WALL_H, size.z), wall_c)
@@ -471,14 +591,19 @@ func _build_corridor(a_id: String, b_id: String, style: Dictionary) -> void:
 	var cb: Vector3 = rooms[b_id]["center"]
 	var floor_c: Color = style["corridor"]
 	var trim_c: Color = style["trim"]
+	var cor_path := GLB_DUNGEON_DIR + theme_id + "/corridor.glb"
+	var dark_c := Color(0.02, 0.025, 0.045)
 	if absf(ca.x - cb.x) > absf(ca.z - cb.z):
 		var left := minf(ca.x, cb.x) + ROOM_HALF_W
 		var right := maxf(ca.x, cb.x) - ROOM_HALF_W
 		var length := maxf(right - left, 0.6)
 		var midx := (left + right) * 0.5
 		var z := ca.z
-		add_plane(Vector3(midx, 0.0, z), Vector2(length, CORRIDOR_HALF * 2.0), floor_c)
-		add_box(Vector3(midx, 0.014, z), Vector3(length, 0.014, 0.05), trim_c, 0.9)
+		# 深色底衬（防漏光；GLB 缺失时退回旧平面 + 中线）
+		add_plane(Vector3(midx, -0.02, z), Vector2(length, CORRIDOR_HALF * 2.0), dark_c)
+		if _spawn_corridor_glb(cor_path, Vector3(midx, 0.0, z), PI * 0.5, length) == null:
+			add_plane(Vector3(midx, 0.0, z), Vector2(length, CORRIDOR_HALF * 2.0), floor_c)
+			add_box(Vector3(midx, 0.014, z), Vector3(length, 0.014, 0.05), trim_c, 0.9)
 		_wall(Vector3(midx, 0.0, z - (CORRIDOR_HALF + WALL_T * 0.5)), Vector3(length + WALL_T * 2.0, WALL_H, WALL_T), style)
 		_wall(Vector3(midx, 0.0, z + (CORRIDOR_HALF + WALL_T * 0.5)), Vector3(length + WALL_T * 2.0, WALL_H, WALL_T), style)
 	else:
@@ -487,61 +612,105 @@ func _build_corridor(a_id: String, b_id: String, style: Dictionary) -> void:
 		var length2 := maxf(bottom - top, 0.6)
 		var midz := (top + bottom) * 0.5
 		var x := ca.x
-		add_plane(Vector3(x, 0.0, midz), Vector2(CORRIDOR_HALF * 2.0, length2), floor_c)
-		add_box(Vector3(x, 0.014, midz), Vector3(0.05, 0.014, length2), trim_c, 0.9)
+		add_plane(Vector3(x, -0.02, midz), Vector2(CORRIDOR_HALF * 2.0, length2), dark_c)
+		if _spawn_corridor_glb(cor_path, Vector3(x, 0.0, midz), 0.0, length2) == null:
+			add_plane(Vector3(x, 0.0, midz), Vector2(CORRIDOR_HALF * 2.0, length2), floor_c)
+			add_box(Vector3(x, 0.014, midz), Vector3(0.05, 0.014, length2), trim_c, 0.9)
 		_wall(Vector3(x - (CORRIDOR_HALF + WALL_T * 0.5), 0.0, midz), Vector3(WALL_T, WALL_H, length2 + WALL_T * 2.0), style)
 		_wall(Vector3(x + (CORRIDOR_HALF + WALL_T * 0.5), 0.0, midz), Vector3(WALL_T, WALL_H, length2 + WALL_T * 2.0), style)
 
 
+## 走廊地板 GLB：2.8 宽 × 6.0 长（本地 Z 为长边），沿 Z 缩放到实际长度；缺失返回 null（调用方走旧平面）
+func _spawn_corridor_glb(path: String, pos: Vector3, yaw: float, length: float) -> Node3D:
+	var ps := _glb_scene(path)
+	if ps == null:
+		return null
+	var inst := ps.instantiate() as Node3D
+	if inst == null:
+		return null
+	inst.name = "Corridor"
+	inst.position = pos
+	inst.rotation = Vector3(0.0, yaw, 0.0)
+	inst.scale = Vector3(1.0, 1.0, maxf(length / 6.0, 0.1))
+	add_child(inst)
+	return inst
+
+
 func _build_lights(style: Dictionary) -> void:
+	# v2.5：每房 1 盏低能量主题色氛围光（≤12 盏）；特殊房略亮
 	var accent: Color = style["accent"]
 	var count := 0
 	for rid in room_order:
+		if count >= 12:
+			break
 		var room: Dictionary = rooms[rid]
 		var rtype := str(room["type"])
-		if rtype in ["entrance", "exit", "boss", "shop", "rest", "rift", "elite", "treasure", "replica"]:
-			if count >= 6:
-				break
-			var c: Vector3 = room["center"]
-			add_omni(Vector3(c.x, 3.4, c.z), accent.lerp(Color(0.8, 0.86, 1.0), 0.45), 1.0, 12.0)
-			count += 1
+		var c: Vector3 = room["center"]
+		var energy := 0.55 if rtype in ["entrance", "exit", "boss", "shop", "rest", "rift", "elite", "treasure", "replica"] else 0.42
+		add_omni(Vector3(c.x, 2.3, c.z), accent.lerp(Color(0.86, 0.9, 1.0), 0.35), energy, 9.5)
+		count += 1
 
 
-func _add_portal(pos: Vector3, color: Color, text: String, stairs: bool) -> StandardMaterial3D:
+func _add_portal(pos: Vector3, color: Color, text: String, stairs: bool, kind := "") -> StandardMaterial3D:
+	# v2.5：共享 GLB（返回镜门 / 下一层镜梯 / 镜界裂隙）；仍返回状态环材质（_update_next_portal_visual 解锁/封印变色）
+	var k := kind
+	if k == "":
+		k = "next" if stairs else "return"
+	var glb_name := "portal_next.glb" if k == "next" else ("portal_rift.glb" if k == "rift" else "portal_return.glb")
+	var portal := _spawn_glb(GLB_SHARED_DIR + glb_name, Vector3(pos.x, 0.0, pos.z), 0.0, "Portal_" + k)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = 0.9
 	mat.emission_enabled = true
 	mat.emission = color
 	mat.emission_energy_multiplier = 1.35
-	var ring := MeshInstance3D.new()
-	var rcm := CylinderMesh.new()
-	rcm.top_radius = 0.88
-	rcm.bottom_radius = 0.88
-	rcm.height = 0.035
-	ring.mesh = rcm
-	ring.material_override = mat
-	ring.position = Vector3(pos.x, 0.03, pos.z)
-	add_child(ring)
-	var inner := MeshInstance3D.new()
-	var icm := CylinderMesh.new()
-	icm.top_radius = 0.64
-	icm.bottom_radius = 0.64
-	icm.height = 0.045
-	inner.mesh = icm
-	var imat := make_mat(color.darkened(0.55), 0.55)
-	inner.material_override = imat
-	inner.position = Vector3(pos.x, 0.04, pos.z)
-	add_child(inner)
-	# 门框立柱 + 顶梁
-	for side in [-1.0, 1.0]:
-		add_box(Vector3(pos.x + 1.02 * side, 1.15, pos.z), Vector3(0.16, 2.3, 0.16), Color(0.10, 0.12, 0.20))
-		add_box(Vector3(pos.x + 1.02 * side, 1.15, pos.z + 0.02), Vector3(0.05, 1.9, 0.05), color, 1.5)
-	add_box(Vector3(pos.x, 2.32, pos.z), Vector3(2.2, 0.14, 0.18), Color(0.10, 0.12, 0.20))
-	add_box(Vector3(pos.x, 2.25, pos.z + 0.02), Vector3(1.8, 0.05, 0.05), color, 1.5)
-	if stairs:
-		for s in 3:
-			add_box(Vector3(pos.x, 0.06 + float(s) * 0.09, pos.z - 0.8 - float(s) * 0.28), Vector3(1.35, 0.12 + float(s) * 0.18, 0.24), Color(0.22, 0.25, 0.36))
+	if portal != null:
+		# 状态细环（叠在 GLB 底部的发光环；解锁/封印时 _update_next_portal_visual 改它的颜色）
+		var ring := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		var rr := 1.03
+		if k == "return":
+			rr = 1.40
+		elif k == "rift":
+			rr = 0.88
+		tm.inner_radius = rr - 0.055
+		tm.outer_radius = rr + 0.055
+		tm.rings = 32
+		tm.ring_segments = 6
+		ring.name = "PortalStateRing"
+		ring.mesh = tm
+		ring.material_override = mat
+		ring.position = Vector3(pos.x, 0.06, pos.z)
+		ring.scale = Vector3(1.0, 0.28, 1.0)
+		add_child(ring)
+	else:
+		# 兜底：旧几何（圆盘 + 内盘 + 门框立柱/顶梁 + 台阶）
+		var ring2 := MeshInstance3D.new()
+		var rcm := CylinderMesh.new()
+		rcm.top_radius = 0.88
+		rcm.bottom_radius = 0.88
+		rcm.height = 0.035
+		ring2.mesh = rcm
+		ring2.material_override = mat
+		ring2.position = Vector3(pos.x, 0.03, pos.z)
+		add_child(ring2)
+		var inner := MeshInstance3D.new()
+		var icm := CylinderMesh.new()
+		icm.top_radius = 0.64
+		icm.bottom_radius = 0.64
+		icm.height = 0.045
+		inner.mesh = icm
+		inner.material_override = make_mat(color.darkened(0.55), 0.55)
+		inner.position = Vector3(pos.x, 0.04, pos.z)
+		add_child(inner)
+		for side in [-1.0, 1.0]:
+			add_box(Vector3(pos.x + 1.02 * side, 1.15, pos.z), Vector3(0.16, 2.3, 0.16), Color(0.10, 0.12, 0.20))
+			add_box(Vector3(pos.x + 1.02 * side, 1.15, pos.z + 0.02), Vector3(0.05, 1.9, 0.05), color, 1.5)
+		add_box(Vector3(pos.x, 2.32, pos.z), Vector3(2.2, 0.14, 0.18), Color(0.10, 0.12, 0.20))
+		add_box(Vector3(pos.x, 2.25, pos.z + 0.02), Vector3(1.8, 0.05, 0.05), color, 1.5)
+		if stairs:
+			for s in 3:
+				add_box(Vector3(pos.x, 0.06 + float(s) * 0.09, pos.z - 0.8 - float(s) * 0.28), Vector3(1.35, 0.12 + float(s) * 0.18, 0.24), Color(0.22, 0.25, 0.36))
 	_add_room_label(Vector3(pos.x, 1.95, pos.z), text, color.lightened(0.25), 32)
 	return mat
 
@@ -565,6 +734,15 @@ func _add_chest(pos: Vector3, accent: Color) -> Node3D:
 	root.name = "Chest"
 	root.position = Vector3(pos.x, 0.0, pos.z)
 	add_child(root)
+	# v2.5：chest.glb（0.97×0.95×0.66，原点底面中心）；open_chest() 仍把 Chest 根节点 visible=false
+	var ps := _glb_scene(GLB_SHARED_DIR + "chest.glb")
+	if ps != null:
+		var inst := ps.instantiate() as Node3D
+		if inst != null:
+			inst.name = "ChestGlb"
+			root.add_child(inst)
+			return root
+	# 兜底：旧盒子宝箱
 	var body := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(0.78, 0.52, 0.54)
@@ -590,7 +768,10 @@ func _add_chest(pos: Vector3, accent: Color) -> Node3D:
 
 
 func _add_shop_prop(c: Vector3, accent: Color) -> void:
-	# 镜中商人小摊（不挡路，放北侧）
+	# v2.5：shop_stall.glb（3.0×2.19×1.31，正面 +Z 朝南）放北侧 (c.x, c.z - 2.75)
+	if _spawn_glb(GLB_SHARED_DIR + "shop_stall.glb", Vector3(c.x, 0.0, c.z - 2.75), 0.0, "ShopStall") != null:
+		return
+	# 兜底：旧盒子小摊（不挡路，放北侧）
 	add_box(Vector3(c.x, 0.45, c.z - 2.8), Vector3(3.2, 0.9, 0.7), Color(0.22, 0.18, 0.24))
 	add_box(Vector3(c.x, 0.93, c.z - 2.8), Vector3(3.4, 0.08, 0.86), accent.lerp(Color(0.8, 0.66, 0.36), 0.5), 0.5)
 	for side in [-1.0, 1.0]:
@@ -602,6 +783,10 @@ func _add_shop_prop(c: Vector3, accent: Color) -> void:
 
 
 func _add_rest_prop(c: Vector3, accent: Color) -> void:
+	# v2.5：mirror_spring.glb（⌀3.14，高 1.27）
+	if _spawn_glb(GLB_SHARED_DIR + "mirror_spring.glb", Vector3(c.x, 0.0, c.z), 0.0, "MirrorSpring") != null:
+		return
+	# 兜底：旧圆池 + 四柱
 	var pool := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = 1.35
@@ -624,6 +809,137 @@ func _add_rest_prop(c: Vector3, accent: Color) -> void:
 		var a := TAU * float(i) / 4.0 + 0.4
 		add_box(Vector3(c.x + cos(a) * 1.7, 0.42, c.z + sin(a) * 1.7), Vector3(0.22, 0.84, 0.22), Color(0.16, 0.20, 0.30))
 		add_box(Vector3(c.x + cos(a) * 1.7, 0.88, c.z + sin(a) * 1.7), Vector3(0.26, 0.08, 0.26), accent, 1.4)
+
+
+## v2.5 主题装饰道具：确定性（floor_num + room id）从该主题 5 个道具里选 4 个（Boss / 复制品房 3 个），
+## 摆在预设安全槽位（房间本地坐标）。全无碰撞、不加 obstacles；禁区：四向门洞/走廊口、传送点、宝箱、事件点、Boss 台座、replica 课桌。
+func _add_theme_props(rid: String, _style: Dictionary) -> void:
+	var room: Dictionary = rooms[rid]
+	if room.is_empty():
+		return
+	var c: Vector3 = room["center"]
+	var rtype := str(room["type"])
+	var names: Array = THEME_PROPS.get(theme_id, [])
+	if names.is_empty():
+		return
+	var target := 4
+	if rtype == "boss" or rtype == "replica":
+		target = 3
+	# 禁区圆（房间本地坐标 = 世界 xz - 房间中心）
+	var avoid: Array = []
+	avoid.append({"p": Vector2(0.0, -ROOM_HALF_H), "r": 2.0})
+	avoid.append({"p": Vector2(0.0, ROOM_HALF_H), "r": 2.0})
+	avoid.append({"p": Vector2(ROOM_HALF_W, 0.0), "r": 2.0})
+	avoid.append({"p": Vector2(-ROOM_HALF_W, 0.0), "r": 2.0})
+	for field in ["portal_pos", "chest_pos", "event_pos", "boss_pos"]:
+		var v: Variant = room.get(field, null)
+		if v is Vector3:
+			var pv: Vector3 = v
+			var lv := Vector2(pv.x - c.x, pv.z - c.z)
+			var rad := 1.9
+			if field == "chest_pos":
+				rad = 1.4
+			elif field == "boss_pos":
+				rad = 2.2
+			if field == "portal_pos":
+				rad = 2.35   # portal_return / portal_next GLB 本身约 2.0–2.6m 宽，比文档 1.9 略放宽避免贴脸
+			avoid.append({"p": lv, "r": rad})
+	if rtype == "boss":
+		avoid.append({"p": Vector2.ZERO, "r": 3.0})
+		avoid.append({"p": Vector2.ZERO, "r": 3.7})   # boss_dais 占地（5.24×5.47）
+	if rtype == "replica":
+		for dz in [-1.9, 1.7]:
+			for dx in [-3.9, 0.0, 3.9]:
+				avoid.append({"p": Vector2(float(dx), float(dz)), "r": 1.75})
+	if rtype == "shop":
+		avoid.append({"p": Vector2(0.0, -2.75), "r": 2.6})
+	if rtype == "rift":
+		avoid.append({"p": Vector2(4.95, -2.05), "r": 1.3})
+	var prop_order := _score_order(names.size(), "%d|%s|v25_prop" % [floor_num, rid])
+	var slot_order := _score_order(PROP_SLOTS.size(), "%d|%s|v25_slot" % [floor_num, rid])
+	var chosen: Array = []
+	var placed := 0
+	for si_v in slot_order:
+		if placed >= target:
+			break
+		var sp: Vector2 = PROP_SLOTS[int(si_v)]
+		var ok_slot := true
+		for a_v in avoid:
+			var a: Dictionary = a_v
+			if sp.distance_to(a["p"]) < float(a["r"]):
+				ok_slot = false
+				break
+		if ok_slot:
+			for ch_v in chosen:
+				var chp: Vector2 = ch_v
+				if sp.distance_to(chp) < 1.6:
+					ok_slot = false
+					break
+		if not ok_slot:
+			continue
+		var pname: String = str(names[int(prop_order[placed % prop_order.size()])])
+		# 朝向房间中心（道具正面 +Z）
+		var yaw := atan2(-sp.x, -sp.y)
+		var node := _spawn_glb(GLB_DUNGEON_DIR + theme_id + "/" + pname + ".glb", Vector3(c.x + sp.x, 0.0, c.z + sp.y), yaw, "Prop_%s_%d" % [rid, placed])
+		if node == null:
+			continue
+		chosen.append(sp)
+		placed += 1
+
+
+## v2.5 主题氛围粒子：每房 1 个轻量 CPUParticles3D（16–24 粒 / 房，缓慢漂浮/升降/闪烁）
+func _add_theme_particles(c: Vector3, fx: Dictionary) -> void:
+	var col: Color = fx.get("p_color", Color(0.62, 0.86, 1.0))
+	var q := CPUParticles3D.new()
+	q.name = "AmbienceParticles"
+	q.amount = int(fx.get("p_amount", 18))
+	q.lifetime = float(fx.get("p_life", 6.0))
+	q.preprocess = 2.0
+	q.randomness = 0.8
+	q.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	q.emission_box_extents = Vector3(ROOM_HALF_W - 0.8, 1.45, ROOM_HALF_H - 0.8)
+	q.direction = fx.get("p_dir", Vector3(0.0, 1.0, 0.0))
+	q.spread = float(fx.get("p_spread", 28.0))
+	q.gravity = Vector3(0.0, float(fx.get("p_grav", 0.02)), 0.0)
+	var spd := float(fx.get("p_speed", 0.18))
+	q.initial_velocity_min = spd * 0.7
+	q.initial_velocity_max = spd * 1.35
+	q.scale_amount_min = 0.65
+	q.scale_amount_max = 1.35
+	q.angular_velocity_min = -35.0
+	q.angular_velocity_max = 35.0
+	q.angle_min = 0.0
+	q.angle_max = 360.0
+	q.color = Color(col.r, col.g, col.b, float(fx.get("p_alpha", 0.6)))
+	q.mesh = _particle_quad(float(fx.get("p_size", 0.09)), col)
+	q.position = Vector3(c.x, 1.55, c.z)
+	q.visibility_aabb = AABB(Vector3(-ROOM_HALF_W - 1.0, -2.4, -ROOM_HALF_H - 1.0), Vector3(ROOM_HALF_W * 2.0 + 2.0, 5.0, ROOM_HALF_H * 2.0 + 2.0))
+	add_child(q)
+
+
+## 粒子用小方片（billboard 无光照、颜色/透明度取 CPUParticles3D.color；静态缓存复用）
+func _particle_quad(size: float, col: Color) -> QuadMesh:
+	var key := "%.3f|%s" % [size, col.to_html()]
+	if _particle_mesh_cache.has(key):
+		return _particle_mesh_cache[key] as QuadMesh
+	var mat: StandardMaterial3D = null
+	if _particle_mat_cache.has(key):
+		mat = _particle_mat_cache[key] as StandardMaterial3D
+	if mat == null:
+		mat = StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mat.billboard_keep_scale = true
+		mat.vertex_color_use_as_albedo = true
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_particle_mat_cache[key] = mat
+	var qm := QuadMesh.new()
+	qm.size = Vector2(size, size)
+	qm.material = mat
+	_particle_mesh_cache[key] = qm
+	return qm
 
 
 func _add_room_label(pos: Vector3, text: String, color: Color, fsize := 36) -> Label3D:
@@ -684,10 +1000,12 @@ func monster_spawns(rid: String, count: int) -> Array:
 	var out: Array = []
 	if not rooms.has(rid) or count <= 0:
 		return out
-	# v2.4 夜晚词条「安静」：combat_delta=-1 → 每房怪物数 -1（最少 1）。
+	# v2.4 夜晚词条「安静」：combat_delta=-1 → 普通战斗房怪物数 -1（最少 1）；精英房（type="elite" 或 elite=true）不减。
 	# main 只按返回坐标的个数刷怪（for i in mons.size(): if i >= spawns.size(): break），所以少返回 1 个坐标即可。
 	var spawn_count := count
-	var delta := NightModifier.combat_delta(night_mod)
+	var room: Dictionary = rooms[rid]
+	var is_plain_combat := str(room.get("type", "")) == "combat" and not bool(room.get("elite", false))
+	var delta := NightModifier.combat_delta(night_mod) if is_plain_combat else 0
 	if delta != 0:
 		spawn_count = maxi(1, count + delta)
 	var c: Vector3 = rooms[rid]["center"]

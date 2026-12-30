@@ -2496,6 +2496,8 @@ func _enter_hall_from_home() -> void:
 ## 再从大厅西北角的镜界阶梯进入地牢；打完可从返回镜门回大厅存档，最后从入口镜门离开结束今晚。
 func _enter_daily_hall(start_floor := -1, from_dungeon := false) -> void:
 	_lock_player()
+	# v2.5：进入新一周后首次进大厅时，补发上周已完成未领取的委托奖励（幂等）
+	_settle_previous_week_quest()
 	if not from_dungeon:
 		await hud.fade_to(1.0, 0.28)
 	_clear_world()
@@ -3745,12 +3747,24 @@ func _open_party_panel() -> void:
 	party_panel.open()
 
 
+## v2.5：跨周自动补发上周已完成未领取的委托奖励（幂等；仅 ActionHUD 可见时弹金色 toast，绝不阻塞流程）
+func _settle_previous_week_quest() -> void:
+	var settled: Dictionary = WeeklyQuests.settle_previous_week()
+	if not bool(settled.get("ok", false)):
+		return
+	if action_hud == null or not action_hud.visible:
+		return
+	var rw: Dictionary = settled.get("reward", {}) if settled.get("reward") is Dictionary else {}
+	action_hud.toast(Loc.tf("quest.auto_claimed_fmt", {"reward": WeeklyQuests.reward_text(rw)}), UiKit.C_GOLD)
+
+
 ## v2.4：大厅委托布告板 → 周任务面板
 func _open_board_panel() -> void:
 	if busy or dialogue.active:
 		return
 	if quest_panel == null or not is_instance_valid(quest_panel):
 		return
+	_settle_previous_week_quest()
 	_lock_player()
 	top_menu.set_panel_open(true)
 	quest_panel.open()
@@ -8651,6 +8665,45 @@ func _debug_quest_test() -> void:
 	if not bool(prog.get("claimed", false)):
 		print("UI_TEST fail questtest claimed flag")
 		ok = false
+	# ②b v2.5：跨周自动补发上周已完成未领取的委托奖励（幂等，不重复发）
+	var auto_flags_bak: Dictionary = GameState.flags.duplicate(true)
+	var auto_items_bak: Dictionary = GameState.items.duplicate(true)
+	var auto_cur_bak := GameState.currency
+	var auto_date_bak := TimeSystem.date_str()
+	TimeSystem.set_date("2009-03-16")
+	var prev_w := WeeklyQuests.week_no("2009-03-16") - 1
+	var prev_q: Dictionary = WeeklyQuests.roll_for_week("2009-03-09")
+	var prev_qid := str(prev_q.get("id", ""))
+	var prev_need := maxi(1, int(prev_q.get("count", 1)))
+	if prev_w != WeeklyQuests.week_no("2009-03-09") or prev_qid == "":
+		print("UI_TEST fail questtest settle prev week=", prev_w, " q=", prev_qid)
+		ok = false
+	GameState.flags.erase("wq_%d_claimed" % prev_w)
+	GameState.set_flag("wq_%d_%s" % [prev_w, prev_qid], prev_need)
+	var auto_cur0 := GameState.currency
+	var auto_res: Dictionary = WeeklyQuests.settle_previous_week()
+	var want_coins := 0
+	if prev_q.get("reward") is Dictionary:
+		want_coins = int((prev_q.get("reward") as Dictionary).get("coins", 0))
+	if not bool(auto_res.get("ok", false)) or int(auto_res.get("week", -1)) != prev_w:
+		print("UI_TEST fail questtest settle prev ok=", auto_res)
+		ok = false
+	if not bool(GameState.get_flag("wq_%d_claimed" % prev_w, false)):
+		print("UI_TEST fail questtest settle claimed flag")
+		ok = false
+	if GameState.currency - auto_cur0 != want_coins:
+		print("UI_TEST fail questtest settle coins delta=", GameState.currency - auto_cur0, " want=", want_coins)
+		ok = false
+	var auto_cur1 := GameState.currency
+	var auto_res2: Dictionary = WeeklyQuests.settle_previous_week()
+	if bool(auto_res2.get("ok", false)) or GameState.currency != auto_cur1:
+		print("UI_TEST fail questtest settle double ok=", auto_res2.get("ok", false), " cur=", GameState.currency, " before=", auto_cur1)
+		ok = false
+	GameState.flags = auto_flags_bak
+	GameState.items = auto_items_bak
+	GameState.currency = auto_cur_bak
+	GameState.currency_changed.emit()
+	TimeSystem.set_date(auto_date_bak)
 	# ③ 日期事件解析（含 cond 与 family_night 识别）
 	GameState.set_flag("lu_zhao_joined", true)
 	var pend: Array = DateEvents.pending("2009-04-16", "hall")

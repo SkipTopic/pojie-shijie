@@ -32,6 +32,13 @@ var _year_scroll: ScrollContainer = null
 var _year_scroll_v := -1.0
 var _scroll_pending_bottom := false
 var _scroll_retry := 0
+# 临江年鉴点选优化：行按钮与右侧详情控件引用（点选只刷新高亮/详情，不整页重建 254 行）
+var _year_rows: Dictionary = {}
+var _year_detail: Panel = null
+var _year_date_label: Label = null
+var _year_tag_label: Label = null
+var _year_city_label: Label = null
+var _year_school_label: Label = null
 
 
 func _ready() -> void:
@@ -95,9 +102,24 @@ func select_tab(tab: String) -> void:
 
 
 func select_date(ds: String) -> void:
+	var prev_ds := _selected_date
 	_selected_date = ds
-	if _open and _tab == "yearbook":
-		_rebuild()
+	if not _open or _tab != "yearbook":
+		return
+	# 年鉴已构建时只刷新选中行高亮与右侧详情，不整页重建
+	var new_btn: Variant = _year_rows.get(ds, null)
+	if new_btn is Button and is_instance_valid(new_btn):
+		if prev_ds != ds:
+			var old_btn: Variant = _year_rows.get(prev_ds, null)
+			if old_btn is Button and is_instance_valid(old_btn):
+				_set_year_row_selected(old_btn as Button, false)
+		_set_year_row_selected(new_btn as Button, true)
+		_refresh_year_detail()
+		return
+	if _year_rows.is_empty() and _year_detail != null:
+		# 无解锁日期（列表为空）：没有行可点，保持现状
+		return
+	_rebuild()
 
 
 func _on_locale_changed(_loc: String) -> void:
@@ -219,6 +241,12 @@ func _rebuild() -> void:
 	if _root != null:
 		_root.queue_free()
 	_year_scroll = null
+	_year_rows = {}
+	_year_detail = null
+	_year_date_label = null
+	_year_tag_label = null
+	_year_city_label = null
+	_year_school_label = null
 	_root = Control.new()
 	_root.name = "CollectionRoot"
 	_root.position = Vector2.ZERO
@@ -347,6 +375,12 @@ func _build_album() -> void:
 # ---------------------------------------------------------------- 临江年鉴
 
 func _build_yearbook() -> void:
+	_year_rows = {}
+	_year_detail = null
+	_year_date_label = null
+	_year_tag_label = null
+	_year_city_label = null
+	_year_school_label = null
 	var unlocked := _unlocked_dates()
 	if _selected_date == "" or not unlocked.has(_selected_date):
 		_selected_date = str(unlocked[unlocked.size() - 1]) if not unlocked.is_empty() else ""
@@ -382,6 +416,7 @@ func _build_yearbook() -> void:
 		if ds != _selected_date:
 			b.add_theme_color_override("font_color", Color(0.84, 0.88, 0.98))
 		b.pressed.connect(func() -> void: _on_year_row_pressed(ds))
+		_year_rows[ds] = b
 	var vs := scroll.get_v_scroll_bar()
 	vs.custom_minimum_size = Vector2(14, 0)
 	var sb_bg := StyleBoxFlat.new()
@@ -398,17 +433,20 @@ func _build_yearbook() -> void:
 	# 右侧：选中日期详情
 	var detail := UiKit.make_panel(_root, Vector2(752, CONTENT_Y), Vector2(492, CONTENT_H), C_BOX, C_BOX_BORDER)
 	detail.name = "YearbookDetailPanel"
+	_year_detail = detail
 	var ds2 := _selected_date
 	if ds2 == "":
 		UiKit.make_wrap_label(detail, Loc.t("collect.yearbook_empty"), Vector2(30, 200), 24, UiKit.C_DIM, 432, 120, HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	var date_l := UiKit.make_label(detail, "%s　%s" % [ds2, _weekday_text(ds2)], Vector2(24, 18), 30, Color(1, 1, 1), 444)
 	date_l.name = "YearDetailDate"
+	_year_date_label = date_l
 	var tag := TimeSystem.event_name(ds2)
 	if tag != "" and Loc.has_key("event." + tag):
 		tag = Loc.t("event." + tag)
 	var tag_l := UiKit.make_label(detail, tag, Vector2(24, 60), 20, UiKit.C_GOLD, 444)
 	tag_l.name = "YearDetailTag"
+	_year_tag_label = tag_l
 	var div := ColorRect.new()
 	div.color = Color(0.32, 0.42, 0.62, 0.6)
 	div.position = Vector2(24, 94)
@@ -418,9 +456,11 @@ func _build_yearbook() -> void:
 	UiKit.make_label(detail, Loc.t("ui.daily.city"), Vector2(24, 106), 20, UiKit.C_DIM, 444)
 	var city_l := UiKit.make_wrap_label(detail, _city_line(ds2), Vector2(24, 134), 21, Color(0.9, 0.88, 0.78), 444, 132)
 	city_l.name = "YearDetailCity"
+	_year_city_label = city_l
 	UiKit.make_label(detail, Loc.t("ui.daily.school"), Vector2(24, 282), 20, UiKit.C_DIM, 444)
 	var orig_l := UiKit.make_wrap_label(detail, _orig_line(ds2), Vector2(24, 310), 21, Color(0.84, 0.9, 1.0), 444, 132)
 	orig_l.name = "YearDetailSchool"
+	_year_school_label = orig_l
 	UiKit.make_wrap_label(detail, Loc.t("collect.yearbook_hint"), Vector2(24, 464), 16, Color(0.56, 0.64, 0.8), 444, 54)
 
 	# 恢复/定位滚动位置（重建后延迟一帧）
@@ -432,9 +472,46 @@ func _on_year_row_pressed(ds: String) -> void:
 		_year_scroll_v = float(_year_scroll.scroll_vertical)
 	_scroll_pending_bottom = false
 	_scroll_retry = 0
+	var prev_ds := _selected_date
 	_selected_date = ds
+	if prev_ds != ds:
+		var old_btn: Variant = _year_rows.get(prev_ds, null)
+		if old_btn is Button and is_instance_valid(old_btn):
+			_set_year_row_selected(old_btn as Button, false)
+		var new_btn: Variant = _year_rows.get(ds, null)
+		if new_btn is Button and is_instance_valid(new_btn):
+			_set_year_row_selected(new_btn as Button, true)
+	_refresh_year_detail()
 	AudioManager.play_sfx("ui_click.ogg", -12.0)
-	_rebuild()
+
+
+## 行按钮选中/未选中外观（与 UiKit.make_button / _build_yearbook 初始样式一致）
+func _set_year_row_selected(b: Button, selected: bool) -> void:
+	if b == null or not is_instance_valid(b):
+		return
+	UiKit.style_button(b, 19, selected)
+	if not selected:
+		b.add_theme_color_override("font_color", Color(0.84, 0.88, 0.98))
+
+
+## 只刷新右侧详情文本（不重建节点）：日期/星期、事件 tag、城市气息、校园一句
+func _refresh_year_detail() -> void:
+	if _year_detail == null or not is_instance_valid(_year_detail):
+		return
+	var ds := _selected_date
+	if ds == "":
+		return
+	if _year_date_label != null and is_instance_valid(_year_date_label):
+		_year_date_label.text = "%s　%s" % [ds, _weekday_text(ds)]
+	if _year_tag_label != null and is_instance_valid(_year_tag_label):
+		var tag := TimeSystem.event_name(ds)
+		if tag != "" and Loc.has_key("event." + tag):
+			tag = Loc.t("event." + tag)
+		_year_tag_label.text = tag
+	if _year_city_label != null and is_instance_valid(_year_city_label):
+		_year_city_label.text = _city_line(ds)
+	if _year_school_label != null and is_instance_valid(_year_school_label):
+		_year_school_label.text = _orig_line(ds)
 
 
 ## 重建后延迟一帧恢复/定位滚动位置；打开年鉴时滚到底部（今天）

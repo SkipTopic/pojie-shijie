@@ -28,6 +28,8 @@ var _sm_fx_glow_mat: StandardMaterial3D = null
 # v2.4 广场套圈摊 / 世博横幅、公园橘猫（运行期生成，不参与烘焙，避免重烘 town_*.tscn）
 var _v24_plaza_done := false
 var _v24_park_done := false
+# v2.5 城镇 3 道具 GLB 缓存（res://assets/models/props/*.glb；缺失缓存 false → 走旧盒子几何兜底）
+var _v25_prop_cache: Dictionary = {}
 
 const C_FLOOR_SHOP := Color(0.72, 0.74, 0.76)
 const C_FLOOR_EDGE := Color(0.56, 0.58, 0.62)
@@ -1870,8 +1872,8 @@ func _v24_label_node(pos: Vector3, text: String, fsize: int = 26, color: Color =
 	return l
 
 
-## 广场：套圈摊（小桌 + 条纹遮阳棚 + 木桩/竹圈/奖品）+ 市政楼西翼世博横幅
-## 摊位中心 (-2.4, 1.01)，正面朝南；障碍 Rect2(-3.3, 0.62, 1.8, 0.78) 与 LOC_CFG.plaza.action_pos(-2.4, 1.95) 配套
+## 广场：套圈摊（v2.5：ring_toss_stall.glb）+ 市政楼西翼世博横幅（expo_banner.glb）
+## 摊位中心 (-2.4, 1.01)，正面朝南；障碍 Rect2(-3.3, 0.62, 1.8, 0.78) 与 LOC_CFG.plaza.action_pos(-2.4, 1.95) 配套（障碍矩形不变）
 func _setup_v24_plaza_props() -> void:
 	if _data_only or bake_skip_runtime or _v24_plaza_done:
 		return
@@ -1884,49 +1886,71 @@ func _setup_v24_plaza_props() -> void:
 	var cx := -2.4
 	var cz := 1.01
 	_plaza_obstacle(Rect2(-3.3, 0.62, 1.8, 0.78))
-	# ---- 桌台（木箱 + 台面 + 正面红布）
-	_plaza_block(Vector3(cx, 0.45, cz), Vector3(1.8, 0.9, 0.78), C_WOOD)
-	_plaza_block(Vector3(cx, 0.92, cz), Vector3(1.92, 0.08, 0.86), Color(0.68, 0.5, 0.34))
-	_plaza_block(Vector3(cx, 0.34, cz + 0.42), Vector3(1.86, 0.6, 0.04), Color(0.8, 0.24, 0.2))
-	_plaza_block(Vector3(cx, 0.34, cz + 0.45), Vector3(1.72, 0.46, 0.015), Color(0.92, 0.8, 0.56), 0.04)
-	# ---- 遮阳棚（四根木杆 + 红白条纹顶 + 前沿红边）
-	for sx in [-0.86, 0.86]:
-		for sz in [-0.38, 0.38]:
-			_plaza_block(Vector3(cx + float(sx), 1.05, cz + float(sz)), Vector3(0.05, 2.1, 0.05), Color(0.3, 0.24, 0.2))
-	for i in 6:
-		var sc := Color(0.82, 0.26, 0.22) if i % 2 == 0 else Color(0.94, 0.9, 0.82)
-		_plaza_block(Vector3(cx - 0.75 + float(i) * 0.3, 2.13, cz), Vector3(0.3, 0.06, 1.0), sc)
-	_plaza_block(Vector3(cx, 2.17, cz - 0.47), Vector3(1.86, 0.05, 0.08), Color(0.55, 0.18, 0.16))
-	# 前沿招牌（套圈摊）
-	_plaza_block(Vector3(cx, 1.8, cz + 0.46), Vector3(1.36, 0.28, 0.04), Color(0.82, 0.24, 0.2))
-	_v24_label_node(Vector3(cx, 1.8, cz + 0.5), Loc.t("town.ring_toss_sign"), 26, Color(1.0, 0.94, 0.78), 0.008)
-	# ---- 桌面：三根木桩 + 套中的竹圈 + 奖品样品（小熊 / 咖啡 / 镜币）
-	var peg_xs := [-0.58, 0.0, 0.58]
-	for i in peg_xs.size():
-		var px := cx + float(peg_xs[i])
-		_plaza_cyl(Vector3(px, 1.03, cz - 0.02), 0.034, 0.18, Color(0.44, 0.31, 0.2), 0.0, 0.026, 8)
-		_plaza_cyl(Vector3(px, 1.12, cz - 0.02), 0.042, 0.03, Color(0.86, 0.72, 0.44), 0.1, -1.0, 8)
-		var ring_cols := [Color(0.86, 0.3, 0.26), Color(0.94, 0.78, 0.3), Color(0.36, 0.66, 0.72)]
-		var ring_col: Color = ring_cols[i % ring_cols.size()]
-		_v24_ring(Vector3(px, 0.965, cz - 0.02), 0.095, 0.03, ring_col)
-		if i == 1:
-			_v24_ring(Vector3(px, 0.995, cz - 0.02), 0.095, 0.03, Color(0.9, 0.5, 0.28))
-	# 奖品样品（桌面南侧：小熊 / 咖啡杯 / 镜币摞）
-	_plaza_sphere(Vector3(cx - 0.8, 1.06, cz + 0.22), 0.105, Color(0.93, 0.55, 0.26))
-	_plaza_sphere(Vector3(cx - 0.86, 1.15, cz + 0.2), 0.045, Color(0.85, 0.46, 0.2))
-	_plaza_sphere(Vector3(cx - 0.74, 1.15, cz + 0.2), 0.045, Color(0.85, 0.46, 0.2))
-	_plaza_sphere(Vector3(cx - 0.8, 1.03, cz + 0.31), 0.04, Color(0.98, 0.9, 0.76))
-	_plaza_cyl(Vector3(cx + 0.82, 1.01, cz + 0.22), 0.05, 0.11, Color(0.9, 0.86, 0.76), 0.0, 0.058, 10)
-	_plaza_cyl(Vector3(cx + 0.82, 1.07, cz + 0.22), 0.058, 0.025, Color(0.5, 0.34, 0.22), 0.0, -1.0, 10)
-	_plaza_cyl(Vector3(cx + 0.94, 1.0, cz + 0.24), 0.062, 0.03, Color(0.92, 0.76, 0.3), 0.08, -1.0, 10)
-	_plaza_cyl(Vector3(cx + 0.94, 1.035, cz + 0.24), 0.062, 0.03, Color(0.96, 0.82, 0.36), 0.08, -1.0, 10)
-	_plaza_cyl(Vector3(cx + 0.94, 1.07, cz + 0.24), 0.062, 0.03, Color(0.98, 0.86, 0.42), 0.08, -1.0, 10)
-	# 摊位灯泡（两串暖光小灯珠 + 一盏补光）
-	for lx in [-0.62, 0.62]:
-		_plaza_sphere(Vector3(cx + float(lx), 1.98, cz + 0.44), 0.05, Color(1.0, 0.88, 0.6), 1.1)
-	_light(Vector3(cx, 2.0, cz + 0.3), Color(1.0, 0.9, 0.72), 0.42, 4.6)
-	# ---- 世博横幅（v2.4 修复：改挂在北侧两盏路灯杆之间、灯头下方、旗台前方；固定机位下不被旗杆/路灯/宣传栏遮挡）
-	_plaza_block(Vector3(0.0, 1.66, -2.72), Vector3(5.7, 0.44, 0.06), Color(0.78, 0.2, 0.16))
+	var stall_scene := _v25_prop_scene("ring_toss_stall.glb")
+	if stall_scene != null:
+		var stall := stall_scene.instantiate() as Node3D
+		if stall != null:
+			# GLB 2.90×2.28×1.55，原点底面中心、正面 +Z（朝南）；z 略向北移 0.07 让摊位前缘贴近旧位置
+			stall.name = "StallModel"
+			stall.position = Vector3(cx, 0.0, cz - 0.07)
+			marker.add_child(stall)
+			_v24_label_node(Vector3(cx, 1.82, cz + 0.54), Loc.t("town.ring_toss_sign"), 26, Color(1.0, 0.94, 0.78), 0.008)
+			_light(Vector3(cx, 2.0, cz + 0.3), Color(1.0, 0.9, 0.72), 0.42, 4.6)
+	else:
+		# 兜底：旧盒子摊位（桌台 / 红布 / 条纹遮阳棚 / 招牌 / 木桩 + 竹圈 + 奖品样品）
+		# ---- 桌台（木箱 + 台面 + 正面红布）
+		_plaza_block(Vector3(cx, 0.45, cz), Vector3(1.8, 0.9, 0.78), C_WOOD)
+		_plaza_block(Vector3(cx, 0.92, cz), Vector3(1.92, 0.08, 0.86), Color(0.68, 0.5, 0.34))
+		_plaza_block(Vector3(cx, 0.34, cz + 0.42), Vector3(1.86, 0.6, 0.04), Color(0.8, 0.24, 0.2))
+		_plaza_block(Vector3(cx, 0.34, cz + 0.45), Vector3(1.72, 0.46, 0.015), Color(0.92, 0.8, 0.56), 0.04)
+		# ---- 遮阳棚（四根木杆 + 红白条纹顶 + 前沿红边）
+		for sx in [-0.86, 0.86]:
+			for sz in [-0.38, 0.38]:
+				_plaza_block(Vector3(cx + float(sx), 1.05, cz + float(sz)), Vector3(0.05, 2.1, 0.05), Color(0.3, 0.24, 0.2))
+		for i in 6:
+			var sc := Color(0.82, 0.26, 0.22) if i % 2 == 0 else Color(0.94, 0.9, 0.82)
+			_plaza_block(Vector3(cx - 0.75 + float(i) * 0.3, 2.13, cz), Vector3(0.3, 0.06, 1.0), sc)
+		_plaza_block(Vector3(cx, 2.17, cz - 0.47), Vector3(1.86, 0.05, 0.08), Color(0.55, 0.18, 0.16))
+		# 前沿招牌（套圈摊）
+		_plaza_block(Vector3(cx, 1.8, cz + 0.46), Vector3(1.36, 0.28, 0.04), Color(0.82, 0.24, 0.2))
+		_v24_label_node(Vector3(cx, 1.8, cz + 0.5), Loc.t("town.ring_toss_sign"), 26, Color(1.0, 0.94, 0.78), 0.008)
+		# ---- 桌面：三根木桩 + 套中的竹圈 + 奖品样品（小熊 / 咖啡 / 镜币）
+		var peg_xs := [-0.58, 0.0, 0.58]
+		for i in peg_xs.size():
+			var px := cx + float(peg_xs[i])
+			_plaza_cyl(Vector3(px, 1.03, cz - 0.02), 0.034, 0.18, Color(0.44, 0.31, 0.2), 0.0, 0.026, 8)
+			_plaza_cyl(Vector3(px, 1.12, cz - 0.02), 0.042, 0.03, Color(0.86, 0.72, 0.44), 0.1, -1.0, 8)
+			var ring_cols := [Color(0.86, 0.3, 0.26), Color(0.94, 0.78, 0.3), Color(0.36, 0.66, 0.72)]
+			var ring_col: Color = ring_cols[i % ring_cols.size()]
+			_v24_ring(Vector3(px, 0.965, cz - 0.02), 0.095, 0.03, ring_col)
+			if i == 1:
+				_v24_ring(Vector3(px, 0.995, cz - 0.02), 0.095, 0.03, Color(0.9, 0.5, 0.28))
+		# 奖品样品（桌面南侧：小熊 / 咖啡杯 / 镜币摞）
+		_plaza_sphere(Vector3(cx - 0.8, 1.06, cz + 0.22), 0.105, Color(0.93, 0.55, 0.26))
+		_plaza_sphere(Vector3(cx - 0.86, 1.15, cz + 0.2), 0.045, Color(0.85, 0.46, 0.2))
+		_plaza_sphere(Vector3(cx - 0.74, 1.15, cz + 0.2), 0.045, Color(0.85, 0.46, 0.2))
+		_plaza_sphere(Vector3(cx - 0.8, 1.03, cz + 0.31), 0.04, Color(0.98, 0.9, 0.76))
+		_plaza_cyl(Vector3(cx + 0.82, 1.01, cz + 0.22), 0.05, 0.11, Color(0.9, 0.86, 0.76), 0.0, 0.058, 10)
+		_plaza_cyl(Vector3(cx + 0.82, 1.07, cz + 0.22), 0.058, 0.025, Color(0.5, 0.34, 0.22), 0.0, -1.0, 10)
+		_plaza_cyl(Vector3(cx + 0.94, 1.0, cz + 0.24), 0.062, 0.03, Color(0.92, 0.76, 0.3), 0.08, -1.0, 10)
+		_plaza_cyl(Vector3(cx + 0.94, 1.035, cz + 0.24), 0.062, 0.03, Color(0.96, 0.82, 0.36), 0.08, -1.0, 10)
+		_plaza_cyl(Vector3(cx + 0.94, 1.07, cz + 0.24), 0.062, 0.03, Color(0.98, 0.86, 0.42), 0.08, -1.0, 10)
+		# 摊位灯泡（两串暖光小灯珠 + 一盏补光）
+		for lx in [-0.62, 0.62]:
+			_plaza_sphere(Vector3(cx + float(lx), 1.98, cz + 0.44), 0.05, Color(1.0, 0.88, 0.6), 1.1)
+		_light(Vector3(cx, 2.0, cz + 0.3), Color(1.0, 0.9, 0.72), 0.42, 4.6)
+	# ---- 世博横幅（v2.5：expo_banner.glb；布面中心本地 y=0.30 → position.y=1.36 对齐旧布面中心 1.66）
+	var banner_scene := _v25_prop_scene("expo_banner.glb")
+	var banner_done := false
+	if banner_scene != null:
+		var banner := banner_scene.instantiate() as Node3D
+		if banner != null:
+			banner.name = "ExpoBannerModel"
+			banner.position = Vector3(0.0, 1.36, -2.72)
+			add_child(banner)
+			banner_done = true
+	if not banner_done:
+		_plaza_block(Vector3(0.0, 1.66, -2.72), Vector3(5.7, 0.44, 0.06), Color(0.78, 0.2, 0.16))
 	_v24_label_node(Vector3(0.0, 1.66, -2.66), Loc.t("town.expo_banner"), 32, Color(1.0, 0.93, 0.7), 0.010)
 
 
@@ -1946,7 +1970,7 @@ func _v24_ring(pos: Vector3, radius: float, tube: float, color: Color) -> void:
 	add_child(mi)
 
 
-## 公园：长椅前的橘猫 + 小垫子 + 猫食盆（纯喂猫互动点，action_pos=(-3.6, 2.95)；无存档点交互）
+## 公园：长椅前的橘猫 + 小垫子 + 猫食盆（v2.5：park_cat.glb；action_pos=(-3.6, 2.95)；无存档点交互）
 func _setup_v24_park_cat() -> void:
 	if _data_only or bake_skip_runtime or _v24_park_done:
 		return
@@ -1959,42 +1983,68 @@ func _setup_v24_park_cat() -> void:
 	root.rotation_degrees = Vector3(0.0, 168.0, 0.0)
 	add_child(root)
 	_plaza_obstacle(Rect2(-3.88, 2.02, 0.56, 0.56))
-	var c_orange := Color(0.92, 0.65, 0.34)
-	var c_dark := Color(0.78, 0.48, 0.22)
-	var c_cream := Color(0.98, 0.93, 0.82)
-	# 小垫子 + 猫食盆（碗 + 猫粮）
-	var rug := MeshInstance3D.new()
-	var rug_mesh := CylinderMesh.new()
-	rug_mesh.top_radius = 0.44
-	rug_mesh.bottom_radius = 0.44
-	rug_mesh.height = 0.02
-	rug.mesh = rug_mesh
-	rug.material_override = make_mat(Color(0.58, 0.44, 0.34))
-	rug.position = Vector3(0.0, 0.011, 0.0)
-	root.add_child(rug)
-	var bowl := _v24_cyl(root, Vector3(0.36, 0.036, 0.18), 0.13, 0.085, 0.072, Color(0.32, 0.52, 0.62))
-	if bowl != null:
-		bowl.name = "FoodBowl"
-	var food := _v24_cyl(root, Vector3(0.36, 0.075, 0.18), 0.1, 0.1, 0.02, Color(0.64, 0.46, 0.28))
-	if food != null:
-		food.name = "Food"
-	# 橘猫（造型同学校中间花园小猫存档点：球体拼装；无项圈/无「喵～」气泡）
-	_cat_ball(root, Vector3(0.0, 0.27, 0.0), 0.21, c_orange, Vector3(1.0, 1.15, 0.92))
-	_cat_ball(root, Vector3(0.0, 0.29, 0.125), 0.125, c_cream, Vector3(0.95, 1.05, 0.55))
-	_cat_ball(root, Vector3(0.0, 0.55, 0.05), 0.17, c_orange, Vector3(1.0, 0.95, 0.95))
-	_cat_ball(root, Vector3(0.0, 0.50, 0.18), 0.075, c_cream, Vector3(1.25, 0.8, 0.75))
-	_cat_cone(root, Vector3(-0.105, 0.69, 0.03), 0.072, 0.15, c_dark, Vector3(0.0, 0.0, 14.0))
-	_cat_cone(root, Vector3(0.105, 0.69, 0.03), 0.072, 0.15, c_dark, Vector3(0.0, 0.0, -14.0))
-	_cat_ball(root, Vector3(-0.075, 0.605, 0.182), 0.026, Color(0.08, 0.06, 0.06), Vector3(1.0, 1.0, 0.7))
-	_cat_ball(root, Vector3(0.075, 0.605, 0.182), 0.026, Color(0.08, 0.06, 0.06), Vector3(1.0, 1.0, 0.7))
-	_cat_ball(root, Vector3(0.0, 0.54, 0.232), 0.022, Color(0.95, 0.55, 0.55), Vector3(1.2, 0.8, 0.7))
-	_cat_ball(root, Vector3(-0.095, 0.06, 0.135), 0.055, c_cream, Vector3(1.0, 0.75, 1.35))
-	_cat_ball(root, Vector3(0.095, 0.06, 0.135), 0.055, c_cream, Vector3(1.0, 0.75, 1.35))
-	_cat_ball(root, Vector3(0.17, 0.12, -0.16), 0.06, c_orange, Vector3(1.0, 0.9, 1.1))
-	_cat_ball(root, Vector3(0.27, 0.17, -0.14), 0.05, c_orange, Vector3.ONE)
-	_cat_ball(root, Vector3(0.34, 0.23, -0.09), 0.04, c_cream, Vector3.ONE)
+	var cat_scene := _v25_prop_scene("park_cat.glb")
+	var cat_done := false
+	if cat_scene != null:
+		var cat := cat_scene.instantiate() as Node3D
+		if cat != null:
+			# GLB 0.915×0.465×0.884（含圆垫 + 橘猫 + 食盆），原点底面中心、正面 +Z（猫头朝 +Z）
+			cat.name = "CatModel"
+			root.add_child(cat)
+			cat_done = true
+	if not cat_done:
+		# 兜底：旧几何（球体拼装橘猫 + 垫子 + 食盆）
+		var c_orange := Color(0.92, 0.65, 0.34)
+		var c_dark := Color(0.78, 0.48, 0.22)
+		var c_cream := Color(0.98, 0.93, 0.82)
+		# 小垫子 + 猫食盆（碗 + 猫粮）
+		var rug := MeshInstance3D.new()
+		var rug_mesh := CylinderMesh.new()
+		rug_mesh.top_radius = 0.44
+		rug_mesh.bottom_radius = 0.44
+		rug_mesh.height = 0.02
+		rug.mesh = rug_mesh
+		rug.material_override = make_mat(Color(0.58, 0.44, 0.34))
+		rug.position = Vector3(0.0, 0.011, 0.0)
+		root.add_child(rug)
+		var bowl := _v24_cyl(root, Vector3(0.36, 0.036, 0.18), 0.13, 0.085, 0.072, Color(0.32, 0.52, 0.62))
+		if bowl != null:
+			bowl.name = "FoodBowl"
+		var food := _v24_cyl(root, Vector3(0.36, 0.075, 0.18), 0.1, 0.1, 0.02, Color(0.64, 0.46, 0.28))
+		if food != null:
+			food.name = "Food"
+		# 橘猫（造型同学校中间花园小猫存档点：球体拼装；无项圈/无「喵～」气泡）
+		_cat_ball(root, Vector3(0.0, 0.27, 0.0), 0.21, c_orange, Vector3(1.0, 1.15, 0.92))
+		_cat_ball(root, Vector3(0.0, 0.29, 0.125), 0.125, c_cream, Vector3(0.95, 1.05, 0.55))
+		_cat_ball(root, Vector3(0.0, 0.55, 0.05), 0.17, c_orange, Vector3(1.0, 0.95, 0.95))
+		_cat_ball(root, Vector3(0.0, 0.50, 0.18), 0.075, c_cream, Vector3(1.25, 0.8, 0.75))
+		_cat_cone(root, Vector3(-0.105, 0.69, 0.03), 0.072, 0.15, c_dark, Vector3(0.0, 0.0, 14.0))
+		_cat_cone(root, Vector3(0.105, 0.69, 0.03), 0.072, 0.15, c_dark, Vector3(0.0, 0.0, -14.0))
+		_cat_ball(root, Vector3(-0.075, 0.605, 0.182), 0.026, Color(0.08, 0.06, 0.06), Vector3(1.0, 1.0, 0.7))
+		_cat_ball(root, Vector3(0.075, 0.605, 0.182), 0.026, Color(0.08, 0.06, 0.06), Vector3(1.0, 1.0, 0.7))
+		_cat_ball(root, Vector3(0.0, 0.54, 0.232), 0.022, Color(0.95, 0.55, 0.55), Vector3(1.2, 0.8, 0.7))
+		_cat_ball(root, Vector3(-0.095, 0.06, 0.135), 0.055, c_cream, Vector3(1.0, 0.75, 1.35))
+		_cat_ball(root, Vector3(0.095, 0.06, 0.135), 0.055, c_cream, Vector3(1.0, 0.75, 1.35))
+		_cat_ball(root, Vector3(0.17, 0.12, -0.16), 0.06, c_orange, Vector3(1.0, 0.9, 1.1))
+		_cat_ball(root, Vector3(0.27, 0.17, -0.14), 0.05, c_orange, Vector3.ONE)
+		_cat_ball(root, Vector3(0.34, 0.23, -0.09), 0.04, c_cream, Vector3.ONE)
 	# 头顶小名牌
 	_v24_label_node(Vector3(-3.6, 1.12, 2.3), Loc.t("town.park_cat_label"), 28, Color(1.0, 0.94, 0.72), 0.0068)
+
+
+## v2.5 城镇道具 GLB 缓存（res://assets/models/props/<file>；缺失/失败缓存 false）
+func _v25_prop_scene(file_name: String) -> PackedScene:
+	var path := "res://assets/models/props/" + file_name
+	if _v25_prop_cache.has(path):
+		var cached: Variant = _v25_prop_cache[path]
+		return cached as PackedScene if cached is PackedScene else null
+	var ps: PackedScene = null
+	if ResourceLoader.exists(path):
+		var res: Resource = load(path)
+		if res is PackedScene:
+			ps = res as PackedScene
+	_v25_prop_cache[path] = ps if ps != null else false
+	return ps
 
 
 func _v24_cyl(parent: Node3D, pos: Vector3, top_r: float, bottom_r: float, height: float, color: Color) -> MeshInstance3D:
