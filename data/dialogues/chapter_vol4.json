@@ -600,6 +600,10 @@
         },
         {
           "speaker": "narration",
+          "text": "通讯器旁，陆昭的呼吸停了半拍。"
+        },
+        {
+          "speaker": "narration",
           "text": "陆昭的肩膀晃了一下，像是被这句话钉在原地。"
         },
         {
@@ -792,6 +796,18 @@
         {
           "speaker": "lin_zhou",
           "text": "嗯。"
+        },
+        {
+          "speaker": "narration",
+          "text": "阅兵重播完，画面切到上海。一片工地上，塔吊排成了林。主播的声音很平稳：“上海世博会园区建设进入冲刺，距开幕还有 212 天。”"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "明年夏天，带你妈去看世博。"
+        },
+        {
+          "speaker": "su_qing",
+          "text": "（厨房里）先把你那个项目忙完再说。"
         },
         {
           "speaker": "narration",
@@ -1726,6 +1742,13 @@
           "effect": {
             "flag": "c5_zhong_confession"
           }
+        },
+        {
+          "speaker": "narration",
+          "text": "【陆昭的批注】“里面的人，我来。”——说这句话的时候，我已经决定了另一件事。",
+          "if": {
+            "flag": "ngplus"
+          }
         }
       ],
       "base": "c5_06"
@@ -1877,6 +1900,14 @@
         {
           "speaker": "gao_yuan",
           "text": "……我不知道。我真的不知道。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "陈昊呢？也是你卷进去的？"
+        },
+        {
+          "speaker": "gao_yuan",
+          "text": "……那个孩子是自己撞上来的。我把他还回去了。记忆……我抹不干净。"
         },
         {
           "speaker": "narration",
@@ -2507,6 +2538,13 @@
           "speaker": "lin_zhou",
           "text": "“他们什么都知道”……知道什么？",
           "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "【陆昭的批注】我的父母坐在第三排。他们也为别人家的孩子鼓掌。",
+          "if": {
+            "flag": "ngplus"
+          }
         }
       ],
       "base": "c5_08"
@@ -2872,6 +2910,13 @@
           "effect": {
             "flag": "c5_195_clear"
           }
+        },
+        {
+          "speaker": "narration",
+          "text": "【陆昭的批注】那间工作室，我在里面待了很久。出来的时候，镜子里没有我。",
+          "if": {
+            "flag": "ngplus"
+          }
         }
       ],
       "base": "c5_08c"
@@ -2977,6 +3022,19 @@
           "text": "什么叫尽量？必须回来。"
         },
         {
+          "speaker": "su_qing",
+          "text": "……还有。过完明天，有什么话——攒了多久都行，当面跟妈说。妈听着。"
+        },
+        {
+          "speaker": "lin_yue",
+          "text": "（放下筷子）跟你妈说。也跟爸说。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "明天。……就是明天了。",
+          "think": true
+        },
+        {
           "speaker": "lin_zhou",
           "text": "……好。必须回来。"
         },
@@ -2991,6 +3049,13 @@
         {
           "speaker": "narration",
           "text": "他低头吃饭。红烧肉炖得很烂，汤很烫。他吃得很慢。"
+        },
+        {
+          "speaker": "narration",
+          "text": "【陆昭的批注】他们多摆了一副碗筷。……我知道，那不是给我的。",
+          "if": {
+            "flag": "ngplus"
+          }
         }
       ],
       "base": "c5_09"

@@ -496,12 +496,12 @@
     "en": "Ch.3 · I'm Fine, Mom  |  May · Mother's Day & Floor 20"
   },
   "ui.title.ch5": {
-    "zh": "终章 · 11月1日　｜　17岁生日与三个结局",
-    "en": "Finale · Nov 1  |  17th Birthday & Three Endings"
+    "zh": "终章 · 11月1日 ｜ 17 岁生日与七日闭镜",
+    "en": "Finale · Nov 1 | 17th Birthday & Seven Days Till the Mirror Closes"
   },
   "ui.title.footer": {
-    "zh": "移动版 ｜ 2009 · 临江 ｜ 720P 横屏",
-    "en": "Mobile | 2009 · Linjiang | 720P Landscape"
+    "zh": "移动版 v2.4 ｜ 2009 · 临江 ｜ 720P 横屏",
+    "en": "Mobile v2.4 | 2009 · Linjiang | 720P Landscape"
   },
   "ui.title.subtitle": {
     "zh": "序章 · 镜界研究所　→　第一天 · 临江二中　→　第一章 · 镜之门　→　五卷主线 · 3月—11月",
@@ -3646,5 +3646,389 @@
   "ui.end.thanks": {
     "zh": "感谢游玩《破裂的世界》",
     "en": "Thank you for playing The Broken World"
+  },
+  "item.photo_family.name": {
+    "zh": "全家福照片",
+    "en": "Family Photo"
+  },
+  "item.photo_family.desc": {
+    "zh": "青石渡的全家福。江风把妈妈的头发吹乱了，爸爸的手搭在你肩上，谁都没看镜头。",
+    "en": "The family photo at Qingshi Ferry. The river wind tangles Mom's hair, Dad's hand rests on your shoulder — and nobody is looking at the camera."
+  },
+  "item.photo_tanabata.name": {
+    "zh": "七夕河灯照片",
+    "en": "Tanabata Photo"
+  },
+  "item.photo_tanabata.desc": {
+    "zh": "河滨夏夜祭。河灯顺水漂远，烟花亮起来的时候，快门响了一下。",
+    "en": "The riverside summer festival. River lanterns drift away — the shutter clicks just as the fireworks bloom."
+  },
+  "item.photo_festival.name": {
+    "zh": "校庆后台照片",
+    "en": "Festival Backstage Photo"
+  },
+  "item.photo_festival.desc": {
+    "zh": "校庆游园会，礼堂后台。夏栀举着道具镜子，笑得比台前还开心。",
+    "en": "School festival, backstage. Xia Zhi holds up her prop mirror, grinning wider than on stage."
+  },
+  "item.plush_bear.name": {
+    "zh": "橙色小熊",
+    "en": "Orange Teddy Bear"
+  },
+  "item.plush_bear.desc": {
+    "zh": "夜市套圈赢来的橙色小熊。缝线有点歪，但抱着很软。",
+    "en": "An orange teddy bear won at the ring toss. The stitching is a little crooked, but it's soft to hold."
+  },
+  "ui.daily.night.sub_gu": {
+    "zh": "让顾清岚替你去今晚的塔",
+    "en": "Let Gu Qinglan take tonight's climb"
+  },
+  "ui.daily.night.sub_xia": {
+    "zh": "让夏栀替你去今晚的塔",
+    "en": "Let Xia Zhi take tonight's climb"
+  },
+  "quest.title": {
+    "zh": "本周委托",
+    "en": "This Week's Request"
+  },
+  "quest.prompt": {
+    "zh": "委托每周一刷新，完成目标后即可领取奖励。",
+    "en": "Requests refresh every Monday. Finish the goal to claim your reward."
+  },
+  "quest.progress_label": {
+    "zh": "进度",
+    "en": "Progress"
+  },
+  "quest.progress_fmt": {
+    "zh": "{done}/{need}",
+    "en": "{done}/{need}"
+  },
+  "quest.claim": {
+    "zh": "领取奖励",
+    "en": "Claim Reward"
+  },
+  "quest.claimed": {
+    "zh": "已领取",
+    "en": "Claimed"
+  },
+  "quest.in_progress": {
+    "zh": "进行中",
+    "en": "In Progress"
+  },
+  "quest.reward_fmt": {
+    "zh": "奖励：{reward}",
+    "en": "Reward: {reward}"
+  },
+  "quest.claim_ok_fmt": {
+    "zh": "已领取：{reward}",
+    "en": "Claimed: {reward}"
+  },
+  "quest.none": {
+    "zh": "本周还没有委托。",
+    "en": "No request this week."
+  },
+  "quest.reward.coins_fmt": {
+    "zh": "镜币 ×{n}",
+    "en": "Mirror Coins ×{n}"
+  },
+  "quest.reward.item_fmt": {
+    "zh": "{name} ×{n}",
+    "en": "{name} ×{n}"
+  },
+  "quest.wq_hunt_shard.title": {
+    "zh": "清理镜屑",
+    "en": "Clear the Mirror Shards"
+  },
+  "quest.wq_hunt_shard.desc": {
+    "zh": "镜屑总在镜界里成群出没。本周击倒 6 只镜屑。",
+    "en": "Mirror Shards always swarm the Mirror World in packs. Defeat 6 Mirror Shards this week."
+  },
+  "quest.wq_parry.title": {
+    "zh": "震刀练习",
+    "en": "Parry Practice"
+  },
+  "quest.wq_parry.desc": {
+    "zh": "震刀弹反是保命的本事。本周成功震刀弹反 5 次。",
+    "en": "Parrying is how you stay alive in there. Land 5 successful parries this week."
+  },
+  "quest.wq_chest.title": {
+    "zh": "地牢寻宝",
+    "en": "Dungeon Treasure Hunt"
+  },
+  "quest.wq_chest.desc": {
+    "zh": "镜界里的宝箱不会自己打开。本周在地牢里打开 3 个宝箱。",
+    "en": "Chests in the Mirror World won't open themselves. Open 3 chests in the dungeon this week."
+  },
+  "quest.wq_evening.title": {
+    "zh": "晚自习出勤",
+    "en": "Evening Study Attendance"
+  },
+  "quest.wq_evening.desc": {
+    "zh": "晚自习的灯总是亮到很晚。本周参加 3 次晚自习。",
+    "en": "The evening study hall stays lit late. Attend evening study 3 times this week."
+  },
+  "quest.wq_sleep.title": {
+    "zh": "好好睡一觉",
+    "en": "A Proper Night's Sleep"
+  },
+  "quest.wq_sleep.desc": {
+    "zh": "有时候，好好睡一觉比什么都强。本周选择「老老实实睡觉」3 次。",
+    "en": "Sometimes a good night's sleep beats everything. Choose to sleep properly 3 times this week."
+  },
+  "quest.wq_talk.title": {
+    "zh": "关心伙伴",
+    "en": "Check In on Your Friends"
+  },
+  "quest.wq_talk.desc": {
+    "zh": "别只顾着镜界。本周和 3 位不同的伙伴各聊一次。",
+    "en": "Don't think only about the mirror. Talk to 3 different companions this week."
+  },
+  "quest.wq_hunt_wisp.title": {
+    "zh": "镜灵狩猎",
+    "en": "Mirror Wisp Hunt"
+  },
+  "quest.wq_hunt_wisp.desc": {
+    "zh": "镜灵跑得快，但也不是抓不住。本周击倒 8 只镜灵。",
+    "en": "Mirror Wisps are quick, but not untouchable. Defeat 8 Mirror Wisps this week."
+  },
+  "ui.board.title": {
+    "zh": "委托布告板",
+    "en": "Request Board"
+  },
+  "ui.board.prompt": {
+    "zh": "查看本周委托",
+    "en": "View this week's request"
+  },
+  "ui.var.era.daoxiang": {
+    "zh": "车载收音机里在放周杰伦的《稻香》，爸爸说这歌听着让人想回老家。",
+    "en": "Jay Chou's “Rice Field” plays on the car radio. Dad says it makes him want to visit his hometown."
+  },
+  "ui.var.era.ring_road": {
+    "zh": "新闻说三环路下个月通车，爸爸算了算：「以后去城东能少绕二十分钟。」",
+    "en": "The news says the Third Ring Road opens next month. Dad does the math: “That'll save twenty minutes getting to the east side.”"
+  },
+  "ui.var.era.mobile_3g": {
+    "zh": "广播里说今年手机都要换 3G 了，爸爸看了一眼自己的旧手机：「能打电话就行。」",
+    "en": "The radio says phones are all switching to 3G this year. Dad glances at his old handset: “As long as it makes calls.”"
+  },
+  "ui.var.era.nokia": {
+    "zh": "爸爸的诺基亚直板机响了，他单手按着键盘回短信，速度快得不像他。",
+    "en": "Dad's Nokia candy-bar phone beeps. He taps out a reply with one thumb, faster than you'd expect."
+  },
+  "ui.var.era.expo": {
+    "zh": "新闻里说上海世博园区建设进入冲刺，离世博会还有不到一年。爸爸「嗯」了一声。",
+    "en": "The news says construction for the Shanghai Expo is in its final sprint, less than a year to go. Dad just grunts."
+  },
+  "ui.var.era.olympic_anniv": {
+    "zh": "收音机里在回顾去年夏天的奥运会，解说员一说起开幕式，爸爸就跟着点头。",
+    "en": "The radio looks back on last summer's Olympics. Every time the commentator mentions the opening ceremony, Dad nods along."
+  },
+  "ui.title.ngplus_confirm": {
+    "zh": "以「陆昭的批注」模式开始新游戏？（二周目：部分场景将追加陆昭的视角旁白）",
+    "en": "Start a new game in “Lu Zhao's Notes” mode? (New Game+: some scenes will include extra narration from Lu Zhao's perspective.)"
+  },
+  "nightmod.normal": {
+    "zh": "平常之夜",
+    "en": "Ordinary Night"
+  },
+  "nightmod.surge": {
+    "zh": "镜潮之夜",
+    "en": "Mirror Surge Night"
+  },
+  "nightmod.quiet": {
+    "zh": "安静之夜",
+    "en": "Quiet Night"
+  },
+  "nightmod.echo": {
+    "zh": "回音之夜",
+    "en": "Echo Night"
+  },
+  "nightmod.desc.normal": {
+    "zh": "镜界一切如常。",
+    "en": "The mirror world is calm as usual."
+  },
+  "nightmod.desc.surge": {
+    "zh": "镜潮翻涌——怪物更强，清房镜币翻倍。",
+    "en": "Mirror surge — foes are stronger, but room coins are doubled."
+  },
+  "nightmod.desc.quiet": {
+    "zh": "镜界安静得出奇——每个镜室少了一只怪物。",
+    "en": "Eerily quiet — each room holds one fewer monster."
+  },
+  "nightmod.desc.echo": {
+    "zh": "深处传来低语——镜币略微增多。",
+    "en": "Whispers rise from below — coins slightly increased."
+  },
+  "nightmod.suffix_fmt": {
+    "zh": "今晚：{mod}",
+    "en": "Tonight: {mod}"
+  },
+  "nightmod.toast_fmt": {
+    "zh": "今夜是{mod}。",
+    "en": "Tonight: {mod}."
+  },
+  "dungeon.room.replica": {
+    "zh": "复制品教室",
+    "en": "Replica Classroom"
+  },
+  "ui.hub.collection": {
+    "zh": "收藏册",
+    "en": "Collection"
+  },
+  "collect.tab_album": {
+    "zh": "相册",
+    "en": "Photo Album"
+  },
+  "collect.tab_yearbook": {
+    "zh": "临江年鉴",
+    "en": "Linjiang Yearbook"
+  },
+  "collect.tab_weapons": {
+    "zh": "武器架",
+    "en": "Weapon Rack"
+  },
+  "collect.album_locked": {
+    "zh": "尚未获得。等你把它带回家，这里会留下它的故事。",
+    "en": "Not yet collected. Bring it home, and its story will appear here."
+  },
+  "collect.album_owned": {
+    "zh": "已收藏",
+    "en": "Collected"
+  },
+  "collect.album_progress_fmt": {
+    "zh": "已收藏 {n}/{total} 件纪念品",
+    "en": "{n}/{total} keepsakes collected"
+  },
+  "collect.yearbook_fmt": {
+    "zh": "临江年鉴 · 已记录 {n}/254 天",
+    "en": "Linjiang Yearbook · {n}/254 days recorded"
+  },
+  "collect.yearbook_hint": {
+    "zh": "日子一天天过去，年鉴会把每天的城市写下来。",
+    "en": "As days go by, the yearbook writes down the city — one day at a time."
+  },
+  "collect.yearbook_empty": {
+    "zh": "还没有可以翻看的记录。",
+    "en": "No entries to browse yet."
+  },
+  "collect.weapon_owned": {
+    "zh": "已拥有",
+    "en": "Owned"
+  },
+  "collect.weapon_shop": {
+    "zh": "镜中大厅商店有售",
+    "en": "Sold in the Mirror Hall shop"
+  },
+  "collect.weapon_missing": {
+    "zh": "尚未获得（剧情或特殊途径）",
+    "en": "Not yet obtained (story or special)"
+  },
+  "collect.weapons_fmt": {
+    "zh": "武器架 · 已拥有 {n}/{total}",
+    "en": "Weapon Rack · {n}/{total} owned"
+  },
+  "ui.social.heart_unlocked": {
+    "zh": "心结已解 · 好感可至 100",
+    "en": "Heart knot resolved · Affection can reach 100"
+  },
+  "ui.social.heart_locked": {
+    "zh": "心结未解 · 好感止步 80（母亲节/父亲节长谈可解）",
+    "en": "Heart knot unresolved · Affection capped at 80 (resolve it with a long talk on Mother's Day / Father's Day)"
+  },
+  "minigame.ringtoss.title": {
+    "zh": "夜市套圈",
+    "en": "Night Market Ring Toss"
+  },
+  "minigame.ringtoss.hint": {
+    "zh": "指针落在哪个奖区，就套中哪个奖品。三投取最好的一次。",
+    "en": "Stop the pointer on a prize zone to win it. Three throws — the best one counts."
+  },
+  "minigame.ringtoss.throw": {
+    "zh": "掷！",
+    "en": "Throw!"
+  },
+  "minigame.ringtoss.again": {
+    "zh": "再来一次",
+    "en": "Play Again"
+  },
+  "minigame.ringtoss.prize_coins": {
+    "zh": "镜币",
+    "en": "Mirror Coins"
+  },
+  "minigame.ringtoss.prize_coffee": {
+    "zh": "咖啡",
+    "en": "Coffee"
+  },
+  "minigame.ringtoss.prize_bear": {
+    "zh": "橙色小熊",
+    "en": "Plush Bear"
+  },
+  "minigame.ringtoss.prize_none": {
+    "zh": "没套中",
+    "en": "Miss"
+  },
+  "minigame.ringtoss.close": {
+    "zh": "收手离开",
+    "en": "Leave Now"
+  },
+  "minigame.ringtoss.throw_fmt": {
+    "zh": "第 {n} / 3 投",
+    "en": "Throw {n} / 3"
+  },
+  "minigame.ringtoss.throw_done": {
+    "zh": "三投已完",
+    "en": "All three throws done"
+  },
+  "minigame.ringtoss.history_fmt": {
+    "zh": "已投出：{list}",
+    "en": "Throws so far: {list}"
+  },
+  "minigame.ringtoss.history_none": {
+    "zh": "还没有投出",
+    "en": "No throws yet"
+  },
+  "minigame.ringtoss.result_fmt": {
+    "zh": "套中了：{prize}！",
+    "en": "You won: {prize}!"
+  },
+  "minigame.ringtoss.result_none": {
+    "zh": "什么都没套中……",
+    "en": "Nothing this time..."
+  },
+  "minigame.ringtoss.result_wait": {
+    "zh": "成绩已记下，马上把奖品交给你……",
+    "en": "Result recorded — handing over your prize..."
+  },
+  "town.action.ring_toss": {
+    "zh": "套圈摊 · 玩一局",
+    "en": "Ring toss stall · Play a round"
+  },
+  "town.action.feed_cat": {
+    "zh": "喂猫",
+    "en": "Feed the cat"
+  },
+  "town.ring_toss_done": {
+    "zh": "套圈摊的奖品已经结算了。",
+    "en": "Your ring-toss prize has been settled."
+  },
+  "town.fed_cat": {
+    "zh": "你把猫粮倒进食盆。橘猫低头吃了起来，尾巴尖一甩一甩。",
+    "en": "You pour the kibble into the bowl. The orange cat tucks in, tail flicking at the tip."
+  },
+  "town.no_money_ringtoss": {
+    "zh": "镜币不足，凑够了再来套圈吧。",
+    "en": "Not enough mirror coins — come back for a round when you have some."
+  },
+  "town.ring_toss_sign": {
+    "zh": "套圈摊",
+    "en": "Ring Toss"
+  },
+  "town.park_cat_label": {
+    "zh": "小橘猫",
+    "en": "Little Orange Cat"
+  },
+  "town.expo_banner": {
+    "zh": "喜迎世博 2010 · 临江",
+    "en": "Expo 2010 · Linjiang"
   }
 }

@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "ev_20090411_parent_quarrel",
+      "date": "2009-04-11",
+      "phase": "night_home",
+      "scene": "fr_parent_quarrel",
+      "once": true,
+      "cond": {},
+      "effect": {},
+      "family_night": false,
+      "note": "父母暗流①：深夜争吵被偷听。纯叙事，无任何数值效果；在 2:47 选项弹窗之前播。"
+    },
+    {
+      "id": "ev_20090416_luzhao_pocket",
+      "date": "2009-04-16",
+      "phase": "hall",
+      "scene": "fr_luzhao_pocket",
+      "once": true,
+      "cond": {
+        "flag": "lu_zhao_joined"
+      },
+      "effect": {
+        "flag": "ev_luzhao_pocket"
+      },
+      "family_night": false,
+      "note": "陆昭面包屑①：进日常镜中大厅时播；4/1 后陆昭已入队。"
+    },
+    {
+      "id": "ev_20090513_luzhao_absent",
+      "date": "2009-05-13",
+      "phase": "evening_study",
+      "scene": "fr_luzhao_absent",
+      "once": true,
+      "cond": {
+        "flag": "lu_zhao_joined"
+      },
+      "effect": {
+        "flag": "ev_luzhao_absent"
+      },
+      "family_night": false,
+      "note": "陆昭面包屑②：进晚自习 3D 教室时播（夏栀、顾清岚在场）。"
+    },
+    {
+      "id": "ev_20090611_luzhao_handle",
+      "date": "2009-06-11",
+      "phase": "evening_study",
+      "scene": "fr_luzhao_handle",
+      "once": true,
+      "cond": {},
+      "effect": {
+        "flag": "ev_luzhao_handle"
+      },
+      "family_night": false,
+      "note": "陆昭面包屑③：进晚自习 3D 教室时播（周航、夏栀在场）。"
+    },
+    {
+      "id": "ev_20090613_family_fever",
+      "date": "2009-06-13",
+      "phase": "night_home",
+      "scene": "fr_family_1_pre",
+      "once": true,
+      "cond": {},
+      "effect": {},
+      "family_night": true,
+      "stay_scene": "fr_family_1_stay",
+      "go_scene": "fr_family_1_go",
+      "morning_scene": "fr_family_1_morning",
+      "sub_scenes": {
+        "gu_qinglan": "fr_sub_gu",
+        "xia_zhi": "fr_sub_xia"
+      },
+      "note": "家庭事件夜①（6/13 周六·妈妈带病煮面）：2:47 选项弹窗前播 fr_family_1_pre。选 sleep → 播 fr_family_1_stay（末行已含 parent_aff su_qing +6 与 flag fr_fam1_stayed）；选 go → 播 fr_family_1_go（末行已含 parent_aff_short su_qing -2 与 flag fr_fam1_went）；选代打 → 播 fr_sub_gu/xia（末行已含 affection +2），家庭夜按 stay 结算由主代理补 parent_aff su_qing +6 并置 flag fr_fam1_stayed；次日清晨播 fr_family_1_morning（按 fr_fam1_went 分支）。"
+    },
+    {
+      "id": "ev_20090620_parent_patient",
+      "date": "2009-06-20",
+      "phase": "morning_home",
+      "scene": "fr_parent_patient",
+      "once": true,
+      "cond": {},
+      "effect": {
+        "parent_aff": {
+          "su_qing": 3
+        }
+      },
+      "family_night": false,
+      "note": "父母暗流②：6/20 是周六（校历是上课日，没有周末晚饭 home_evening），改走清晨家/早饭桌 morning_home；进清晨家时播。"
+    },
+    {
+      "id": "ev_20090905_parent_dad",
+      "date": "2009-09-05",
+      "phase": "night_home",
+      "scene": "fr_parent_dad",
+      "once": true,
+      "cond": {},
+      "effect": {
+        "parent_aff": {
+          "lin_yue": 3
+        }
+      },
+      "family_night": false,
+      "note": "父母暗流③：9/5 是周六（上课日，无 home_evening），改走 night_home（晚间回家后、2:47 选项弹窗前）播。"
+    },
+    {
+      "id": "ev_20090918_family_wait",
+      "date": "2009-09-18",
+      "phase": "night_home",
+      "scene": "fr_family_2_pre",
+      "once": true,
+      "cond": {},
+      "effect": {},
+      "family_night": true,
+      "stay_scene": "fr_family_2_stay",
+      "go_scene": "fr_family_2_go",
+      "morning_scene": "fr_family_2_morning",
+      "sub_scenes": {
+        "gu_qinglan": "fr_sub_gu",
+        "xia_zhi": "fr_sub_xia"
+      },
+      "note": "家庭事件夜②（9/18 周五·爸爸楼下等四十分钟）：2:47 选项弹窗前播 fr_family_2_pre。选 sleep → 播 fr_family_2_stay（末行含 parent_aff lin_yue +5 与 flag fr_fam2_stayed）；选 go → 播 fr_family_2_go（末行含 parent_aff_short lin_yue -2 与 flag fr_fam2_went，尾句「阳台的门，今晚没开过。」）；选代打 → 播 fr_sub_gu/xia，家庭夜按 stay 结算补 parent_aff lin_yue +5 并置 flag fr_fam2_stayed；次日清晨播 fr_family_2_morning（按 fr_fam2_went 分支）。"
+    }
+  ]
+}

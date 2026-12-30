@@ -118,8 +118,15 @@
         { "speaker": "zhong_huaiyuan", "text": "林昼，加入我们吧。你来当队长。", "emote": "normal" },
         { "speaker": "lin_zhou", "text": "……我？队长？", "emote": "surprised" },
         { "speaker": "zhong_huaiyuan", "text": "镜界里面的行动由你带队。怎么走、打哪里，你说了算。", "emote": "normal" },
+        { "speaker": "zhong_huaiyuan", "text": "在你点头之前，有一条规矩，比队长不队长重要得多。", "emote": "normal" },
+        { "speaker": "zhong_huaiyuan", "text": "进了这扇门的人，不能把门外的人牵进来。这件事不能告诉任何人。你的同学、你的老师——你的父母，都不行。", "emote": "normal" },
+        { "speaker": "zhong_huaiyuan", "text": "上一个把家人牵进来的人，付出的代价，所里到现在还没还完。", "emote": "sad" },
+        { "speaker": "narration", "text": "大厅里安静下来。夏栀看了看钟怀远，又飞快地看了一眼林昼，声音压低了些。" },
+        { "speaker": "xia_zhi", "text": "……博士不是吓你。这条规矩……是真的。别问是谁。", "emote": "sad" },
+        { "speaker": "narration", "text": "林昼的脑子里忽然闪过家里的灯——厨房里温着的汤，楼下按喇叭的声音。" },
+        { "speaker": "lin_zhou", "text": "……这些，都不能让他们知道。", "think": true },
         { "speaker": "narration", "text": "林昼看了看满墙跳动的屏幕，又看了看身边的顾清岚和夏栀。" },
-        { "speaker": "lin_zhou", "text": "……好。我加入。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "……好。我加入。这条规矩，我记住了。谁也不说。", "emote": "normal" },
         { "speaker": "zhong_huaiyuan", "text": "欢迎入队，林队长。", "emote": "smile" },
         { "speaker": "xia_zhi", "text": "队长好——！", "emote": "smile" },
         { "speaker": "gu_qinglan", "text": "……以后多指教了。", "emote": "normal" }
@@ -134,7 +141,10 @@
         { "speaker": "zhong_huaiyuan", "text": "从今天起，你就是镜界研究所的队长。大厅是出发点，外面的区域，等你带队去清。", "emote": "normal" },
         { "speaker": "narration", "text": "屏幕亮起一行字：【镜界研究所 · 队长权限已登记】。" },
         { "speaker": "lin_zhou", "text": "白天是学生，放学后……是队长。", "think": true },
-        { "speaker": "narration", "text": "双面生活，从这一刻开始。" }
+        { "speaker": "zhong_huaiyuan", "text": "记住你今天说的话。", "emote": "normal" },
+        { "speaker": "lin_zhou", "text": "瞒着爸妈……这是我自己选的。", "think": true },
+        { "speaker": "narration", "text": "双面生活，从这一刻开始。" },
+        { "speaker": "narration", "text": "【陆昭的批注】他答应得太快了。要是知道代价……还会答应吗。会吧。他就是这种人。", "if": { "flag": "ngplus" } }
       ]
     }
   ]

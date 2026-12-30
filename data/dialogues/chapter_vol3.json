@@ -43,6 +43,10 @@
         {
           "speaker": "xia_zhi",
           "text": "（小声）学姐在那儿。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "我休学了一年，学籍压到了明年。今年的考场里……本来该有我的座位的。"
         }
       ]
     },
@@ -1450,6 +1454,66 @@
       ]
     },
     {
+      "id": "c4_03b_01",
+      "name": "7月1日 · 校门口小卖部（寻人启事）",
+      "base": "c4_03",
+      "lines": [
+        {
+          "speaker": "narration",
+          "text": "校门口的小卖部前，围了几个人。玻璃门上贴着一张刚打印出来的纸。"
+        },
+        {
+          "speaker": "narration",
+          "text": "白纸黑字，边角被风掀起一点。最上面是两个大字——寻人。"
+        },
+        {
+          "speaker": "narration",
+          "text": "“寻人：陈昊，16 岁，临江二中高一。7 月前最后出现在旧校舍附近。如有线索，请联系……”"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "陈昊？"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "陈昊……是我们学校的！走廊里老能碰见他。他怎么了！"
+        },
+        {
+          "speaker": "wang_jie",
+          "text": "哎，你们来得正好。见过他没有？最南区那个小子，天天来我这儿买冰棍，绿豆的，三块钱一支，谁也不许还价。"
+        },
+        {
+          "speaker": "wang_jie",
+          "text": "他爸妈昨天来贴的这张纸。说是往旧校舍那头一走，就再没回家。"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "旧校舍……"
+        },
+        {
+          "speaker": "lin_zhou",
+          "text": "又是这三个字。",
+          "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "顾清岚一直没有说话。她盯着启事上那三个字，脸色一点点白了下去。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……什么时候的事。"
+        },
+        {
+          "speaker": "wang_jie",
+          "text": "说是六月底就没人见过了。哎，你们要是听见什么信儿，可得来跟王姐说一声。"
+        },
+        {
+          "speaker": "narration",
+          "text": "风把启事的边角吹得哗啦响。林昼站在店门口，太阳晒在背上，却觉得后颈有点凉。"
+        }
+      ]
+    },
+    {
       "id": "c4_03_03",
       "name": "7月1日 · 镜中大厅（暑期集训）",
       "base": "c4_03",
@@ -1696,6 +1760,14 @@
         },
         {
           "speaker": "narration",
+          "text": "回廊左侧的墙面上，浮着一道门形状的微光。像有人用粉笔在墙上描了一扇门，又被水汽洇开了边。"
+        },
+        {
+          "speaker": "narration",
+          "text": "夏栀伸手去碰。指尖还没挨到，那道光就缩回墙里，不见了。"
+        },
+        {
+          "speaker": "narration",
           "text": "回廊深处传来一声金属碰撞。短促，很硬。"
         },
         {
@@ -1933,6 +2005,18 @@
               }
             }
           ]
+        },
+        {
+          "speaker": "narration",
+          "text": "他忽然停住，回头看了一眼回廊深处的墙面。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "这条路……上周还不是这样。"
+        },
+        {
+          "speaker": "shen_yan",
+          "text": "……有人在开门。"
         },
         {
           "speaker": "narration",
@@ -2480,6 +2564,13 @@
         {
           "speaker": "fang_lan",
           "text": "下周日，同一时间。别迟到。"
+        },
+        {
+          "speaker": "narration",
+          "text": "【陆昭的批注】方老师没提药。她答应过他们。……我们都是。",
+          "if": {
+            "flag": "ngplus"
+          }
         }
       ]
     },
@@ -3288,6 +3379,10 @@
           "text": "陆昭的肩膀僵了一下。他没有回答，只是把短刃握得更紧。"
         },
         {
+          "speaker": "narration",
+          "text": "陆昭握刀的手，几不可察地抖了一下。"
+        },
+        {
           "speaker": "lu_zhao",
           "text": "……闭嘴。"
         },
@@ -3363,6 +3458,13 @@
           "speaker": "lin_zhou",
           "text": "它刚才对陆昭说的那句话……“被门选中的人”。",
           "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "【陆昭的批注】它说“被门选中的人”的时候，我差一点就答应了。",
+          "if": {
+            "flag": "ngplus"
+          }
         }
       ]
     },
@@ -3570,6 +3672,25 @@
         {
           "speaker": "zhou_hang",
           "text": "前后差了一个多星期。这不是巧合。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "还有一个人。暑假前丢的，高一（3）班，陈昊。"
+        },
+        {
+          "speaker": "zhou_hang",
+          "text": "我把他的失踪点也画上去了。离夏棠的失踪点，不到两百米。"
+        },
+        {
+          "speaker": "xia_zhi",
+          "text": "王姐昨天还捎话来着！说陈昊回来了——有人看见他蹲在旧校舍围墙外头，问他什么，他都不记得了。"
+        },
+        {
+          "speaker": "narration",
+          "text": "林昼和顾清岚对视了一眼。谁也没有说话。",
+          "effect": {
+            "flag": "c4_chenhao_back"
+          }
         },
         {
           "speaker": "shen_yan",
@@ -4673,6 +4794,13 @@
         {
           "speaker": "narration",
           "text": "陆昭一直站在墙边。门合上以后，他才慢慢直起身，把一直握在手里的短刃收回腰间。"
+        },
+        {
+          "speaker": "narration",
+          "text": "【陆昭的批注】许闻叔叔的声音。我在墙边站了整整一夜。",
+          "if": {
+            "flag": "ngplus"
+          }
         }
       ]
     },

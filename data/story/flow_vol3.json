@@ -351,6 +351,42 @@
           }
         },
         {
+          "id": "c4_03_street",
+          "map": "street_shop",
+          "spawn": "default",
+          "yaw": 180,
+          "slot": "after_school",
+          "title": [
+            "7月1日 · 街上",
+            "TIME"
+          ],
+          "triggers": [
+            {
+              "id": "shop_wang_missing",
+              "type": "npc",
+              "anchor": "wang",
+              "radius": 1.35,
+              "npc": {
+                "id": "wang_jie",
+                "model": "su_qing",
+                "yaw": 0
+              },
+              "prompt": "ui.story.talk",
+              "scene": "c4_03b_01",
+              "effect": {
+                "flags": [
+                  "c4_chenhao_missing"
+                ]
+              },
+              "required": true
+            }
+          ],
+          "objective": "obj.story.talk",
+          "objective_args": {
+            "name": "小卖部王姐"
+          }
+        },
+        {
           "id": "c4_03_hall",
           "map": "mirror_hall",
           "slot": "afternoon",
@@ -619,6 +655,11 @@
           "objective": "obj.story.talk",
           "objective_args": {
             "name": "林岳"
+          },
+          "effect": {
+            "items": {
+              "photo_family": 1
+            }
           }
         },
         {
@@ -869,6 +910,11 @@
           "objective": "obj.story.go",
           "objective_args": {
             "place": "河堤"
+          },
+          "effect": {
+            "items": {
+              "photo_tanabata": 1
+            }
           },
           "finish_day": true
         }

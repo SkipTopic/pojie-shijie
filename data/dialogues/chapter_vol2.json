@@ -2083,6 +2083,26 @@
               }
             }
           ]
+        },
+        {
+          "speaker": "narration",
+          "text": "大厅另一头，研究员甲攥着一台终端快步走过来，把屏幕转到钟怀远面前，声音压得很低。"
+        },
+        {
+          "speaker": "researcher_a",
+          "text": "博士。另外……第 20 层守卫身后，多了一扇门。开启记录里没有它。不是我们开的。"
+        },
+        {
+          "speaker": "gu_qinglan",
+          "text": "……不是我们开的门。"
+        },
+        {
+          "speaker": "narration",
+          "text": "钟怀远盯着那行记录，沉默了一拍。"
+        },
+        {
+          "speaker": "zhong_huaiyuan",
+          "text": "先记录。别声张。"
         }
       ],
       "base": "c3_04"
@@ -2282,6 +2302,13 @@
           "speaker": "lin_zhou",
           "text": "……下次。下次一定带上她。",
           "think": true
+        },
+        {
+          "speaker": "narration",
+          "text": "【陆昭的批注】第一次自己把它说出口。说完了，手心全是汗。",
+          "if": {
+            "flag": "ngplus"
+          }
         }
       ],
       "base": "c3_04"

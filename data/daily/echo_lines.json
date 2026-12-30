@@ -1,0 +1,100 @@
+{
+  "lines": [
+    {
+      "min_floor": 1,
+      "label": "许闻",
+      "text": "十一月二日。门没有关。",
+      "text_en": "November 2nd. The door didn't close."
+    },
+    {
+      "min_floor": 10,
+      "label": "许闻",
+      "text": "门没有关。……今天也没有关。",
+      "text_en": "The door didn't close. ...It still hasn't closed today."
+    },
+    {
+      "min_floor": 20,
+      "label": "回声",
+      "text": "（沙沙的电流声）……还没有结束。",
+      "text_en": "(static crackle) ...It isn't over yet."
+    },
+    {
+      "min_floor": 35,
+      "label": "高小满",
+      "text": "爸爸，别开门了。",
+      "text_en": "Daddy, stop opening the door."
+    },
+    {
+      "min_floor": 50,
+      "label": "沈遥",
+      "text": "哥，车修好了吗。",
+      "text_en": "Bro, is the bike fixed yet?"
+    },
+    {
+      "min_floor": 60,
+      "label": "温以宁",
+      "text": "小昭，把手伸出来。不疼的。",
+      "text_en": "Xiaozhao, hold out your hand. It won't hurt."
+    },
+    {
+      "min_floor": 75,
+      "label": "许闻",
+      "text": "十一月十日。听见有人在叫。不是我的声音。",
+      "text_en": "November 10th. I heard someone calling. It wasn't my voice."
+    },
+    {
+      "min_floor": 90,
+      "label": "陆承",
+      "text": "记录。适格者零号，观察继续。",
+      "text_en": "Log it. Candidate Zero. Observation continues."
+    },
+    {
+      "min_floor": 100,
+      "label": "夏棠",
+      "text": "栀栀，别来。",
+      "text_en": "Zhizhi, don't come here."
+    },
+    {
+      "min_floor": 110,
+      "label": "顾清晏",
+      "text": "清岚，桂花开了吗。",
+      "text_en": "Qinglan, are the osmanthus flowers blooming yet?"
+    },
+    {
+      "min_floor": 120,
+      "label": "回声",
+      "text": "（很远）……有人进来吗。",
+      "text_en": "(very far away) ...Has anyone come in?"
+    },
+    {
+      "min_floor": 130,
+      "label": "许闻",
+      "text": "十二月。我还在。",
+      "text_en": "December. I'm still here."
+    },
+    {
+      "min_floor": 140,
+      "label": "夏棠",
+      "text": "校庆……别给我留座位。",
+      "text_en": "The school festival... don't save me a seat."
+    },
+    {
+      "min_floor": 150,
+      "label": "顾清晏",
+      "text": "清岚……别替我活了。替我看看外面。",
+      "text_en": "Qinglan... don't live my life for me. Go and see the outside for me."
+    },
+    {
+      "min_floor": 160,
+      "label": "许闻",
+      "text": "别让他们下来。……别让他们下来。",
+      "text_en": "Don't let them come down. ...Don't let them come down here."
+    },
+    {
+      "min_floor": 170,
+      "label": "许闻",
+      "text": "……回去。外面有光。替我看看。",
+      "text_en": "...Go back. There's light outside. See it for me."
+    }
+  ]
+}

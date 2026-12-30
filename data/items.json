@@ -206,6 +206,34 @@
       "usable_in": "never",
       "price": 0,
       "icon": "orb"
+    },
+    {
+      "id": "photo_family",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "photo"
+    },
+    {
+      "id": "photo_tanabata",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "photo"
+    },
+    {
+      "id": "photo_festival",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "photo"
+    },
+    {
+      "id": "plush_bear",
+      "category": "keepsake",
+      "usable_in": "never",
+      "price": 0,
+      "icon": "bear"
     }
   ]
 }

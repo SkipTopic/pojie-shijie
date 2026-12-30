@@ -1722,6 +1722,13 @@
      "speaker": "lin_zhou",
      "text": "七年前被许闻推出来的孩子……他看起来，和我一样大。",
      "think": true
+    },
+    {
+     "speaker": "narration",
+     "text": "【陆昭的批注】那天我口袋里装着药瓶。他朝我伸手的时候，我数到第三粒。",
+     "if": {
+      "flag": "ngplus"
+     }
     }
    ],
    "base": "c2_04a"
@@ -3047,6 +3054,13 @@
      "speaker": "lin_zhou",
      "text": "陆昭知道的，好像比他说出来的多得多。",
      "think": true
+    },
+    {
+     "speaker": "narration",
+     "text": "【陆昭的批注】我在门外站了很久。她说的每个字都是真的。",
+     "if": {
+      "flag": "ngplus"
+     }
     }
    ],
    "base": "c2_08"

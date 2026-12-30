@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "chars": {
+    "xia_zhi": [
+      {
+        "id": "fe_xz_1",
+        "scene": "fr_xiazhi_1",
+        "min_aff": 25,
+        "from": "2009-03-15",
+        "to": "2009-04-30",
+        "place": "evening_study",
+        "once_flag": "fe_xz_1_done",
+        "effect": {
+          "affection": {
+            "xia_zhi": 3
+          }
+        }
+      },
+      {
+        "id": "fe_xz_2",
+        "scene": "fr_xiazhi_2",
+        "min_aff": 45,
+        "from": "2009-05-10",
+        "to": "2009-07-12",
+        "place": "evening_study",
+        "once_flag": "fe_xz_2_done",
+        "effect": {
+          "affection": {
+            "xia_zhi": 3
+          }
+        }
+      },
+      {
+        "id": "fe_xz_3",
+        "scene": "fr_xiazhi_3",
+        "min_aff": 65,
+        "from": "2009-09-10",
+        "to": "2009-10-10",
+        "place": "evening_study",
+        "once_flag": "fe_xz_3_done",
+        "effect": {
+          "affection": {
+            "xia_zhi": 4
+          },
+          "flags": [
+            "fe_xz_done"
+          ]
+        }
+      }
+    ],
+    "zhou_hang": [
+      {
+        "id": "fe_zh_1",
+        "scene": "fr_zhouhang_1",
+        "min_aff": 20,
+        "from": "2009-03-10",
+        "to": "2009-04-30",
+        "place": "evening_study",
+        "once_flag": "fe_zh_1_done",
+        "effect": {
+          "affection": {
+            "zhou_hang": 2
+          }
+        }
+      },
+      {
+        "id": "fe_zh_2",
+        "scene": "fr_zhouhang_2",
+        "min_aff": 40,
+        "from": "2009-05-15",
+        "to": "2009-07-01",
+        "place": "evening_study",
+        "once_flag": "fe_zh_2_done",
+        "effect": {
+          "affection": {
+            "zhou_hang": 2
+          }
+        }
+      },
+      {
+        "id": "fe_zh_3",
+        "scene": "fr_zhouhang_3",
+        "min_aff": 60,
+        "from": "2009-09-15",
+        "to": "2009-10-31",
+        "place": "evening_study",
+        "once_flag": "fe_zh_3_done",
+        "effect": {
+          "affection": {
+            "zhou_hang": 4
+          },
+          "flags": [
+            "fe_zh_done"
+          ]
+        }
+      }
+    ],
+    "gu_qinglan": [
+      {
+        "id": "fe_gu_1",
+        "scene": "fr_guqinglan_1",
+        "min_aff": 30,
+        "from": "2009-04-15",
+        "to": "2009-06-01",
+        "place": "evening_study",
+        "once_flag": "fe_gu_1_done",
+        "effect": {
+          "affection": {
+            "gu_qinglan": 3
+          }
+        }
+      },
+      {
+        "id": "fe_gu_2",
+        "scene": "fr_guqinglan_2",
+        "min_aff": 50,
+        "from": "2009-06-20",
+        "to": "2009-09-19",
+        "place": "evening_study",
+        "once_flag": "fe_gu_2_done",
+        "effect": {
+          "affection": {
+            "gu_qinglan": 2
+          }
+        }
+      },
+      {
+        "id": "fe_gu_3",
+        "scene": "fr_guqinglan_3",
+        "min_aff": 70,
+        "from": "2009-09-20",
+        "to": "2009-10-25",
+        "place": "evening_study",
+        "once_flag": "fe_gu_3_done",
+        "effect": {
+          "affection": {
+            "gu_qinglan": 4
+          },
+          "flags": [
+            "fe_gu_done"
+          ]
+        }
+      }
+    ],
+    "shen_yan": [
+      {
+        "id": "fe_sy_1",
+        "scene": "fr_shenyan_1",
+        "min_aff": 3,
+        "from": "2009-07-20",
+        "to": "2009-08-16",
+        "place": "night_home",
+        "once_flag": "fe_sy_1_done",
+        "effect": {
+          "affection": {
+            "shen_yan": 3
+          }
+        }
+      },
+      {
+        "id": "fe_sy_2",
+        "scene": "fr_shenyan_2",
+        "min_aff": 6,
+        "from": "2009-09-25",
+        "to": "2009-10-20",
+        "place": "night_home",
+        "once_flag": "fe_sy_2_done",
+        "effect": {
+          "affection": {
+            "shen_yan": 3
+          },
+          "flags": [
+            "fe_sy_done"
+          ]
+        }
+      }
+    ]
+  }
+}

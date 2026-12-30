@@ -405,6 +405,11 @@
             }
           ],
           "objective": "演出结束后，去后台",
+          "effect": {
+            "items": {
+              "photo_festival": 1
+            }
+          },
           "finish_day": true
         }
       ]
