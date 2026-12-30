@@ -138,10 +138,17 @@ func _rebuild() -> void:
 		UiKit.make_label(stats_box, str(lines[i][1]), Vector2(230, y), 28, UiKit.C_GOLD, 300)
 
 	var bio_box := UiKit.make_panel(_root, Vector2(640, 326), Vector2(560, 356), C_BOX, C_BOX_BORDER)
-	UiKit.make_wrap_label(bio_box, str(prof.bio), Vector2(26, 22), 24, UiKit.C_TEXT, 508, 250)
+	UiKit.make_wrap_label(bio_box, str(prof.bio), Vector2(26, 22), 24, UiKit.C_TEXT, 508, 236)
 	if int(prof.aff) >= 0:
 		var aff_line := Loc.tf("ui.social.aff_fmt", {"rel": str(prof.relation), "lv": GameState.aff_rank(_selected), "val": int(prof.aff)})
-		UiKit.make_label(bio_box, aff_line, Vector2(26, 300), 20, Color(1.0, 0.78, 0.82), 508)
+		UiKit.make_label(bio_box, aff_line, Vector2(26, 262), 20, Color(1.0, 0.78, 0.82), 508)
+		# v2.4 评审条目 6：11/1 结算透明化——父母「心结」未解时好感止步 80，解结后可至 100（仅父母显示）
+		if _selected == "lin_yue" or _selected == "su_qing":
+			var heart_on := GameState.heart_unlocked(_selected)
+			var heart_key := "ui.social.heart_unlocked" if heart_on else "ui.social.heart_locked"
+			var heart_col := Color(1.0, 0.84, 0.58) if heart_on else Color(0.7, 0.78, 0.94)
+			var heart_l := UiKit.make_wrap_label(bio_box, Loc.t(heart_key), Vector2(26, 298), 17, heart_col, 508, 52)
+			heart_l.name = "HeartHint"
 
 	# 右上「返回」
 	var back := UiKit.make_button(_root, Loc.t("ui.common.back"), Vector2(1096, 40), Vector2(148, 62), 28)

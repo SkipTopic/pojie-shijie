@@ -18,6 +18,8 @@ const TOWER_POS := Vector3(-5.35, 0.0, -4.25)   # 镜界阶梯（大厅左侧 �
 const TOWER_DIST := 1.35
 const TELEPORT_POS := Vector3(6.7, 0.0, -3.7)   # 镜界传送装置（大厅最右侧 → 从已到达的最高层重新开始爬）
 const TELEPORT_DIST := 1.35
+const BOARD_POS := Vector3(-4.6, 0.0, -0.8)     # 委托布告板（v2.4：大厅西侧，周任务面板入口）
+const BOARD_DIST := 1.5
 
 var teleport_floor := 1                         # 传送装置可直达的最高已到达层（main 进入大厅前设置）
 var teleport_enabled := true                    # 功能是否开放（仅展示爬塔入口的大厅状态才显示装置）
@@ -228,6 +230,12 @@ func _setup_runtime() -> void:
 	_build_shop_terminal()
 	_build_party_terminal()
 	_build_teleport_device()
+	_build_board()
+
+
+## 运行期：委托布告板（v2.4 周任务：大厅西侧看板，交互由 main _near_action_key "board_hall" 接管）
+func _build_board() -> void:
+	_build_terminal("CommissionBoard", BOARD_POS, "ui.board.title", Color(1.0, 0.72, 0.55))
 
 
 ## 运行期：存档终端（发光立柱 + 标签）

@@ -25,6 +25,9 @@ var _sm_fx_done := false
 var _sm_fx_t := 0.0
 var _sm_fx_cards: Array = []      # [{node: Node3D, phase: float, amp: float}]
 var _sm_fx_glow_mat: StandardMaterial3D = null
+# v2.4 广场套圈摊 / 世博横幅、公园橘猫（运行期生成，不参与烘焙，避免重烘 town_*.tscn）
+var _v24_plaza_done := false
+var _v24_park_done := false
 
 const C_FLOOR_SHOP := Color(0.72, 0.74, 0.76)
 const C_FLOOR_EDGE := Color(0.56, 0.58, 0.62)
@@ -129,7 +132,8 @@ const LOC_CFG := {
 		"cam_offset": Vector3(0.0, 12.6, 7.8), "cam_look_offset": Vector3(0.0, 0.7, -1.5),
 		"exit_rect": Rect2(-1.2, 4.15, 2.4, 0.9),
 		"exit_label": Vector3(-1.95, 1.35, 4.55),
-		"action_kind": "walk", "action_pos": Vector3(0.0, 0.0, 1.35), "action_radius": 1.35,
+		# v2.4：广场动作从「散步」改为「套圈摊」（摊位在礼宾道西侧，运行期 _setup_v24_plaza_props 生成）
+		"action_kind": "ring_toss", "action_pos": Vector3(-2.4, 0.0, 1.95), "action_radius": 1.35,
 		"npcs": [
 			{"id": "npc_chess_grandpa", "model": "town_chess_grandpa", "pos": Vector3(-4.5, 0.0, 2.15), "yaw": 180.0},
 			{"id": "npc_lao_zhao", "model": "town_lao_zhao", "pos": Vector3(4.5, 0.0, 2.12), "yaw": 0.0},
@@ -145,7 +149,8 @@ const LOC_CFG := {
 		"cam_offset": Vector3(0.0, 13.0, 6.2), "cam_look_offset": Vector3(0.0, 0.7, -0.6),
 		"exit_rect": Rect2(-1.2, 4.0, 2.4, 0.95),
 		"exit_label": Vector3(-1.95, 1.35, 4.55),
-		"action_kind": "walk", "action_pos": Vector3(-3.4, 0.0, 0.95), "action_radius": 1.3,
+		# v2.4：公园动作从「散步」改为「喂猫」（橘猫在长椅前，运行期 _setup_v24_park_cat 生成）
+		"action_kind": "feed_cat", "action_pos": Vector3(-3.6, 0.0, 2.95), "action_radius": 1.3,
 		"npcs": [
 			{"id": "npc_fishing_grandpa", "model": "town_fishing_grandpa", "pos": Vector3(2.8, 0.0, -2.55), "yaw": 180.0},
 			{"id": "npc_kite_aunt", "model": "town_kite_aunt", "pos": Vector3(-3.2, 0.0, -0.8), "yaw": 140.0},
@@ -213,8 +218,11 @@ func bind_baked() -> void:
 func _setup_runtime() -> void:
 	if location_id == "plaza":
 		_setup_plaza_fx()
+		_setup_v24_plaza_props()
 	elif location_id == "supermarket":
 		_setup_supermarket_fx()
+	elif location_id == "park":
+		_setup_v24_park_cat()
 	if not npcs.is_empty():
 		return
 	var cfg := _cfg()
@@ -1840,3 +1848,195 @@ func _build_school_walk() -> void:
 	_exit_mat(exit_rect(), "离开 ↓", "down", _cfg().get("exit_label", Vector3(0.0, 1.25, 7.25)))
 	for p in [Vector3(0.0, 2.55, -6.0), Vector3(0.0, 2.55, -1.5), Vector3(0.0, 2.55, 2.8), Vector3(0.0, 2.55, 6.2)]:
 		_light(p, Color(1.0, 0.96, 0.9), 0.8, 10.0)
+
+
+# ================================================================ v2.4 广场/公园运行期道具（不参与烘焙）
+# 评审条目 12/14：广场套圈摊 + 世博横幅；公园橘猫（纯喂猫、无存档交互）。
+# 烘焙场景 town_plaza.tscn / town_park.tscn 已在仓库里：这些节点统一在 _setup_runtime() 运行期生成，
+# 不重新烘焙场景文件（烘焙工具 bake_skip_runtime=true 时会跳过）。
+
+func _v24_label_node(pos: Vector3, text: String, fsize: int = 26, color: Color = Color(1, 1, 1), pixel: float = 0.0085) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.font = Loc.font()
+	l.font_size = fsize
+	l.pixel_size = pixel
+	l.modulate = color
+	l.outline_size = 12
+	l.outline_modulate = Color(0, 0, 0, 0.9)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.position = pos
+	add_child(l)
+	return l
+
+
+## 广场：套圈摊（小桌 + 条纹遮阳棚 + 木桩/竹圈/奖品）+ 市政楼西翼世博横幅
+## 摊位中心 (-2.4, 1.01)，正面朝南；障碍 Rect2(-3.3, 0.62, 1.8, 0.78) 与 LOC_CFG.plaza.action_pos(-2.4, 1.95) 配套
+func _setup_v24_plaza_props() -> void:
+	if _data_only or bake_skip_runtime or _v24_plaza_done:
+		return
+	_v24_plaza_done = true
+	if get_node_or_null("RingTossStall") != null:
+		return
+	var marker := Node3D.new()
+	marker.name = "RingTossStall"
+	add_child(marker)
+	var cx := -2.4
+	var cz := 1.01
+	_plaza_obstacle(Rect2(-3.3, 0.62, 1.8, 0.78))
+	# ---- 桌台（木箱 + 台面 + 正面红布）
+	_plaza_block(Vector3(cx, 0.45, cz), Vector3(1.8, 0.9, 0.78), C_WOOD)
+	_plaza_block(Vector3(cx, 0.92, cz), Vector3(1.92, 0.08, 0.86), Color(0.68, 0.5, 0.34))
+	_plaza_block(Vector3(cx, 0.34, cz + 0.42), Vector3(1.86, 0.6, 0.04), Color(0.8, 0.24, 0.2))
+	_plaza_block(Vector3(cx, 0.34, cz + 0.45), Vector3(1.72, 0.46, 0.015), Color(0.92, 0.8, 0.56), 0.04)
+	# ---- 遮阳棚（四根木杆 + 红白条纹顶 + 前沿红边）
+	for sx in [-0.86, 0.86]:
+		for sz in [-0.38, 0.38]:
+			_plaza_block(Vector3(cx + float(sx), 1.05, cz + float(sz)), Vector3(0.05, 2.1, 0.05), Color(0.3, 0.24, 0.2))
+	for i in 6:
+		var sc := Color(0.82, 0.26, 0.22) if i % 2 == 0 else Color(0.94, 0.9, 0.82)
+		_plaza_block(Vector3(cx - 0.75 + float(i) * 0.3, 2.13, cz), Vector3(0.3, 0.06, 1.0), sc)
+	_plaza_block(Vector3(cx, 2.17, cz - 0.47), Vector3(1.86, 0.05, 0.08), Color(0.55, 0.18, 0.16))
+	# 前沿招牌（套圈摊）
+	_plaza_block(Vector3(cx, 1.8, cz + 0.46), Vector3(1.36, 0.28, 0.04), Color(0.82, 0.24, 0.2))
+	_v24_label_node(Vector3(cx, 1.8, cz + 0.5), Loc.t("town.ring_toss_sign"), 26, Color(1.0, 0.94, 0.78), 0.008)
+	# ---- 桌面：三根木桩 + 套中的竹圈 + 奖品样品（小熊 / 咖啡 / 镜币）
+	var peg_xs := [-0.58, 0.0, 0.58]
+	for i in peg_xs.size():
+		var px := cx + float(peg_xs[i])
+		_plaza_cyl(Vector3(px, 1.03, cz - 0.02), 0.034, 0.18, Color(0.44, 0.31, 0.2), 0.0, 0.026, 8)
+		_plaza_cyl(Vector3(px, 1.12, cz - 0.02), 0.042, 0.03, Color(0.86, 0.72, 0.44), 0.1, -1.0, 8)
+		var ring_cols := [Color(0.86, 0.3, 0.26), Color(0.94, 0.78, 0.3), Color(0.36, 0.66, 0.72)]
+		var ring_col: Color = ring_cols[i % ring_cols.size()]
+		_v24_ring(Vector3(px, 0.965, cz - 0.02), 0.095, 0.03, ring_col)
+		if i == 1:
+			_v24_ring(Vector3(px, 0.995, cz - 0.02), 0.095, 0.03, Color(0.9, 0.5, 0.28))
+	# 奖品样品（桌面南侧：小熊 / 咖啡杯 / 镜币摞）
+	_plaza_sphere(Vector3(cx - 0.8, 1.06, cz + 0.22), 0.105, Color(0.93, 0.55, 0.26))
+	_plaza_sphere(Vector3(cx - 0.86, 1.15, cz + 0.2), 0.045, Color(0.85, 0.46, 0.2))
+	_plaza_sphere(Vector3(cx - 0.74, 1.15, cz + 0.2), 0.045, Color(0.85, 0.46, 0.2))
+	_plaza_sphere(Vector3(cx - 0.8, 1.03, cz + 0.31), 0.04, Color(0.98, 0.9, 0.76))
+	_plaza_cyl(Vector3(cx + 0.82, 1.01, cz + 0.22), 0.05, 0.11, Color(0.9, 0.86, 0.76), 0.0, 0.058, 10)
+	_plaza_cyl(Vector3(cx + 0.82, 1.07, cz + 0.22), 0.058, 0.025, Color(0.5, 0.34, 0.22), 0.0, -1.0, 10)
+	_plaza_cyl(Vector3(cx + 0.94, 1.0, cz + 0.24), 0.062, 0.03, Color(0.92, 0.76, 0.3), 0.08, -1.0, 10)
+	_plaza_cyl(Vector3(cx + 0.94, 1.035, cz + 0.24), 0.062, 0.03, Color(0.96, 0.82, 0.36), 0.08, -1.0, 10)
+	_plaza_cyl(Vector3(cx + 0.94, 1.07, cz + 0.24), 0.062, 0.03, Color(0.98, 0.86, 0.42), 0.08, -1.0, 10)
+	# 摊位灯泡（两串暖光小灯珠 + 一盏补光）
+	for lx in [-0.62, 0.62]:
+		_plaza_sphere(Vector3(cx + float(lx), 1.98, cz + 0.44), 0.05, Color(1.0, 0.88, 0.6), 1.1)
+	_light(Vector3(cx, 2.0, cz + 0.3), Color(1.0, 0.9, 0.72), 0.42, 4.6)
+	# ---- 世博横幅（v2.4 修复：改挂在北侧两盏路灯杆之间、灯头下方、旗台前方；固定机位下不被旗杆/路灯/宣传栏遮挡）
+	_plaza_block(Vector3(0.0, 1.66, -2.72), Vector3(5.7, 0.44, 0.06), Color(0.78, 0.2, 0.16))
+	_v24_label_node(Vector3(0.0, 1.66, -2.66), Loc.t("town.expo_banner"), 32, Color(1.0, 0.93, 0.7), 0.010)
+
+
+## 桌面竹圈（TorusMesh 平放在桌面）
+func _v24_ring(pos: Vector3, radius: float, tube: float, color: Color) -> void:
+	if _data_only:
+		return
+	var mi := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = maxf(0.01, radius - tube)
+	tm.outer_radius = radius + tube
+	tm.rings = 14
+	tm.ring_segments = 6
+	mi.mesh = tm
+	mi.material_override = make_mat(color)
+	mi.position = pos
+	add_child(mi)
+
+
+## 公园：长椅前的橘猫 + 小垫子 + 猫食盆（纯喂猫互动点，action_pos=(-3.6, 2.95)；无存档点交互）
+func _setup_v24_park_cat() -> void:
+	if _data_only or bake_skip_runtime or _v24_park_done:
+		return
+	_v24_park_done = true
+	if get_node_or_null("ParkCat") != null:
+		return
+	var root := Node3D.new()
+	root.name = "ParkCat"
+	root.position = Vector3(-3.6, 0.0, 2.3)
+	root.rotation_degrees = Vector3(0.0, 168.0, 0.0)
+	add_child(root)
+	_plaza_obstacle(Rect2(-3.88, 2.02, 0.56, 0.56))
+	var c_orange := Color(0.92, 0.65, 0.34)
+	var c_dark := Color(0.78, 0.48, 0.22)
+	var c_cream := Color(0.98, 0.93, 0.82)
+	# 小垫子 + 猫食盆（碗 + 猫粮）
+	var rug := MeshInstance3D.new()
+	var rug_mesh := CylinderMesh.new()
+	rug_mesh.top_radius = 0.44
+	rug_mesh.bottom_radius = 0.44
+	rug_mesh.height = 0.02
+	rug.mesh = rug_mesh
+	rug.material_override = make_mat(Color(0.58, 0.44, 0.34))
+	rug.position = Vector3(0.0, 0.011, 0.0)
+	root.add_child(rug)
+	var bowl := _v24_cyl(root, Vector3(0.36, 0.036, 0.18), 0.13, 0.085, 0.072, Color(0.32, 0.52, 0.62))
+	if bowl != null:
+		bowl.name = "FoodBowl"
+	var food := _v24_cyl(root, Vector3(0.36, 0.075, 0.18), 0.1, 0.1, 0.02, Color(0.64, 0.46, 0.28))
+	if food != null:
+		food.name = "Food"
+	# 橘猫（造型同学校中间花园小猫存档点：球体拼装；无项圈/无「喵～」气泡）
+	_cat_ball(root, Vector3(0.0, 0.27, 0.0), 0.21, c_orange, Vector3(1.0, 1.15, 0.92))
+	_cat_ball(root, Vector3(0.0, 0.29, 0.125), 0.125, c_cream, Vector3(0.95, 1.05, 0.55))
+	_cat_ball(root, Vector3(0.0, 0.55, 0.05), 0.17, c_orange, Vector3(1.0, 0.95, 0.95))
+	_cat_ball(root, Vector3(0.0, 0.50, 0.18), 0.075, c_cream, Vector3(1.25, 0.8, 0.75))
+	_cat_cone(root, Vector3(-0.105, 0.69, 0.03), 0.072, 0.15, c_dark, Vector3(0.0, 0.0, 14.0))
+	_cat_cone(root, Vector3(0.105, 0.69, 0.03), 0.072, 0.15, c_dark, Vector3(0.0, 0.0, -14.0))
+	_cat_ball(root, Vector3(-0.075, 0.605, 0.182), 0.026, Color(0.08, 0.06, 0.06), Vector3(1.0, 1.0, 0.7))
+	_cat_ball(root, Vector3(0.075, 0.605, 0.182), 0.026, Color(0.08, 0.06, 0.06), Vector3(1.0, 1.0, 0.7))
+	_cat_ball(root, Vector3(0.0, 0.54, 0.232), 0.022, Color(0.95, 0.55, 0.55), Vector3(1.2, 0.8, 0.7))
+	_cat_ball(root, Vector3(-0.095, 0.06, 0.135), 0.055, c_cream, Vector3(1.0, 0.75, 1.35))
+	_cat_ball(root, Vector3(0.095, 0.06, 0.135), 0.055, c_cream, Vector3(1.0, 0.75, 1.35))
+	_cat_ball(root, Vector3(0.17, 0.12, -0.16), 0.06, c_orange, Vector3(1.0, 0.9, 1.1))
+	_cat_ball(root, Vector3(0.27, 0.17, -0.14), 0.05, c_orange, Vector3.ONE)
+	_cat_ball(root, Vector3(0.34, 0.23, -0.09), 0.04, c_cream, Vector3.ONE)
+	# 头顶小名牌
+	_v24_label_node(Vector3(-3.6, 1.12, 2.3), Loc.t("town.park_cat_label"), 28, Color(1.0, 0.94, 0.72), 0.0068)
+
+
+func _v24_cyl(parent: Node3D, pos: Vector3, top_r: float, bottom_r: float, height: float, color: Color) -> MeshInstance3D:
+	if _data_only:
+		return null
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = top_r
+	cm.bottom_radius = bottom_r
+	cm.height = height
+	cm.radial_segments = 12
+	cm.rings = 1
+	mi.mesh = cm
+	mi.material_override = make_mat(color)
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+func _cat_ball(parent: Node3D, pos: Vector3, radius: float, color: Color, scale := Vector3.ONE) -> void:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = radius
+	sm.height = radius * 2.0
+	sm.radial_segments = 12
+	sm.rings = 6
+	mi.mesh = sm
+	mi.material_override = make_mat(color)
+	mi.position = pos
+	mi.scale = scale
+	parent.add_child(mi)
+
+
+func _cat_cone(parent: Node3D, pos: Vector3, radius: float, height: float, color: Color, rot_deg := Vector3.ZERO) -> void:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.0
+	cm.bottom_radius = radius
+	cm.height = height
+	cm.radial_segments = 4
+	mi.mesh = cm
+	mi.material_override = make_mat(color)
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	parent.add_child(mi)

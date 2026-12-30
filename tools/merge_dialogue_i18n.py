@@ -13,7 +13,8 @@ OUT = os.path.join(ROOT, "data", "i18n", "dialogue_en.json")
 SRC_DIR = os.path.join(ROOT, "tools", "i18n_src")
 DLG_DIR = os.path.join(ROOT, "data", "dialogues")
 FILES = ["chapter0.json", "chapter1.json", "chapter2.json",
-         "chapter_vol1.json", "chapter_vol2.json", "chapter_vol3.json", "chapter_vol4.json", "chapter_vol5.json"]
+         "chapter_vol1.json", "chapter_vol2.json", "chapter_vol3.json", "chapter_vol4.json", "chapter_vol5.json",
+         "chapter_friends.json"]
 
 
 def required_keys():

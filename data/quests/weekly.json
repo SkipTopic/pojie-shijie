@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "pool": [
+    {
+      "id": "wq_hunt_shard",
+      "type": "hunt",
+      "kind": "mirror_shard",
+      "count": 6,
+      "reward": {
+        "coins": 60
+      },
+      "title": {
+        "zh": "清理镜屑",
+        "en": "Clear the Mirror Shards"
+      },
+      "desc": {
+        "zh": "镜屑总在镜界里成群出没。本周击倒 6 只镜屑。",
+        "en": "Mirror Shards always swarm the Mirror World in packs. Defeat 6 Mirror Shards this week."
+      }
+    },
+    {
+      "id": "wq_parry",
+      "type": "parry",
+      "count": 5,
+      "reward": {
+        "coins": 50,
+        "items": {
+          "bandage": 1
+        }
+      },
+      "title": {
+        "zh": "震刀练习",
+        "en": "Parry Practice"
+      },
+      "desc": {
+        "zh": "震刀弹反是保命的本事。本周成功震刀弹反 5 次。",
+        "en": "Parrying is how you stay alive in there. Land 5 successful parries this week."
+      }
+    },
+    {
+      "id": "wq_chest",
+      "type": "chest",
+      "count": 3,
+      "reward": {
+        "coins": 40
+      },
+      "title": {
+        "zh": "地牢寻宝",
+        "en": "Dungeon Treasure Hunt"
+      },
+      "desc": {
+        "zh": "镜界里的宝箱不会自己打开。本周在地牢里打开 3 个宝箱。",
+        "en": "Chests in the Mirror World won't open themselves. Open 3 chests in the dungeon this week."
+      }
+    },
+    {
+      "id": "wq_evening",
+      "type": "evening",
+      "count": 3,
+      "reward": {
+        "coins": 45
+      },
+      "title": {
+        "zh": "晚自习出勤",
+        "en": "Evening Study Attendance"
+      },
+      "desc": {
+        "zh": "晚自习的灯总是亮到很晚。本周参加 3 次晚自习。",
+        "en": "The evening study hall stays lit late. Attend evening study 3 times this week."
+      }
+    },
+    {
+      "id": "wq_sleep",
+      "type": "sleep",
+      "count": 3,
+      "reward": {
+        "coins": 45
+      },
+      "title": {
+        "zh": "好好睡一觉",
+        "en": "A Proper Night's Sleep"
+      },
+      "desc": {
+        "zh": "有时候，好好睡一觉比什么都强。本周选择「老老实实睡觉」3 次。",
+        "en": "Sometimes a good night's sleep beats everything. Choose to sleep properly 3 times this week."
+      }
+    },
+    {
+      "id": "wq_talk",
+      "type": "talk",
+      "count": 3,
+      "reward": {
+        "coins": 40
+      },
+      "title": {
+        "zh": "关心伙伴",
+        "en": "Check In on Your Friends"
+      },
+      "desc": {
+        "zh": "别只顾着镜界。本周和 3 位不同的伙伴各聊一次。",
+        "en": "Don't think only about the mirror. Talk to 3 different companions this week."
+      }
+    },
+    {
+      "id": "wq_hunt_wisp",
+      "type": "hunt",
+      "kind": "mirror_wisp",
+      "count": 8,
+      "reward": {
+        "coins": 70
+      },
+      "title": {
+        "zh": "镜灵狩猎",
+        "en": "Mirror Wisp Hunt"
+      },
+      "desc": {
+        "zh": "镜灵跑得快，但也不是抓不住。本周击倒 8 只镜灵。",
+        "en": "Mirror Wisps are quick, but not untouchable. Defeat 8 Mirror Wisps this week."
+      }
+    }
+  ]
+}

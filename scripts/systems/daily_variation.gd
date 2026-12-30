@@ -82,6 +82,16 @@ const WEEKEND_EXTRAS := [
 
 const EVENING_CHAT_COUNT := 4
 
+## 时代彩蛋池（v2.4）：2009 年时代梗，独立于上方既有池（不改变既有日期的抽取结果）
+const ERA_MEME_POOL := [
+	{"id": "daoxiang", "key": "ui.var.era.daoxiang"},
+	{"id": "ring_road", "key": "ui.var.era.ring_road"},
+	{"id": "mobile_3g", "key": "ui.var.era.mobile_3g"},
+	{"id": "nokia", "key": "ui.var.era.nokia"},
+	{"id": "expo", "key": "ui.var.era.expo"},
+	{"id": "olympic_anniv", "key": "ui.var.era.olympic_anniv"},
+]
+
 
 static func _h(s: String) -> int:
 	var v := 2166136261
@@ -169,6 +179,11 @@ static func school_morning_extra(date_str: String) -> Dictionary:
 
 static func weekend_extra(date_str: String) -> Dictionary:
 	return (WEEKEND_EXTRAS[pick(date_str, "extra_weekend", WEEKEND_EXTRAS.size())] as Dictionary).duplicate(true)
+
+
+## 时代彩蛋（2009 年时代梗，独立 salt "era_meme"，同一天结果固定；不改动既有 ride_event 等池的抽取结果）
+static func era_meme_event(date_str: String) -> Dictionary:
+	return event_dict(_pick_pool(ERA_MEME_POOL, date_str, "era_meme"), date_str)
 
 
 ## 晚自习三位同学按日期轮换的闲聊（每天 2 句，中英 key 走 ui.var.eve.<id>.<idx>.0/1）

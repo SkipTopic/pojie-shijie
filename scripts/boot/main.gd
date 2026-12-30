@@ -179,6 +179,9 @@ var _daily3d_home_armed := false     # 周末/清晨家里「进入客厅」触�
 var _daily3d_pending_line := ""      # 进入下一个 3D 场景后要补播的一句旁白（如从临江逛街回家）
 var _story_test_stop := ""
 var _story_test_t0 := 0
+var _ending_record_bak: Dictionary = {}   # v2.4：--story-test 结束时还原真实通关记录
+var _ending_record_bak_valid := false
+var _ending_record_bak_had := false
 var _near_save := ""
 var _stealth_active := false
 var _night_layer: CanvasLayer = null
@@ -218,6 +221,12 @@ var _merchant_room_id := ""
 var _climb_radio_cooling := false
 var _hall_tower_need_leave := false
 var _dungeon_climb_need_leave := false
+var _dungeon_night_mod := "normal"    # v2.4：今晚地牢词条（normal/surge/quiet/echo；daily 上下文每晚掷一次）
+# v2.4：家庭事件夜次日清晨场景 / 伙伴代打谢幕场景改为存 GameState.flags（key: fam_morning_pending / sub_scene_pending，随存档保存）
+var quest_panel: QuestPanel = null   # v2.4：周任务委托面板（大厅布告板打开）
+var ring_toss_game: RingTossGame = null  # v2.4：广场套圈小游戏（plaza 动作打开）
+var collection_panel: CollectionPanel = null  # v2.4：收藏册面板（hub collection 格）
+var _ngplus_requested := false  # v2.4：标题「陆昭的批注」二周目确认
 # ---- 学校 1 楼探索（新分区地图：最南部/南部/中部/办公室/北部/东部上/东下/社团部门/中间花园）----
 var _zone_guard := 0.0          # 切换分区后的短暂保护时间（避免出生点立刻再次触发出口）
 var _near_door: Dictionary = {} # 当前靠近的门（提示/进入）
@@ -455,6 +464,12 @@ func _build_ui() -> void:
 	add_child(compendium_panel)
 	compendium_panel.closed.connect(_on_sub_panel_closed.bind("compendium"))
 
+	# v2.4：收藏册（相册 / 临江年鉴 / 武器架；hub collection 格）
+	collection_panel = CollectionPanel.new()
+	collection_panel.name = "CollectionPanel"
+	add_child(collection_panel)
+	collection_panel.closed.connect(_on_sub_panel_closed.bind("collection"))
+
 	stealth_hud = StealthHUD.new()
 	stealth_hud.name = "StealthHUD"
 	add_child(stealth_hud)
@@ -489,6 +504,17 @@ func _build_ui() -> void:
 	party_panel.name = "PartyPanel"
 	add_child(party_panel)
 	party_panel.closed.connect(_on_party_panel_closed)
+
+	# v2.4：周任务委托面板（大厅布告板交互打开）
+	quest_panel = QuestPanel.new()
+	quest_panel.name = "QuestPanel"
+	add_child(quest_panel)
+	quest_panel.closed.connect(_on_board_panel_closed)
+
+	# v2.4：广场套圈小游戏（town:ring_toss 动作打开；finished 信号在 _open_ring_toss_game 懒连接）
+	ring_toss_game = RingTossGame.new()
+	ring_toss_game.name = "RingTossGame"
+	add_child(ring_toss_game)
 
 	# ---- 五卷主线：课堂抽问 / 期中考试 / 日常循环 / 剧情导演 ----
 	quiz_panel = QuizPanel.new()
@@ -681,6 +707,9 @@ func _start_chapter(idx: int) -> void:
 	TimeSystem.reset()
 	_reset_daily_runtime_state()
 	_free_end_screen()
+	if _ngplus_requested:
+		_ngplus_requested = false
+		GameState.set_flag("ngplus", true)   # v2.4 二周目：陆昭批注模式（对白 if flag ngplus 行生效）
 	match idx:
 		0:
 			day = 1
@@ -945,7 +974,8 @@ func _on_debug_teleport_requested(stage_id: String) -> void:
 
 func _close_all_panels_for_teleport() -> void:
 	for p_v in [settings_panel, town_map, save_panel, shop_panel, party_panel, quiz_panel, exam_panel,
-			status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, compendium_panel]:
+			status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, compendium_panel,
+			collection_panel, quest_panel, ring_toss_game]:
 		if p_v == null or not is_instance_valid(p_v):
 			continue
 		var p := p_v as Node
@@ -1056,6 +1086,7 @@ func show_title() -> void:
 	_daily_campus_active = false
 	_evening_study_active = false
 	_story_test_stop = ""
+	_ngplus_requested = false
 	_clear_night_patrols()
 	current_stage = STAGE_TITLE
 	day = 1
@@ -1080,7 +1111,7 @@ func show_title() -> void:
 	if party_panel != null and party_panel.is_open():
 		party_panel.close()
 	_hub_sub = ""
-	for p in [status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, compendium_panel, settings_panel]:
+	for p in [status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, compendium_panel, settings_panel, collection_panel, quest_panel, ring_toss_game]:
 		if p != null and p.is_open():
 			p.close()
 	_clear_world()
@@ -1101,6 +1132,16 @@ func show_title() -> void:
 
 
 func _on_start_pressed() -> void:
+	# v2.4 二周目：通关过任意结局 → 询问是否以「陆昭的批注」模式开始（ngplus flag 让批注行显示）
+	if confirm != null and confirm.is_open():
+		return
+	if confirm != null and SaveSystem.has_method("read_ending_record"):
+		var rec: Variant = SaveSystem.read_ending_record()
+		if rec is Dictionary and int((rec as Dictionary).get("count", 0)) > 0:
+			var yes: bool = await confirm.ask(Loc.t("ui.title.ngplus_confirm"), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
+			if busy or current_stage != STAGE_TITLE:
+				return
+			_ngplus_requested = yes
 	_on_chapter_selected(0)
 
 
@@ -1172,6 +1213,8 @@ func _sub_panel_by_id(id: String) -> CanvasLayer:
 			return skills_panel
 		"compendium":
 			return compendium_panel
+		"collection":
+			return collection_panel
 	return null
 
 
@@ -2489,6 +2532,8 @@ func _enter_daily_hall(start_floor := -1, from_dungeon := false) -> void:
 	await hud.fade_to(0.0, 0.45)
 	if not from_dungeon:
 		await hud.title_card(Loc.t("title.hall"), Loc.t("title.hall_sub"), 1.2)
+		if _daily3d_active:
+			await _daily3d_play_date_events("hall")   # v2.4：大厅进入时的日期事件（如陆昭 4/16 面包屑）
 	_update_time_hud()
 	busy = false
 	_unlock_player()
@@ -2738,7 +2783,8 @@ func _dungeon_apply_difficulty(combat: ActionCombat) -> void:
 	var hp_mul := 1.0 + minf(2.2, tier * 0.024)
 	var atk_mul := 1.0 + minf(1.2, tier * 0.011)
 	var spd_mul := 1.0 + minf(0.30, tier * 0.0020)
-	combat.set_difficulty(hp_mul, atk_mul, spd_mul)
+	var em := NightModifier.enemy_mult(_dungeon_night_mod)   # v2.4 夜晚词条（镜潮之夜）敌方倍率
+	combat.set_difficulty(hp_mul * em, atk_mul * em, spd_mul)
 
 
 ## 进入镜界第 floor_no 层（context：daily=日常凌晨 / hall=大厅镜梯 / story=关键日剧情 / debug / test）
@@ -2796,11 +2842,29 @@ func _enter_mirror_dungeon(floor_no: int, context: String, bypass_climb := false
 		_unlock_player()
 		return
 	st.floor_num = _dungeon_floor
+	# v2.4 夜晚词条：daily 上下文每晚掷一次（同晚多层保持，flag 入档）；其余上下文恒为 normal
+	if context == "daily" and _daily3d_date != "":
+		var rolled_key := "nightmod_" + _daily3d_date
+		if not bool(GameState.get_flag(rolled_key, false)):
+			_dungeon_night_mod = NightModifier.roll_for_date(_daily3d_date)
+			GameState.set_flag(rolled_key, true)
+			GameState.set_flag("nightmod_val_" + _daily3d_date, _dungeon_night_mod)
+		else:
+			_dungeon_night_mod = str(GameState.get_flag("nightmod_val_" + _daily3d_date, "normal"))
+	else:
+		_dungeon_night_mod = "normal"
+	if "night_mod" in st:
+		st.night_mod = _dungeon_night_mod
 	stage_obj = st
 	add_child(st)
 	_setup_player(st, st.spawn_point, st.player_model)
 	if player != null and player.model != null:
 		player.model.rotation_degrees = Vector3(0.0, st.spawn_yaw, 0.0)
+	# 调试入口（--stage=dungeon_*）：--at=x,z 在玩家创建后放到指定坐标（仅 context=="debug"，不影响 daily/hall/story/test）
+	if context == "debug" and _debug_at_set and player != null:
+		player.position = Vector3(_debug_at.x, 0.0, _debug_at.y)
+		if cam != null:
+			cam.snap()
 	_show_gameplay_ui()
 	_lock_player()
 	AudioManager.play_bgm(st.bgm, true, -12.0)
@@ -2817,6 +2881,8 @@ func _enter_mirror_dungeon(floor_no: int, context: String, bypass_climb := false
 	_dungeon_update_objective(st)
 	if action_hud != null:
 		action_hud.toast(Loc.tf("dungeon.toast.enter_fmt", {"n": _dungeon_floor, "theme": theme_name}), Color(0.82, 0.94, 1.0))
+		if _dungeon_night_mod != "normal":
+			action_hud.toast(Loc.tf("nightmod.toast_fmt", {"mod": Loc.t(NightModifier.display_key(_dungeon_night_mod))}), Color(0.95, 0.75, 1.0))
 		if counted_climb and GameState.climb_today() >= GameState.CLIMB_LIMIT:
 			action_hud.toast(Loc.t("dungeon.toast.climb_limit_reached"), Color(0.95, 0.85, 0.55))
 	_unlock_player()
@@ -2972,6 +3038,7 @@ func _on_dungeon_room_cleared() -> void:
 		reward += 60
 	elif rtype == "boss":
 		reward += 200
+	reward = int(round(float(reward) * NightModifier.coin_mult(_dungeon_night_mod)))   # v2.4 夜晚词条镜币倍率（镜潮×2 / 回音×1.1）
 	GameState.add_currency(reward)
 	var xp_gain := 10 + _dungeon_floor * 2
 	if rtype == "elite":
@@ -3612,6 +3679,8 @@ func _near_action_key() -> String:
 			return "shop"
 		if player.position.distance_to(MirrorHallStage.PARTY_POS) < MirrorHallStage.PARTY_DIST:
 			return "party_hall"
+		if player.position.distance_to(MirrorHallStage.BOARD_POS) < MirrorHallStage.BOARD_DIST:
+			return "board_hall"
 	if current_stage == STAGE_SCHOOL_ZONE:
 		var zst := stage_obj as SchoolZoneStage
 		if zst != null and zst.zone == "garden" and player.position.distance_to(SchoolZoneStage.CAT_SAVE_POS) < SchoolZoneStage.CAT_SAVE_DIST:
@@ -3674,6 +3743,25 @@ func _open_party_panel() -> void:
 	_lock_player()
 	top_menu.set_panel_open(true)
 	party_panel.open()
+
+
+## v2.4：大厅委托布告板 → 周任务面板
+func _open_board_panel() -> void:
+	if busy or dialogue.active:
+		return
+	if quest_panel == null or not is_instance_valid(quest_panel):
+		return
+	_lock_player()
+	top_menu.set_panel_open(true)
+	quest_panel.open()
+
+
+func _on_board_panel_closed() -> void:
+	if _teleporting:
+		return
+	top_menu.set_panel_open(false)
+	if current_stage != STAGE_TITLE:
+		_unlock_player()
 
 
 func _on_save_panel_closed() -> void:
@@ -4108,8 +4196,54 @@ func _do_town_action(kind: String) -> void:
 		"walk":
 			GameState.add_stat("eq", 2)
 			text = Loc.t("town.walked_plaza" if _town_loc == "plaza" else "town.walked_park")
+		"feed_cat":
+			# v2.4 公园喂猫：免费小放松（每天一次，情商 +2）
+			GameState.add_stat("eq", 2)
+			text = Loc.t("town.fed_cat")
+		"ring_toss":
+			# v2.4 广场套圈小游戏（门票 10 镜币；结算走 finished 信号）
+			if ring_toss_game == null or not is_instance_valid(ring_toss_game):
+				return
+			if GameState.currency < 10:
+				_toast_line(Loc.t("town.no_money_ringtoss"))
+				return
+			GameState.add_currency(-10)
+			GameState.set_flag(flag, true)
+			_open_ring_toss_game()
+			return
 	GameState.set_flag(flag, true)
 	_toast_line(text)
+
+
+## v2.4：广场套圈——打开小游戏（RingTossGame.finished(prize_id) 结算：coins/coffee/plush_bear/none）
+func _open_ring_toss_game() -> void:
+	if busy or dialogue.active:
+		return
+	if ring_toss_game == null or not is_instance_valid(ring_toss_game):
+		return
+	if not ring_toss_game.has_signal("finished"):
+		return
+	if not ring_toss_game.is_connected("finished", _on_ring_toss_finished):
+		ring_toss_game.connect("finished", _on_ring_toss_finished)
+	_lock_player()
+	top_menu.set_panel_open(true)
+	ring_toss_game.call("open")
+
+
+func _on_ring_toss_finished(prize_id: String) -> void:
+	top_menu.set_panel_open(false)
+	match prize_id:
+		"coins":
+			GameState.add_currency(20)
+		"coffee":
+			GameState.add_item("coffee", 1)
+		"plush_bear":
+			if not bool(GameState.get_flag("got_plush_bear", false)):
+				GameState.set_flag("got_plush_bear", true)
+				GameState.add_item("plush_bear", 1)
+			else:
+				GameState.add_currency(20)
+	await _toast_line(Loc.t("town.ring_toss_done"))
 
 
 ## 用对白框弹一条旁白（支持中英切换：文本已按当前语言取好，key 用 "__raw" 原样显示）
@@ -4214,6 +4348,12 @@ func _enter_evening_study_3d() -> void:
 	await hud.title_card(Loc.t("title.evening_study"), _daily3d_title_sub(), 1.2)
 	if _daily3d_active:
 		await _daily3d_play_var_line("evening", _daily3d_date)
+		await _daily3d_play_date_events("evening_study")
+		# v2.4 周任务：晚自习出勤计数（每天只计一次，防读档重入重复计）
+		var efk := "wq_counted_evening_" + _daily3d_date
+		if not bool(GameState.get_flag(efk, false)):
+			GameState.set_flag(efk, true)
+			WeeklyQuests.notify("evening")
 	busy = false
 	_unlock_player()
 
@@ -4500,6 +4640,8 @@ func _on_interact_pressed() -> void:
 			_open_shop_panel()
 		elif _near_save == "party_hall":
 			_open_party_panel()
+		elif _near_save == "board_hall":
+			_open_board_panel()
 		elif _near_save == "save_cat":
 			_on_cat_save_interact()
 		else:
@@ -4542,12 +4684,30 @@ func _talk_to(npc: Dictionary) -> void:
 	AudioManager.play_sfx("ui_click.ogg", -10.0)
 	# 晚自习闲聊（v1.5 起按日期轮换台词：每天聊的内容不一样）
 	if current_stage == STAGE_SCHOOL and _evening_study_active and ["xia_zhi", "gu_qinglan", "zhou_hang"].has(id):
+		# v2.4：伙伴支线（friend_events.json：好感/日期窗口触发的链式小剧场）优先于日常闲聊
+		var fev := DateEvents.friend_scene_for_place(id, TimeSystem.date_str(), int(GameState.aff_value(id)), "evening_study")
+		if not fev.is_empty():
+			var fscene := str(fev.get("scene", ""))
+			if fscene != "":
+				await _play_dialogue(fscene)
+				var feff: Dictionary = fev.get("effect", {}) if fev.get("effect") is Dictionary else {}
+				if not feff.is_empty():
+					GameState.apply_effect(feff)
+				var oflag := str(fev.get("once_flag", ""))
+				if oflag != "":
+					GameState.set_flag(oflag, true)
+				WeeklyQuests.notify("talk", id)
+				GameState.add_talk(id)
+				_after_talk(id)
+				_unlock_player()
+				return
 		var elines := DailyVariation.evening_lines(id, TimeSystem.date_str())
 		if not elines.is_empty():
 			dialogue.play_lines(elines, "evening_talk_" + id)
 			if dialogue.active:
 				await dialogue.finished
 			_clear_dialogue_focus()
+		WeeklyQuests.notify("talk", id)
 		GameState.add_talk(id)
 		_after_talk(id)
 		_unlock_player()
@@ -4661,6 +4821,9 @@ func _update_near_npc() -> void:
 			elif _near_save == "party_hall":
 				hud.set_prompt(Loc.t("ui.party.prompt"))
 				interact_btn.text = Loc.t("ui.hud.enter")
+			elif _near_save == "board_hall":
+				hud.set_prompt(Loc.t("ui.board.prompt"))
+				interact_btn.text = Loc.t("ui.hud.enter")
 			elif _near_save == "save_cat":
 				hud.set_prompt(Loc.t("save.cat_prompt"))
 				interact_btn.text = Loc.t("ui.hud.enter")
@@ -4757,6 +4920,7 @@ func _prep_story_state(date_str: String) -> void:
 ## grant_daily_teammate_xp=false 用于读档恢复当天（不算「过了一天」，不补发队友每日 20 经验）
 func _enter_day(date_str: String, grant_daily_teammate_xp := true) -> void:
 	if _story_test_stop != "" and date_str > _story_test_stop:
+		_restore_ending_record_backup()
 		print("STORY_TEST OK stop_date=%s elapsed=%.1fs" % [date_str, (Time.get_ticks_msec() - _story_test_t0) / 1000.0])
 		get_tree().quit()
 		return
@@ -5068,6 +5232,8 @@ func _daily3d_enter_home_morning(date_str: String) -> void:
 	await hud.fade_to(0.0, 0.4)
 	await hud.title_card(Loc.t("ui.daily.morning"), _daily3d_title_sub(), 1.0)
 	await _daily3d_play_var_line("home", date_str)
+	await _daily3d_play_date_events("morning_home")
+	await _daily3d_play_pending_mornings()
 	_unlock_player()
 
 
@@ -5105,6 +5271,16 @@ func _daily3d_enter_ride() -> void:
 	await hud.title_card(Loc.t("title.ride"), _daily3d_title_sub(), 1.1)
 	await _daily3d_play_intro(_daily3d_date)
 	await _daily3d_play_var_line("ride", _daily3d_date)
+	await _daily3d_play_date_events("ride")
+	# v2.4 时代彩蛋：约 1/3 的清晨，收音机里来一句 2009 年的时代声（同一天结果稳定）
+	if DailyVariation.pick(_daily3d_date, "era_meme_gate", 3) == 0:
+		var era_ev: Dictionary = DailyVariation.era_meme_event(_daily3d_date)
+		var era_txt := str(era_ev.get("text", ""))
+		if era_txt != "":
+			dialogue.play_lines([{"speaker": "narration", "text": era_txt, "key": "__raw"}], "__var_era")
+			if dialogue.active:
+				await dialogue.finished
+			_clear_dialogue_focus()
 	if not bool(GameState.get_flag(_daily3d_slot_flag_key("morning"), false)):
 		await _daily3d_play_slot_choice("morning")
 	if not _daily3d_active:
@@ -5215,6 +5391,7 @@ func _daily3d_enter_classroom(slot: String) -> void:
 		await _daily3d_run_exam()
 		return
 	await _daily3d_play_var_line("class_am" if slot == "am" else "class_pm", _daily3d_date)
+	await _daily3d_play_date_events("class_am" if slot == "am" else "class_pm")
 	var flag_quiz := ("daily_quiz_pm_" if slot == "pm" else "daily_quiz_") + _daily3d_date
 	if not bool(GameState.get_flag(flag_quiz, false)):
 		_daily3d_awaiting_quiz = true
@@ -5279,6 +5456,7 @@ func _daily3d_goto_after_school() -> void:
 	if not _daily3d_active or current_stage != STAGE_SCHOOL_ZONE:
 		return
 	await _daily3d_play_var_line("campus", _daily3d_date)
+	await _daily3d_play_date_events("after_school")
 
 
 func _daily3d_enter_night_home() -> void:
@@ -5308,6 +5486,12 @@ func _daily3d_enter_night_home() -> void:
 	await hud.fade_to(0.0, 0.38)
 	await hud.title_card(Loc.t("ui.daily.late"), _daily3d_title_sub(), 1.0)
 	if _daily3d_active and _daily3d_phase == "night_home":
+		if not busy:
+			_lock_player()
+		await _daily3d_play_date_events("night_home")
+		await _daily3d_play_friend_night_event()
+		if not _daily3d_active or _daily3d_phase != "night_home":
+			return
 		_daily3d_night_choice()
 
 
@@ -5348,7 +5532,7 @@ func _daily3d_mirror_go() -> void:
 	_daily3d_finish_day()
 
 
-## ---- v1.5 凌晨 2:47：弹窗二选一（去打怪 / 老老实实睡觉）
+## ---- v1.5 凌晨 2:47：弹窗二选一（去打怪 / 老老实实睡觉）；v2.4 家庭事件夜追加第三选项「伙伴代打」
 func _daily3d_night_choice() -> void:
 	if dialogue.active or not _daily3d_active or _daily3d_phase != "night_home":
 		return
@@ -5356,14 +5540,26 @@ func _daily3d_night_choice() -> void:
 	_daily3d_night_mode = "choosing"
 	GameState.flags.erase("daily3d_night_pick")
 	GameState.flags.erase(_daily3d_slot_flag_key("late"))
+	# v2.4：家庭事件夜（如 6/13 妈妈带病煮面 / 9/18 爸爸楼下等四十分钟）先播 _pre 场景
+	var fam := _daily3d_family_event()
+	if not fam.is_empty():
+		await _daily3d_play_date_event(fam)
+		if not _daily3d_active or _daily3d_phase != "night_home":
+			return
+	var choices: Array = [
+		{"id": "go", "text": Loc.t("ui.daily.night.choice_go"), "key": "ui.daily.night.choice_go",
+			"effect": {"daily3d_night_pick": "go"}},
+		{"id": "rest", "text": Loc.t("ui.daily.night.choice_rest"), "key": "ui.daily.night.choice_rest",
+			"effect": {"daily3d_night_pick": "rest", "stat": {"energy": 10}}},
+	]
+	var sub_id := _daily3d_substitute_id()
+	if not fam.is_empty() and sub_id != "":
+		var sub_key := "ui.daily.night.sub_xia" if sub_id == "xia_zhi" else "ui.daily.night.sub_gu"
+		choices.append({"id": "substitute", "text": Loc.t(sub_key), "key": sub_key,
+			"effect": {"daily3d_night_pick": "substitute"}})
 	var lines: Array = [
 		{"speaker": "narration", "text": Loc.t("ui.daily.night.choice_prompt"), "key": "__raw"},
-		{"choice": [
-			{"id": "go", "text": Loc.t("ui.daily.night.choice_go"), "key": "ui.daily.night.choice_go",
-				"effect": {"daily3d_night_pick": "go"}},
-			{"id": "rest", "text": Loc.t("ui.daily.night.choice_rest"), "key": "ui.daily.night.choice_rest",
-				"effect": {"daily3d_night_pick": "rest", "stat": {"energy": 10}}},
-		]},
+		{"choice": choices},
 	]
 	dialogue.play_lines(lines, "__daily_night_choice")
 	if dialogue.active:
@@ -5373,29 +5569,182 @@ func _daily3d_night_choice() -> void:
 		return
 	var picked := str(GameState.get_flag("daily3d_night_pick", ""))
 	GameState.flags.erase("daily3d_night_pick")
-	if picked != "go" and picked != "rest":
+	if picked != "go" and picked != "rest" and picked != "substitute":
 		picked = "rest"
 	GameState.set_flag(_daily3d_slot_flag_key("late"), picked)
+	if not fam.is_empty():
+		GameState.set_flag("fam_morning_pending", str(fam.get("morning_scene", "")))
 	if picked == "go":
+		# v2.4：家庭事件夜出门 = 错过家人（_go 场景 + 好感代价）
+		if not fam.is_empty():
+			await _daily3d_play_family_variant(fam, "go")
+			_daily_night_family_penalty(fam)
+			if not _daily3d_active or _daily3d_phase != "night_home":
+				return
 		# v1.20：睡眠评级 D- 还继续爬塔不休息 → 直接猝死 Game Over
 		if GameState.is_sleep_exhausted():
 			_run_sudden_death()
 			return
 		_daily3d_start_night_stealth()
+	elif picked == "substitute":
+		await _daily3d_night_substitute(fam, sub_id)
 	else:
+		if not fam.is_empty():
+			await _daily3d_play_family_variant(fam, "stay")
+			if not _daily3d_active or _daily3d_phase != "night_home":
+				return
+			_daily3d_night_rest(false)
+			return
 		_daily3d_night_rest()
 
 
-func _daily3d_night_rest() -> void:
+func _daily3d_night_rest(play_reply := true) -> void:
 	if not _daily3d_active:
 		return
 	_lock_player()
 	_daily3d_night_mode = ""
-	dialogue.play_lines([{"speaker": "narration", "text": Loc.t("ui.daily.night.reply_rest"), "key": "ui.daily.night.reply_rest"}], "__daily_night_rest")
-	if dialogue.active:
-		await dialogue.finished
+	# v2.4 周任务：睡觉计数（每天只计一次，防读档重入重复计）
+	var slk := "wq_counted_sleep_" + _daily3d_date
+	if not bool(GameState.get_flag(slk, false)):
+		GameState.set_flag(slk, true)
+		WeeklyQuests.notify("sleep")
+	if play_reply:
+		dialogue.play_lines([{"speaker": "narration", "text": Loc.t("ui.daily.night.reply_rest"), "key": "ui.daily.night.reply_rest"}], "__daily_night_rest")
+		if dialogue.active:
+			await dialogue.finished
 	_clear_dialogue_focus()
 	_daily3d_finish_day()
+
+
+## ---- v2.4：固定日期日常注入事件（data/daily/date_events.json；DateEvents 负责按日期/phase/cond/once 过滤）
+
+func _daily3d_play_date_events(phase: String) -> void:
+	if not _daily3d_active or _daily3d_date == "":
+		return
+	var evs: Array = DateEvents.pending(_daily3d_date, phase)
+	for ev_v in evs:
+		var ev: Dictionary = ev_v
+		if bool(ev.get("family_night", false)):
+			continue   # 家庭事件夜由 _daily3d_night_choice 单独处理（_pre 场景 + 额外选项）
+		await _daily3d_play_date_event(ev)
+		if not _daily3d_active:
+			return
+
+
+func _daily3d_play_date_event(ev: Dictionary) -> void:
+	var scene_id := str(ev.get("scene", ""))
+	if scene_id == "":
+		return
+	await _play_dialogue(scene_id)
+	var eff: Dictionary = ev.get("effect", {}) if ev.get("effect") is Dictionary else {}
+	if not eff.is_empty():
+		GameState.apply_effect(eff)
+	GameState.set_flag("ev_" + str(ev.get("id", scene_id)), true)
+	_clear_dialogue_focus()
+
+
+## 沈砚短信链（place=night_home 的伙伴支线）：凌晨家 2:47 弹窗之前触发
+func _daily3d_play_friend_night_event() -> void:
+	if not _daily3d_active or _daily3d_date == "":
+		return
+	var fev := DateEvents.friend_scene_for_place("shen_yan", _daily3d_date, int(GameState.aff_value("shen_yan")), "night_home")
+	if fev.is_empty():
+		return
+	var fscene := str(fev.get("scene", ""))
+	if fscene == "":
+		return
+	await _play_dialogue(fscene)
+	var feff: Dictionary = fev.get("effect", {}) if fev.get("effect") is Dictionary else {}
+	if not feff.is_empty():
+		GameState.apply_effect(feff)
+	var oflag := str(fev.get("once_flag", ""))
+	if oflag != "":
+		GameState.set_flag(oflag, true)
+	_clear_dialogue_focus()
+
+
+## 今晚是否家庭事件夜（date_events 里 family_night=true 的 night_home 事件）
+func _daily3d_family_event() -> Dictionary:
+	if not _daily3d_active or _daily3d_date == "":
+		return {}
+	for ev_v in DateEvents.pending(_daily3d_date, "night_home"):
+		var ev: Dictionary = ev_v
+		if bool(ev.get("family_night", false)):
+			return ev
+	return {}
+
+
+## 家庭事件夜 stay / go 变体（_pre 场景 id 换后缀）
+func _daily3d_play_family_variant(fam: Dictionary, suffix: String) -> void:
+	var scene_id := str(fam.get("scene", ""))
+	if not scene_id.ends_with("_pre"):
+		return
+	var var_id := scene_id.substr(0, scene_id.length() - 4) + "_" + suffix
+	await _play_dialogue(var_id)
+	_clear_dialogue_focus()
+
+
+## 家庭事件夜可代打的伙伴（好感 ≥ 55；顾清岚/夏栀有专属谢幕场景，取好感最高）
+func _daily3d_substitute_id() -> String:
+	var best := ""
+	var best_aff := -1
+	for cid in ["gu_qinglan", "xia_zhi"]:
+		if not GameState.party_available_ids().has(cid):
+			continue
+		var aff := int(GameState.aff_value(cid))
+		if aff >= 55 and aff > best_aff:
+			best = cid
+			best_aff = aff
+	return best
+
+
+## v2.4 伙伴代打（仅家庭事件夜第三选项）：今晚 {sub} 替你去塔——家人按“留下陪伴”结算，次日清晨播谢幕场景
+func _daily3d_night_substitute(fam: Dictionary, sub_id: String) -> void:
+	if not _daily3d_active or sub_id == "":
+		return
+	_lock_player()
+	_daily3d_night_mode = ""
+	await _daily3d_play_family_variant(fam, "stay")
+	GameState.apply_effect({"stat": {"energy": 10}})
+	GameState.set_flag("night_substitute_" + _daily3d_date, true)
+	# 代打夜主角老老实实睡了：周任务睡觉计数（每天一次）
+	var sub_slk := "wq_counted_sleep_" + _daily3d_date
+	if not bool(GameState.get_flag(sub_slk, false)):
+		GameState.set_flag(sub_slk, true)
+		WeeklyQuests.notify("sleep")
+	if sub_id == "gu_qinglan":
+		GameState.set_flag("sub_scene_pending", "fr_sub_gu")
+	elif sub_id == "xia_zhi":
+		GameState.set_flag("sub_scene_pending", "fr_sub_xia")
+	_clear_dialogue_focus()
+	_daily3d_finish_day()
+
+
+## 家庭事件夜次日的清晨场景 + 代打谢幕场景（家清晨 / 周末清晨各播一次；flag 存 GameState.flags，随存档保存）
+func _daily3d_play_pending_mornings() -> void:
+	if not _daily3d_active:
+		return
+	var mid := str(GameState.get_flag("fam_morning_pending", ""))
+	if mid != "":
+		GameState.flags.erase("fam_morning_pending")
+		await _play_dialogue(mid)
+		_clear_dialogue_focus()
+	var sid := str(GameState.get_flag("sub_scene_pending", ""))
+	if sid != "":
+		GameState.flags.erase("sub_scene_pending")
+		await _play_dialogue(sid)
+		_clear_dialogue_focus()
+
+
+## 家庭事件夜出门的好感代价（parent_aff_short 负数在 GameState 是 no-op：手动扣 -2，下限 40，心结解锁不扣）
+func _daily_night_family_penalty(fam: Dictionary) -> void:
+	var scene_id := str(fam.get("scene", ""))
+	if scene_id == "":
+		return
+	var pid := "lin_yue" if scene_id.begins_with("fr_family_2") else "su_qing"
+	if GameState.heart_unlocked(pid):
+		return
+	GameState.set_affection(pid, maxi(40, int(GameState.aff_value(pid)) - 2))
 
 
 ## 选择「去打怪」：11/1 前开始家内潜行（噪音/警觉条 + 两盏巡逻父母视野锥），摸到浴室镜 → 进入镜界；
@@ -5576,6 +5925,12 @@ func _daily3d_enter_weekend_home(date_str: String, part: String) -> void:
 		GameState.set_objective("")
 	await hud.fade_to(0.0, 0.38)
 	await hud.title_card(Loc.t(tkey), _daily3d_title_sub(), 1.0)
+	match part:
+		"morning":
+			await _daily3d_play_date_events("morning_home")
+			await _daily3d_play_pending_mornings()
+		"evening":
+			await _daily3d_play_date_events("home_evening")
 	if part == "evening":
 		_unlock_player()
 		if _daily3d_pending_line != "":
@@ -5663,6 +6018,13 @@ func _daily3d_weekend_night_choice() -> void:
 	GameState.set_objective_key("obj.daily.night_home")
 	# 周末夜晚活动结束后到凌晨 2:47：把玩家从客厅挪回自己的卧室，再从卧室出来
 	_move_player_to_bedroom()
+	# v2.4 修复：周末/假日/暑假夜晚与上学日一致，弹出凌晨选项前先播日期事件与沈砚短信（如暑假 7/20–8/16 沈砚第一节）
+	if not busy:
+		_lock_player()
+	await _daily3d_play_date_events("night_home")
+	await _daily3d_play_friend_night_event()
+	if not _daily3d_active or _daily3d_phase != "night_home":
+		return
 	_daily3d_night_choice()
 
 
@@ -5864,6 +6226,8 @@ func _show_story_ending(mode: String) -> void:
 	if resolved == "":
 		resolved = "ending2"
 	GameState.set_flag("ending_" + resolved, true)
+	if SaveSystem.has_method("record_ending") and not _is_auto_test_context():
+		SaveSystem.record_ending(resolved)   # v2.4 跨存档通关记录（user://ending_record.json，二周目入口；自动测试/调试不写）
 	_end_mode = resolved
 	await hud.fade_to(1.0, 0.45)
 	if story != null:
@@ -5877,6 +6241,23 @@ func _show_story_ending(mode: String) -> void:
 	_show_end_screen(resolved)
 	await hud.fade_to(0.0, 0.5)
 	busy = false
+
+
+## 自动测试/调试上下文（不写真实通关记录 user://ending_record.json）
+func _is_auto_test_context() -> bool:
+	return _story_test != "" or _debug_flow or _debug_ui_test != "" or _debug_day != "" or _debug_stage != "" or _debug_chapter >= 0 or _debug_ending != "" or _auto_story
+
+
+## 还原 --story-test 开始时备份的真实通关记录
+func _restore_ending_record_backup() -> void:
+	if not _ending_record_bak_valid:
+		return
+	_ending_record_bak_valid = false
+	if _ending_record_bak_had:
+		if SaveSystem.has_method("write_ending_record"):
+			SaveSystem.write_ending_record(_ending_record_bak)
+	elif FileAccess.file_exists(SaveSystem.ENDING_RECORD_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveSystem.ENDING_RECORD_PATH))
 
 
 ## v2.3 结局解析（auto_ending）：
@@ -5962,6 +6343,10 @@ func _debug_story_test_run(what: String) -> void:
 	dialogue.auto_play = true
 	_auto_story = true
 	_auto_combat = true
+	# v2.4：自动测试不污染玩家真实通关记录（先备份；结束/超时还原；_show_story_ending 另有守卫不写）
+	_ending_record_bak_valid = SaveSystem.has_method("read_ending_record") and SaveSystem.has_method("write_ending_record")
+	_ending_record_bak_had = FileAccess.file_exists(SaveSystem.ENDING_RECORD_PATH)
+	_ending_record_bak = SaveSystem.read_ending_record() if _ending_record_bak_valid else {}
 	if story != null:
 		story.auto = true
 	var start_date := "2009-03-02"
@@ -6038,6 +6423,7 @@ func _debug_story_test_run(what: String) -> void:
 			last = ds
 			print("STORY_TEST date=%s stage=%s" % [ds, current_stage])
 		if current_stage == STAGE_END:
+			_restore_ending_record_backup()
 			print("STORY_TEST OK ending=%s elapsed=%.1fs" % [_end_mode, (Time.get_ticks_msec() - _story_test_t0) / 1000.0])
 			get_tree().quit()
 			return
@@ -6053,6 +6439,7 @@ func _debug_story_test_run(what: String) -> void:
 			_enter_day(TimeSystem.date_str())
 			continue
 		if (Time.get_ticks_msec() - _story_test_t0) > 1200000:
+			_restore_ending_record_backup()
 			print("STORY_TEST TIMEOUT date=%s stage=%s" % [ds, current_stage])
 			get_tree().quit()
 			return
@@ -6264,7 +6651,7 @@ func _input(event: InputEvent) -> void:
 				return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if current_stage == STAGE_TITLE:
-			if _active_panel != "" or busy or title_menu == null:
+			if _active_panel != "" or busy or title_menu == null or (confirm != null and confirm.is_open()):
 				return
 			if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
 				_on_start_pressed()
@@ -6615,6 +7002,10 @@ func _debug_run_ui_test(name: String) -> void:
 		return
 	if name == "saveflow":
 		await _debug_save_flow_test()
+		get_tree().quit()
+		return
+	if name == "questtest":
+		await _debug_quest_test()
 		get_tree().quit()
 		return
 	if name == "npctest":
@@ -8217,6 +8608,266 @@ func _debug_town3d_flow_test() -> void:
 
 ## 调试自测（v1.4）：存档/读档关键状态（--ui-test=saveflow）
 ## 覆盖：第一天家（客厅待触发 / 玄关待出门）、镜中大厅（塔入口 / 博士）、3/1 夜晚家（装装置 / 等睡觉）、覆盖确认、标题读取、TimeSystem 重置
+## v2.4 纯逻辑自测：周任务 / 日期事件 / 伙伴支线 / 夜晚词条 / 结局记录（不进 3D 场景）
+func _debug_quest_test() -> void:
+	var ok := true
+	# ① 周任务确定性：同周同题、跨周换题
+	var q1: Dictionary = WeeklyQuests.roll_for_week("2009-03-02")
+	var q2: Dictionary = WeeklyQuests.roll_for_week("2009-03-08")
+	var q3: Dictionary = WeeklyQuests.roll_for_week("2009-03-09")
+	if str(q1.get("id", "")) == "" or str(q1.get("id", "")) != str(q2.get("id", "")) or str(q1.get("id", "")) == str(q3.get("id", "")):
+		print("UI_TEST fail questtest roll ", str(q1.get("id", "?")), str(q2.get("id", "?")), str(q3.get("id", "?")))
+		ok = false
+	# ② 计数 / 去重 / 领取 / 防重复领取（按本周任务类型驱动；notify 内部按 TimeSystem 当前日期 roll，先对准 3/2）
+	TimeSystem.set_date("2009-03-02")
+	var week_q: Dictionary = WeeklyQuests.roll_for_week("2009-03-02")
+	var wtype := str(week_q.get("type", ""))
+	var need := maxi(1, int(week_q.get("count", 1)))
+	if wtype == "talk":
+		WeeklyQuests.notify("talk", "xia_zhi")
+		WeeklyQuests.notify("talk", "xia_zhi")   # 同周同 id 只计一次
+		WeeklyQuests.notify("talk", "gu_qinglan")
+		WeeklyQuests.notify("talk", "zhou_hang")
+	else:
+		for i in need:
+			WeeklyQuests.notify(wtype, str(week_q.get("kind", "")))
+	if not WeeklyQuests.can_claim():
+		print("UI_TEST fail questtest can_claim type=", wtype)
+		ok = false
+	var cur := GameState.currency
+	var claimed: Dictionary = WeeklyQuests.claim()
+	if not bool(claimed.get("ok", false)):
+		print("UI_TEST fail questtest claim")
+		ok = false
+	var rw: Dictionary = claimed.get("reward", {}) if claimed.get("reward") is Dictionary else {}
+	if int(rw.get("coins", 0)) > 0 and GameState.currency - cur <= 0:
+		print("UI_TEST fail questtest reward currency")
+		ok = false
+	var again: Dictionary = WeeklyQuests.claim()
+	if bool(again.get("ok", false)):
+		print("UI_TEST fail questtest double claim")
+		ok = false
+	var prog: Dictionary = WeeklyQuests.progress()
+	if not bool(prog.get("claimed", false)):
+		print("UI_TEST fail questtest claimed flag")
+		ok = false
+	# ③ 日期事件解析（含 cond 与 family_night 识别）
+	GameState.set_flag("lu_zhao_joined", true)
+	var pend: Array = DateEvents.pending("2009-04-16", "hall")
+	if pend.is_empty() or str((pend[0] as Dictionary).get("scene", "")) != "fr_luzhao_pocket":
+		print("UI_TEST fail questtest pending 4/16 hall size=", pend.size())
+		ok = false
+	var fams: Array = DateEvents.pending("2009-06-13", "night_home")
+	if fams.is_empty() or not bool((fams[0] as Dictionary).get("family_night", false)):
+		print("UI_TEST fail questtest family night 6/13 size=", fams.size())
+		ok = false
+	if not fams.is_empty():
+		var fam0: Dictionary = fams[0]
+		if str(fam0.get("morning_scene", "")) != "fr_family_1_morning" or str(fam0.get("stay_scene", "")) != "fr_family_1_stay" or str(fam0.get("go_scene", "")) != "fr_family_1_go":
+			print("UI_TEST fail questtest family night scenes=", fam0.get("morning_scene", ""), "/", fam0.get("stay_scene", ""), "/", fam0.get("go_scene", ""))
+			ok = false
+		var subs0: Variant = fam0.get("sub_scenes", {})
+		if not (subs0 is Dictionary) or str((subs0 as Dictionary).get("gu_qinglan", "")) != "fr_sub_gu" or str((subs0 as Dictionary).get("xia_zhi", "")) != "fr_sub_xia":
+			print("UI_TEST fail questtest family night sub_scenes=", subs0)
+			ok = false
+	# ③b 套圈奖品 key 映射（plush_bear → bear；i18n 存在）
+	if RingTossGame.prize_key("plush_bear") != "bear" or RingTossGame.prize_key("coffee") != "coffee" or RingTossGame.prize_key("coins") != "coins":
+		print("UI_TEST fail questtest ring prize_key")
+		ok = false
+	var ring_txt := Loc.t("minigame.ringtoss.prize_" + RingTossGame.prize_key("plush_bear"))
+	if ring_txt == "" or ring_txt.begins_with("⟦"):
+		print("UI_TEST fail questtest ring prize i18n=", ring_txt)
+		ok = false
+	# ⑨ DialogueUI.prepare_lines：带回复的选项插入回复行后，普通行 key / 第二选项行 __line_index 仍是原始下标
+	var raw_lines: Array = [
+		{"speaker": "narration", "text": "q", "choice": [{"text": "c", "reply": "r"}]},
+		{"speaker": "narration", "text": "line1"},
+		{"speaker": "narration", "text": "line2"},
+		{"speaker": "narration", "text": "second_q", "choice": [{"text": "c2", "reply": "r2"}]},
+	]
+	var marked := DialogueUI.prepare_lines(raw_lines, "test_scene")
+	marked.insert(1, {"speaker": "narration", "text": "r", "key": "dlg.test_scene.000.r0"})
+	if str((marked[2] as Dictionary).get("key", "")) != "dlg.test_scene.001" or str((marked[3] as Dictionary).get("key", "")) != "dlg.test_scene.002":
+		print("UI_TEST fail questtest prepare_lines keys ", marked)
+		ok = false
+	if raw_lines[1].has("key") or raw_lines[0].has("__line_index"):
+		print("UI_TEST fail questtest prepare_lines mutated source")
+		ok = false
+	var second_choice_idx := int((marked[4] as Dictionary).get("__line_index", -1))
+	if second_choice_idx != 3:
+		print("UI_TEST fail questtest prepare_lines second choice index=", second_choice_idx)
+		ok = false
+	var second_choice_key := "dlg.test_scene.%03d.c0" % second_choice_idx
+	if second_choice_key != "dlg.test_scene.003.c0" or DialogueDB.reply_key("test_scene", second_choice_idx, 0) != "dlg.test_scene.003.r0":
+		print("UI_TEST fail questtest prepare_lines second choice key=", second_choice_key, " reply=", DialogueDB.reply_key("test_scene", second_choice_idx, 0))
+		ok = false
+	# ②⑤⑥ 家庭事件夜：选「留下」→ 记录次日清晨场景；代打当晚不加好感，次日谢幕场景只 +2
+	var fam_flags_bak: Dictionary = GameState.flags.duplicate(true)
+	var fam_aff_bak: Dictionary = GameState.affection.duplicate(true)
+	var fam_stats_bak: Dictionary = GameState.stats.duplicate(true)
+	var fp_date := TimeSystem.date_str()
+	var fp_slot := TimeSystem.slot
+	var fp_active := _daily3d_active
+	var fp_d3date := _daily3d_date
+	var fp_phase := _daily3d_phase
+	var fp_mode := _daily3d_night_mode
+	var fp_armed := _daily3d_home_armed
+	var fp_busy := busy
+	var fp_auto := dialogue.auto_play
+	if not fams.is_empty():
+		var fam_ev: Dictionary = fams[0]
+		TimeSystem.set_date("2009-06-13")
+		_daily3d_active = true
+		_daily3d_date = "2009-06-13"
+		_daily3d_phase = "night_home"
+		_daily3d_home_armed = false
+		dialogue.auto_play = true
+		GameState.flags.erase("ev_ev_20090613_family_fever")
+		GameState.flags.erase("fam_morning_pending")
+		GameState.flags.erase("sub_scene_pending")
+		GameState.flags.erase("daily_slot_2009-06-13_late")
+		GameState.set_flag("debug_auto_choice", "rest")
+		var guard_fam := func(sid: String) -> void:
+			if sid == "fr_family_1_stay":
+				_daily3d_active = false
+		dialogue.finished.connect(guard_fam)
+		await _daily3d_night_choice()
+		if dialogue.finished.is_connected(guard_fam):
+			dialogue.finished.disconnect(guard_fam)
+		if str(GameState.get_flag("fam_morning_pending", "")) != "fr_family_1_morning":
+			print("UI_TEST fail questtest family pending=", GameState.get_flag("fam_morning_pending", ""))
+			ok = false
+		# 代打：当晚不加好感（+2 只在次日谢幕场景末行结算）
+		_daily3d_active = true
+		_daily3d_date = "2009-06-13"
+		_daily3d_phase = "night_home"
+		_daily3d_night_mode = "choosing"
+		GameState.flags.erase("sub_scene_pending")
+		GameState.flags.erase("fam_morning_pending")
+		GameState.flags.erase("fr_fam1_stayed")
+		var gu0 := int(GameState.aff_value("gu_qinglan"))
+		dialogue.finished.connect(guard_fam)
+		await _daily3d_night_substitute(fam_ev, "gu_qinglan")
+		if dialogue.finished.is_connected(guard_fam):
+			dialogue.finished.disconnect(guard_fam)
+		if int(GameState.aff_value("gu_qinglan")) != gu0:
+			print("UI_TEST fail questtest substitute added affection early delta=", int(GameState.aff_value("gu_qinglan")) - gu0)
+			ok = false
+		if str(GameState.get_flag("sub_scene_pending", "")) != "fr_sub_gu":
+			print("UI_TEST fail questtest substitute pending=", GameState.get_flag("sub_scene_pending", ""))
+			ok = false
+		# 次日清晨：播完即清，谢幕场景末行只 +2（总 +2 不是 +4）
+		_daily3d_active = true
+		_daily3d_date = "2009-06-14"
+		_daily3d_phase = "home_morning"
+		GameState.set_flag("fam_morning_pending", "fr_family_1_morning")
+		await _daily3d_play_pending_mornings()
+		if str(GameState.get_flag("fam_morning_pending", "")) != "" or str(GameState.get_flag("sub_scene_pending", "")) != "":
+			print("UI_TEST fail questtest pending not cleared fam=", GameState.get_flag("fam_morning_pending", ""), " sub=", GameState.get_flag("sub_scene_pending", ""))
+			ok = false
+		if int(GameState.aff_value("gu_qinglan")) != gu0 + 2:
+			print("UI_TEST fail questtest substitute total affection delta=", int(GameState.aff_value("gu_qinglan")) - gu0)
+			ok = false
+	GameState.flags = fam_flags_bak
+	GameState.affection = fam_aff_bak
+	GameState.stats = fam_stats_bak
+	_daily3d_active = fp_active
+	_daily3d_date = fp_d3date
+	_daily3d_phase = fp_phase
+	_daily3d_night_mode = fp_mode
+	_daily3d_home_armed = fp_armed
+	dialogue.auto_play = fp_auto
+	TimeSystem.set_date(fp_date)
+	TimeSystem.set_slot(fp_slot)
+	busy = fp_busy
+	if not fp_busy:
+		_unlock_player()
+	# ④ 伙伴支线解析（好感/窗口/链首）
+	var fev: Dictionary = DateEvents.friend_scene("xia_zhi", "2009-03-20", 25)
+	if str(fev.get("scene", "")) != "fr_xiazhi_1":
+		print("UI_TEST fail questtest friend xia_zhi got=", str(fev.get("scene", "?")))
+		ok = false
+	# ⑤ 夜晚词条确定性与指定日期（DUN 校准：2009-03-14=echo）
+	var m1 := NightModifier.roll_for_date("2009-03-14")
+	var m2 := NightModifier.roll_for_date("2009-03-14")
+	if m1 != m2 or not ["normal", "surge", "quiet", "echo"].has(m1):
+		print("UI_TEST fail questtest night mod ", m1, m2)
+		ok = false
+	if m1 != "echo":
+		print("UI_TEST fail questtest echo date 03-14 got=", m1)
+		ok = false
+	# ⑥ 结局记录：备份 → 写 → 读 → 还原（不污染真实记录）
+	var backup: Dictionary = {}
+	if SaveSystem.has_method("read_ending_record"):
+		backup = SaveSystem.read_ending_record()
+	SaveSystem.record_ending("ending3")
+	var rec: Dictionary = SaveSystem.read_ending_record()
+	if not (rec.get("endings", []) as Array).has("ending3") or int(rec.get("count", 0)) < 1:
+		print("UI_TEST fail questtest ending record")
+		ok = false
+	if SaveSystem.has_method("write_ending_record"):
+		SaveSystem.write_ending_record(backup)
+	# ⑦ 周末夜晚流程补接沈砚短信（v2.4）：暑假非上学日 7/25 走 _daily3d_weekend_night_choice → fe_sy_1_done
+	var p_date := TimeSystem.date_str()
+	var p_slot := TimeSystem.slot
+	var p_active := _daily3d_active
+	var p_d3date := _daily3d_date
+	var p_phase := _daily3d_phase
+	var p_armed := _daily3d_home_armed
+	var p_busy := busy
+	var p_auto := dialogue.auto_play
+	var p_aff := int(GameState.aff_value("shen_yan"))
+	var p_obj := GameState.objective
+	var p_stats: Dictionary = GameState.stats.duplicate(true)
+	var had_sy := GameState.flags.has("fe_sy_1_done")
+	var old_sy: Variant = GameState.flags.get("fe_sy_1_done")
+	var slot_key := "daily_slot_2009-07-25_night_activity"
+	var had_slot := GameState.flags.has(slot_key)
+	var old_slot: Variant = GameState.flags.get(slot_key)
+	TimeSystem.set_date("2009-07-25")
+	_daily3d_active = true
+	_daily3d_date = "2009-07-25"
+	_daily3d_phase = "weekend_night"
+	_daily3d_home_armed = false
+	dialogue.auto_play = true
+	GameState.flags.erase("fe_sy_1_done")
+	GameState.set_affection("shen_yan", 5)
+	var guard_cb := func(sid: String) -> void:
+		if sid == "fr_shenyan_1" or sid == "__daily_night_choice":
+			_daily3d_active = false
+	dialogue.finished.connect(guard_cb)
+	await _daily3d_weekend_night_choice()
+	if dialogue.finished.is_connected(guard_cb):
+		dialogue.finished.disconnect(guard_cb)
+	if not bool(GameState.get_flag("fe_sy_1_done", false)):
+		print("UI_TEST fail questtest weekend shen_yan fe_sy_1_done not set")
+		ok = false
+	if had_sy:
+		GameState.flags["fe_sy_1_done"] = old_sy
+	else:
+		GameState.flags.erase("fe_sy_1_done")
+	if had_slot:
+		GameState.flags[slot_key] = old_slot
+	else:
+		GameState.flags.erase(slot_key)
+	GameState.flags.erase("daily3d_night_pick")
+	GameState.set_affection("shen_yan", p_aff)
+	GameState.stats = p_stats
+	GameState.set_objective(p_obj)
+	_daily3d_active = p_active
+	_daily3d_date = p_d3date
+	_daily3d_phase = p_phase
+	_daily3d_home_armed = p_armed
+	_daily3d_night_mode = ""
+	dialogue.auto_play = p_auto
+	TimeSystem.set_date(p_date)
+	TimeSystem.set_slot(p_slot)
+	busy = p_busy
+	if not p_busy:
+		_unlock_player()
+	print("UI_TEST questtest ", "OK" if ok else "FAIL")
+
+
 func _debug_save_flow_test() -> void:
 	var ok := true
 	dialogue.auto_play = true
@@ -9368,7 +10019,7 @@ func _debug_debug_menu_test() -> void:
 	print("UI_TEST debugtest ", "OK" if ok else "FAIL")
 
 
-## 调试：直接打开某个面板（--panel=hub|settings|backpack|status|weapons|social|teammates|skills，--tab= 可指定人物/页面）
+## 调试：直接打开某个面板（--panel=hub|settings|backpack|status|weapons|social|teammates|skills|collection|board，--tab= 可指定人物/页面：collection 取 album|yearbook|weapons，板子面板见 _open_board_panel）
 func _debug_open_panel(panel_name: String) -> void:
 	match panel_name:
 		"hub":
@@ -9381,6 +10032,14 @@ func _debug_open_panel(panel_name: String) -> void:
 				settings_panel.open_debug_category(_debug_tab.substr(9))
 		"backpack":
 			_on_menu_panel_requested("backpack")
+		"collection":
+			_on_menu_panel_requested("status")
+			if _active_panel == "status":
+				_on_hub_tile_requested("collection")
+				if _debug_tab != "" and collection_panel != null:
+					collection_panel.select_tab(_debug_tab)
+		"board":
+			_open_board_panel()
 		_:
 			if panel_name == "compendium" and _debug_tab.begins_with("demo"):
 				# 截图/调试：模拟已获得图鉴并记录了几种怪物；--tab=demo:<怪物id> 可指定选中项

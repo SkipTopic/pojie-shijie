@@ -534,10 +534,11 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":1,"links":["r0","r2"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":0,"links":["r1","r3"],"monsters":["shard_knight","shadow_hand","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":3,"row":0,"links":["r2","r4"],"monsters":["glass_spider","shadow_hand","mirror_wisp","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":0,"links":["r1","r3"],"monsters":["glass_spider","watcher_eye","shadow_hand","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":3,"row":0,"links":["r2","r4","r6"],"monsters":["watcher_eye","mimic_chest","cracked_mask","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"rift","col":4,"row":0,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r5","type":"exit","col":4,"row":1,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
+    {"id":"r5","type":"exit","col":4,"row":1,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
+    {"id":"r6","type":"replica","col":3,"row":1,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r5","rift":"r4"}
   },
@@ -549,9 +550,9 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":3,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":1,"row":2,"links":["r0","r3"],"monsters":["mimic_chest","echo_bat","shard_knight","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":1,"row":2,"links":["r0","r3"],"monsters":["mirror_wisp","shard_knight","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rift","col":0,"row":2,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r4","type":"combat","col":0,"row":3,"links":["r3","r5"],"monsters":["mirror_wisp","mirror_wisp","shard_knight","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":0,"row":3,"links":["r3","r5"],"monsters":["echo_bat","mirror_shard","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":0,"row":4,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r5","rift":"r3"}
@@ -564,11 +565,11 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"shop","col":2,"row":3,"links":["r0","r2"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r2","type":"combat","col":2,"row":4,"links":["r1","r4"],"monsters":["reflect_mage","mirror_wisp","shard_knight","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":4,"links":["r1","r4"],"monsters":["shadow_hand","reflect_mage","shard_knight","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"treasure","col":2,"row":1,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"rift","col":1,"row":4,"links":["r2","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r5","type":"combat","col":0,"row":4,"links":["r4","r6"],"monsters":["watcher_eye","mirror_wisp","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r6","type":"combat","col":0,"row":3,"links":["r5","r7"],"monsters":["echo_bat","reflect_mage","shadow_hand","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":0,"row":4,"links":["r4","r6"],"monsters":["watcher_eye","mirror_shard","shadow_hand","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":0,"row":3,"links":["r5","r7"],"monsters":["glass_spider","glass_spider","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"exit","col":0,"row":2,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r4"}
@@ -580,12 +581,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r4"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r3"],"monsters":["shadow_hand","mirror_wisp","cracked_mask","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r3"],"monsters":["mirror_wisp","cracked_mask","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rift","col":0,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r3","type":"combat","col":1,"row":1,"links":["r1","r4"],"monsters":["mimic_chest","mirror_wisp","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":1,"row":1,"links":["r1","r4"],"monsters":["glass_spider","mirror_shard","echo_bat","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"treasure","col":2,"row":1,"links":["r0","r3","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":3,"row":1,"links":["r4","r6"],"monsters":["mirror_wisp","shadow_hand","reflect_mage","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r6","type":"combat","col":4,"row":1,"links":["r5","r7"],"monsters":["mimic_chest","echo_bat","mirror_shard","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":3,"row":1,"links":["r4","r6"],"monsters":["mirror_shard","reflect_mage","shadow_hand","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":4,"row":1,"links":["r5","r7"],"monsters":["watcher_eye","watcher_eye","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"exit","col":4,"row":0,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r2"}
@@ -616,10 +617,10 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":3,"row":2,"links":["r0","r2","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r3"],"monsters":["mirror_wisp","watcher_eye","reflect_mage","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r3"],"monsters":["mirror_shard","watcher_eye","shadow_hand","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rift","col":4,"row":1,"links":["r2","r4","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r4","type":"exit","col":4,"row":0,"links":["r3","r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r5","type":"combat","col":3,"row":1,"links":["r1","r3","r6"],"monsters":["glass_spider","cracked_mask","mirror_wisp","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":3,"row":1,"links":["r1","r3","r6"],"monsters":["mirror_wisp","glass_spider","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"rest","col":3,"row":0,"links":["r4","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"}
    ],
    "portals": {"return":"r0","next":"r4","rift":"r3"}
@@ -647,14 +648,15 @@
    "is_boss": false,
    "boss": "",
    "rooms": [
-    {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
+    {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r8"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"rest","col":3,"row":2,"links":["r0","r2"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3"],"monsters":["echo_bat","mirror_shard","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"elite","col":3,"row":4,"links":["r2","r4"],"monsters":["mirror_wisp","shadow_hand","shard_knight","watcher_eye"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3"],"monsters":["mirror_shard","shadow_hand","echo_bat","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"elite","col":3,"row":4,"links":["r2","r4"],"monsters":["mirror_wisp","reflect_mage","shadow_hand"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"treasure","col":2,"row":4,"links":["r3","r5","r6"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r5","type":"rift","col":1,"row":4,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r6","type":"combat","col":2,"row":3,"links":["r4","r7"],"monsters":["shadow_hand","glass_spider","mirror_wisp","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r7","type":"exit","col":1,"row":3,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
+    {"id":"r6","type":"combat","col":2,"row":3,"links":["r4","r7"],"monsters":["glass_spider","cracked_mask","shadow_hand","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r7","type":"exit","col":1,"row":3,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
+    {"id":"r8","type":"replica","col":2,"row":1,"links":["r0"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r5"}
   },
@@ -665,12 +667,13 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r4","r5"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["mirror_wisp","shadow_hand","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["reflect_mage","mimic_chest","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["cracked_mask","reflect_mage","echo_bat","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["shadow_hand","echo_bat","shard_knight","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"exit","col":0,"row":1,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r4","type":"treasure","col":2,"row":3,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
+    {"id":"r4","type":"treasure","col":2,"row":3,"links":["r0","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r5","type":"shop","col":2,"row":1,"links":["r0","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r6","type":"rift","col":2,"row":0,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
+    {"id":"r6","type":"rift","col":2,"row":0,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
+    {"id":"r7","type":"replica","col":2,"row":4,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r3","rift":"r6"}
   },
@@ -698,13 +701,14 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r4","r5"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r6"],"monsters":["glass_spider","echo_bat","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"elite","col":1,"row":1,"links":["r1","r3","r5"],"monsters":["mirror_shard","shard_knight"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r6"],"monsters":["mirror_wisp","reflect_mage","mirror_shard","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"elite","col":1,"row":1,"links":["r1","r3","r5"],"monsters":["cracked_mask","shard_knight","mirror_shard"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"exit","col":1,"row":0,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r4","type":"treasure","col":3,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["shadow_hand","mirror_wisp","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r6","type":"combat","col":1,"row":3,"links":["r1","r7"],"monsters":["mirror_wisp","mirror_shard","echo_bat","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r7","type":"rift","col":1,"row":4,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
+    {"id":"r4","type":"treasure","col":3,"row":2,"links":["r0","r8"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["mirror_shard","shadow_hand","mirror_shard","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":1,"row":3,"links":["r1","r7"],"monsters":["mirror_shard","shard_knight","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r7","type":"rift","col":1,"row":4,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
+    {"id":"r8","type":"replica","col":3,"row":1,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r3","rift":"r7"}
   },
@@ -715,13 +719,14 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r7"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2"],"monsters":["mirror_shard","mirror_wisp","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2"],"monsters":["mirror_wisp","mirror_wisp","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":2,"row":4,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r3","type":"rest","col":3,"row":4,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r4","type":"exit","col":4,"row":4,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r5","type":"rift","col":4,"row":3,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r6","type":"elite","col":4,"row":2,"links":["r5","r7"],"monsters":["reflect_mage","watcher_eye"],"elite":true,"chest":false,"portal":"","event":""},
-    {"id":"r7","type":"combat","col":3,"row":2,"links":["r0","r6"],"monsters":["glass_spider","cracked_mask","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""}
+    {"id":"r5","type":"rift","col":4,"row":3,"links":["r4","r6","r8"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
+    {"id":"r6","type":"elite","col":4,"row":2,"links":["r5","r7"],"monsters":["mimic_chest","shard_knight","shadow_hand","mirror_shard"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r7","type":"combat","col":3,"row":2,"links":["r0","r6"],"monsters":["shadow_hand","shadow_hand","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r8","type":"replica","col":3,"row":3,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r4","rift":"r5"}
   },
@@ -732,7 +737,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["mirror_shard","watcher_eye","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["watcher_eye","cracked_mask","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rift","col":3,"row":1,"links":["r1","r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r3","type":"treasure","col":4,"row":1,"links":["r2","r4"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"exit","col":4,"row":0,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
@@ -748,7 +753,7 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r6"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"rest","col":3,"row":2,"links":["r0","r2"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r3"],"monsters":["cracked_mask","shadow_hand","mirror_wisp","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r3"],"monsters":["mirror_wisp","watcher_eye","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"treasure","col":4,"row":3,"links":["r2","r4","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"exit","col":4,"row":4,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r5","type":"combat","col":3,"row":3,"links":["r3","r6"],"monsters":["shard_knight","mirror_shard","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
@@ -781,12 +786,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r5"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["shadow_hand","mirror_wisp","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["mirror_shard","mirror_shard","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":0,"row":3,"links":["r2","r4"],"monsters":["shadow_hand","mirror_wisp","echo_bat","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["mirror_wisp","cracked_mask","echo_bat","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["cracked_mask","shadow_hand","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":0,"row":3,"links":["r2","r4"],"monsters":["shadow_hand","mirror_wisp","echo_bat","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"rift","col":0,"row":4,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r5","type":"treasure","col":3,"row":2,"links":["r0","r6"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r6","type":"combat","col":4,"row":2,"links":["r5","r7"],"monsters":["shadow_hand","mirror_shard","glass_spider","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":4,"row":2,"links":["r5","r7"],"monsters":["mirror_shard","shadow_hand","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"rest","col":4,"row":3,"links":["r6","r8"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r8","type":"exit","col":4,"row":4,"links":["r7"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
@@ -817,9 +822,9 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2","r3","r4"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":3,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0"],"monsters":["shadow_hand","mirror_shard","mirror_wisp","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":3,"row":2,"links":["r0"],"monsters":["shadow_hand","watcher_eye","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":1,"row":2,"links":["r0","r5"],"monsters":["shadow_hand","shadow_hand","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0"],"monsters":["shadow_hand","mirror_shard","mirror_shard","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":3,"row":2,"links":["r0"],"monsters":["mimic_chest","mirror_shard","glass_spider","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":1,"row":2,"links":["r0","r5"],"monsters":["shadow_hand","cracked_mask","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"rift","col":0,"row":2,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r6","type":"rest","col":0,"row":3,"links":["r5","r7"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r7","type":"exit","col":0,"row":4,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
@@ -833,7 +838,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2","r4"],"monsters":["shard_knight","watcher_eye","glass_spider","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2","r4"],"monsters":["shard_knight","mirror_wisp","shadow_hand","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":4,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r3","type":"exit","col":4,"row":1,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r4","type":"combat","col":3,"row":1,"links":["r1","r5"],"monsters":["glass_spider","reflect_mage","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
@@ -865,12 +870,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r6"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["echo_bat","mirror_wisp","mirror_priest","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["mirror_priest","mirror_shard","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"shop","col":1,"row":1,"links":["r1","r3","r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r3","type":"rift","col":1,"row":0,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r4","type":"treasure","col":0,"row":1,"links":["r2","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r5","type":"exit","col":0,"row":2,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r6","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["mirror_wisp","mirror_wisp","reflect_mage","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""}
+    {"id":"r6","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["crystal_golem","shard_knight","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r5","rift":"r3"}
   },
@@ -881,12 +886,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["cracked_mask","glass_spider","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":0,"links":["r1","r4"],"monsters":["shadow_hand","reflect_mage","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"elite","col":1,"row":2,"links":["r0","r8"],"monsters":["mirror_shard","echo_bat","crystal_golem","cracked_mask"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["echo_bat","watcher_eye","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":0,"links":["r1","r4"],"monsters":["echo_bat","mirror_wisp","reflect_mage","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"elite","col":1,"row":2,"links":["r0","r8"],"monsters":["crystal_golem","glass_spider"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"rest","col":3,"row":0,"links":["r2","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r5","type":"treasure","col":4,"row":0,"links":["r4","r6"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r6","type":"combat","col":4,"row":1,"links":["r5","r7"],"monsters":["glass_spider","mirror_shard","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":4,"row":1,"links":["r5","r7"],"monsters":["mimic_chest","mirror_wisp","mirror_shard","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"exit","col":4,"row":2,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r8","type":"rift","col":0,"row":2,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
    ],
@@ -899,8 +904,8 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r5"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["watcher_eye","mirror_shard","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"elite","col":2,"row":0,"links":["r1","r3","r4"],"monsters":["watcher_eye","reflect_mage","reflect_mage","echo_bat"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["mirror_wisp","echo_bat","crystal_golem","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"elite","col":2,"row":0,"links":["r1","r3","r4"],"monsters":["glass_spider","reflect_mage"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"treasure","col":3,"row":0,"links":["r2"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"exit","col":1,"row":0,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r5","type":"shop","col":3,"row":2,"links":["r0","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
@@ -916,7 +921,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"elite","col":2,"row":3,"links":["r0","r2","r4","r6"],"monsters":["mirror_wisp","reflect_mage"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"elite","col":2,"row":3,"links":["r0","r2","r4","r6"],"monsters":["shard_knight","crystal_golem"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"combat","col":1,"row":3,"links":["r1","r3"],"monsters":["echo_bat","mirror_wisp","watcher_eye","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"treasure","col":0,"row":3,"links":["r2","r7","r8"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"rest","col":3,"row":3,"links":["r1","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
@@ -950,11 +955,11 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r8"],"monsters":["shadow_hand","mirror_shard","mirror_shard","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r8"],"monsters":["crystal_golem","shard_knight","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rest","col":2,"row":0,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r3","type":"combat","col":3,"row":0,"links":["r2","r4"],"monsters":["mimic_chest","cracked_mask","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":3,"row":1,"links":["r3","r5","r7"],"monsters":["mirror_shard","mirror_shard","glass_spider","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":4,"row":1,"links":["r4","r6"],"monsters":["mirror_wisp","cracked_mask","cracked_mask","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":3,"row":0,"links":["r2","r4"],"monsters":["mimic_chest","mirror_wisp","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":3,"row":1,"links":["r3","r5","r7"],"monsters":["mirror_shard","glass_spider","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":4,"row":1,"links":["r4","r6"],"monsters":["watcher_eye","shadow_hand","reflect_mage","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":4,"row":2,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r7","type":"rift","col":3,"row":2,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r8","type":"treasure","col":1,"row":1,"links":["r1"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""}
@@ -968,7 +973,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2","r4","r5"],"monsters":["glass_spider","mirror_shard","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2","r4","r5"],"monsters":["mirror_wisp","glass_spider","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r3"],"monsters":["shadow_hand","cracked_mask","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"exit","col":4,"row":1,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r4","type":"treasure","col":3,"row":1,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
@@ -984,7 +989,7 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":1,"row":2,"links":["r0","r2"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["echo_bat","mimic_chest","mimic_chest","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["echo_bat","shadow_hand","echo_bat","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rest","col":0,"row":1,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r4","type":"rift","col":0,"row":0,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r5","type":"combat","col":1,"row":0,"links":["r4","r6"],"monsters":["mirror_wisp","mirror_shard","mirror_shard","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
@@ -1002,9 +1007,9 @@
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":3,"row":2,"links":["r0","r2"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r2","type":"shop","col":4,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r3","type":"combat","col":4,"row":1,"links":["r2","r4"],"monsters":["echo_bat","crystal_golem","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":4,"row":1,"links":["r2","r4"],"monsters":["crystal_golem","mirror_wisp","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"rift","col":4,"row":0,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r5","type":"combat","col":3,"row":0,"links":["r4","r6"],"monsters":["shard_knight","echo_bat","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":3,"row":0,"links":["r4","r6"],"monsters":["echo_bat","glass_spider","mirror_wisp","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":2,"row":0,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r6","rift":"r4"}
@@ -1068,7 +1073,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2"],"monsters":["shard_knight","mirror_wisp","watcher_eye","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2"],"monsters":["cracked_mask","mirror_wisp","mirror_shard","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rift","col":2,"row":4,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r3","type":"combat","col":2,"row":1,"links":["r0","r4"],"monsters":["mirror_wisp","mirror_priest","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"combat","col":2,"row":0,"links":["r3","r5"],"monsters":["mirror_wisp","mirror_shard","cracked_mask","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
@@ -1086,10 +1091,10 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r7"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"rest","col":2,"row":1,"links":["r0","r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r2","type":"elite","col":3,"row":1,"links":["r1","r3"],"monsters":["shard_knight","mirror_wisp","echo_bat"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"elite","col":3,"row":1,"links":["r1","r3"],"monsters":["reflect_mage","mirror_shard","shadow_hand"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rift","col":3,"row":0,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r4","type":"combat","col":1,"row":1,"links":["r1","r5"],"monsters":["mimic_chest","echo_bat","watcher_eye","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":0,"row":1,"links":["r4","r6"],"monsters":["echo_bat","mirror_wisp","mirror_wisp","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":1,"row":1,"links":["r1","r5"],"monsters":["cracked_mask","echo_bat","mirror_shard","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":0,"row":1,"links":["r4","r6"],"monsters":["echo_bat","mirror_wisp","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":0,"row":0,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r7","type":"treasure","col":3,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""}
    ],
@@ -1120,7 +1125,7 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":1,"row":2,"links":["r0","r2","r4","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["mirror_shard","glass_spider","shadow_hand","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["crystal_golem","glass_spider","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"exit","col":0,"row":1,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r4","type":"combat","col":1,"row":1,"links":["r1","r3"],"monsters":["mirror_priest","mirror_wisp","mimic_chest","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"rift","col":1,"row":3,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
@@ -1149,13 +1154,13 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r6"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r3","r7"],"monsters":["mimic_chest","mirror_priest","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r3","r7"],"monsters":["mirror_shard","mirror_priest","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rift","col":0,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r3","type":"rest","col":1,"row":1,"links":["r1","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r4","type":"combat","col":2,"row":1,"links":["r3","r5"],"monsters":["mirror_wisp","mirror_shard","cracked_mask","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r5","type":"elite","col":3,"row":1,"links":["r4","r6"],"monsters":["watcher_eye","crystal_golem","reflect_mage","mirror_shard"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":2,"row":1,"links":["r3","r5"],"monsters":["mirror_wisp","cracked_mask","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"elite","col":3,"row":1,"links":["r4","r6"],"monsters":["crystal_golem","mirror_shard","mimic_chest"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"treasure","col":3,"row":2,"links":["r0","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r7","type":"combat","col":1,"row":3,"links":["r1","r8"],"monsters":["echo_bat","mimic_chest","mirror_wisp","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r7","type":"combat","col":1,"row":3,"links":["r1","r8"],"monsters":["mimic_chest","mirror_shard","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r8","type":"exit","col":0,"row":3,"links":["r7"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r8","rift":"r2"}
@@ -1205,9 +1210,9 @@
     {"id":"r1","type":"shop","col":3,"row":2,"links":["r0","r2"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r2","type":"rift","col":4,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r3","type":"treasure","col":2,"row":3,"links":["r0","r4","r6"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":2,"row":4,"links":["r3","r5"],"monsters":["watcher_eye","mirror_priest","crystal_golem","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":2,"row":4,"links":["r3","r5"],"monsters":["mirror_shard","mirror_priest","watcher_eye","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":1,"row":4,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r6","type":"combat","col":1,"row":3,"links":["r3","r5"],"monsters":["cracked_mask","mirror_wisp","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""}
+    {"id":"r6","type":"combat","col":1,"row":3,"links":["r3","r5"],"monsters":["mirror_shard","watcher_eye","cracked_mask","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r5","rift":"r2"}
   },
@@ -1218,11 +1223,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["shadow_hand","mirror_shard","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r6"],"monsters":["cracked_mask","shard_knight","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rift","col":1,"row":3,"links":["r1","r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r3","type":"treasure","col":1,"row":4,"links":["r2","r4"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"exit","col":0,"row":4,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r5","type":"combat","col":0,"row":3,"links":["r2","r4"],"monsters":["shadow_hand","watcher_eye","cracked_mask","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""}
+    {"id":"r5","type":"combat","col":0,"row":3,"links":["r2","r4"],"monsters":["watcher_eye","shadow_hand","cracked_mask","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"replica","col":1,"row":1,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r4","rift":"r2"}
   },
@@ -1233,7 +1239,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["mirror_wisp","shard_knight","mirror_priest","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["reflect_mage","mirror_priest","mirror_wisp","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rift","col":1,"row":3,"links":["r1","r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r3","type":"combat","col":0,"row":3,"links":["r2","r4"],"monsters":["shard_knight","watcher_eye","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"shop","col":0,"row":4,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
@@ -1249,9 +1255,9 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2"],"monsters":["mirror_priest","reflect_mage","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2"],"monsters":["echo_bat","glass_spider","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":4,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":2,"row":3,"links":["r0","r4","r5"],"monsters":["mirror_shard","mirror_wisp","reflect_mage","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":2,"row":3,"links":["r0","r4","r5"],"monsters":["mirror_shard","mirror_priest","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"rift","col":2,"row":4,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r5","type":"combat","col":1,"row":3,"links":["r3","r6"],"monsters":["mirror_wisp","mirror_wisp","shadow_hand","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"combat","col":0,"row":3,"links":["r5","r7"],"monsters":["mirror_shard","mirror_wisp","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
@@ -1319,14 +1325,14 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2","r5"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r7"],"monsters":["mirror_wisp","shard_knight","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3","r6"],"monsters":["echo_bat","watcher_eye","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"elite","col":2,"row":0,"links":["r2","r4"],"monsters":["shard_knight","mirror_shard"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r7"],"monsters":["reflect_mage","echo_bat","glass_spider","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3","r6"],"monsters":["shadow_hand","echo_bat","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"elite","col":2,"row":0,"links":["r2","r4"],"monsters":["crystal_golem","reflect_mage","mirror_shard"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"exit","col":1,"row":0,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r5","type":"rest","col":3,"row":2,"links":["r0","r8"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r6","type":"rift","col":1,"row":1,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r7","type":"treasure","col":2,"row":4,"links":["r1"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r8","type":"combat","col":4,"row":2,"links":["r5"],"monsters":["echo_bat","mirror_shard","glass_spider"],"elite":false,"chest":false,"portal":"","event":""}
+    {"id":"r8","type":"combat","col":4,"row":2,"links":["r5"],"monsters":["mirror_shard","cracked_mask","glass_spider","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r4","rift":"r6"}
   },
@@ -1370,13 +1376,14 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["glass_spider","echo_bat","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["mimic_chest","shadow_hand","watcher_eye","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":2,"row":0,"links":["r1","r3","r4"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r3","type":"rift","col":3,"row":0,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r4","type":"combat","col":1,"row":0,"links":["r2","r5"],"monsters":["shard_knight","glass_spider","echo_bat","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":0,"row":0,"links":["r4","r6"],"monsters":["reflect_mage","echo_bat","mirror_wisp","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r6","type":"elite","col":0,"row":1,"links":["r5","r7"],"monsters":["crystal_golem","mirror_wisp"],"elite":true,"chest":false,"portal":"","event":""},
-    {"id":"r7","type":"exit","col":0,"row":2,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
+    {"id":"r3","type":"rift","col":3,"row":0,"links":["r2","r8"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
+    {"id":"r4","type":"combat","col":1,"row":0,"links":["r2","r5"],"monsters":["reflect_mage","echo_bat","mirror_wisp","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":0,"row":0,"links":["r4","r6"],"monsters":["mimic_chest","mirror_wisp","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"elite","col":0,"row":1,"links":["r5","r7"],"monsters":["mirror_wisp","shard_knight"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r7","type":"exit","col":0,"row":2,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
+    {"id":"r8","type":"replica","col":3,"row":1,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r3"}
   },
@@ -1387,7 +1394,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0"],"monsters":["mirror_wisp","mirror_shard","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0"],"monsters":["shadow_hand","watcher_eye","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":3,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r3","type":"rest","col":1,"row":2,"links":["r0","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r4","type":"rift","col":0,"row":2,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
@@ -1419,15 +1426,16 @@
    "is_boss": false,
    "boss": "",
    "rooms": [
-    {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
+    {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r9"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"rest","col":2,"row":1,"links":["r0","r2","r3"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r2","type":"combat","col":1,"row":1,"links":["r1"],"monsters":["shard_knight","mirror_wisp","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":2,"row":0,"links":["r1","r4","r7"],"monsters":["glass_spider","mimic_chest","watcher_eye","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":3,"row":0,"links":["r3","r5"],"monsters":["glass_spider","echo_bat","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":3,"row":1,"links":["r4","r6","r8"],"monsters":["watcher_eye","shadow_hand","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":1,"row":1,"links":["r1"],"monsters":["echo_bat","mirror_priest","shadow_hand","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":2,"row":0,"links":["r1","r4","r7"],"monsters":["mirror_shard","mimic_chest","glass_spider","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":3,"row":0,"links":["r3","r5"],"monsters":["mirror_wisp","shadow_hand","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":3,"row":1,"links":["r4","r6","r8"],"monsters":["reflect_mage","watcher_eye","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"treasure","col":3,"row":2,"links":["r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r7","type":"rift","col":1,"row":0,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r8","type":"exit","col":4,"row":1,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
+    {"id":"r8","type":"exit","col":4,"row":1,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
+    {"id":"r9","type":"replica","col":2,"row":3,"links":["r0"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r8","rift":"r7"}
   },
@@ -1455,8 +1463,8 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r7"],"monsters":["mimic_chest","mirror_wisp","echo_bat","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3"],"monsters":["watcher_eye","echo_bat","shadow_hand","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r7"],"monsters":["echo_bat","mimic_chest","mirror_wisp","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3"],"monsters":["glass_spider","shadow_hand","mimic_chest","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"combat","col":2,"row":0,"links":["r2","r5"],"monsters":["shard_knight","echo_bat","mirror_priest","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"treasure","col":3,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r5","type":"rest","col":3,"row":0,"links":["r3","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
@@ -1474,7 +1482,7 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r4"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"shop","col":3,"row":2,"links":["r0","r2"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r3"],"monsters":["mirror_priest","echo_bat","watcher_eye","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r3"],"monsters":["reflect_mage","echo_bat","glass_spider","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"exit","col":4,"row":3,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r4","type":"treasure","col":2,"row":3,"links":["r0","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r5","type":"combat","col":2,"row":4,"links":["r4","r6"],"monsters":["reflect_mage","glass_spider","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
@@ -1489,12 +1497,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["mirror_wisp","mirror_shard","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["glass_spider","crystal_golem","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":1,"row":1,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":1,"row":0,"links":["r2","r4"],"monsters":["cracked_mask","reflect_mage","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":2,"row":0,"links":["r3","r5"],"monsters":["mirror_shard","mirror_wisp","shard_knight","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":1,"row":0,"links":["r2","r4"],"monsters":["cracked_mask","echo_bat","mirror_shard","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":2,"row":0,"links":["r3","r5"],"monsters":["shard_knight","mirror_shard","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"rift","col":3,"row":0,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r6","type":"combat","col":4,"row":0,"links":["r5","r7"],"monsters":["watcher_eye","mirror_wisp","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":4,"row":0,"links":["r5","r7"],"monsters":["watcher_eye","mirror_shard","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"exit","col":4,"row":1,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r5"}
@@ -1506,7 +1514,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r3"],"monsters":["crystal_golem","mirror_shard","mirror_shard","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r3"],"monsters":["mirror_shard","watcher_eye","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r4"],"monsters":["shard_knight","mirror_wisp","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"treasure","col":2,"row":4,"links":["r1","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"rift","col":4,"row":3,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
@@ -1554,10 +1562,10 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":3,"links":["r0","r6"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3","r5"],"monsters":["mirror_wisp","mirror_wisp","watcher_eye","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3","r5"],"monsters":["mirror_wisp","shadow_hand","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rift","col":2,"row":0,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r4","type":"combat","col":1,"row":2,"links":["r0","r5"],"monsters":["shadow_hand","shadow_hand","shard_knight","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":1,"row":1,"links":["r2","r4"],"monsters":["mirror_priest","echo_bat","shadow_hand","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":1,"row":2,"links":["r0","r5"],"monsters":["shard_knight","mimic_chest","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":1,"row":1,"links":["r2","r4"],"monsters":["reflect_mage","shard_knight","crystal_golem","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"rest","col":3,"row":3,"links":["r1","r7"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r7","type":"exit","col":4,"row":3,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
@@ -1590,10 +1598,10 @@
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"rest","col":2,"row":3,"links":["r0","r2"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r2","type":"treasure","col":2,"row":4,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":1,"row":4,"links":["r2","r4"],"monsters":["cracked_mask","crystal_golem","reflect_mage","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":1,"row":4,"links":["r2","r4"],"monsters":["mirror_wisp","watcher_eye","echo_bat","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"rift","col":0,"row":4,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r5","type":"combat","col":0,"row":3,"links":["r4","r6"],"monsters":["mimic_chest","shadow_hand","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r6","type":"elite","col":0,"row":2,"links":["r5","r7"],"monsters":["mirror_shard","shadow_hand","shard_knight"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":0,"row":3,"links":["r4","r6"],"monsters":["mirror_wisp","shadow_hand","echo_bat","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"elite","col":0,"row":2,"links":["r5","r7"],"monsters":["echo_bat","reflect_mage"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"exit","col":0,"row":1,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r4"}
@@ -1623,11 +1631,11 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"elite","col":1,"row":2,"links":["r0","r2"],"monsters":["shard_knight","mimic_chest"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"elite","col":1,"row":2,"links":["r0","r2"],"monsters":["glass_spider","shadow_hand","crystal_golem","reflect_mage"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":0,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":0,"row":3,"links":["r2","r4"],"monsters":["crystal_golem","glass_spider","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":0,"row":4,"links":["r3","r5"],"monsters":["cracked_mask","mirror_wisp","reflect_mage","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":1,"row":4,"links":["r4","r6","r7"],"monsters":["crystal_golem","glass_spider","echo_bat","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":0,"row":3,"links":["r2","r4"],"monsters":["cracked_mask","mirror_wisp","reflect_mage","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":0,"row":4,"links":["r3","r5"],"monsters":["crystal_golem","glass_spider","echo_bat","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":1,"row":4,"links":["r4","r6","r7"],"monsters":["mirror_wisp","shadow_hand","mirror_wisp","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"rift","col":1,"row":3,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r7","type":"exit","col":2,"row":4,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
@@ -1656,9 +1664,9 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r6"],"monsters":["mirror_wisp","mirror_priest","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":0,"links":["r1","r3","r5"],"monsters":["shadow_hand","mirror_shard","cracked_mask","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":1,"row":0,"links":["r2","r4","r6"],"monsters":["shadow_hand","mirror_shard","echo_bat","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r6"],"monsters":["crystal_golem","reflect_mage","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":0,"links":["r1","r3","r5"],"monsters":["cracked_mask","shard_knight","mirror_wisp","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":1,"row":0,"links":["r2","r4","r6"],"monsters":["echo_bat","cracked_mask","shard_knight","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"exit","col":0,"row":0,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r5","type":"rift","col":3,"row":0,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r6","type":"rest","col":1,"row":1,"links":["r1","r3","r7"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
@@ -1707,12 +1715,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r4"],"monsters":["mirror_wisp","shard_knight","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3"],"monsters":["mirror_shard","shadow_hand","shard_knight","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r4"],"monsters":["mimic_chest","shard_knight","watcher_eye","mimic_chest","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3"],"monsters":["mirror_priest","mirror_wisp","cracked_mask","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"shop","col":3,"row":4,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r4","type":"treasure","col":2,"row":4,"links":["r1","r3","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r5","type":"rift","col":1,"row":4,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r6","type":"combat","col":1,"row":3,"links":["r5","r7"],"monsters":["echo_bat","watcher_eye","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":1,"row":3,"links":["r5","r7"],"monsters":["echo_bat","mirror_wisp","mirror_shard","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"exit","col":0,"row":3,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r5"}
@@ -1724,8 +1732,8 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r5"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r4"],"monsters":["reflect_mage","cracked_mask","mirror_shard","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["watcher_eye","shard_knight","mirror_wisp","mirror_priest","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r4"],"monsters":["mirror_shard","shadow_hand","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["mirror_wisp","shard_knight","cracked_mask","mimic_chest","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"exit","col":0,"row":3,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r4","type":"rest","col":1,"row":1,"links":["r1","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r5","type":"treasure","col":2,"row":1,"links":["r0","r4","r6"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
@@ -1741,7 +1749,7 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":1,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3"],"monsters":["reflect_mage","shadow_hand","glass_spider","shard_knight","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3"],"monsters":["glass_spider","mimic_chest","shadow_hand","shadow_hand","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rift","col":2,"row":0,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r4","type":"shop","col":3,"row":0,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r5","type":"combat","col":4,"row":0,"links":["r4","r6"],"monsters":["shard_knight","echo_bat","mirror_shard","mirror_wisp","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
@@ -1759,8 +1767,8 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":1,"links":["r0","r2","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"elite","col":3,"row":1,"links":["r1","r3"],"monsters":["cracked_mask","crystal_golem"],"elite":true,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":3,"row":2,"links":["r0","r2","r4"],"monsters":["mimic_chest","glass_spider","shard_knight","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"elite","col":3,"row":1,"links":["r1","r3"],"monsters":["watcher_eye","shard_knight","mirror_shard"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":3,"row":2,"links":["r0","r2","r4"],"monsters":["mirror_shard","reflect_mage","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"combat","col":3,"row":3,"links":["r3","r5"],"monsters":["shadow_hand","mirror_wisp","mirror_wisp","mirror_priest","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"combat","col":3,"row":4,"links":["r4","r6"],"monsters":["reflect_mage","mirror_shard","shadow_hand","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":2,"row":4,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
@@ -1795,12 +1803,12 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":1,"links":["r0","r2"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"elite","col":3,"row":1,"links":["r1","r3"],"monsters":["crystal_golem","glass_spider","reflect_mage","cracked_mask"],"elite":true,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":3,"row":2,"links":["r2","r4","r5"],"monsters":["glass_spider","shadow_hand","mirror_wisp","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"elite","col":3,"row":1,"links":["r1","r3"],"monsters":["shadow_hand","shard_knight","mimic_chest","shadow_hand"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":3,"row":2,"links":["r2","r4","r5"],"monsters":["mirror_wisp","glass_spider","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"rift","col":3,"row":3,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r5","type":"rest","col":4,"row":2,"links":["r3","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r6","type":"combat","col":4,"row":1,"links":["r5","r7"],"monsters":["watcher_eye","crystal_golem","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r7","type":"combat","col":4,"row":0,"links":["r6","r8"],"monsters":["crystal_golem","glass_spider","mimic_chest","cracked_mask","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":4,"row":1,"links":["r5","r7"],"monsters":["mirror_priest","mirror_wisp","mirror_wisp","watcher_eye","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r7","type":"combat","col":4,"row":0,"links":["r6","r8"],"monsters":["mimic_chest","echo_bat","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r8","type":"exit","col":3,"row":0,"links":["r7"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r8","rift":"r4"}
@@ -1812,10 +1820,10 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"elite","col":2,"row":1,"links":["r0","r2","r4","r5"],"monsters":["shadow_hand","cracked_mask","crystal_golem"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"elite","col":2,"row":1,"links":["r0","r2","r4","r5"],"monsters":["cracked_mask","crystal_golem"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":2,"row":0,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":3,"row":0,"links":["r2","r4"],"monsters":["crystal_golem","mirror_shard","watcher_eye","shard_knight","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":3,"row":1,"links":["r1","r3"],"monsters":["mimic_chest","shard_knight","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":3,"row":0,"links":["r2","r4"],"monsters":["shadow_hand","mimic_chest","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":3,"row":1,"links":["r1","r3"],"monsters":["shadow_hand","reflect_mage","reflect_mage","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"rift","col":1,"row":1,"links":["r1","r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r6","type":"exit","col":0,"row":1,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
@@ -1829,9 +1837,9 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":3,"links":["r0","r2","r4"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":1,"row":3,"links":["r1","r3","r5"],"monsters":["shadow_hand","crystal_golem","echo_bat","watcher_eye","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":1,"row":3,"links":["r1","r3","r5"],"monsters":["mirror_priest","mirror_wisp","crystal_golem","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rest","col":0,"row":3,"links":["r2","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r4","type":"combat","col":2,"row":4,"links":["r1","r5"],"monsters":["glass_spider","shadow_hand","glass_spider","crystal_golem","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":2,"row":4,"links":["r1","r5"],"monsters":["mirror_priest","mirror_priest","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"rift","col":1,"row":4,"links":["r2","r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r6","type":"exit","col":0,"row":4,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
@@ -1845,7 +1853,7 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"shop","col":3,"row":2,"links":["r0","r2"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3","r5"],"monsters":["watcher_eye","mirror_wisp","reflect_mage","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3","r5"],"monsters":["mirror_wisp","mirror_shard","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"combat","col":4,"row":3,"links":["r2","r4"],"monsters":["mimic_chest","crystal_golem","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"treasure","col":4,"row":4,"links":["r3","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r5","type":"rift","col":3,"row":4,"links":["r2","r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
@@ -1879,7 +1887,7 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":3,"links":["r0","r2","r4","r8"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":4,"links":["r1","r3"],"monsters":["watcher_eye","glass_spider","mirror_priest","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":4,"links":["r1","r3"],"monsters":["mirror_priest","glass_spider","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"combat","col":3,"row":4,"links":["r2","r8"],"monsters":["mimic_chest","mirror_priest","crystal_golem","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"rift","col":1,"row":3,"links":["r1","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r5","type":"shop","col":0,"row":3,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
@@ -1897,12 +1905,12 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"rest","col":2,"row":1,"links":["r0","r7"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r2","type":"combat","col":1,"row":2,"links":["r0","r3"],"monsters":["mirror_shard","shard_knight","crystal_golem","mirror_priest","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":0,"row":2,"links":["r2","r4"],"monsters":["mirror_priest","mirror_priest","shadow_hand","shard_knight","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":1,"row":2,"links":["r0","r3"],"monsters":["reflect_mage","mirror_shard","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":0,"row":2,"links":["r2","r4"],"monsters":["cracked_mask","glass_spider","mimic_chest","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"treasure","col":0,"row":1,"links":["r3","r5","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r5","type":"rift","col":0,"row":0,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r6","type":"exit","col":1,"row":0,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r7","type":"combat","col":1,"row":1,"links":["r1","r4"],"monsters":["mirror_wisp","echo_bat","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""}
+    {"id":"r7","type":"combat","col":1,"row":1,"links":["r1","r4"],"monsters":["shadow_hand","mimic_chest","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r6","rift":"r5"}
   },
@@ -1913,8 +1921,8 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2"],"monsters":["mimic_chest","mirror_wisp","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r3","r5"],"monsters":["shadow_hand","reflect_mage","reflect_mage","glass_spider","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2"],"monsters":["watcher_eye","reflect_mage","mimic_chest","crystal_golem","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r3","r5"],"monsters":["mirror_wisp","shadow_hand","mirror_shard","reflect_mage","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"treasure","col":4,"row":3,"links":["r2","r4"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"exit","col":4,"row":4,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r5","type":"rift","col":4,"row":1,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
@@ -1963,8 +1971,8 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"rest","col":2,"row":3,"links":["r0","r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r2","type":"combat","col":2,"row":4,"links":["r1","r3"],"monsters":["shard_knight","mirror_wisp","glass_spider","shadow_hand","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":3,"row":4,"links":["r2","r4"],"monsters":["shadow_hand","reflect_mage","reflect_mage","shard_knight","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":4,"links":["r1","r3"],"monsters":["shadow_hand","cracked_mask","glass_spider","shadow_hand","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":3,"row":4,"links":["r2","r4"],"monsters":["shadow_hand","mimic_chest","shard_knight","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"combat","col":3,"row":3,"links":["r1","r3","r5"],"monsters":["cracked_mask","shadow_hand","crystal_golem","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"rift","col":3,"row":2,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r6","type":"treasure","col":3,"row":1,"links":["r5","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
@@ -1980,7 +1988,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["watcher_eye","shadow_hand","cracked_mask","mimic_chest","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["mirror_wisp","mirror_wisp","mirror_priest","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"combat","col":2,"row":0,"links":["r1","r3"],"monsters":["reflect_mage","cracked_mask","watcher_eye","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"shop","col":1,"row":0,"links":["r2","r4","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r4","type":"rift","col":0,"row":0,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
@@ -2014,14 +2022,14 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r8"],"monsters":["shard_knight","mirror_shard","glass_spider","echo_bat","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":0,"links":["r1","r4"],"monsters":["mirror_wisp","shard_knight","echo_bat","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r8"],"monsters":["echo_bat","mirror_shard","shadow_hand","mirror_wisp","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":0,"links":["r1","r4"],"monsters":["echo_bat","cracked_mask","shadow_hand","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"treasure","col":1,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"rift","col":3,"row":0,"links":["r2","r5","r8"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r5","type":"combat","col":4,"row":0,"links":["r4","r6"],"monsters":["echo_bat","mimic_chest","watcher_eye","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":4,"row":0,"links":["r4","r6"],"monsters":["reflect_mage","mirror_shard","watcher_eye","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"shop","col":4,"row":1,"links":["r5","r7","r8"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r7","type":"exit","col":4,"row":2,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r8","type":"elite","col":3,"row":1,"links":["r1","r4","r6"],"monsters":["shard_knight","crystal_golem"],"elite":true,"chest":false,"portal":"","event":""}
+    {"id":"r8","type":"elite","col":3,"row":1,"links":["r1","r4","r6"],"monsters":["echo_bat","mirror_priest","shard_knight"],"elite":true,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r4"}
   },
@@ -2050,10 +2058,10 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["watcher_eye","crystal_golem","echo_bat","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["watcher_eye","glass_spider","shadow_hand","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rift","col":2,"row":0,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r3","type":"treasure","col":1,"row":2,"links":["r0","r4"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":1,"row":3,"links":["r3","r5"],"monsters":["shadow_hand","shadow_hand","shard_knight","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":1,"row":3,"links":["r3","r5"],"monsters":["cracked_mask","mirror_shard","glass_spider","mirror_shard","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":1,"row":4,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r5","rift":"r2"}
@@ -2065,11 +2073,11 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r4"],"monsters":["watcher_eye","shard_knight","crystal_golem","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3","r7"],"monsters":["watcher_eye","reflect_mage","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r4"],"monsters":["glass_spider","crystal_golem","echo_bat","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3","r7"],"monsters":["watcher_eye","mirror_wisp","mirror_shard","crystal_golem","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"treasure","col":2,"row":0,"links":["r2"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":2,"row":4,"links":["r1","r5"],"monsters":["mirror_wisp","shard_knight","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r5","type":"elite","col":1,"row":4,"links":["r4","r6"],"monsters":["echo_bat","crystal_golem","echo_bat","cracked_mask"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":2,"row":4,"links":["r1","r5"],"monsters":["reflect_mage","mirror_wisp","glass_spider","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"elite","col":1,"row":4,"links":["r4","r6"],"monsters":["shadow_hand","shard_knight","mirror_shard"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":0,"row":4,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r7","type":"rift","col":1,"row":1,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
    ],
@@ -2082,7 +2090,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r4"],"monsters":["cracked_mask","crystal_golem","glass_spider","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r4"],"monsters":["glass_spider","mirror_priest","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"combat","col":3,"row":1,"links":["r1","r3"],"monsters":["shard_knight","mirror_shard","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rift","col":3,"row":2,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r4","type":"treasure","col":2,"row":0,"links":["r1","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
@@ -2098,12 +2106,12 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2","r5"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":1,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"elite","col":2,"row":3,"links":["r0","r3"],"monsters":["glass_spider","reflect_mage","mimic_chest"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"elite","col":2,"row":3,"links":["r0","r3"],"monsters":["crystal_golem","echo_bat","shard_knight","mirror_shard"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rest","col":2,"row":4,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r4","type":"rift","col":1,"row":4,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r5","type":"combat","col":2,"row":1,"links":["r0","r6"],"monsters":["cracked_mask","shard_knight","echo_bat","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r6","type":"combat","col":2,"row":0,"links":["r5","r7"],"monsters":["echo_bat","shard_knight","crystal_golem","glass_spider","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r7","type":"combat","col":3,"row":0,"links":["r6","r8"],"monsters":["glass_spider","mirror_shard","mirror_wisp","crystal_golem","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":2,"row":1,"links":["r0","r6"],"monsters":["shard_knight","echo_bat","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":2,"row":0,"links":["r5","r7"],"monsters":["shard_knight","cracked_mask","glass_spider","watcher_eye","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r7","type":"combat","col":3,"row":0,"links":["r6","r8"],"monsters":["mirror_shard","crystal_golem","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r8","type":"exit","col":4,"row":0,"links":["r7"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r8","rift":"r4"}
@@ -2133,13 +2141,13 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r6"],"monsters":["glass_spider","cracked_mask","shadow_hand","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r6"],"monsters":["crystal_golem","mirror_shard","shadow_hand","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rift","col":2,"row":0,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r3","type":"combat","col":3,"row":2,"links":["r0","r4","r6","r7"],"monsters":["reflect_mage","mirror_priest","crystal_golem","glass_spider","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":4,"row":2,"links":["r3","r5"],"monsters":["shadow_hand","mirror_priest","reflect_mage","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":3,"row":2,"links":["r0","r4","r6","r7"],"monsters":["cracked_mask","mirror_priest","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":4,"row":2,"links":["r3","r5"],"monsters":["crystal_golem","glass_spider","mirror_shard","crystal_golem","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":4,"row":3,"links":["r4","r7"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r6","type":"treasure","col":3,"row":1,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r7","type":"combat","col":3,"row":3,"links":["r3","r5"],"monsters":["mirror_wisp","mirror_priest","reflect_mage","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""}
+    {"id":"r7","type":"combat","col":3,"row":3,"links":["r3","r5"],"monsters":["reflect_mage","mirror_shard","mirror_shard","mirror_wisp","shard_knight"],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r5","rift":"r2"}
   },
@@ -2152,7 +2160,7 @@
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":3,"row":2,"links":["r0","r2"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r2","type":"rift","col":4,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r3","type":"combat","col":4,"row":1,"links":["r2","r4"],"monsters":["echo_bat","crystal_golem","reflect_mage","crystal_golem","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":4,"row":1,"links":["r2","r4"],"monsters":["crystal_golem","reflect_mage","mirror_shard","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"combat","col":4,"row":0,"links":["r3","r5"],"monsters":["mirror_shard","glass_spider","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":3,"row":0,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
@@ -2165,11 +2173,11 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r4"],"monsters":["shard_knight","mirror_wisp","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":4,"links":["r1","r3"],"monsters":["echo_bat","shard_knight","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r4"],"monsters":["shard_knight","mirror_wisp","mirror_wisp","glass_spider","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":4,"links":["r1","r3"],"monsters":["mirror_shard","reflect_mage","mirror_priest","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rest","col":1,"row":4,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r4","type":"combat","col":1,"row":3,"links":["r1","r3","r5","r8"],"monsters":["reflect_mage","mirror_shard","cracked_mask","shard_knight","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":1,"row":2,"links":["r4","r6","r7"],"monsters":["shard_knight","crystal_golem","shadow_hand","cracked_mask","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":1,"row":3,"links":["r1","r3","r5","r8"],"monsters":["shard_knight","echo_bat","glass_spider","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":1,"row":2,"links":["r4","r6","r7"],"monsters":["reflect_mage","glass_spider","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"treasure","col":1,"row":1,"links":["r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r7","type":"exit","col":0,"row":2,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r8","type":"rift","col":0,"row":3,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
@@ -2183,10 +2191,10 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2","r4"],"monsters":["shadow_hand","crystal_golem","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2","r4"],"monsters":["watcher_eye","glass_spider","mirror_wisp","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rift","col":3,"row":3,"links":["r1","r5","r7"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r3","type":"treasure","col":1,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":4,"row":2,"links":["r1","r5"],"monsters":["mirror_shard","mirror_wisp","mimic_chest","glass_spider","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":4,"row":2,"links":["r1","r5"],"monsters":["mirror_priest","mirror_wisp","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"combat","col":4,"row":3,"links":["r2","r4","r6"],"monsters":["watcher_eye","shadow_hand","mirror_priest","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":4,"row":4,"links":["r5","r7"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r7","type":"shop","col":3,"row":4,"links":["r2","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"}
@@ -2218,10 +2226,10 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r3","r4"],"monsters":["mirror_wisp","shard_knight","mimic_chest","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r3","r4"],"monsters":["shard_knight","reflect_mage","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"shop","col":2,"row":0,"links":["r1","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r3","type":"rift","col":3,"row":1,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r4","type":"combat","col":1,"row":1,"links":["r1","r6"],"monsters":["crystal_golem","crystal_golem","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":1,"row":1,"links":["r1","r6"],"monsters":["crystal_golem","echo_bat","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":3,"row":0,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r6","type":"treasure","col":1,"row":0,"links":["r4"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""}
    ],
@@ -2234,10 +2242,10 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["mirror_priest","shadow_hand","cracked_mask","mirror_shard","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["cracked_mask","shard_knight","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":0,"row":1,"links":["r2","r4","r6"],"monsters":["reflect_mage","reflect_mage","mirror_shard","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":1,"row":1,"links":["r3","r5"],"monsters":["reflect_mage","mirror_wisp","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["mirror_shard","watcher_eye","mirror_wisp","cracked_mask","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["mirror_wisp","mirror_priest","shadow_hand","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":0,"row":1,"links":["r2","r4","r6"],"monsters":["mimic_chest","cracked_mask","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":1,"row":1,"links":["r3","r5"],"monsters":["mirror_wisp","mimic_chest","shard_knight","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":2,"row":1,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r6","type":"treasure","col":0,"row":0,"links":["r3","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r7","type":"rift","col":1,"row":0,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
@@ -2253,9 +2261,9 @@
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":3,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r2","type":"shop","col":2,"row":1,"links":["r0","r3","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r3","type":"combat","col":2,"row":0,"links":["r2","r7"],"monsters":["mirror_shard","mirror_priest","glass_spider","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"elite","col":1,"row":1,"links":["r2","r5"],"monsters":["reflect_mage","crystal_golem","glass_spider"],"elite":true,"chest":false,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":0,"row":1,"links":["r4","r6"],"monsters":["cracked_mask","mimic_chest","glass_spider","mirror_wisp","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":2,"row":0,"links":["r2","r7"],"monsters":["cracked_mask","crystal_golem","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"elite","col":1,"row":1,"links":["r2","r5"],"monsters":["crystal_golem","watcher_eye"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":0,"row":1,"links":["r4","r6"],"monsters":["shadow_hand","echo_bat","mimic_chest","echo_bat","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":0,"row":2,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r7","type":"rift","col":3,"row":0,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
    ],
@@ -2305,7 +2313,7 @@
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3","r7"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":1,"links":["r0","r2"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r2","type":"rift","col":2,"row":0,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r3","type":"combat","col":2,"row":3,"links":["r0","r4","r6"],"monsters":["shadow_hand","crystal_golem","mirror_wisp","glass_spider","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":2,"row":3,"links":["r0","r4","r6"],"monsters":["glass_spider","mirror_wisp","mirror_priest","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"elite","col":2,"row":4,"links":["r3","r5"],"monsters":["shard_knight","reflect_mage"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":3,"row":4,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r6","type":"combat","col":3,"row":3,"links":["r3","r5","r7"],"monsters":["echo_bat","echo_bat","echo_bat","shard_knight","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
@@ -2320,10 +2328,10 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["watcher_eye","echo_bat","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["shard_knight","mirror_priest","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":0,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r3","type":"rift","col":0,"row":1,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r4","type":"combat","col":0,"row":0,"links":["r3","r5"],"monsters":["mimic_chest","watcher_eye","shard_knight","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":0,"row":0,"links":["r3","r5"],"monsters":["cracked_mask","mirror_shard","echo_bat","cracked_mask","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":1,"row":0,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r5","rift":"r3"}
@@ -2337,9 +2345,9 @@
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":3,"links":["r0","r2"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r2","type":"rest","col":3,"row":3,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r3","type":"combat","col":4,"row":3,"links":["r2","r4","r5"],"monsters":["shadow_hand","reflect_mage","mimic_chest","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":4,"row":3,"links":["r2","r4","r5"],"monsters":["echo_bat","mirror_wisp","crystal_golem","cracked_mask","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"rift","col":4,"row":4,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r5","type":"combat","col":4,"row":2,"links":["r3","r6"],"monsters":["shard_knight","mirror_priest","cracked_mask","mirror_shard","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":4,"row":2,"links":["r3","r6"],"monsters":["echo_bat","glass_spider","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":4,"row":1,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r6","rift":"r4"}
@@ -2384,10 +2392,10 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r6"],"monsters":["echo_bat","glass_spider","shard_knight","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r6"],"monsters":["reflect_mage","glass_spider","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":3,"row":1,"links":["r1","r3","r4"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r3","type":"shop","col":3,"row":0,"links":["r2","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r4","type":"combat","col":4,"row":1,"links":["r2","r5"],"monsters":["shadow_hand","cracked_mask","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":4,"row":1,"links":["r2","r5"],"monsters":["mirror_shard","watcher_eye","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":4,"row":0,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r6","type":"combat","col":2,"row":0,"links":["r1","r3","r7"],"monsters":["glass_spider","cracked_mask","cracked_mask","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"rift","col":1,"row":0,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
@@ -2404,9 +2412,9 @@
     {"id":"r1","type":"rest","col":1,"row":2,"links":["r0","r2","r3"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r2","type":"rift","col":0,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r3","type":"treasure","col":1,"row":1,"links":["r1","r4"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":1,"row":0,"links":["r3","r5"],"monsters":["reflect_mage","shard_knight","cracked_mask","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":2,"row":0,"links":["r4","r6"],"monsters":["watcher_eye","shadow_hand","mirror_shard","mirror_shard","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r6","type":"combat","col":3,"row":0,"links":["r5","r7"],"monsters":["watcher_eye","shadow_hand","mirror_priest","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":1,"row":0,"links":["r3","r5"],"monsters":["mirror_priest","reflect_mage","shadow_hand","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":2,"row":0,"links":["r4","r6"],"monsters":["mirror_shard","shadow_hand","shadow_hand","mirror_shard","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":3,"row":0,"links":["r5","r7"],"monsters":["mirror_wisp","shadow_hand","shadow_hand","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"exit","col":3,"row":1,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r2"}
@@ -2418,11 +2426,11 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2","r3"],"monsters":["echo_bat","shard_knight","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r4","r7"],"monsters":["echo_bat","watcher_eye","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":3,"row":3,"links":["r1","r6"],"monsters":["echo_bat","mimic_chest","crystal_golem","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2","r3"],"monsters":["reflect_mage","glass_spider","shard_knight","mirror_shard","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r4","r7"],"monsters":["watcher_eye","mimic_chest","mirror_wisp","glass_spider","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":3,"row":3,"links":["r1","r6"],"monsters":["mirror_wisp","glass_spider","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"shop","col":4,"row":3,"links":["r2","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r5","type":"combat","col":4,"row":4,"links":["r4","r6"],"monsters":["shard_knight","mirror_wisp","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":4,"row":4,"links":["r4","r6"],"monsters":["shadow_hand","mirror_priest","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"rift","col":3,"row":4,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r7","type":"treasure","col":4,"row":1,"links":["r2","r8"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r8","type":"exit","col":4,"row":0,"links":["r7"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
@@ -2436,10 +2444,10 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r4"],"monsters":["echo_bat","mirror_wisp","shard_knight","shadow_hand","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3"],"monsters":["shadow_hand","echo_bat","shadow_hand","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r4"],"monsters":["shadow_hand","echo_bat","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3"],"monsters":["reflect_mage","mirror_shard","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rift","col":1,"row":1,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r4","type":"combat","col":0,"row":2,"links":["r1","r5"],"monsters":["glass_spider","reflect_mage","cracked_mask","cracked_mask","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":0,"row":2,"links":["r1","r5"],"monsters":["shard_knight","glass_spider","watcher_eye","crystal_golem","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"treasure","col":0,"row":1,"links":["r4","r6"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r6","type":"rest","col":0,"row":0,"links":["r5","r7"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r7","type":"exit","col":1,"row":0,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
@@ -2471,10 +2479,10 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2"],"monsters":["shard_knight","echo_bat","mirror_wisp","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2"],"monsters":["mirror_wisp","cracked_mask","mimic_chest","mirror_priest","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":4,"row":2,"links":["r1","r3","r6"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":4,"row":3,"links":["r2","r4"],"monsters":["watcher_eye","glass_spider","mimic_chest","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"elite","col":4,"row":4,"links":["r3","r5"],"monsters":["crystal_golem","mirror_wisp"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":4,"row":3,"links":["r2","r4"],"monsters":["crystal_golem","watcher_eye","mimic_chest","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"elite","col":4,"row":4,"links":["r3","r5"],"monsters":["crystal_golem","cracked_mask"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":3,"row":4,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r6","type":"rift","col":4,"row":1,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
    ],
@@ -2504,7 +2512,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2","r6"],"monsters":["mirror_priest","mirror_wisp","echo_bat","glass_spider","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2","r6"],"monsters":["watcher_eye","watcher_eye","reflect_mage","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3"],"monsters":["shadow_hand","glass_spider","mirror_shard","reflect_mage","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"elite","col":3,"row":4,"links":["r2","r4"],"monsters":["crystal_golem","cracked_mask","mirror_wisp"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"exit","col":4,"row":4,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
@@ -2521,10 +2529,10 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["glass_spider","shadow_hand","glass_spider","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["cracked_mask","reflect_mage","shadow_hand","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":0,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r3","type":"rift","col":0,"row":3,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r4","type":"combat","col":1,"row":3,"links":["r3","r5"],"monsters":["mirror_wisp","shadow_hand","cracked_mask","crystal_golem","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":1,"row":3,"links":["r3","r5"],"monsters":["reflect_mage","watcher_eye","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":2,"row":3,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r5","rift":"r3"}
@@ -2554,7 +2562,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r8"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2"],"monsters":["echo_bat","glass_spider","cracked_mask","mirror_wisp","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2"],"monsters":["mirror_wisp","reflect_mage","mirror_shard","shard_knight","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":1,"row":3,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r3","type":"combat","col":0,"row":3,"links":["r2","r4"],"monsters":["crystal_golem","echo_bat","cracked_mask","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"rift","col":0,"row":2,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
@@ -2571,15 +2579,16 @@
    "is_boss": false,
    "boss": "",
    "rooms": [
-    {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["crystal_golem","mirror_shard","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["mirror_shard","cracked_mask","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r9"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["mirror_wisp","mirror_priest","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":0,"row":2,"links":["r1","r3"],"monsters":["mirror_wisp","mirror_priest","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rift","col":0,"row":3,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r4","type":"combat","col":0,"row":4,"links":["r3","r5"],"monsters":["crystal_golem","mirror_priest","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":0,"row":4,"links":["r3","r5"],"monsters":["shard_knight","reflect_mage","cracked_mask","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"rest","col":1,"row":4,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r6","type":"treasure","col":2,"row":4,"links":["r5","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r7","type":"combat","col":3,"row":4,"links":["r6","r8"],"monsters":["mimic_chest","mirror_shard","mimic_chest","cracked_mask","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r8","type":"exit","col":3,"row":3,"links":["r7"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
+    {"id":"r7","type":"combat","col":3,"row":4,"links":["r6","r8"],"monsters":["cracked_mask","shard_knight","shadow_hand","crystal_golem","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r8","type":"exit","col":3,"row":3,"links":["r7"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
+    {"id":"r9","type":"replica","col":2,"row":3,"links":["r0"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r8","rift":"r3"}
   },
@@ -2590,13 +2599,13 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r5"],"monsters":["mirror_wisp","shard_knight","shadow_hand","glass_spider","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r5"],"monsters":["cracked_mask","shard_knight","shadow_hand","glass_spider","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"shop","col":2,"row":4,"links":["r1","r3","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r3","type":"rift","col":1,"row":4,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r4","type":"combat","col":3,"row":4,"links":["r2","r5"],"monsters":["mimic_chest","watcher_eye","mirror_wisp","shadow_hand","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":3,"row":3,"links":["r1","r4","r6"],"monsters":["cracked_mask","shadow_hand","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":3,"row":4,"links":["r2","r5"],"monsters":["watcher_eye","mimic_chest","echo_bat","mirror_wisp","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":3,"row":3,"links":["r1","r4","r6"],"monsters":["mirror_priest","glass_spider","reflect_mage","shadow_hand","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"treasure","col":4,"row":3,"links":["r5","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r7","type":"combat","col":4,"row":2,"links":["r6","r8"],"monsters":["reflect_mage","mirror_wisp","watcher_eye","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r7","type":"combat","col":4,"row":2,"links":["r6","r8"],"monsters":["watcher_eye","echo_bat","mirror_wisp","reflect_mage","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r8","type":"exit","col":4,"row":1,"links":["r7"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r8","rift":"r3"}
@@ -2609,10 +2618,10 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r4"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"rest","col":2,"row":1,"links":["r0","r2"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r2","type":"combat","col":1,"row":1,"links":["r1","r3"],"monsters":["reflect_mage","shard_knight","reflect_mage","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":1,"row":1,"links":["r1","r3"],"monsters":["mirror_wisp","mirror_priest","shadow_hand","reflect_mage","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rift","col":0,"row":1,"links":["r2","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r4","type":"treasure","col":2,"row":3,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":0,"row":2,"links":["r3","r6"],"monsters":["mirror_shard","shard_knight","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":0,"row":2,"links":["r3","r6"],"monsters":["echo_bat","mirror_shard","watcher_eye","cracked_mask","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":0,"row":3,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r6","rift":"r3"}
@@ -2642,13 +2651,14 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r4"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r3"],"monsters":["mirror_shard","shadow_hand","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"treasure","col":3,"row":3,"links":["r1","r6"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r3"],"monsters":["glass_spider","mirror_shard","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"treasure","col":3,"row":3,"links":["r1","r6","r8"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r3","type":"rift","col":2,"row":4,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r4","type":"combat","col":3,"row":2,"links":["r0","r5"],"monsters":["shard_knight","mirror_shard","echo_bat","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":3,"row":2,"links":["r0","r5"],"monsters":["mirror_shard","shard_knight","mirror_shard","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"rest","col":4,"row":2,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r6","type":"combat","col":4,"row":3,"links":["r2","r5","r7"],"monsters":["shard_knight","mirror_wisp","cracked_mask","mirror_priest","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r7","type":"exit","col":4,"row":4,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
+    {"id":"r6","type":"combat","col":4,"row":3,"links":["r2","r5","r7"],"monsters":["watcher_eye","reflect_mage","mimic_chest","mirror_wisp","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r7","type":"exit","col":4,"row":4,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
+    {"id":"r8","type":"replica","col":3,"row":4,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r3"}
   },
@@ -2659,12 +2669,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2"],"monsters":["watcher_eye","shadow_hand","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r3"],"monsters":["mirror_shard","glass_spider","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2"],"monsters":["shard_knight","shard_knight","mirror_priest","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":4,"row":2,"links":["r1","r3"],"monsters":["mirror_shard","mimic_chest","mimic_chest","reflect_mage","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"treasure","col":4,"row":3,"links":["r2","r4"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"rift","col":4,"row":4,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r5","type":"shop","col":3,"row":4,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r6","type":"elite","col":2,"row":4,"links":["r5","r7"],"monsters":["mimic_chest","reflect_mage"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"elite","col":2,"row":4,"links":["r5","r7"],"monsters":["reflect_mage","glass_spider","glass_spider","mimic_chest"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"exit","col":1,"row":4,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r4"}
@@ -2693,12 +2703,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"elite","col":1,"row":2,"links":["r0","r2","r3","r4"],"monsters":["glass_spider","shard_knight","echo_bat","crystal_golem"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"elite","col":1,"row":2,"links":["r0","r2","r3","r4"],"monsters":["mirror_priest","shard_knight"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":0,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r3","type":"rift","col":1,"row":1,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r4","type":"shop","col":1,"row":3,"links":["r1","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r5","type":"combat","col":1,"row":4,"links":["r4","r6"],"monsters":["mirror_shard","watcher_eye","mimic_chest","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r6","type":"combat","col":2,"row":4,"links":["r5","r7"],"monsters":["crystal_golem","reflect_mage","crystal_golem","cracked_mask","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":1,"row":4,"links":["r4","r6"],"monsters":["glass_spider","mirror_shard","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":2,"row":4,"links":["r5","r7"],"monsters":["mirror_shard","crystal_golem","watcher_eye","reflect_mage","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"exit","col":3,"row":4,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r3"}
@@ -2727,9 +2737,9 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r5"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["echo_bat","glass_spider","watcher_eye","reflect_mage","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["glass_spider","mirror_wisp","echo_bat","mirror_shard","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":0,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":0,"row":1,"links":["r2","r4"],"monsters":["echo_bat","shard_knight","mirror_shard","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":0,"row":1,"links":["r2","r4"],"monsters":["echo_bat","mirror_shard","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"exit","col":0,"row":0,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r5","type":"combat","col":2,"row":1,"links":["r0","r6"],"monsters":["reflect_mage","mirror_priest","crystal_golem","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"combat","col":3,"row":1,"links":["r5","r7"],"monsters":["mirror_wisp","glass_spider","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
@@ -2746,8 +2756,8 @@
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":1,"row":2,"links":["r0","r2"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r2","type":"rift","col":1,"row":3,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r3","type":"combat","col":1,"row":4,"links":["r2","r4"],"monsters":["mirror_priest","glass_spider","shard_knight","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":2,"row":4,"links":["r3","r5"],"monsters":["watcher_eye","mirror_wisp","shadow_hand","shadow_hand","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":1,"row":4,"links":["r2","r4"],"monsters":["crystal_golem","mirror_priest","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":2,"row":4,"links":["r3","r5"],"monsters":["shadow_hand","crystal_golem","echo_bat","mirror_shard","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"exit","col":3,"row":4,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r5","rift":"r2"}
@@ -2759,11 +2769,11 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r4"],"monsters":["mirror_wisp","crystal_golem","mimic_chest","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":1,"row":3,"links":["r1","r3"],"monsters":["shadow_hand","echo_bat","reflect_mage","mirror_wisp","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r4"],"monsters":["echo_bat","crystal_golem","mimic_chest","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":1,"row":3,"links":["r1","r3"],"monsters":["mirror_wisp","mirror_shard","mirror_wisp","shard_knight","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"treasure","col":1,"row":4,"links":["r2","r6"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"shop","col":0,"row":2,"links":["r1","r5","r7"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r5","type":"combat","col":0,"row":3,"links":["r4","r6"],"monsters":["watcher_eye","reflect_mage","crystal_golem","crystal_golem","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":0,"row":3,"links":["r4","r6"],"monsters":["mirror_wisp","cracked_mask","mirror_wisp","shadow_hand","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":0,"row":4,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r7","type":"rift","col":0,"row":1,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
    ],
@@ -2775,12 +2785,13 @@
    "is_boss": false,
    "boss": "",
    "rooms": [
-    {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r4"],"monsters":["shard_knight","reflect_mage","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3"],"monsters":["mirror_priest","echo_bat","crystal_golem","watcher_eye","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r6"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r4"],"monsters":["mirror_shard","shadow_hand","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3"],"monsters":["mirror_wisp","mirror_wisp","shadow_hand","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"exit","col":4,"row":3,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r4","type":"treasure","col":2,"row":4,"links":["r1","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r5","type":"rift","col":1,"row":4,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
+    {"id":"r5","type":"rift","col":1,"row":4,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
+    {"id":"r6","type":"replica","col":2,"row":1,"links":["r0"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r3","rift":"r5"}
   },
@@ -2807,11 +2818,11 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r5"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r3","r4"],"monsters":["glass_spider","shard_knight","mirror_wisp","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r3","r4"],"monsters":["shadow_hand","glass_spider","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rest","col":1,"row":1,"links":["r1","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r3","type":"rift","col":2,"row":0,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r4","type":"treasure","col":3,"row":1,"links":["r1"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":1,"row":2,"links":["r0","r2","r6"],"monsters":["reflect_mage","shard_knight","mimic_chest","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":1,"row":2,"links":["r0","r2","r6"],"monsters":["crystal_golem","mimic_chest","mirror_priest","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":1,"row":3,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r6","rift":"r3"}
@@ -2825,10 +2836,11 @@
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r5"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":1,"links":["r0","r2"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r2","type":"shop","col":2,"row":0,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r3","type":"combat","col":1,"row":0,"links":["r2","r4"],"monsters":["shard_knight","mirror_shard","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":1,"row":0,"links":["r2","r4"],"monsters":["crystal_golem","mimic_chest","watcher_eye","mimic_chest","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"exit","col":0,"row":0,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r5","type":"combat","col":2,"row":3,"links":["r0","r6"],"monsters":["mirror_wisp","reflect_mage","shadow_hand","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r6","type":"rift","col":2,"row":4,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
+    {"id":"r5","type":"combat","col":2,"row":3,"links":["r0","r6"],"monsters":["mimic_chest","shard_knight","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"rift","col":2,"row":4,"links":["r5","r7"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
+    {"id":"r7","type":"replica","col":3,"row":4,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r4","rift":"r6"}
   },
@@ -2839,12 +2851,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["shard_knight","shadow_hand","cracked_mask","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["glass_spider","glass_spider","shadow_hand","mirror_shard","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":3,"row":1,"links":["r1","r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":3,"row":2,"links":["r2","r4"],"monsters":["cracked_mask","echo_bat","mirror_priest","reflect_mage","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":3,"row":3,"links":["r3","r5","r8"],"monsters":["glass_spider","mirror_wisp","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":3,"row":2,"links":["r2","r4"],"monsters":["mirror_priest","mirror_shard","glass_spider","mirror_shard","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":3,"row":3,"links":["r3","r5","r8"],"monsters":["mirror_wisp","mirror_wisp","shard_knight","mimic_chest","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"rest","col":2,"row":3,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r6","type":"combat","col":1,"row":3,"links":["r5","r7"],"monsters":["shard_knight","mirror_wisp","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":1,"row":3,"links":["r5","r7"],"monsters":["shard_knight","mirror_priest","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"exit","col":0,"row":3,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r8","type":"rift","col":3,"row":4,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
    ],
@@ -2857,8 +2869,8 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2","r4","r6"],"monsters":["cracked_mask","cracked_mask","mirror_wisp","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":3,"row":1,"links":["r1","r3"],"monsters":["shard_knight","mirror_shard","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2","r4","r6"],"monsters":["mirror_wisp","cracked_mask","reflect_mage","mirror_priest","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":3,"row":1,"links":["r1","r3"],"monsters":["reflect_mage","mirror_priest","shard_knight","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"shop","col":4,"row":1,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r4","type":"treasure","col":4,"row":2,"links":["r1","r3","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r5","type":"exit","col":4,"row":3,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
@@ -2891,7 +2903,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["crystal_golem","mimic_chest","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["crystal_golem","glass_spider","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"combat","col":1,"row":1,"links":["r1","r4"],"monsters":["mirror_shard","mimic_chest","cracked_mask","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"treasure","col":1,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"combat","col":0,"row":1,"links":["r2","r5","r6"],"monsters":["mirror_wisp","reflect_mage","mirror_priest","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
@@ -2909,7 +2921,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r6"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r5"],"monsters":["mirror_shard","mirror_shard","glass_spider","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r5"],"monsters":["crystal_golem","shard_knight","echo_bat","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"combat","col":2,"row":4,"links":["r1","r3"],"monsters":["cracked_mask","echo_bat","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"elite","col":3,"row":4,"links":["r2","r4","r5"],"monsters":["crystal_golem","mirror_wisp","reflect_mage"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"exit","col":4,"row":4,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
@@ -2926,12 +2938,13 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r5"],"monsters":["cracked_mask","shadow_hand","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r5"],"monsters":["mirror_wisp","glass_spider","echo_bat","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":1,"row":3,"links":["r1","r6"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r3","type":"shop","col":2,"row":1,"links":["r0","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
+    {"id":"r3","type":"shop","col":2,"row":1,"links":["r0","r4","r7"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r4","type":"rift","col":2,"row":0,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r5","type":"combat","col":0,"row":2,"links":["r1","r6"],"monsters":["mimic_chest","glass_spider","mirror_wisp","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r6","type":"exit","col":0,"row":3,"links":["r2","r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
+    {"id":"r5","type":"combat","col":0,"row":2,"links":["r1","r6"],"monsters":["mirror_wisp","mimic_chest","reflect_mage","cracked_mask","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"exit","col":0,"row":3,"links":["r2","r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
+    {"id":"r7","type":"replica","col":1,"row":1,"links":["r3"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r6","rift":"r4"}
   },
@@ -2942,10 +2955,10 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"elite","col":3,"row":2,"links":["r0","r2","r7"],"monsters":["reflect_mage","mirror_shard","shard_knight"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"elite","col":3,"row":2,"links":["r0","r2","r7"],"monsters":["mimic_chest","crystal_golem"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"treasure","col":4,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":2,"row":1,"links":["r0","r4"],"monsters":["mirror_wisp","echo_bat","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":1,"row":1,"links":["r3","r6"],"monsters":["reflect_mage","mirror_shard","mirror_shard","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":2,"row":1,"links":["r0","r4"],"monsters":["watcher_eye","shard_knight","crystal_golem","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":1,"row":1,"links":["r3","r6"],"monsters":["mirror_wisp","mirror_shard","echo_bat","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"rest","col":2,"row":3,"links":["r0","r7"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r6","type":"exit","col":1,"row":2,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r7","type":"combat","col":3,"row":3,"links":["r1","r5","r8"],"monsters":["glass_spider","mimic_chest","crystal_golem","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
@@ -2977,8 +2990,8 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2"],"monsters":["mirror_wisp","crystal_golem","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":3,"row":1,"links":["r1","r3"],"monsters":["shard_knight","glass_spider","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2"],"monsters":["reflect_mage","glass_spider","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":3,"row":1,"links":["r1","r3"],"monsters":["shadow_hand","glass_spider","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rift","col":3,"row":0,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r4","type":"treasure","col":2,"row":0,"links":["r3","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r5","type":"exit","col":1,"row":0,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
@@ -3011,13 +3024,14 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"rest","col":1,"row":2,"links":["r0","r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r2","type":"rift","col":1,"row":3,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
+    {"id":"r2","type":"rift","col":1,"row":3,"links":["r1","r9"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r3","type":"treasure","col":3,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":1,"row":1,"links":["r1","r5"],"monsters":["mirror_priest","mirror_shard","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":1,"row":1,"links":["r1","r5"],"monsters":["mimic_chest","echo_bat","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"combat","col":2,"row":1,"links":["r4","r6"],"monsters":["watcher_eye","mirror_priest","mirror_wisp","reflect_mage","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"combat","col":2,"row":0,"links":["r5","r7"],"monsters":["mirror_wisp","shadow_hand","glass_spider","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"combat","col":3,"row":0,"links":["r6","r8"],"monsters":["crystal_golem","echo_bat","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r8","type":"exit","col":4,"row":0,"links":["r7"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
+    {"id":"r8","type":"exit","col":4,"row":0,"links":["r7"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
+    {"id":"r9","type":"replica","col":2,"row":3,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r8","rift":"r2"}
   },
@@ -3028,10 +3042,10 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2"],"monsters":["mirror_shard","crystal_golem","glass_spider","shard_knight","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3","r7"],"monsters":["mirror_priest","shard_knight","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":2,"row":3,"links":["r0","r2","r4"],"monsters":["glass_spider","reflect_mage","mirror_priest","shard_knight","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":2,"row":4,"links":["r3","r5"],"monsters":["mirror_priest","mimic_chest","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":3,"row":2,"links":["r0","r2"],"monsters":["glass_spider","mirror_wisp","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3","r7"],"monsters":["mirror_wisp","echo_bat","shadow_hand","mirror_wisp","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":2,"row":3,"links":["r0","r2","r4"],"monsters":["reflect_mage","mirror_shard","shard_knight","reflect_mage","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":2,"row":4,"links":["r3","r5"],"monsters":["crystal_golem","mirror_shard","shard_knight","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"shop","col":3,"row":4,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r6","type":"treasure","col":4,"row":4,"links":["r5","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r7","type":"rift","col":4,"row":3,"links":["r2","r6","r8"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
@@ -3064,11 +3078,11 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":2,"row":3,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":1,"row":2,"links":["r0","r6"],"monsters":["watcher_eye","reflect_mage","reflect_mage","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":2,"row":1,"links":["r0","r4"],"monsters":["mirror_wisp","crystal_golem","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r4","type":"combat","col":3,"row":1,"links":["r3","r5"],"monsters":["echo_bat","crystal_golem","crystal_golem","shard_knight","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":1,"row":2,"links":["r0","r6"],"monsters":["watcher_eye","reflect_mage","mirror_shard","glass_spider","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":2,"row":1,"links":["r0","r4"],"monsters":["echo_bat","crystal_golem","crystal_golem","shard_knight","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r4","type":"combat","col":3,"row":1,"links":["r3","r5"],"monsters":["shard_knight","cracked_mask","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r5","type":"rift","col":4,"row":1,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r6","type":"combat","col":0,"row":2,"links":["r2","r7"],"monsters":["shard_knight","cracked_mask","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":0,"row":2,"links":["r2","r7"],"monsters":["reflect_mage","echo_bat","mirror_priest","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"exit","col":0,"row":1,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r5"}
@@ -3080,12 +3094,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r3","r7"],"monsters":["cracked_mask","crystal_golem","shard_knight","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":4,"links":["r1","r4"],"monsters":["watcher_eye","echo_bat","shadow_hand","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r3","r7"],"monsters":["shard_knight","crystal_golem","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":4,"links":["r1","r4"],"monsters":["glass_spider","mirror_wisp","watcher_eye","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rift","col":1,"row":3,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r4","type":"treasure","col":3,"row":4,"links":["r2","r5","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r5","type":"exit","col":4,"row":4,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r6","type":"combat","col":4,"row":3,"links":["r5","r7"],"monsters":["glass_spider","crystal_golem","mirror_wisp","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":4,"row":3,"links":["r5","r7"],"monsters":["glass_spider","mirror_wisp","mirror_shard","shadow_hand","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"rest","col":3,"row":3,"links":["r1","r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"}
    ],
    "portals": {"return":"r0","next":"r5","rift":"r3"}
@@ -3097,12 +3111,13 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r6"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2"],"monsters":["shard_knight","echo_bat","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r7"],"monsters":["echo_bat","mirror_priest","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"shop","col":2,"row":4,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
-    {"id":"r3","type":"combat","col":3,"row":4,"links":["r2","r4"],"monsters":["crystal_golem","shard_knight","watcher_eye","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":3,"row":4,"links":["r2","r4"],"monsters":["shadow_hand","reflect_mage","crystal_golem","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"rift","col":4,"row":4,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r5","type":"exit","col":4,"row":3,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r6","type":"treasure","col":1,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""}
+    {"id":"r6","type":"treasure","col":1,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
+    {"id":"r7","type":"replica","col":3,"row":3,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r5","rift":"r4"}
   },
@@ -3113,11 +3128,11 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"elite","col":2,"row":3,"links":["r0","r2"],"monsters":["mirror_shard","reflect_mage","echo_bat"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"elite","col":2,"row":3,"links":["r0","r2"],"monsters":["watcher_eye","mirror_shard","shard_knight"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rift","col":2,"row":4,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
-    {"id":"r3","type":"combat","col":1,"row":4,"links":["r2","r4"],"monsters":["reflect_mage","shard_knight","shard_knight","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":1,"row":4,"links":["r2","r4"],"monsters":["reflect_mage","shard_knight","glass_spider","watcher_eye","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"treasure","col":0,"row":4,"links":["r3","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":0,"row":3,"links":["r4","r6"],"monsters":["mimic_chest","mirror_wisp","shard_knight","mirror_priest","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":0,"row":3,"links":["r4","r6"],"monsters":["mimic_chest","mirror_shard","shadow_hand","mirror_wisp","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":0,"row":2,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r6","rift":"r2"}
@@ -3147,12 +3162,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"elite","col":2,"row":1,"links":["r0","r2","r6"],"monsters":["reflect_mage","glass_spider","crystal_golem","crystal_golem"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"elite","col":2,"row":1,"links":["r0","r2","r6"],"monsters":["crystal_golem","glass_spider","crystal_golem","reflect_mage"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rift","col":3,"row":1,"links":["r1","r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r3","type":"treasure","col":4,"row":1,"links":["r2","r4"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r4","type":"exit","col":4,"row":0,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
-    {"id":"r5","type":"combat","col":3,"row":0,"links":["r2","r4","r6"],"monsters":["watcher_eye","shard_knight","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r6","type":"combat","col":2,"row":0,"links":["r1","r5"],"monsters":["shadow_hand","crystal_golem","shard_knight","crystal_golem","glass_spider"],"elite":false,"chest":false,"portal":"","event":""}
+    {"id":"r5","type":"combat","col":3,"row":0,"links":["r2","r4","r6"],"monsters":["crystal_golem","crystal_golem","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":2,"row":0,"links":["r1","r5"],"monsters":["glass_spider","shard_knight","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""}
    ],
    "portals": {"return":"r0","next":"r4","rift":"r2"}
   },
@@ -3163,7 +3178,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r4"],"monsters":["crystal_golem","shadow_hand","reflect_mage","reflect_mage","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2","r4"],"monsters":["mirror_wisp","mirror_shard","shadow_hand","shard_knight","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"shop","col":0,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r3","type":"rift","col":0,"row":1,"links":["r2","r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r4","type":"elite","col":1,"row":1,"links":["r1","r5"],"monsters":["shadow_hand","glass_spider","crystal_golem"],"elite":true,"chest":false,"portal":"","event":""},
@@ -3180,7 +3195,7 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2","r7"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r3","r5"],"monsters":["shard_knight","mirror_shard","shadow_hand","watcher_eye","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r3","r5"],"monsters":["shard_knight","mirror_shard","echo_bat","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rest","col":3,"row":2,"links":["r0","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r3","type":"combat","col":2,"row":4,"links":["r1","r4"],"monsters":["echo_bat","shard_knight","shadow_hand","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"combat","col":3,"row":4,"links":["r3","r5"],"monsters":["mimic_chest","shard_knight","mirror_shard","cracked_mask","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
@@ -3199,8 +3214,8 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":3,"row":2,"links":["r0","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3"],"monsters":["cracked_mask","mirror_shard","mirror_wisp","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":2,"row":0,"links":["r2","r4"],"monsters":["mirror_wisp","watcher_eye","mirror_shard","crystal_golem","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":1,"links":["r0","r3"],"monsters":["cracked_mask","mirror_shard","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":2,"row":0,"links":["r2","r4"],"monsters":["crystal_golem","mirror_shard","mirror_priest","watcher_eye","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"shop","col":3,"row":0,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r5","type":"exit","col":4,"row":0,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r6","type":"combat","col":4,"row":1,"links":["r5","r7"],"monsters":["shadow_hand","mirror_shard","glass_spider","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
@@ -3231,13 +3246,13 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r8"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r5"],"monsters":["echo_bat","glass_spider","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":2,"row":0,"links":["r1","r3"],"monsters":["mirror_shard","shadow_hand","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":1,"row":0,"links":["r2","r4"],"monsters":["mirror_wisp","cracked_mask","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r5"],"monsters":["shard_knight","watcher_eye","glass_spider","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":2,"row":0,"links":["r1","r3"],"monsters":["shadow_hand","watcher_eye","mirror_wisp","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":1,"row":0,"links":["r2","r4"],"monsters":["mirror_shard","echo_bat","cracked_mask","cracked_mask","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"exit","col":0,"row":0,"links":["r3","r6"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r5","type":"rift","col":3,"row":1,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r6","type":"treasure","col":0,"row":1,"links":["r4","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r7","type":"combat","col":0,"row":2,"links":["r6","r8"],"monsters":["mirror_shard","echo_bat","cracked_mask","cracked_mask","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r7","type":"combat","col":0,"row":2,"links":["r6","r8"],"monsters":["crystal_golem","cracked_mask","glass_spider","mirror_priest","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r8","type":"shop","col":1,"row":2,"links":["r0","r7"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"}
    ],
    "portals": {"return":"r0","next":"r4","rift":"r5"}
@@ -3249,12 +3264,12 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r3"],"monsters":["shadow_hand","glass_spider","shard_knight","watcher_eye","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2","r3"],"monsters":["glass_spider","shadow_hand","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rest","col":2,"row":0,"links":["r1","r6"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
     {"id":"r3","type":"rift","col":1,"row":1,"links":["r1","r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r4","type":"treasure","col":0,"row":1,"links":["r3","r5","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":0,"row":0,"links":["r4","r6"],"monsters":["watcher_eye","mirror_wisp","crystal_golem","echo_bat","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r6","type":"combat","col":1,"row":0,"links":["r2","r5"],"monsters":["reflect_mage","cracked_mask","mirror_priest","mirror_wisp","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":0,"row":0,"links":["r4","r6"],"monsters":["mirror_wisp","reflect_mage","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r6","type":"combat","col":1,"row":0,"links":["r2","r5"],"monsters":["watcher_eye","mirror_wisp","crystal_golem","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r7","type":"exit","col":0,"row":2,"links":["r4"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r7","rift":"r3"}
@@ -3266,11 +3281,11 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r7"],"monsters":["watcher_eye","crystal_golem","reflect_mage","shadow_hand","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3"],"monsters":["mirror_priest","shard_knight","mimic_chest","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"elite","col":4,"row":3,"links":["r2","r4","r5"],"monsters":["cracked_mask","reflect_mage","mirror_shard"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r7"],"monsters":["watcher_eye","glass_spider","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":3,"row":3,"links":["r1","r3"],"monsters":["shadow_hand","mirror_priest","crystal_golem","mimic_chest","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"elite","col":4,"row":3,"links":["r2","r4","r5"],"monsters":["mirror_priest","mirror_shard","glass_spider","shard_knight"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"treasure","col":4,"row":4,"links":["r3"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":4,"row":2,"links":["r3","r6"],"monsters":["mirror_shard","mirror_wisp","mimic_chest","shadow_hand","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":4,"row":2,"links":["r3","r6"],"monsters":["watcher_eye","cracked_mask","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":3,"row":2,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r7","type":"rift","col":2,"row":4,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
    ],
@@ -3283,11 +3298,11 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r6"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["mimic_chest","mirror_priest","cracked_mask","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"elite","col":1,"row":1,"links":["r1","r3"],"monsters":["reflect_mage","shadow_hand","reflect_mage","glass_spider"],"elite":true,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"combat","col":0,"row":1,"links":["r2","r4"],"monsters":["echo_bat","crystal_golem","mimic_chest","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":1,"row":2,"links":["r0","r2"],"monsters":["reflect_mage","crystal_golem","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"elite","col":1,"row":1,"links":["r1","r3"],"monsters":["shard_knight","watcher_eye","glass_spider"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"combat","col":0,"row":1,"links":["r2","r4"],"monsters":["echo_bat","mirror_wisp","shadow_hand","reflect_mage","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"rest","col":0,"row":0,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r5","type":"combat","col":1,"row":0,"links":["r4","r8"],"monsters":["cracked_mask","glass_spider","echo_bat","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":1,"row":0,"links":["r4","r8"],"monsters":["glass_spider","watcher_eye","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"treasure","col":2,"row":1,"links":["r0","r7"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
     {"id":"r7","type":"rift","col":3,"row":1,"links":["r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r8","type":"exit","col":2,"row":0,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
@@ -3320,10 +3335,10 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r3"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"rest","col":1,"row":2,"links":["r0","r2"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"rest"},
-    {"id":"r2","type":"combat","col":1,"row":3,"links":["r1","r6"],"monsters":["shard_knight","shadow_hand","mimic_chest"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r3","type":"elite","col":2,"row":1,"links":["r0","r4","r7"],"monsters":["reflect_mage","mimic_chest"],"elite":true,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":1,"row":3,"links":["r1","r6"],"monsters":["shard_knight","reflect_mage","shadow_hand","echo_bat"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r3","type":"elite","col":2,"row":1,"links":["r0","r4","r7"],"monsters":["mimic_chest","shard_knight","watcher_eye","watcher_eye"],"elite":true,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"treasure","col":2,"row":0,"links":["r3","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":1,"row":0,"links":["r4","r7"],"monsters":["crystal_golem","watcher_eye","reflect_mage","mimic_chest","watcher_eye"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":1,"row":0,"links":["r4","r7"],"monsters":["shard_knight","watcher_eye","shadow_hand","mirror_shard"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":2,"row":3,"links":["r2"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r7","type":"rift","col":1,"row":1,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""}
    ],
@@ -3337,7 +3352,7 @@
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1","r2"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
     {"id":"r1","type":"treasure","col":3,"row":2,"links":["r0"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":1,"row":2,"links":["r0","r3"],"monsters":["shard_knight","shadow_hand","mirror_priest","echo_bat","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":1,"row":2,"links":["r0","r3"],"monsters":["echo_bat","watcher_eye","shadow_hand","reflect_mage","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"combat","col":0,"row":2,"links":["r2","r4"],"monsters":["reflect_mage","watcher_eye","mirror_priest","shadow_hand"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r4","type":"shop","col":0,"row":3,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r5","type":"rift","col":0,"row":4,"links":["r4","r6"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
@@ -3353,8 +3368,8 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["glass_spider","mirror_wisp","cracked_mask"],"elite":false,"chest":false,"portal":"","event":""},
-    {"id":"r2","type":"combat","col":3,"row":1,"links":["r1","r3","r5"],"monsters":["crystal_golem","shadow_hand","cracked_mask","reflect_mage"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":1,"links":["r0","r2"],"monsters":["watcher_eye","mirror_wisp","glass_spider","cracked_mask","crystal_golem"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r2","type":"combat","col":3,"row":1,"links":["r1","r3","r5"],"monsters":["mirror_shard","glass_spider","mirror_priest"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r3","type":"rift","col":4,"row":1,"links":["r2","r4"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r4","type":"exit","col":4,"row":0,"links":["r3","r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""},
     {"id":"r5","type":"treasure","col":3,"row":0,"links":["r2","r4"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""}
@@ -3368,11 +3383,11 @@
    "boss": "",
    "rooms": [
     {"id":"r0","type":"entrance","col":2,"row":2,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"return","event":""},
-    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r3"],"monsters":["watcher_eye","shard_knight","shard_knight","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r1","type":"combat","col":2,"row":3,"links":["r0","r2","r3"],"monsters":["shard_knight","cracked_mask","mirror_wisp"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r2","type":"rift","col":2,"row":4,"links":["r1"],"monsters":[],"elite":false,"chest":false,"portal":"rift","event":""},
     {"id":"r3","type":"shop","col":1,"row":3,"links":["r1","r4"],"monsters":[],"elite":false,"chest":false,"portal":"","event":"shop"},
     {"id":"r4","type":"treasure","col":0,"row":3,"links":["r3","r5"],"monsters":[],"elite":false,"chest":true,"portal":"","event":""},
-    {"id":"r5","type":"combat","col":0,"row":2,"links":["r4","r6"],"monsters":["glass_spider","mimic_chest","shard_knight"],"elite":false,"chest":false,"portal":"","event":""},
+    {"id":"r5","type":"combat","col":0,"row":2,"links":["r4","r6"],"monsters":["echo_bat","crystal_golem","glass_spider"],"elite":false,"chest":false,"portal":"","event":""},
     {"id":"r6","type":"exit","col":0,"row":1,"links":["r5"],"monsters":[],"elite":false,"chest":false,"portal":"next","event":""}
    ],
    "portals": {"return":"r0","next":"r6","rift":"r2"}

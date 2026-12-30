@@ -1,12 +1,12 @@
 class_name StatusHubPanel
 extends CanvasLayer
-## 状态面板（手绘「状态面板」示意图）：七块悬浮框像水缸里的鱼一样在屏幕里无规律游走
-## 背包 / 状态 / 武器 / 社交 / 队友状态 / 技能 / 怪物图鉴 —— 点击进入对应子面板；右上「返回」关闭
+## 状态面板（手绘「状态面板」示意图）：八块悬浮框像水缸里的鱼一样在屏幕里无规律游走
+## 背包 / 状态 / 武器 / 社交 / 队友状态 / 技能 / 怪物图鉴 / 收藏册 —— 点击进入对应子面板；右上「返回」关闭
 
 signal closed
 signal tile_requested(tile_id: String)
 
-## 七块悬浮框：初始位置与大小按手绘示意图比例（1280×720）
+## 八块悬浮框：初始位置与大小按手绘示意图比例（1280×720）
 const TILES := [
 	{"id": "backpack", "key": "ui.hub.backpack", "rect": Rect2(96, 74, 290, 122), "fsize": 34},
 	{"id": "status", "key": "ui.hub.status", "rect": Rect2(398, 64, 206, 350), "fsize": 34},
@@ -15,6 +15,8 @@ const TILES := [
 	{"id": "teammates", "key": "ui.hub.teammates", "rect": Rect2(618, 332, 296, 134), "fsize": 32},
 	{"id": "skills", "key": "ui.hub.skills", "rect": Rect2(956, 338, 182, 186), "fsize": 30},
 	{"id": "compendium", "key": "ui.hub.compendium", "rect": Rect2(156, 242, 182, 336), "fsize": 34},
+	# v2.4 收藏册（相册 / 临江年鉴 / 武器架）：左下空档，不与其余七块初始位置重叠
+	{"id": "collection", "key": "ui.hub.collection", "rect": Rect2(356, 470, 196, 150), "fsize": 30},
 ]
 const VIEW_W := 1280.0
 const VIEW_H := 720.0

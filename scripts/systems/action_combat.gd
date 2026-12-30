@@ -1940,6 +1940,7 @@ func _kill_enemy(e: Dictionary, killer := "player") -> void:
 		return
 	e.alive = false
 	e.state = "dead"
+	WeeklyQuests.notify("hunt", str(e.kind))   # v2.4 周任务：击杀计数（含教学/战斗模式）
 	var node: Node3D = e.node
 	var is_boss := bool(e.get("is_boss", false))
 	if is_boss:
@@ -2626,6 +2627,7 @@ func _parry_success(e: Dictionary) -> void:
 	if hud != null:
 		hud.toast(_tr("combat.toast.parry"), Color(1.0, 0.9, 0.45))
 	_parried_once = true
+	WeeklyQuests.notify("parry")   # v2.4 周任务：震刀弹反计数
 	_damage_enemy(e, float(e.get("parry_counter", PARRY_COUNTER)), e.dir)
 	# 若这一下把敌人打死了，_damage_enemy → _check_step_progress 会推进；否则手动检查一次
 	_check_step_progress()

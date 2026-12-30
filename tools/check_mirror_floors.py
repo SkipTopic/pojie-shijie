@@ -8,11 +8,13 @@
 
 检查内容：
 - 顶层 schema / 10 个主题分段（每段 20 层）/ 200 层连续编号；
-- 每层 6–9 个房间、入口在中心 (2,2)、格子不重复、links 正交相邻且双向对称、
-  全层连通、树 + 0–2 条环路、连接层级差 <= 1、无孤立房；
+- 每层 6–10 个房间（无 replica 的楼层 6–9，有 replica 的楼层 7–10）、入口在中心 (2,2)、
+  格子不重复、links 正交相邻且双向对称、全层连通、树 + 0–2 条环路、连接层级差 <= 1、无孤立房；
 - 每层恰好 1 个 entrance / exit / rift / treasure，0–1 个 shop/rest（二选一），
   0–1 个 elite，普通战斗房数量符合规则；Boss 层（floor % 5 == 0）另有 1 个 boss 房
   且至少 2 个普通 combat 房；第 200 层 Boss = reflection_linzhou，其余 = shard_guardian；
+- replica（v2.4 复制品教室）：每层 0–1 间，只允许 30 层起的非 Boss 层（≥30 非 Boss 楼层比例约 12%）；
+  无 monsters/elite/chest/portal/event；
 - portals 三键 return/next/rift 齐全、互不相同且与房间 portal 字段一致；
   exit 到 entrance 图距离 >= 2 且为最深节点之一（实际取最深），rift 距离 >= 2；
 - 怪物 kind 在全集与当层已解锁池内；每个战斗/精英房至少 2 种不同 kind；
@@ -54,8 +56,11 @@ EXPECTED_THEMES = [
 EXTRA_BOSS_FLOORS = {20, 50, 100, 150, 195, 200}
 FINAL_FLOOR = 200
 
-ROOM_TYPES = ("entrance", "combat", "elite", "treasure", "shop", "rest", "exit", "boss", "rift")
-ROOM_TYPE_ORDER = ("entrance", "combat", "elite", "treasure", "shop", "rest", "exit", "boss", "rift")
+ROOM_TYPES = ("entrance", "combat", "elite", "treasure", "shop", "rest", "exit", "boss", "rift", "replica")
+ROOM_TYPE_ORDER = ("entrance", "combat", "elite", "treasure", "shop", "rest", "exit", "boss", "rift", "replica")
+REPLICA_MIN_FLOOR = 30
+REPLICA_RATIO_MIN = 0.06
+REPLICA_RATIO_MAX = 0.20
 PORTAL_VALUES = {"", "return", "next", "rift"}
 EVENT_VALUES = {"", "shop", "rest"}
 TOP_KEYS = {"version", "grid_size", "max_floor", "themes", "floors"}
@@ -128,6 +133,9 @@ def validate(data, file_size_bytes: int | None = None):
         "special_floors": 0,
         "shop_floors": 0,
         "rest_floors": 0,
+        "replica_floors": 0,
+        "replica_eligible": 0,
+        "replica_boss": 0,
         "loops_hist": Counter(),
         "connected_ok": 0,
         "portals_ok": 0,
@@ -240,8 +248,8 @@ def validate(data, file_size_bytes: int | None = None):
             continue
         n_rooms = len(rooms_raw)
         stats["room_hist"][n_rooms] += 1
-        if not (6 <= n_rooms <= 9):
-            err("%s: 房间数 %d 不在 6..9" % (tag, n_rooms))
+        if not (6 <= n_rooms <= 10):
+            err("%s: 房间数 %d 不在 6..10" % (tag, n_rooms))
 
         room_by_id: dict[str, dict] = {}
         cells_seen: dict[tuple, str] = {}
@@ -298,6 +306,7 @@ def validate(data, file_size_bytes: int | None = None):
         elite_ids = ids_by_type["elite"]
         boss_ids = ids_by_type["boss"]
         combat_ids = ids_by_type["combat"]
+        replica_ids = ids_by_type["replica"]
         unknowns = [rid for rid, r in room_by_id.items() if r.get("type") not in ROOM_TYPES]
         if unknowns:
             err("%s: 存在未知类型房间 %s" % (tag, unknowns))
@@ -315,6 +324,22 @@ def validate(data, file_size_bytes: int | None = None):
             err("%s: shop/rest 总数 %d 超过 1" % (tag, len(shop_ids) + len(rest_ids)))
         if len(elite_ids) > 1:
             err("%s: elite 数量 %d 超过 1" % (tag, len(elite_ids)))
+        # replica（v2.4 复制品教室）：每层最多 1 间、只允许 30 层起的非 Boss 层
+        if len(replica_ids) > 1:
+            err("%s: replica 数量 %d 超过 1" % (tag, len(replica_ids)))
+        if replica_ids:
+            stats["replica_floors"] += 1
+            if is_boss:
+                stats["replica_boss"] += 1
+                err("%s: Boss 层不允许出现 replica 房 %s" % (tag, replica_ids))
+            if fnum < REPLICA_MIN_FLOOR:
+                err("%s: replica 房只允许出现在 %d 层及以上" % (tag, REPLICA_MIN_FLOOR))
+        if not replica_ids and n_rooms > 9:
+            err("%s: 无 replica 的楼层房间数 %d 超过 9" % (tag, n_rooms))
+        if replica_ids and n_rooms < 7:
+            err("%s: 有 replica 的楼层房间数 %d 少于 7" % (tag, n_rooms))
+        if (not is_boss) and fnum >= REPLICA_MIN_FLOOR:
+            stats["replica_eligible"] += 1
         if is_boss:
             if len(boss_ids) != 1:
                 err("%s: Boss 层 boss 房数量 %d != 1" % (tag, len(boss_ids)))
@@ -534,6 +559,12 @@ def validate(data, file_size_bytes: int | None = None):
                 need(elite is False, "elite 应为 false")
                 need(chest is False, "chest 应为 false")
                 need(ms == [], "monsters 应为空（Boss 由程序单独生成）")
+            elif rtype == "replica":
+                need(portal == "", "portal 应为空")
+                need(event == "", "event 应为空（replica 用 type 区分，event 必须为空）")
+                need(elite is False, "elite 应为 false")
+                need(chest is False, "chest 应为 false")
+                need(ms == [], "monsters 应为空")
 
         # 怪物池 / 数量 / 多样性
         allowed = allowed_monster_kinds(fnum)
@@ -608,14 +639,20 @@ def validate(data, file_size_bytes: int | None = None):
         err("非 Boss 层精英房比例 %.1f%% 不在 25%%..35%%" % (elite_ratio * 100.0))
     if stats["floors_valid"] != MAX_FLOOR:
         err("有效楼层数 %d != %d" % (stats["floors_valid"], MAX_FLOOR))
-    if len(stats["room_hist"]) and (min(stats["room_hist"]) < 6 or max(stats["room_hist"]) > 9):
-        err("房间数范围超出 6..9")
+    if len(stats["room_hist"]) and (min(stats["room_hist"]) < 6 or max(stats["room_hist"]) > 10):
+        err("房间数范围超出 6..10")
+    eligible = stats["replica_eligible"]
+    replica_ratio = stats["replica_floors"] / float(eligible) if eligible else 0.0
+    if not (REPLICA_RATIO_MIN <= replica_ratio <= REPLICA_RATIO_MAX):
+        err("30 层起非 Boss 层 replica 房比例 %.1f%% 不在 %.0f%%..%.0f%%（目标约 12%%）" % (
+            replica_ratio * 100.0, REPLICA_RATIO_MIN * 100.0, REPLICA_RATIO_MAX * 100.0))
     used_kinds = len(stats["kind_appearances"])
     if used_kinds != len(FULL_MONSTER_KINDS):
         err("怪物 kind 仅使用 %d/%d 种" % (used_kinds, len(FULL_MONSTER_KINDS)))
 
     stats["special_ratio"] = special_ratio
     stats["elite_ratio"] = elite_ratio
+    stats["replica_ratio"] = replica_ratio
     return errors, stats
 
 
@@ -659,6 +696,9 @@ def print_report(path: Path, size_bytes: int, data, stats: dict, errors: list[st
     print("elite: non-boss=%d/%d (%.1f%%)  boss=%d  total=%d" % (
         stats["elite_nonboss"], stats["nonboss_floors"], stats["elite_ratio"] * 100.0,
         stats["elite_boss"], stats["elite_nonboss"] + stats["elite_boss"]))
+    print("replica rooms: %d/%d floors>=30 non-boss (%.1f%%)  boss=%d" % (
+        stats["replica_floors"], stats["replica_eligible"], stats.get("replica_ratio", 0.0) * 100.0,
+        stats["replica_boss"]))
     fk = stats["floor_kind_counts"]
     if fk:
         f1 = stats["floor12_kind_counts"]

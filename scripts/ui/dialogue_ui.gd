@@ -29,6 +29,7 @@ var _hint_label: Label
 var _choices_box: VBoxContainer
 var _cur_line: Dictionary = {}
 var _cur_choices: Array = []
+var _cur_choice_line_index := 0   # 当前选项行在加载时的原始下标（回复行插入后仍用它拼选项/回复 key）
 var _shown_choice_idx: Array = []   # 当前显示的选项在 _cur_choices 中的原始下标（用于 i18n key / reply key）
 var _line_effects_done: Dictionary = {}  # 已应用 effect 的行下标（防语言切换时重复结算）
 
@@ -130,10 +131,29 @@ func play_scene(scene_id: String) -> void:
 	play_lines(sc.get("lines", []), scene_id)
 
 
+## 预标记原始下标 key：避免选项回复插入行后数组下标偏移导致英文取错行（dlg.<scene>.<index>）
+## 返回深拷贝，不修改 DialogueDB 缓存/调用方传入的行字典；每一行都记 __line_index（原下标），
+## 缺 key 且不是 choice 的普通行在 scene_id 非空时写入显式 key；已有显式 key 保持不变。
+static func prepare_lines(lines: Array, scene_id: String) -> Array:
+	var out: Array = lines.duplicate(true)
+	for i in out.size():
+		if not (out[i] is Dictionary):
+			continue
+		var ln: Dictionary = out[i]
+		ln["__line_index"] = i
+		if scene_id == "" or ln.has("choice"):
+			continue
+		if str(ln.get("key", "")) != "":
+			continue
+		ln["key"] = "dlg.%s.%03d" % [scene_id, i]
+	return out
+
+
 func play_lines(lines: Array, scene_id: String = "") -> void:
 	_scene_id = scene_id
-	_lines = lines.duplicate()
+	_lines = prepare_lines(lines, scene_id)
 	_index = -1
+	_cur_choice_line_index = 0
 	active = true
 	visible = true
 	_choices_visible = false
@@ -158,7 +178,7 @@ func _next_line() -> void:
 		if ln.has("if") and not StoryCond.check(ln.get("if")):
 			continue
 		if ln.has("choice"):
-			if _show_choices(ln.get("choice", [])):
+			if _show_choices(ln.get("choice", []), int(ln.get("__line_index", _index))):
 				return
 			continue
 		_show_line(ln)
@@ -199,9 +219,11 @@ func _show_line(ln: Dictionary) -> void:
 	line_started.emit(speaker)
 
 
-func _show_choices(choices: Array) -> bool:
+func _show_choices(choices: Array, line_index: int = -1) -> bool:
 	_cur_line = {}
 	_cur_choices = choices
+	if line_index >= 0:
+		_cur_choice_line_index = line_index
 	_choices_visible = true
 	_clear_choices()
 	_shown_choice_idx.clear()
@@ -212,7 +234,7 @@ func _show_choices(choices: Array) -> bool:
 		if (ch as Dictionary).has("if") and not StoryCond.check((ch as Dictionary).get("if")):
 			continue
 		_shown_choice_idx.append(j)
-		var b := _make_choice_button(DialogueDB.choice_text(_scene_id, _index, j, ch))
+		var b := _make_choice_button(DialogueDB.choice_text(_scene_id, _cur_choice_line_index, j, ch))
 		b.pressed.connect(_on_choice_pressed.bind(ch, j))
 		_choices_box.add_child(b)
 	if _choices_box.get_child_count() == 0:
@@ -244,7 +266,7 @@ func _on_choice_pressed(ch: Dictionary, j: int = 0) -> void:
 	if reply != "":
 		var rkey := str(ch.get("reply_key", ""))
 		if rkey == "":
-			rkey = DialogueDB.reply_key(_scene_id, _index, j)
+			rkey = DialogueDB.reply_key(_scene_id, _cur_choice_line_index, j)
 		_lines.insert(_index + 1, {"speaker": "narration", "text": reply, "key": rkey})
 	_next_line()
 
@@ -272,6 +294,7 @@ func cancel(emit_finished := true) -> void:
 	_clear_choices()
 	_lines = []
 	_index = -1
+	_cur_choice_line_index = 0
 	_cur_choices = []
 	_shown_choice_idx = []
 	_cur_line = {}

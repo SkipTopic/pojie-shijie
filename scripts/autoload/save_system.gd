@@ -19,6 +19,7 @@ const EXPORT_FORMAT_VERSION := 1
 const EXPORT_FILE_PREFIX := "export_slot_"
 const READABLE_JSON := true        # true = 明文缩进 JSON（对应 Unity JsonUtility.ToJson(obj, true)）；false = 单行
 const PRETTY_INDENT := "  "        # 2 空格缩进，方便用记事本 / VS Code 直接查看
+const ENDING_RECORD_PATH := "user://ending_record.json"   # 结局通关记录（二周目「陆昭的批注」解锁判定用；明文 JSON）
 
 var _export_dir := "user://exports/"
 
@@ -118,6 +119,78 @@ func write_slot(slot: int, data: Dictionary) -> bool:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 		return false
 	return true
+
+
+# ---------------------------------------------------------------- 结局通关记录（二周目钩子；独立明文 JSON，与存档槽位无关）
+
+## 读取结局记录；不存在/损坏时返回 {"endings": [], "count": 0}
+func read_ending_record() -> Dictionary:
+	if not FileAccess.file_exists(ENDING_RECORD_PATH):
+		return {"endings": [], "count": 0}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ENDING_RECORD_PATH))
+	if not (parsed is Dictionary):
+		return {"endings": [], "count": 0}
+	var d: Dictionary = (parsed as Dictionary).duplicate(true)
+	var out: Dictionary = d
+	if not (out.get("endings") is Array):
+		out["endings"] = []
+	out["count"] = int(out.get("count", 0))
+	return out
+
+
+## 写入结局记录（明文 2 空格缩进 JSON + 换行；先写 .tmp 再替换，原子写）
+func write_ending_record(data: Dictionary) -> bool:
+	var d := data.duplicate(true)
+	if not (d.get("endings") is Array):
+		d["endings"] = []
+	d["count"] = int(d.get("count", 0))
+	d["updated_at"] = Time.get_datetime_string_from_system(false, true)
+	var tmp := ENDING_RECORD_PATH + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return false
+	var text := JSON.stringify(d, PRETTY_INDENT if READABLE_JSON else "")
+	if not text.ends_with("\n"):
+		text += "\n"
+	f.store_string(text)
+	f.flush()
+	var err := f.get_error()
+	f.close()
+	if err != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+		return false
+	if FileAccess.file_exists(ENDING_RECORD_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(ENDING_RECORD_PATH))
+	var rerr := DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(ENDING_RECORD_PATH))
+	if rerr != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+		return false
+	return true
+
+
+## 记录一次通关结局（endings 去重追加 mode；count 每次 +1）；失败静默（不影响结局流程）
+func record_ending(mode: String) -> void:
+	var m := mode.strip_edges()
+	if m == "":
+		return
+	var rec := read_ending_record()
+	var endings: Array = rec.get("endings", [])
+	if not endings.has(m):
+		endings.append(m)
+	rec["endings"] = endings
+	rec["count"] = int(rec.get("count", 0)) + 1
+	rec["last_ending"] = m
+	rec["last_at"] = Time.get_datetime_string_from_system(false, true)
+	write_ending_record(rec)
+
+
+## 是否已有任意通关结局（二周目解锁判定用）
+func has_any_ending() -> bool:
+	var rec := read_ending_record()
+	if int(rec.get("count", 0)) > 0:
+		return true
+	var endings: Variant = rec.get("endings", [])
+	return endings is Array and not (endings as Array).is_empty()
 
 
 func delete_slot(slot: int) -> bool:

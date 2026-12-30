@@ -15,6 +15,16 @@ const WALL_T := 0.4
 const CORRIDOR_HALF := 1.4
 const COMBAT_MARGIN := 0.55
 
+# v2.4 夜晚词条 / 复制品教室
+const ECHO_LINES_PATH := "res://data/daily/echo_lines.json"
+const REPLICA_LINES_PATH := "res://data/daily/replica_lines.json"
+const ECHO_MIN_FLOOR := 100
+const ECHO_MAX_ALPHA := 0.55
+const REPLICA_FADE_IN := 0.45
+const REPLICA_HOLD := 2.5
+const REPLICA_FADE_OUT := 0.8
+const REPLICA_MAX_ALPHA := 0.92
+
 var floor_num := 1
 var layout: Dictionary = {}
 var rooms: Dictionary = {}
@@ -28,6 +38,10 @@ var exit_room_id := ""
 var boss_room_id := ""
 var rift_room_id := ""
 var combat: ActionCombat = null
+## v2.4 夜晚词条（normal / surge / quiet / echo）：主代理进地牢前赋值即可（_ready 前或后都生效）。
+## - quiet：monster_spawns() 每房 -1（最少 1）；echo：第 100 层起走廊/房间浮现 echo_lines 低语。
+## - surge 的 enemy_mult / coin_mult 与 echo 的 coin_mult 由主代理在难度/清房结算里乘。
+var night_mod := "normal"
 
 var _edge_built: Dictionary = {}
 var _floaters: Array = []
@@ -37,6 +51,14 @@ var _return_ring_mat: StandardMaterial3D = null
 var _rift_ring_mat: StandardMaterial3D = null
 var _portal_mats: Dictionary = {}
 var _next_portal_open := true
+var _world_built := false
+var _applied_night_mod := ""
+var _echo_nodes: Array = []       # [{node: Label3D, period, phase, color, max_alpha}]
+var _replica_rooms: Array = []    # replica 房 id（纯演出，不进 uncleared_combat_rooms）
+var _replica_active: Array = []   # 正在播放的复制品低语序列
+var _replica_lines_cache: Array = []
+var _replica_lines_loaded := false
+var _player_cache: Node3D = null
 
 
 func _ready() -> void:
@@ -126,6 +148,11 @@ func _style_for(id: String) -> Dictionary:
 
 func _build_world() -> void:
 	var style := _style_for(theme_id)
+	_world_built = false
+	_clear_echo_whispers()
+	_clear_replica_whispers()
+	_replica_rooms.clear()
+	_player_cache = null
 	rooms.clear()
 	room_order.clear()
 	_edge_built.clear()
@@ -174,8 +201,11 @@ func _build_world() -> void:
 			"visited": false, "cleared": false, "spawned": false,
 			"portal_pos": c, "event_pos": c, "chest_pos": c, "boss_pos": c,
 			"depth": 0, "chest_node": null, "room_label": null,
+			"replica_shown": false,
 		}
 		room_order.append(rid)
+		if str(rd.get("type", "combat")) == "replica":
+			_replica_rooms.append(rid)
 
 	spawn_room_id = ""
 	for rid in room_order:
@@ -271,6 +301,8 @@ func _build_world() -> void:
 	_next_portal_open = not is_boss_floor
 	_update_next_portal_visual()
 	_build_lights(style)
+	_world_built = true
+	_apply_night_mod()
 
 
 func _build_room(rid: String, style: Dictionary) -> void:
@@ -343,6 +375,38 @@ func _build_room(rid: String, style: Dictionary) -> void:
 			_rift_ring_mat = _add_portal(rpos, Color(0.86, 0.46, 1.0), Loc.t("dungeon.portal.rift"), false)
 			_add_floor_ring(rpos, 1.5, Color(0.82, 0.42, 1.0), 0.9)
 			_add_room_label(Vector3(c.x, 1.85, c.z - ROOM_HALF_H + 1.15), Loc.t("dungeon.room.rift"), Color(0.88, 0.62, 1.0), 36)
+		"replica":
+			# v2.4 复制品教室：纯演出（无战斗/无奖励/无交互）；进房后由 _process 触发 replica_lines 低语
+			_add_replica_room_decor(rid, c)
+			_add_floor_ring(c, 2.2, Color(0.72, 0.76, 0.88), 0.35)
+			_add_room_label(Vector3(c.x, 1.85, c.z - ROOM_HALF_H + 1.15), Loc.t("dungeon.room.replica"), Color(0.82, 0.86, 0.95), 36)
+
+
+func _add_replica_room_decor(rid: String, c: Vector3) -> void:
+	# 6 块课桌（3 列 × 2 排，中间留过道）+ 4–6 个深灰近乎剪影的「同学」；纯装饰 add_box（无碰撞、不挡寻路）
+	var desk_c := Color(0.24, 0.23, 0.27)
+	var desk_top := Color(0.42, 0.42, 0.48)
+	var xs := [-3.9, 0.0, 3.9]
+	var zs := [-1.9, 1.7]
+	var seats: Array = []
+	for zi in zs.size():
+		var dz: float = float(zs[zi])
+		for xi in xs.size():
+			var dx: float = float(xs[xi])
+			add_box(Vector3(c.x + dx, 0.23, c.z + dz), Vector3(2.1, 0.46, 0.95), desk_c)
+			add_box(Vector3(c.x + dx, 0.49, c.z + dz), Vector3(2.24, 0.06, 1.06), desk_top)
+			seats.append(Vector2(c.x + dx, c.z + dz - 0.46))
+	# 剪影同学：4–6 个（按房间 id 哈希确定），坐在课桌北侧
+	var body_c := Color(0.085, 0.085, 0.115)
+	var head_c := Color(0.11, 0.11, 0.15)
+	var count := 4 + (_hash_str(rid + "|replica") % 3)
+	var pick := [1, 4, 2, 5, 0, 3]
+	var rot := _hash_str(rid + "|sil") % pick.size()
+	for i in mini(count, seats.size()):
+		var si: int = int(pick[(i + rot) % pick.size()])
+		var sp: Vector2 = seats[si]
+		add_box(Vector3(sp.x, 0.90, sp.y), Vector3(0.46, 1.02, 0.30), body_c)
+		add_box(Vector3(sp.x, 1.58, sp.y), Vector3(0.34, 0.34, 0.34), head_c)
 
 
 func _build_room_walls(rid: String, style: Dictionary) -> void:
@@ -435,7 +499,7 @@ func _build_lights(style: Dictionary) -> void:
 	for rid in room_order:
 		var room: Dictionary = rooms[rid]
 		var rtype := str(room["type"])
-		if rtype in ["entrance", "exit", "boss", "shop", "rest", "rift", "elite", "treasure"]:
+		if rtype in ["entrance", "exit", "boss", "shop", "rest", "rift", "elite", "treasure", "replica"]:
 			if count >= 6:
 				break
 			var c: Vector3 = room["center"]
@@ -620,13 +684,19 @@ func monster_spawns(rid: String, count: int) -> Array:
 	var out: Array = []
 	if not rooms.has(rid) or count <= 0:
 		return out
+	# v2.4 夜晚词条「安静」：combat_delta=-1 → 每房怪物数 -1（最少 1）。
+	# main 只按返回坐标的个数刷怪（for i in mons.size(): if i >= spawns.size(): break），所以少返回 1 个坐标即可。
+	var spawn_count := count
+	var delta := NightModifier.combat_delta(night_mod)
+	if delta != 0:
+		spawn_count = maxi(1, count + delta)
 	var c: Vector3 = rooms[rid]["center"]
 	var base_ang := -PI * 0.5 + float(abs(rid.hash()) % 5) * 0.22
-	if count == 1:
+	if spawn_count == 1:
 		out.append(Vector3(c.x, 0.0, c.z - 1.6))
 		return out
-	for i in count:
-		var ang := base_ang + TAU * float(i) / float(count)
+	for i in spawn_count:
+		var ang := base_ang + TAU * float(i) / float(spawn_count)
 		var px := c.x + cos(ang) * 3.5
 		var pz := c.z + sin(ang) * 1.9
 		px = clampf(px, c.x - 4.6, c.x + 4.6)
@@ -710,6 +780,8 @@ func open_chest(rid: String) -> bool:
 	if bool(room.get("chest_opened", false)):
 		return false
 	room["chest_opened"] = true
+	# v2.4 周任务：开箱计数（WeeklyQuests 为全局类；SYS 实现前是安全空桩）
+	WeeklyQuests.notify("chest")
 	var node: Variant = room.get("chest_node")
 	if node != null and is_instance_valid(node):
 		(node as Node3D).visible = false
@@ -767,13 +839,370 @@ func uncleared_combat_rooms() -> Array:
 	for rid in room_order:
 		var rm: Dictionary = rooms[rid]
 		var rtype := str(rm["type"])
+		# replica（v2.4 复制品教室）纯演出：不在列表里 → 不算战斗房、不阻塞清房/自动寻路
 		if rtype in ["combat", "elite", "boss"] and not bool(rm.get("cleared", false)):
 			out.append(str(rid))
 	return out
 
 
+# ---------------------------------------------------------------- 夜晚词条 / 复制品低语（v2.4）
+
+func _hash_str(s: String) -> int:
+	var v := 2166136261
+	for i in s.length():
+		v = (v ^ s.unicode_at(i)) & 0x7fffffff
+		v = (v * 16777619) & 0x7fffffff
+	return v
+
+
+func _locale_is_en() -> bool:
+	return Loc.locale == "en"
+
+
+func _read_json_dict(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if raw is Dictionary:
+		return raw as Dictionary
+	return {}
+
+
+## 确定性排序：返回 0..count-1 的一个排列（按 salt|i 的哈希升序；并列时小下标优先）
+func _score_order(count: int, salt: String) -> Array:
+	var keys: Array = []
+	for i in count:
+		keys.append(_hash_str(salt + "|" + str(i)))
+	var used: Array = []
+	var out: Array = []
+	while out.size() < count:
+		var best := -1
+		var best_key := 0
+		for i in count:
+			if used.has(i):
+				continue
+			var k: int = int(keys[i])
+			if best < 0 or k < best_key:
+				best = i
+				best_key = k
+		if best < 0:
+			break
+		used.append(best)
+		out.append(best)
+	return out
+
+
+## 夜晚词条变化时应用：echo 才需要搭低语节点；quiet 在 monster_spawns() 即时生效；surge 由主代理乘数
+func _apply_night_mod() -> void:
+	_applied_night_mod = night_mod
+	_clear_echo_whispers()
+	if not _world_built:
+		return
+	if night_mod == "echo" and floor_num >= ECHO_MIN_FLOOR:
+		_spawn_echo_whispers()
+
+
+func _clear_echo_whispers() -> void:
+	for e_v in _echo_nodes:
+		var e: Dictionary = e_v
+		var n_v: Variant = e.get("node")
+		if n_v != null and is_instance_valid(n_v):
+			(n_v as Node).queue_free()
+	_echo_nodes.clear()
+
+
+func _echo_candidate_positions() -> Array:
+	var out: Array = []
+	# 房间内（偏中心一侧，避开北侧房名牌）
+	for rid in room_order:
+		var room: Dictionary = rooms[rid]
+		var c: Vector3 = room["center"]
+		out.append(Vector3(c.x - 1.6, 1.78, c.z + 1.3))
+	# 每条走廊中点（每条连边一次）
+	var seen := {}
+	for rid2 in room_order:
+		var room2: Dictionary = rooms[rid2]
+		for nid_v in room2.get("links", []):
+			var ns := str(nid_v)
+			if not rooms.has(ns):
+				continue
+			var ka := str(rid2) + "|" + ns
+			var kb := ns + "|" + str(rid2)
+			if seen.has(ka) or seen.has(kb):
+				continue
+			seen[ka] = true
+			var ca: Vector3 = rooms[rid2]["center"]
+			var cb: Vector3 = rooms[ns]["center"]
+			var mid := (ca + cb) * 0.5
+			out.append(Vector3(mid.x, 1.72, mid.z))
+	return out
+
+
+func _localized_echo(ld: Dictionary) -> String:
+	var use_en := _locale_is_en()
+	var label := str(ld.get("label", ""))
+	var text := str(ld.get("text", ""))
+	if use_en:
+		var le := str(ld.get("label_en", ""))
+		var te := str(ld.get("text_en", ""))
+		if le != "":
+			label = le
+		if te != "":
+			text = te
+	if text == "":
+		return ""
+	if label != "":
+		return label + " · " + text
+	return text
+
+
+## echo 回音之夜（第 100 层起）：2–3 个漂浮低语点，淡入淡出循环（周期 6–10s，最高 alpha 0.55）
+func _spawn_echo_whispers() -> void:
+	var cfg := _read_json_dict(ECHO_LINES_PATH)
+	if cfg.is_empty():
+		return
+	var raw_lines: Variant = cfg.get("lines", [])
+	if not (raw_lines is Array):
+		return
+	var eligible: Array = []
+	for lv in raw_lines:
+		if not (lv is Dictionary):
+			continue
+		var ld: Dictionary = lv
+		if floor_num < int(ld.get("min_floor", 1)):
+			continue
+		var t := _localized_echo(ld)
+		if t != "":
+			eligible.append(t)
+	if eligible.is_empty():
+		return
+	var positions := _echo_candidate_positions()
+	if positions.is_empty():
+		return
+	var want := 2 + (_hash_str(str(floor_num) + "|echo_n") % 2)
+	want = mini(want, mini(eligible.size(), positions.size()))
+	if want <= 0:
+		return
+	var line_order := _score_order(eligible.size(), str(floor_num) + "|echo_line")
+	var pos_order := _score_order(positions.size(), str(floor_num) + "|echo_pos")
+	var base_col := Color(0.78, 0.84, 1.0)
+	for i in want:
+		var text: String = str(eligible[int(line_order[i])])
+		var pos: Vector3 = positions[int(pos_order[i])]
+		var lb := Label3D.new()
+		lb.text = text
+		lb.font = Loc.font()
+		lb.font_size = 28
+		lb.pixel_size = 0.0085
+		lb.modulate = Color(base_col.r, base_col.g, base_col.b, 0.0)
+		lb.outline_size = 14
+		lb.outline_modulate = Color(0.0, 0.0, 0.0, 0.9)
+		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lb.position = pos
+		add_child(lb)
+		var period := 6.0 + float(_hash_str("%d|echo_p|%d" % [floor_num, i]) % 40) * 0.1
+		var phase := float(_hash_str("%d|echo_ph|%d" % [floor_num, i]) % 100) * 0.1
+		_echo_nodes.append({"node": lb, "period": period, "phase": phase, "color": base_col, "max_alpha": ECHO_MAX_ALPHA})
+
+
+func _update_echo_nodes() -> void:
+	if _echo_nodes.is_empty():
+		return
+	for e_v in _echo_nodes:
+		var e: Dictionary = e_v
+		var n_v: Variant = e.get("node")
+		if n_v == null or not is_instance_valid(n_v):
+			continue
+		var lb := n_v as Label3D
+		if lb == null:
+			continue
+		var period := maxf(1.0, float(e.get("period", 8.0)))
+		var frac := fposmod(_t + float(e.get("phase", 0.0)), period) / period
+		var a := float(e.get("max_alpha", ECHO_MAX_ALPHA)) * sin(PI * frac)
+		if a < 0.0:
+			a = 0.0
+		var col: Color = e.get("color", Color(0.78, 0.84, 1.0))
+		lb.modulate = Color(col.r, col.g, col.b, a)
+
+
+func _player_node() -> Node3D:
+	if _player_cache != null and is_instance_valid(_player_cache):
+		return _player_cache
+	_player_cache = null
+	var main_node := get_node_or_null("/root/Main")
+	if main_node != null:
+		var pv: Variant = main_node.get("player")
+		if pv != null and pv is Node3D and is_instance_valid(pv as Node3D):
+			_player_cache = pv as Node3D
+			return _player_cache
+	return null
+
+
+func _replica_lines() -> Array:
+	if _replica_lines_loaded:
+		return _replica_lines_cache
+	_replica_lines_loaded = true
+	_replica_lines_cache = []
+	var cfg := _read_json_dict(REPLICA_LINES_PATH)
+	if cfg.is_empty():
+		return _replica_lines_cache
+	var raw_v: Variant = cfg.get("lines", [])
+	if not (raw_v is Array):
+		return _replica_lines_cache
+	var raw: Array = raw_v
+	var use_en := _locale_is_en()
+	for i in raw.size():
+		var item: Variant = raw[i]
+		var t := ""
+		if item is Dictionary:
+			var d: Dictionary = item
+			t = str(d.get("text", ""))
+			if use_en:
+				var te := str(d.get("text_en", ""))
+				if te != "":
+					t = te
+		else:
+			t = str(item)
+		if t != "":
+			_replica_lines_cache.append(t)
+	return _replica_lines_cache
+
+
+func _clear_replica_whispers() -> void:
+	for seq_v in _replica_active:
+		var seq: Dictionary = seq_v
+		for n_v in seq.get("nodes", []):
+			if n_v != null and is_instance_valid(n_v):
+				(n_v as Node).queue_free()
+	_replica_active.clear()
+
+
+func _update_replica_trigger() -> void:
+	if _replica_rooms.is_empty():
+		return
+	var p := _player_node()
+	if p == null:
+		return
+	var ppos := Vector2(p.position.x, p.position.z)
+	for rid_v in _replica_rooms:
+		var rid := str(rid_v)
+		if not rooms.has(rid):
+			continue
+		var room: Dictionary = rooms[rid]
+		if bool(room.get("replica_shown", false)):
+			continue
+		var r: Rect2 = room["rect"]
+		if r.grow(0.25).has_point(ppos):
+			_trigger_replica_room(rid)
+
+
+func _trigger_replica_room(rid: String) -> void:
+	# 每次进入这层只触发一次；不改 bounds / 不弹对白 / 不锁玩家 —— 仅逐条浮现 2–3 句低语
+	var room: Dictionary = rooms.get(rid, {})
+	if room.is_empty():
+		return
+	room["replica_shown"] = true
+	var lines := _replica_lines()
+	if lines.is_empty():
+		return
+	var order := _score_order(lines.size(), "%d|%s|replica" % [floor_num, rid])
+	var want := 2 + (_hash_str("%d|%s|replica_n" % [floor_num, rid]) % 2)
+	want = mini(want, lines.size())
+	if want <= 0:
+		return
+	var c: Vector3 = room["center"]
+	var offsets := [
+		Vector3(c.x - 2.4, 2.05, c.z + 0.2),
+		Vector3(c.x + 1.9, 2.20, c.z - 0.4),
+		Vector3(c.x - 0.3, 2.35, c.z + 1.2),
+	]
+	var nodes: Array = []
+	for i in want:
+		var text: String = str(lines[int(order[i])])
+		var lb := Label3D.new()
+		lb.text = text
+		lb.font = Loc.font()
+		lb.font_size = 28
+		lb.pixel_size = 0.0085
+		lb.modulate = Color(0.92, 0.93, 0.98, 0.0)
+		lb.outline_size = 14
+		lb.outline_modulate = Color(0.0, 0.0, 0.0, 0.92)
+		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lb.no_depth_test = true
+		lb.visible = false
+		var off: Vector3 = offsets[i % offsets.size()]
+		lb.position = off
+		add_child(lb)
+		nodes.append(lb)
+	_replica_active.append({"room_id": rid, "nodes": nodes, "i": 0, "phase": 0, "t": 0.0})
+
+
+func _update_replica_whispers(delta: float) -> void:
+	if _replica_active.is_empty():
+		return
+	var finished: Array = []
+	for seq_v in _replica_active:
+		var seq: Dictionary = seq_v
+		var nodes: Array = seq.get("nodes", [])
+		var i: int = int(seq.get("i", 0))
+		if i >= nodes.size():
+			finished.append(seq)
+			continue
+		var lb_v: Variant = nodes[i]
+		if lb_v == null or not is_instance_valid(lb_v):
+			seq["i"] = i + 1
+			seq["phase"] = 0
+			seq["t"] = 0.0
+			if int(seq["i"]) >= nodes.size():
+				finished.append(seq)
+			continue
+		var lb := lb_v as Label3D
+		if lb == null:
+			seq["i"] = i + 1
+			seq["phase"] = 0
+			seq["t"] = 0.0
+			if int(seq["i"]) >= nodes.size():
+				finished.append(seq)
+			continue
+		var t: float = float(seq.get("t", 0.0)) + delta
+		seq["t"] = t
+		var phase: int = int(seq.get("phase", 0))
+		var base := Color(0.92, 0.93, 0.98, 1.0)
+		if phase == 0:
+			lb.visible = true
+			var k := clampf(t / REPLICA_FADE_IN, 0.0, 1.0)
+			lb.modulate = Color(base.r, base.g, base.b, REPLICA_MAX_ALPHA * k)
+			if t >= REPLICA_FADE_IN:
+				seq["phase"] = 1
+				seq["t"] = 0.0
+		elif phase == 1:
+			lb.modulate = Color(base.r, base.g, base.b, REPLICA_MAX_ALPHA)
+			if t >= REPLICA_HOLD:
+				seq["phase"] = 2
+				seq["t"] = 0.0
+		else:
+			var k2 := 1.0 - clampf(t / REPLICA_FADE_OUT, 0.0, 1.0)
+			lb.modulate = Color(base.r, base.g, base.b, REPLICA_MAX_ALPHA * k2)
+			if t >= REPLICA_FADE_OUT:
+				lb.visible = false
+				seq["i"] = i + 1
+				seq["phase"] = 0
+				seq["t"] = 0.0
+				if int(seq["i"]) >= nodes.size():
+					finished.append(seq)
+	for seq_f in finished:
+		var fseq: Dictionary = seq_f
+		for n_v in fseq.get("nodes", []):
+			if n_v != null and is_instance_valid(n_v):
+				(n_v as Node).queue_free()
+		_replica_active.erase(fseq)
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	if _applied_night_mod != night_mod:
+		# 主代理在 add_child 之后才赋值 night_mod 也能生效（下一帧补齐）
+		_apply_night_mod()
 	for f_v in _floaters:
 		var f: Dictionary = f_v
 		var node: Variant = f.get("node")
@@ -782,3 +1211,6 @@ func _process(delta: float) -> void:
 		var n3: Node3D = node as Node3D
 		n3.position.y = float(f.get("base_y", 2.2)) + sin(_t * 1.1 + float(f.get("phase", 0.0))) * 0.12
 		n3.rotation.y += delta * 0.45
+	_update_echo_nodes()
+	_update_replica_trigger()
+	_update_replica_whispers(delta)

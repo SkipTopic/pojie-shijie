@@ -17,6 +17,8 @@ const DLG_PATHS := [
 	"res://data/dialogues/chapter_vol3.json",
 	"res://data/dialogues/chapter_vol4.json",
 	"res://data/dialogues/chapter_vol5.json",
+	# v2.4 日常事件对白（固定日期事件 / 家庭事件夜 / 伙伴支线 / 父母暗流 / 陆昭面包屑 / 代打谢幕）
+	"res://data/dialogues/chapter_friends.json",
 ]
 
 static var _chars: Dictionary = {}

@@ -9,7 +9,10 @@
 设计参考元气骑士（Soul Knight）地牢结构：
 - 5×5 逻辑格；入口房固定在中心 (2,2)。
 - 从入口房随机生长 6–9 个相连房间（先长成一棵树，再随机加 0–2 条额外环路）。
-- 房间类型：entrance / combat / elite / treasure / shop / rest / exit / boss / rift。
+- 房间类型：entrance / combat / elite / treasure / shop / rest / exit / boss / rift，
+  以及 v2.4 新增的 replica（复制品教室，纯演出无战斗无奖励）。
+- replica：30 层起、非 Boss 层按 12% 概率在树边上额外长出一间叶子房（不占任何类型名额，
+  每层最多 1 间；新房深度 <= 原最深，保证 exit 仍是最深；总房间数变为 7–10）。
 - 每层有 3 个传送点：return（返回镜门，入口房）、next（下一层镜梯，出口房）、
   rift（镜界裂隙，裂隙房）；return/next/rift 三个 id 始终齐全。
 - 每 5 层一个 Boss 层（floor % 5 == 0）；第 200 层 Boss 为 reflection_linzhou，
@@ -66,7 +69,11 @@ NORMAL_BOSS = "shard_guardian"
 FINAL_BOSS = "reflection_linzhou"
 
 # 房间类型（与 schema 完全一致）
-ROOM_TYPES = ("entrance", "combat", "elite", "treasure", "shop", "rest", "exit", "boss", "rift")
+ROOM_TYPES = ("entrance", "combat", "elite", "treasure", "shop", "rest", "exit", "boss", "rift", "replica")
+
+# v2.4 复制品教室（replica）：30 层起非 Boss 层约 12% 概率多出一间叶子房
+REPLICA_MIN_FLOOR = 30
+REPLICA_CHANCE = 0.12
 
 # 怪物 kind 全集
 FULL_MONSTER_KINDS = [
@@ -209,6 +216,40 @@ def grow_layout(rng: random.Random, n: int):
             adj[a].add(b)
             adj[b].add(a)
     return cells, adj
+
+
+# ---------------------------------------------------------------------------
+# 复制品教室（replica）额外叶子房
+# ---------------------------------------------------------------------------
+
+def add_replica_leaf(rng: random.Random, cells: list[tuple[int, int]],
+                     adj: list[set[int]], dist: list[int]) -> bool:
+    """在已有的树边上追加一间叶子房（replica）。
+
+    约束（保证既有硬约束不被破坏）：
+    - 只挂在深度 < 最深的节点上 → 新叶子深度 <= 原最深，exit 仍是最深节点之一；
+    - 只加一条边 + 一个节点 → 环路数不变（0–2）；
+    - 不改动任何已有房间的类型/数量。
+    返回 True 表示已追加（cells/adj 原地修改），False 表示没有可用格子（跳过本层 replica）。
+    """
+    max_d = max(dist) if dist else 0
+    if max_d < 2:
+        return False
+    occupied = set(cells)
+    cands = []
+    for i, cell in enumerate(cells):
+        if dist[i] >= max_d:
+            continue
+        for nb in free_neighbors(cell, occupied):
+            cands.append((i, nb))
+    if not cands:
+        return False
+    host, new_cell = rng.choice(cands)
+    new_id = len(cells)
+    cells.append(new_cell)
+    adj.append({host})
+    adj[host].add(new_id)
+    return True
 
 
 # ---------------------------------------------------------------------------
@@ -509,6 +550,11 @@ def basic_floor_ok(floor: int, is_boss: bool, cells, adj, roles, monsters_by_id,
         return False
     if counts.get("shop", 0) + counts.get("rest", 0) > 1:
         return False
+    # replica（v2.4）：每层最多 1 间，只允许出现在 30 层起的非 Boss 层
+    if counts.get("replica", 0) > 1:
+        return False
+    if counts.get("replica", 0) and (is_boss or floor < REPLICA_MIN_FLOOR):
+        return False
     if is_boss:
         if counts.get("boss", 0) != 1 or counts.get("combat", 0) < 2:
             return False
@@ -567,6 +613,8 @@ def basic_floor_ok(floor: int, is_boss: bool, cells, adj, roles, monsters_by_id,
 
 def make_room(rid: str, role: str, cell: tuple[int, int], links: list[str],
               monsters: list[str]) -> dict:
+    # 注意：replica（v2.4）故意保持 portal/event 为空——靠 "type": "replica" 区分。
+    # 不要把 event 写成 "replica"：main.gd 的通用 event 分支（shop/rest）会把非空 event 当镜泉处理。
     return {
         "id": rid,
         "type": role,
@@ -624,6 +672,10 @@ def generate_floor(floor: int, elite_seq: int):
         roles = assign_roles(floor, rng, n, dist, adj, plan, is_boss)
         if roles is None:
             continue
+        # v2.4 复制品教室：30 层起非 Boss 层约 12% 概率多长一间叶子房（不占任何类型名额）
+        if (not is_boss) and floor >= REPLICA_MIN_FLOOR and rng.random() < REPLICA_CHANCE:
+            if add_replica_leaf(rng, cells, adj, dist):
+                roles.append("replica")
         weights = monster_weights(floor)
         monsters_by_id = build_monsters(floor, rng, roles, weights, is_boss)
         if not basic_floor_ok(floor, is_boss, cells, adj, roles, monsters_by_id, weights):
