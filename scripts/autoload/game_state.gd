@@ -58,6 +58,8 @@ const XP_BASE := 80
 const XP_PER_LEVEL := 40
 const HP_PER_LEVEL := 15
 const DEF_PER_LEVEL := 2
+## 技能按钮槽位数量（右下角 3 个技能按钮，可在「技能设置」里自由装配）
+const SKILL_SLOT_COUNT := 3
 const TEAMMATE_BASE_HP := 80
 const CLIMB_LIMIT := 20
 ## 调试作弊（Settings.debug_infinite_money / debug_infinite_hp）：金钱无限时货币保持至少这个数且不会被扣到以下
@@ -84,7 +86,8 @@ var monsters_seen: Dictionary = {}  # 怪物图鉴：怪物 id -> 遭遇次数�
 # ---- v1.20：等级 / 经验 / 技能 / 每角色武器与防具 / 弹药 / 每日爬塔 ----
 var level := 1
 var xp := 0                             # 当前等级内已积累经验
-var active_skill := "parry"             # 当前选中的技能 id（ActionCombat 读取）
+var active_skill := "parry"             # 兼容旧接口的「当前技能」id（ActionCombat.try_skill 读取）
+var skill_slots: Array = []             # 3 个技能按钮槽位：slot 0/1/2 -> 技能 id（""=空），入存档
 var weapon_ammo: Dictionary = {}        # weapon_id -> 当前弹匣内子弹数（不存则默认满弹匣）
 var teammate_weapons: Dictionary = {}   # char_id -> 当前装备武器 id
 var teammate_owned_weapons: Dictionary = {} # char_id -> [已拥有武器 id]
@@ -206,6 +209,8 @@ func _init_defaults() -> void:
 	level = 1
 	xp = 0
 	active_skill = "parry"
+	skill_slots = []
+	_normalize_skill_slots()
 	weapon_ammo = {}
 	# ---- v1.20：队友默认武器（初始拥有并装备）----
 	teammate_weapons = {}
@@ -387,11 +392,88 @@ func skill_defs_unlocked() -> Array:
 
 
 ## 设置当前技能（未解锁/不存在返回 false）
+## 兼容旧接口：3 技能按钮玩法实际读取 skill_slots（见下面），active_skill 仅保留给 try_skill / 旧测试
 func set_active_skill(id: String) -> bool:
 	if not skill_unlocked(id):
 		return false
 	active_skill = id
 	return true
+
+
+# ---------------------------------------------------------------- 技能按钮槽位（3 个）
+
+## 按顺序把已解锁技能填入空槽（最多 SKILL_SLOT_COUNT 个），保持已有槽位并去重/剔除未解锁
+func _skill_slots_normalized(base: Array) -> Array:
+	_load_tables()
+	var out: Array = []
+	for i in SKILL_SLOT_COUNT:
+		var sid := ""
+		if i < base.size():
+			sid = str(base[i])
+		if sid != "" and (not skill_unlocked(sid) or out.has(sid)):
+			sid = ""
+		out.append(sid)
+	for id_v in _skill_order:
+		if out.find("") < 0:
+			break
+		var sid2 := str(id_v)
+		if skill_unlocked(sid2) and not out.has(sid2):
+			var empty_i := out.find("")
+			if empty_i >= 0:
+				out[empty_i] = sid2
+	return out
+
+
+func _normalize_skill_slots() -> void:
+	skill_slots = _skill_slots_normalized(skill_slots)
+
+
+## 当前生效的 3 个技能按钮槽位（长度固定 3，已解锁且不重复；空槽自动用未装上的已解锁技能补齐）
+func skill_slots_effective() -> Array:
+	return _skill_slots_normalized(skill_slots)
+
+
+## 第 slot 个技能按钮（0/1/2）当前对应的技能 id；空槽返回 ""
+func skill_slot_id(slot: int) -> String:
+	if slot < 0 or slot >= SKILL_SLOT_COUNT:
+		return ""
+	var eff := skill_slots_effective()
+	return str(eff[slot])
+
+
+## 技能当前装配在哪个按钮（0/1/2）；未装配返回 -1
+func skill_slot_of(id: String) -> int:
+	if id == "":
+		return -1
+	return skill_slots_effective().find(id)
+
+
+## 把技能 id 装到第 slot 个按钮（0..2）；已装在别的按钮则交换；未解锁/不存在返回 false
+## id="" 表示清空该槽（会自动用其它未装上的已解锁技能补齐）
+func set_skill_slot(slot: int, id: String) -> bool:
+	if slot < 0 or slot >= SKILL_SLOT_COUNT:
+		return false
+	if id != "" and not skill_unlocked(id):
+		return false
+	var eff := skill_slots_effective()
+	if id != "":
+		var old_slot := eff.find(id)
+		var cur := str(eff[slot])
+		if old_slot == slot:
+			return true
+		if old_slot >= 0:
+			eff[old_slot] = cur
+		eff[slot] = id
+	else:
+		eff[slot] = ""
+	skill_slots = _skill_slots_normalized(eff)
+	return true
+
+
+## 升级后把新解锁的技能自动填进空槽（已有 3 个槽位满则不动，由玩家在技能设置里更换）
+func _autofill_skill_slots_after_unlock() -> void:
+	_normalize_skill_slots()
+
 
 
 func shop_def(id: String) -> Dictionary:
@@ -469,6 +551,7 @@ func add_xp(n: int) -> int:
 		level = MAX_LEVEL
 		xp = 0
 	if gained > 0:
+		_autofill_skill_slots_after_unlock()
 		leveled_up.emit(level)
 		stats_changed.emit()
 	return gained
@@ -1364,6 +1447,7 @@ func to_dict() -> Dictionary:
 		"level": level,
 		"xp": xp,
 		"active_skill": active_skill,
+		"skill_slots": skill_slots_effective(),
 		"weapon_ammo": weapon_ammo.duplicate(true),
 		"teammate_weapons": teammate_weapons.duplicate(true),
 		"teammate_owned_weapons": teammate_owned_weapons.duplicate(true),
@@ -1454,6 +1538,13 @@ func from_dict(d: Dictionary) -> void:
 	var asaved := str(d.get("active_skill", "parry"))
 	if asaved != "" and skill_unlocked(asaved):
 		active_skill = asaved
+	# 3 技能按钮槽位（旧档缺 skill_slots → 按已解锁顺序自动填前 3 个）
+	skill_slots = []
+	var ssaved: Variant = d.get("skill_slots", null)
+	if ssaved is Array:
+		for sv in (ssaved as Array):
+			skill_slots.append(str(sv))
+	_normalize_skill_slots()
 	weapon_ammo = {}
 	if d.get("weapon_ammo") is Dictionary:
 		var wasaved: Dictionary = d.get("weapon_ammo", {})

@@ -1339,12 +1339,12 @@ func _on_leveled_up(lv: int) -> void:
 		if c != null and c.has_method("refresh_skill_hud"):
 			c.call("refresh_skill_hud")
 		return
-	if not busy and not dialogue.active and current_stage != STAGE_TITLE and current_stage != STAGE_END:
+	if not busy and (dialogue == null or not dialogue.active) and current_stage != "" and current_stage != STAGE_TITLE and current_stage != STAGE_END:
 		call_deferred("_level_up_toast_line", txt)
 
 
 func _level_up_toast_line(txt: String) -> void:
-	if busy or dialogue.active:
+	if busy or (dialogue != null and dialogue.active):
 		return
 	_toast_line(txt)
 
@@ -1358,7 +1358,7 @@ func _on_teammate_leveled_up(member_id: String, lv: int) -> void:
 	if action_hud != null and action_hud.visible:
 		action_hud.toast(txt, Color(0.82, 0.95, 1.0))
 		return
-	if not busy and not dialogue.active and current_stage != STAGE_TITLE and current_stage != STAGE_END:
+	if not busy and (dialogue == null or not dialogue.active) and current_stage != "" and current_stage != STAGE_TITLE and current_stage != STAGE_END:
 		call_deferred("_level_up_toast_line", txt)
 
 
@@ -6673,6 +6673,10 @@ func _debug_run_ui_test(name: String) -> void:
 		await _debug_weapon_test()
 		get_tree().quit()
 		return
+	if name == "skilltest":
+		await _debug_skill_bar_test()
+		get_tree().quit()
+		return
 	if name == "v20test":
 		await _debug_v20_test()
 		get_tree().quit()
@@ -10850,6 +10854,156 @@ func _flow_talk_all() -> void:
 	await _wait(0.1)
 
 
+## 调试自测：--ui-test=skilltest
+## 覆盖：3 技能按钮槽位（Lv1 仅震刀 / 升级自动补位 / 交换 / 未解锁拒绝）、存档往返与旧档兼容、
+## HUD 王者荣耀式布局（大攻击键 + 3 个弧形技能按钮、不重叠、文字/冷却/空槽/未解锁、触摸点击信号）、
+## 技能设置面板（3 个槽位按钮装配与交换）。
+func _debug_skill_bar_test() -> void:
+	var ok := true
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	# 1) 初始 Lv1：只有震刀在按钮 1，其余为空；未解锁技能不能装配
+	if GameState.skill_slots_effective() != ["parry", "", ""]:
+		print("UI_TEST fail skilltest lv1 slots=", GameState.skill_slots_effective())
+		ok = false
+	if GameState.set_skill_slot(1, "fireball") or GameState.set_skill_slot(2, "heal_wave"):
+		print("UI_TEST fail skilltest locked slot accepted lv1")
+		ok = false
+	# 2) 升到 Lv8：前 3 个已解锁技能自动填满 3 个按钮；可替换 / 交换 / 查询
+	_debug_apply_level(8)
+	if GameState.skill_slots_effective() != ["parry", "fireball", "heal_wave"]:
+		print("UI_TEST fail skilltest lv8 default slots=", GameState.skill_slots_effective())
+		ok = false
+	if not GameState.set_skill_slot(2, "mirror_guard") or GameState.skill_slots_effective() != ["parry", "fireball", "mirror_guard"]:
+		print("UI_TEST fail skilltest replace slot3=", GameState.skill_slots_effective())
+		ok = false
+	if not GameState.set_skill_slot(1, "mirror_guard") or GameState.skill_slots_effective() != ["parry", "mirror_guard", "fireball"]:
+		print("UI_TEST fail skilltest swap slot2/3=", GameState.skill_slots_effective())
+		ok = false
+	if GameState.skill_slot_of("mirror_guard") != 1 or GameState.skill_slot_of("heal_wave") != -1 or GameState.skill_slot_id(0) != "parry":
+		print("UI_TEST fail skilltest slot query=", GameState.skill_slot_of("mirror_guard"), "/", GameState.skill_slot_of("heal_wave"), "/", GameState.skill_slot_id(0))
+		ok = false
+	# 3) 存档往返：skill_slots 写入并读回；旧档缺字段按已解锁前 3 个补齐
+	GameState.set_skill_slot(1, "fireball")
+	GameState.set_skill_slot(2, "heal_wave")
+	var saved := GameState.to_dict()
+	if not saved.has("skill_slots") or saved["skill_slots"] != ["parry", "fireball", "heal_wave"]:
+		print("UI_TEST fail skilltest save skill_slots=", saved.get("skill_slots", "MISSING"))
+		ok = false
+	GameState.set_skill_slot(0, "whirlwind")
+	if not GameState.set_skill_slot(1, "whirlwind") or GameState.skill_slots_effective() != ["fireball", "whirlwind", "heal_wave"]:
+		print("UI_TEST fail skilltest swap before load=", GameState.skill_slots_effective())
+		ok = false
+	GameState.from_dict(saved)
+	if GameState.skill_slots_effective() != ["parry", "fireball", "heal_wave"]:
+		print("UI_TEST fail skilltest save reload slots=", GameState.skill_slots_effective())
+		ok = false
+	var oldd := saved.duplicate(true)
+	oldd.erase("skill_slots")
+	GameState.from_dict(oldd)
+	if GameState.skill_slots_effective() != ["parry", "fireball", "heal_wave"]:
+		print("UI_TEST fail skilltest old save migrate slots=", GameState.skill_slots_effective())
+		ok = false
+	# 4) HUD：大攻击键 + 3 个技能按钮（左 → 左上 → 上，王者荣耀式弧形；互不重叠）
+	var hud_t := ActionHUD.new()
+	add_child(hud_t)
+	hud_t.set_active(true)
+	var btn_a := hud_t._btn_attack as Button
+	var btns: Array = hud_t._skill_btns
+	if btn_a == null or btns.size() != 3:
+		print("UI_TEST fail skilltest HUD buttons count=", btns.size())
+		ok = false
+	else:
+		for i in 3:
+			var sb := btns[i] as Button
+			if sb == null or sb.name != "Btn_skill%d" % (i + 1) or hud_t.find_child("Btn_skill%d" % (i + 1), true, false) == null or not is_equal_approx(sb.size.x, 112.0) or not is_equal_approx(sb.size.y, 112.0):
+				print("UI_TEST fail skilltest HUD button names/size i=", i)
+				ok = false
+		var ca := btn_a.position + btn_a.size * 0.5
+		var c0 := (btns[0] as Button).position + (btns[0] as Button).size * 0.5
+		var c1 := (btns[1] as Button).position + (btns[1] as Button).size * 0.5
+		var c2 := (btns[2] as Button).position + (btns[2] as Button).size * 0.5
+		if not (c0.x < ca.x and c1.x < ca.x and c2.x < ca.x and c1.y < ca.y and c2.y < c1.y and c0.y > c1.y):
+			print("UI_TEST fail skilltest HUD layout c0=", c0, " c1=", c1, " c2=", c2, " atk=", ca)
+			ok = false
+		if c0.distance_to(ca) <= 148.0 or c1.distance_to(ca) <= 148.0 or c2.distance_to(ca) <= 148.0 or c0.distance_to(c1) <= 112.0 or c1.distance_to(c2) <= 112.0:
+			print("UI_TEST fail skilltest HUD buttons overlap")
+			ok = false
+		var rect_a := Rect2(btn_a.position, btn_a.size)
+		for i in 3:
+			var rb := Rect2((btns[i] as Button).position, (btns[i] as Button).size)
+			if not Rect2(0, 0, 1280, 720).encloses(rb) or rb.intersects(rect_a):
+				print("UI_TEST fail skilltest HUD button rect ", i, " out/overlap")
+				ok = false
+		hud_t.set_skill_bar([
+			{"slot": 0, "id": "parry", "name": Loc.t("skill.parry.name"), "unlocked": true, "cd_left": 0.0, "cd_max": 0.8},
+			{"slot": 1, "id": "fireball", "name": Loc.t("skill.fireball.name"), "unlocked": true, "cd_left": 2.3, "cd_max": 4.0},
+			{"slot": 2, "id": "", "name": "", "unlocked": false, "cd_left": 0.0, "cd_max": 0.0},
+		])
+		if (btns[0] as Button).text != Loc.t("skill.parry.name") or (btns[1] as Button).text != "%s\n2.3s" % Loc.t("skill.fireball.name") or (btns[2] as Button).text != Loc.t("ui.common.empty") or str(hud_t._skill_slot_state[1]) != "cooling" or str(hud_t._skill_slot_state[2]) != "empty":
+			print("UI_TEST fail skilltest HUD texts=", (btns[0] as Button).text, " / ", (btns[1] as Button).text, " / ", (btns[2] as Button).text)
+			ok = false
+		hud_t.set_skill_bar([
+			{"slot": 0, "id": "parry", "name": Loc.t("skill.parry.name"), "unlocked": true, "cd_left": 0.0, "cd_max": 0.8},
+			{"slot": 1, "id": "fireball", "name": Loc.t("skill.fireball.name"), "unlocked": true, "cd_left": 0.0, "cd_max": 4.0},
+			{"slot": 2, "id": "mirror_guard", "name": Loc.t("skill.mirror_guard.name"), "unlocked": true, "cd_left": 0.0, "cd_max": 20.0},
+		])
+		var pressed_slots: Array = []
+		hud_t.skill_slot_pressed.connect(func(s: int) -> void: pressed_slots.append(s))
+		var ev := InputEventScreenTouch.new()
+		ev.pressed = true
+		var b3 := btns[2] as Button
+		ev.position = b3.position + b3.size * 0.5
+		hud_t._input(ev)
+		if pressed_slots != [2]:
+			print("UI_TEST fail skilltest HUD touch slot=", pressed_slots)
+			ok = false
+		hud_t.set_skill_bar([{"slot": 0, "id": "lock_x", "name": "X", "unlocked": false, "cd_left": 0.0, "cd_max": 0.0}])
+		if (btns[0] as Button).text != Loc.t("ui.skills.locked"):
+			print("UI_TEST fail skilltest HUD locked text=", (btns[0] as Button).text)
+			ok = false
+	hud_t.set_active(false)
+	hud_t.queue_free()
+	await _wait(0.1)
+	# 5) 技能设置面板：3 个槽位按钮装配 + 已装配技能自动交换
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	_debug_apply_level(8)
+	skills_panel.open()
+	await _wait(0.1)
+	if not skills_panel.is_open() or skills_panel.find_child("Btn_Slot_1", true, false) == null or skills_panel.find_child("Btn_Slot_2", true, false) == null or skills_panel.find_child("Btn_Slot_3", true, false) == null:
+		print("UI_TEST fail skilltest panel slot buttons missing")
+		ok = false
+	else:
+		skills_panel._on_select_skill("mirror_guard")
+		await _wait(0.05)
+		var slot3_btn := skills_panel.find_child("Btn_Slot_3", true, false) as Button
+		if slot3_btn == null:
+			print("UI_TEST fail skilltest panel no slot3 after select")
+			ok = false
+		else:
+			slot3_btn.pressed.emit()
+			await _wait(0.05)
+			if GameState.skill_slots_effective() != ["parry", "fireball", "mirror_guard"]:
+				print("UI_TEST fail skilltest panel assign slot3=", GameState.skill_slots_effective())
+				ok = false
+		skills_panel._on_select_skill("fireball")
+		await _wait(0.05)
+		var slot3b := skills_panel.find_child("Btn_Slot_3", true, false) as Button
+		if slot3b != null:
+			slot3b.pressed.emit()
+			await _wait(0.05)
+		if GameState.skill_slots_effective() != ["parry", "mirror_guard", "fireball"]:
+			print("UI_TEST fail skilltest panel swap=", GameState.skill_slots_effective())
+			ok = false
+		skills_panel.close()
+		await _wait(0.05)
+	if skills_panel.is_open():
+		print("UI_TEST fail skilltest panel not closed")
+		ok = false
+	print("UI_TEST skilltest ", "OK" if ok else "FAIL")
+
+
 ## 调试自测（v1.20）：--ui-test=v20test
 ## 覆盖：CS2 定价/弹匣换弹、每角色武器+防具与商店目标购买、经验等级（只加血防/攻击只看武器）、
 ## 6 技能、回复/无敌 Buff、击退、冷兵器土狼时间、队友远程武器、地牢商人分档、20 层上限+无线电+debug 开关、
@@ -10894,6 +11048,9 @@ func _debug_v20_test() -> void:
 	if sids.size() != 6:
 		print("UI_TEST fail v20test skill count=", sids.size())
 		ok = false
+	if GameState.SKILL_SLOT_COUNT != 3:
+		print("UI_TEST fail v20test skill slot count=", GameState.SKILL_SLOT_COUNT)
+		ok = false
 	var unlock_expect := {"parry": 1, "fireball": 2, "heal_wave": 3, "whirlwind": 4, "frost_nova": 6, "mirror_guard": 8}
 	for sid_v in unlock_expect.keys():
 		var sid := str(sid_v)
@@ -10929,6 +11086,19 @@ func _debug_v20_test() -> void:
 	var gained := GameState.add_xp(80)
 	if not GameState.has_signal("leveled_up") or gained != 1 or GameState.level != 2 or GameState.stat("max_hp") != 115 or GameState.total_def() != 12:
 		print("UI_TEST fail v20test levelup gained=", gained, " lv=", GameState.level, " sig=", GameState.has_signal("leveled_up"), " max_hp=", GameState.stat("max_hp"), " def=", GameState.total_def())
+		ok = false
+	# 3 技能按钮槽位：Lv1 只有震刀；Lv2 解锁火球术自动填槽；可交换、未解锁不可装配
+	if GameState.skill_slots_effective() != ["parry", "fireball", ""]:
+		print("UI_TEST fail v20test skill slots lv2=", GameState.skill_slots_effective())
+		ok = false
+	if not GameState.set_skill_slot(0, "fireball") or GameState.skill_slots_effective() != ["fireball", "parry", ""]:
+		print("UI_TEST fail v20test skill slot swap=", GameState.skill_slots_effective())
+		ok = false
+	if GameState.set_skill_slot(2, "heal_wave"):
+		print("UI_TEST fail v20test locked skill slot accepted")
+		ok = false
+	if not GameState.set_skill_slot(0, "parry") or GameState.skill_slots_effective() != ["parry", "fireball", ""]:
+		print("UI_TEST fail v20test skill slot swap back=", GameState.skill_slots_effective())
 		ok = false
 	# v1.20.2：主角经验不共享给队友（队友只靠自己击杀 + 每过一天自然 20 经验）
 	if GameState.teammate_level("xia_zhi") != 2 or GameState.teammate_xp_value("xia_zhi") != 0 or GameState.teammate_level("zhou_hang") != 2 or GameState.teammate_xp_value("zhou_hang") != 0 or GameState.teammate_level("gu_qinglan") != 3 or GameState.teammate_xp_value("gu_qinglan") != 0 or GameState.max_hp_for("xia_zhi") != 95 or GameState.total_def("xia_zhi") != 12:
@@ -10975,19 +11145,19 @@ func _debug_v20_test() -> void:
 		ok = false
 	# 存档往返
 	var saved_new := GameState.to_dict()
-	for need_k in ["level", "xp", "active_skill", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "teammate_levels", "teammate_xp", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
+	for need_k in ["level", "xp", "active_skill", "skill_slots", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "teammate_levels", "teammate_xp", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
 		if not saved_new.has(str(need_k)):
 			print("UI_TEST fail v20test save field missing ", need_k)
 			ok = false
 	saved_new["mirror_climb_date"] = "2009-03-03"
 	saved_new["mirror_climb_count"] = 5
 	GameState.from_dict(saved_new)
-	if GameState.level != 2 or GameState.active_skill != "fireball" or GameState.weapon_of("xia_zhi") != "ak47" or GameState.armor_of("lin_zhou") != "light_vest" or GameState.stat("max_hp") != 140 or int(GameState.climb_today()) != 5 or GameState.teammate_level("xia_zhi") != 3 or GameState.teammate_xp_value("xia_zhi") != 0 or GameState.teammate_xp_value("gu_qinglan") != 20:
-		print("UI_TEST fail v20test save roundtrip lv=", GameState.level, " active=", GameState.active_skill, " wx=", GameState.weapon_of("xia_zhi"), " armor=", GameState.armor_of("lin_zhou"), " maxhp=", GameState.stat("max_hp"), " climb=", GameState.climb_today(), " tl=", GameState.teammate_level("xia_zhi"), " tx=", GameState.teammate_xp_value("xia_zhi"), " tgu=", GameState.teammate_xp_value("gu_qinglan"))
+	if GameState.level != 2 or GameState.active_skill != "fireball" or GameState.skill_slots_effective() != ["parry", "fireball", ""] or GameState.weapon_of("xia_zhi") != "ak47" or GameState.armor_of("lin_zhou") != "light_vest" or GameState.stat("max_hp") != 140 or int(GameState.climb_today()) != 5 or GameState.teammate_level("xia_zhi") != 3 or GameState.teammate_xp_value("xia_zhi") != 0 or GameState.teammate_xp_value("gu_qinglan") != 20:
+		print("UI_TEST fail v20test save roundtrip lv=", GameState.level, " active=", GameState.active_skill, " slots=", GameState.skill_slots_effective(), " wx=", GameState.weapon_of("xia_zhi"), " armor=", GameState.armor_of("lin_zhou"), " maxhp=", GameState.stat("max_hp"), " climb=", GameState.climb_today(), " tl=", GameState.teammate_level("xia_zhi"), " tx=", GameState.teammate_xp_value("xia_zhi"), " tgu=", GameState.teammate_xp_value("gu_qinglan"))
 		ok = false
 	# 旧档兼容（缺所有新字段 + 旧 stats.atk）
 	var oldd := saved_new.duplicate(true)
-	for rm_k in ["level", "xp", "active_skill", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "teammate_levels", "teammate_xp", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
+	for rm_k in ["level", "xp", "active_skill", "skill_slots", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "teammate_levels", "teammate_xp", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
 		oldd.erase(rm_k)
 	oldd["stats"] = {"hp": 100, "max_hp": 100, "atk": 20, "def": 10, "iq": 30, "eq": 30, "health": 80, "energy": 100}
 	oldd["weapons"] = ["iron_pipe", "knife"]
@@ -11325,9 +11495,36 @@ func _debug_v20_test() -> void:
 			print("UI_TEST fail v20test mirror guard inv=", c.is_invincible(), " hp=", c._player_hp)
 			ok = false
 		await _wait(0.12)
-		if action_hud != null and action_hud.find_child("SkillChip_mirror_guard", true, false) == null:
-			print("UI_TEST fail v20test HUD skill chip mirror_guard missing")
-			ok = false
+		if action_hud != null:
+			if action_hud.find_child("Btn_skill1", true, false) == null or action_hud.find_child("Btn_skill2", true, false) == null or action_hud.find_child("Btn_skill3", true, false) == null:
+				print("UI_TEST fail v20test HUD 3 skill buttons missing")
+				ok = false
+			# 3 技能槽位装配 + HUD 同步 + 按钮 2 直接施放火球
+			if not GameState.set_skill_slot(0, "mirror_guard") or not GameState.set_skill_slot(1, "fireball") or not GameState.set_skill_slot(2, "heal_wave"):
+				print("UI_TEST fail v20test skill slot assign=", GameState.skill_slots_effective())
+				ok = false
+			c.refresh_skill_hud()
+			await _wait(0.12)
+			if c.skill_slot_id(0) != "mirror_guard" or c.skill_slot_id(1) != "fireball" or c.skill_slot_id(2) != "heal_wave":
+				print("UI_TEST fail v20test combat skill slots=", c.skill_slot_id(0), "/", c.skill_slot_id(1), "/", c.skill_slot_id(2))
+				ok = false
+			if str(action_hud._skill_btn_slots[0].get("id", "")) != "mirror_guard" or not str(action_hud._skill_btns[0].text).begins_with(Loc.t("skill.mirror_guard.name")) or not str(action_hud._skill_btns[2].text).begins_with(Loc.t("skill.heal_wave.name")):
+				print("UI_TEST fail v20test HUD skill button texts=", action_hud._skill_btns[0].text, " / ", action_hud._skill_btns[2].text)
+				ok = false
+			c.skill_cds.erase("fireball")
+			c._clear_enemies()
+			c._spawn_enemy(player.position + fwd_c * 3.0, "crystal_golem")
+			action_hud._skill_btns[1].pressed.emit()
+			await _wait(0.1)
+			if c.skill_cooldown_left("fireball") <= 0.0:
+				print("UI_TEST fail v20test HUD button 2 did not cast fireball")
+				ok = false
+			c._clear_enemies()
+			c.skill_cds.clear()
+			GameState.set_skill_slot(0, "parry")
+			GameState.set_skill_slot(1, "fireball")
+			GameState.set_skill_slot(2, "heal_wave")
+			c.refresh_skill_hud()
 		c.select_skill("parry")
 		c._buffs.clear()
 		c._invincible_t = 0.0

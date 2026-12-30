@@ -326,7 +326,7 @@
   "ui.hub.weapons": "武器",
   "ui.hub.social": "社交",
   "ui.hub.teammates": "队友状态",
-  "ui.hub.skills": "技能",
+  "ui.hub.skills": "技能设置",
   "ui.hub.mystery": "？？？",
   "ui.hub.mystery_desc": "尚未开放。",
   "ui.hub.hint": "点一下游动的方块，打开对应面板",
@@ -357,7 +357,7 @@
   "ui.skills.cat.life": "生活",
   "ui.skills.slot_empty": "——",
   "ui.skills.empty": "尚未习得技能。",
-  "ui.skills.hint": "技能会随等级提升逐一解锁；点击下方按钮设为当前技能",
+  "ui.skills.hint": "技能会随等级提升逐一解锁；在这里挑选 3 个技能装到右下角的技能按钮上",
   "ui.skills.slash.name": "挥刀",
   "ui.skills.slash.desc": "向前方扇形范围挥出武器攻击敌人。",
   "ui.skills.slash.stats": "伤害 20 · 范围 1.75m / ±68° · 硬直 ×1.5",
@@ -1234,7 +1234,7 @@
   "ui.skills.unlock_level_fmt": "Lv.{n} 解锁",
   "ui.skills.current_skill": "当前使用中",
   "ui.skills.set_active": "设为当前技能",
-  "ui.skills.active_hint": "点击下方按钮设为当前技能",
+  "ui.skills.active_hint": "点击下方按钮把当前技能装到对应的技能按钮上",
   "ui.skills.locked": "未解锁",
   "ui.radio.too_fast": "你太快了，我快跟不上了！给我们一点缓冲的时间吧！",
   "dungeon.toast.climb_limit_reached": "今晚已经爬了 20 层，该回大厅休息了",
@@ -1277,5 +1277,10 @@
   "ui.daily.night.parents_gift": "爸妈把急救包和药塞进你包里。今晚不用躲了，他们在客厅留了灯。",
   "obj.daily.night_support": "爸妈在客厅留了灯。摸到浴室镜前，进入镜界。",
   "event.家长开放日": "家长开放日",
-  "event.高一家长开放日": "高一家长开放日"
+  "event.高一家长开放日": "高一家长开放日",
+  "ui.skills.assign_label": "装配到技能按钮：",
+  "ui.skills.slot_btn_fmt": "按钮 {n}",
+  "ui.skills.equipped_slot_fmt": "按钮 {n}",
+  "ui.skills.not_equipped": "未装配",
+  "ui.skills.assign_hint": "点击上方按钮把当前技能装到对应的技能按钮；如果它已装在其他按钮，会自动交换位置"
 }

@@ -3124,8 +3124,8 @@
     "en": "Your five grades change with daily actions. Climbing late lowers Sleep; sleeping normally at night or napping in class restores it."
   },
   "ui.skills.hint": {
-    "zh": "技能会随等级提升逐一解锁；点击下方按钮设为当前技能",
-    "en": "Skills unlock as you level up; tap below to set your active skill."
+    "zh": "技能会随等级提升逐一解锁；在这里挑选 3 个技能装到右下角的技能按钮上",
+    "en": "Skills unlock as you level up; pick 3 skills to equip on your skill buttons."
   },
   "ui.backpack.weapon_stats_ranged": {
     "zh": "攻击 {atk} · 射程 {range}m · 冷却 {cd}s · 弹匣 {mag} · 换弹 {reload}s",
@@ -3420,12 +3420,36 @@
     "en": "Set as active"
   },
   "ui.skills.active_hint": {
-    "zh": "点击下方按钮设为当前技能",
-    "en": "Tap below to set as your active skill"
+    "zh": "点击下方按钮把当前技能装到对应的技能按钮上",
+    "en": "Tap a button below to equip this skill on that skill button"
   },
   "ui.skills.locked": {
     "zh": "未解锁",
     "en": "Locked"
+  },
+  "ui.skills.assign_label": {
+    "zh": "装配到技能按钮：",
+    "en": "Equip to skill button:"
+  },
+  "ui.skills.slot_btn_fmt": {
+    "zh": "按钮 {n}",
+    "en": "Button {n}"
+  },
+  "ui.skills.equipped_slot_fmt": {
+    "zh": "按钮 {n}",
+    "en": "Button {n}"
+  },
+  "ui.skills.not_equipped": {
+    "zh": "未装配",
+    "en": "Not equipped"
+  },
+  "ui.skills.assign_hint": {
+    "zh": "点击上方按钮把当前技能装到对应的技能按钮；如果它已装在其他按钮，会自动交换位置",
+    "en": "Tap a button above to equip this skill. If it is already on another button, the two will swap."
+  },
+  "ui.hub.skills": {
+    "zh": "技能设置",
+    "en": "Skills"
   },
   "ui.radio.too_fast": {
     "zh": "你太快了，我快跟不上了！给我们一点缓冲的时间吧！",

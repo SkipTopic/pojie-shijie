@@ -36,7 +36,7 @@ BUILD_TOOLS = Path(os.environ.get("ANDROID_BUILD_TOOLS", r"D:/Android/sdk/build-
 JAVA_HOME = os.environ.get("JAVA_HOME", r"D:/Android/jdk17")
 APK_PACKAGE = "com.pojieshijie.mobile"
 
-UI_TESTS = ["titleflow", "hubflow", "zoneflow", "dailyflow", "daily3dflow", "ridetest", "floortest", "v20test", "climbtest"]
+UI_TESTS = ["titleflow", "hubflow", "zoneflow", "dailyflow", "daily3dflow", "ridetest", "floortest", "skilltest", "v20test", "climbtest"]
 UI_PASS = {
     "titleflow": r"TITLE_TEST titleflow OK",
     "hubflow": r"UI_TEST hubflow OK",
@@ -46,6 +46,7 @@ UI_PASS = {
     "ridetest": r"UI_TEST ridetest OK",
     "floortest": r"UI_TEST floortest OK",
     "weapontest": r"UI_TEST weapontest OK",
+    "skilltest": r"UI_TEST skilltest OK",
     "v20test": r"UI_TEST v20test OK",
     "climbtest": r"UI_TEST climbtest OK",
 }

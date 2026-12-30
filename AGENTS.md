@@ -578,3 +578,14 @@
 - 按作者指令把 `story-redesign` 分支（v2.3 剧本重写）推送到 GitHub 并发布 **Pre-release `v2.3-beta`**（https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.3-beta ，`prerelease=true`，不覆盖 `v1.20.2` 正式版 Latest）；`main` 仍为 `037bafe`。
 - 版本号：`project.godot config/version="2.3"`；`export_presets.cfg` Android `2.3(36)` 路径 `build/android/pojie_shijie_v2.3.apk`、Windows `export_path="build/windows/pojie_shijie_v2.3.exe"`；存档 `game_version=2.3`（可读 v1.20.2 旧档，旧版拒绝读 v2.3 新档）。
 - 产物与哈希见 `docs/handoff/2026-12-26-step63-v2.3-beta-release.md`、`README-手机版验收.md` 顶部、`交接文档.md` 顶部；本地 `build/` 只保留 v2.3（旧 v1.20.2 已清理）。
+
+## 战斗 HUD 技能按钮改版（2026-12-30 · 王者荣耀式 3 技能按钮 + 技能设置装配；未发版/未 push）
+
+- **作者口述**：进入迷宫后右下角的技能操作区改成《王者荣耀》布局——3 个技能按钮与右下大攻击键组成弧形；玩家自己挑选 3 个技能放在按钮上，挑选在「技能设置」里进行。**已落地**：保留右下大攻击键，左上侧 3 个技能按钮 `Btn_skill1/2/3`（位置 `(871,526)/(924,393)/(1046,317)`、112px 圆形，对应按钮 1 在左 / 按钮 2 左上 / 按钮 3 上方）；旧单技能按钮与 `SkillChip_<id>` chips 已移除。
+- **`GameState` 3 槽位**：`SKILL_SLOT_COUNT=3`、`skill_slots: Array`（`[slot0,slot1,slot2]`，技能 id 或 `""`，写入明文存档 `skill_slots`）；`skill_slots_effective()`（长度 3、过滤未解锁/重复、空槽按已解锁顺序补齐）、`skill_slot_id(slot)`、`skill_slot_of(id)`、`set_skill_slot(slot,id)`（未解锁返回 false；已在别的按钮则**交换**）；Lv1 `["parry","",""]`，升级（`add_xp`）自动把新解锁技能填进空槽；`from_dict` 旧档缺 `skill_slots` 按已解锁前 3 个补齐。旧 `active_skill/set_active_skill` 仅作兼容保留。
+- **`ActionCombat`**：`_equipped_skill_slot_ids()` / `skill_slot_id(slot)` / `try_skill_slot(slot)` / `_cast_skill_by_id(id)`；`setup()` 连接 HUD 新信号 `skill_slot_pressed(slot)` → `try_skill_slot`；旧 `skill_pressed/parry_pressed/skill_selected` 连接与 `try_skill/select_skill` 保留兼容（教学强制震刀仍走 `try_skill`）。键盘：`K/Shift/1`=按钮 1、`L/2`=按钮 2、`X/U/3`=按钮 3；旧 Q/E 切换与 4–6 直选移除。自动游玩 `_auto_try_skill()` 遍历 3 个槽位按原条件释放（仍跳过震刀）。
+- **`ActionHUD`**：`set_skill_state` → `set_skill_bar(slots: Array)`（`slots = [{slot,id,name,unlocked,cd_left,cd_max}]`）；按钮文本：技能名 / `名称\nx.xs` 冷却 / `未解锁` / `空`；按状态调暗 + 脉动；`skill_slot_pressed(slot)` 信号 + 原始触摸兜底（`_skill_btns` 数组、`_btn_skill`/`_btn_parry` 别名指向 `Btn_skill1`）；弹药标签移到 `(1000,268)`。
+- **`SkillsPanel`（技能设置）**：左列表显示「按钮 N」/「未装配」/`Lv.n 解锁`；中间详情底部 3 个槽位按钮 `Btn_Slot_1/2/3`（点击把当前选中技能装到该按钮，已装别处自动交换）；`ui.hub.skills` 中文改为「技能设置」（英文 `Skills`）。
+- **i18n**：`ui_additions.json` 新增 `ui.skills.assign_label/slot_btn_fmt/equipped_slot_fmt/not_equipped/assign_hint`、覆盖 `ui.hub.skills`、更新 `ui.skills.hint/active_hint`；`merge_i18n.py` 后 zh/en 各 **1284** key。
+- **测试/调试**：新增 `--ui-test=skilltest`（已登记 `pipeline.py`：槽位逻辑/交换/拒绝/存档/旧档/HUD 布局与点击/技能设置面板）；`--ui-test=v20test` 的后备断言由 `SkillChip_*` 改为 `Btn_skill1/2/3` 并加 3 槽位 + HUD 按钮施放断言；顺手修 `main._on_leveled_up/_on_teammate_leveled_up` 启动前 `dialogue` 为空与 `current_stage==""` 误弹升级对白。验证：`validate.py` PASS（74 脚本/67 JSON/UI 1284×2/对白 4313×1）；`skilltest`/`v20test`（zh+en）/`weapontest`/`dungeonflow`/`saveflow` OK；截图 `docs/reports/v24_dungeon_hud{,_en}.png`、`docs/reports/v24_skills_panel{,_en}.png`。
+- **版本/发布**：`project.godot` 仍 `2.3`，**未导出 APK/Windows、未 push**；交接 `docs/handoff/2026-12-30-step64-skill-buttons-hok-layout.md`。

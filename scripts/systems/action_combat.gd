@@ -553,6 +553,8 @@ func setup(p_player: PlayerController, p_hud: ActionHUD, p_joystick: TouchJoysti
 			hud.skill_pressed.connect(try_skill)
 		if hud.has_signal("skill_selected") and not hud.skill_selected.is_connected(select_skill):
 			hud.skill_selected.connect(select_skill)
+		if hud.has_signal("skill_slot_pressed") and not hud.skill_slot_pressed.is_connected(try_skill_slot):
+			hud.skill_slot_pressed.connect(try_skill_slot)
 	_update_skill_hud(true)
 	_update_ammo_hud(true)
 
@@ -717,6 +719,37 @@ func _unlocked_skill_ids() -> Array:
 	return out
 
 
+## 右下角 3 个技能按钮当前装配的技能 id（长度 3；空槽/未解锁/重复为 ""）
+## 正常从 GameState.skill_slots_effective() 读取；无 GameState 时按解锁顺序兜底
+func _equipped_skill_slot_ids() -> Array:
+	var out: Array = ["", "", ""]
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("skill_slots_effective"):
+		var arr: Array = gs.skill_slots_effective()
+		for i in mini(3, arr.size()):
+			var sid := str(arr[i])
+			if sid != "" and _skill_is_unlocked(sid) and not out.has(sid):
+				out[i] = sid
+		return out
+	var filled := 0
+	for id_v in SKILL_FALLBACK_ORDER:
+		if filled >= 3:
+			break
+		var sid2 := str(id_v)
+		if _skill_is_unlocked(sid2) and not out.has(sid2):
+			out[filled] = sid2
+			filled += 1
+	return out
+
+
+## 第 slot 个技能按钮（0/1/2）上的技能 id
+func skill_slot_id(slot: int) -> String:
+	if slot < 0 or slot >= 3:
+		return ""
+	var ids := _equipped_skill_slot_ids()
+	return str(ids[slot])
+
+
 func _skill_cooldown_max(id: String) -> float:
 	var d := _skill_def(id)
 	if d.is_empty():
@@ -794,24 +827,26 @@ func _reset_skills_for_combat(force_parry: bool) -> void:
 			active_skill = want
 
 
-## 同步技能按钮 + 技能 chips（每帧调用；HUD 内部做变更检测）
+## 同步 3 个技能按钮状态（每帧调用；HUD 内部做变更检测）
 func _update_skill_hud(force: bool = false) -> void:
 	if hud == null:
 		return
 	if not active and not force:
 		return
-	var active_id := active_skill_id()
-	var list: Array = []
-	for id_v in _skill_ids():
-		var sid := str(id_v)
-		list.append({
+	var slot_ids := _equipped_skill_slot_ids()
+	var slots: Array = []
+	for i in 3:
+		var sid := str(slot_ids[i])
+		var unlocked := sid != "" and _skill_is_unlocked(sid)
+		slots.append({
+			"slot": i,
 			"id": sid,
-			"name": _skill_name(sid),
-			"unlocked": _skill_is_unlocked(sid),
-			"selected": sid == active_id,
-			"cd": skill_cooldown_left(sid),
+			"name": _skill_name(sid) if sid != "" else "",
+			"unlocked": unlocked,
+			"cd_left": skill_cooldown_left(sid) if sid != "" else 0.0,
+			"cd_max": _skill_cooldown_max(sid) if sid != "" else 0.0,
 		})
-	hud.set_skill_state(active_id, _skill_name(active_id), skill_cooldown_left(active_id), _skill_cooldown_max(active_id), list)
+	hud.set_skill_bar(slots)
 
 
 ## 供外部（升级等）刷新技能栏
@@ -819,22 +854,21 @@ func refresh_skill_hud() -> void:
 	_update_skill_hud(true)
 
 
-## 释放当前技能（第二个按钮 / 键盘 K L Shift X）
-func try_skill() -> void:
-	if not active or ui_paused or player == null:
-		return
-	var id := active_skill_id()
-	if not _skill_is_unlocked(id):
-		id = "parry"
+## 释放指定技能（公共逻辑；返回是否成功）
+func _cast_skill_by_id(id: String) -> bool:
+	if id == "" or not _skill_is_unlocked(id):
+		return false
 	if skill_cooldown_left(id) > 0.0:
-		return
+		return false
 	var def := _skill_def(id)
 	if def.is_empty():
-		return
+		return false
 	var kind := str(def.get("kind", id))
 	if kind == "parry":
+		if _parry_cd > 0.0:
+			return false
 		try_parry()
-		return
+		return true
 	_attack_buffered = false
 	match kind:
 		"fireball":
@@ -848,9 +882,30 @@ func try_skill() -> void:
 		"guard":
 			_cast_mirror_guard(def)
 		_:
-			return
+			return false
 	skill_cds[id] = maxf(0.0, float(def.get("cooldown", 4.0)))
 	_update_skill_hud(true)
+	return true
+
+
+## 按右下角技能按钮释放（slot 0/1/2）
+func try_skill_slot(slot: int) -> void:
+	if not active or ui_paused or player == null:
+		return
+	var id := skill_slot_id(slot)
+	if id == "":
+		return
+	_cast_skill_by_id(id)
+
+
+## 兼容旧接口：释放当前 active_skill（教学强制震刀 / 旧测试 / 键盘旧行为）
+func try_skill() -> void:
+	if not active or ui_paused or player == null:
+		return
+	var id := active_skill_id()
+	if not _skill_is_unlocked(id):
+		id = "parry"
+	_cast_skill_by_id(id)
 
 
 func _cast_fireball(def: Dictionary) -> void:
@@ -1548,20 +1603,17 @@ func _input(event: InputEvent) -> void:
 		if kc in [KEY_J, KEY_SPACE, KEY_Z]:
 			try_attack()
 			get_viewport().set_input_as_handled()
-		elif kc in [KEY_K, KEY_L, KEY_SHIFT, KEY_X]:
-			try_skill()
+		elif kc in [KEY_K, KEY_SHIFT, KEY_1, KEY_KP_1]:
+			try_skill_slot(0)
+			get_viewport().set_input_as_handled()
+		elif kc in [KEY_L, KEY_2, KEY_KP_2]:
+			try_skill_slot(1)
+			get_viewport().set_input_as_handled()
+		elif kc in [KEY_X, KEY_U, KEY_3, KEY_KP_3]:
+			try_skill_slot(2)
 			get_viewport().set_input_as_handled()
 		elif kc == KEY_R:
 			try_reload()
-			get_viewport().set_input_as_handled()
-		elif kc == KEY_Q or kc == KEY_E:
-			_cycle_skill(-1 if kc == KEY_Q else 1)
-			get_viewport().set_input_as_handled()
-		elif kc >= KEY_1 and kc <= KEY_6:
-			var ids := _unlocked_skill_ids()
-			var idx := kc - KEY_1
-			if idx >= 0 and idx < ids.size():
-				select_skill(str(ids[idx]))
 			get_viewport().set_input_as_handled()
 
 
@@ -3084,42 +3136,42 @@ func _auto_step(_delta: float) -> void:
 		try_attack()
 
 
-## 自动游玩：按当前 active_skill 保守释放已解锁技能（不破坏震刀优先逻辑）
+## 自动游玩：按 3 个技能按钮依次保守释放已装配技能（不破坏震刀优先逻辑）
 func _auto_try_skill(dist: float) -> void:
 	if player == null:
 		return
-	var id := active_skill_id()
-	if id == "parry":
-		return
-	if skill_cooldown_left(id) > 0.0:
-		return
-	var def := _skill_def(id)
-	if def.is_empty():
-		return
-	var kind := str(def.get("kind", id))
-	match kind:
-		"heal_party":
-			var need := _player_hp < int(round(float(player_max_hp()) * 0.5))
-			if not need:
-				for tm_v in _teammates:
-					var tm: TeammateAI = tm_v as TeammateAI
-					if tm != null and tm.alive and tm.hp < int(round(float(tm.max_hp) * 0.5)):
-						need = true
-						break
-			if need:
-				try_skill()
-		"fireball":
-			if dist <= float(def.get("range", 8.5)):
-				try_skill()
-		"aoe_self":
-			if dist <= float(def.get("radius", 2.7)):
-				try_skill()
-		"frost_nova":
-			if dist <= float(def.get("radius", 3.0)):
-				try_skill()
-		"guard":
-			if _player_hp < int(round(float(player_max_hp()) * 0.35)):
-				try_skill()
+	var ids := _equipped_skill_slot_ids()
+	for i in ids.size():
+		var id := str(ids[i])
+		if id == "" or id == "parry":
+			continue
+		if skill_cooldown_left(id) > 0.0:
+			continue
+		var def := _skill_def(id)
+		if def.is_empty():
+			continue
+		var kind := str(def.get("kind", id))
+		var should := false
+		match kind:
+			"heal_party":
+				should = _player_hp < int(round(float(player_max_hp()) * 0.5))
+				if not should:
+					for tm_v in _teammates:
+						var tm: TeammateAI = tm_v as TeammateAI
+						if tm != null and tm.alive and tm.hp < int(round(float(tm.max_hp) * 0.5)):
+							should = true
+							break
+			"fireball":
+				should = dist <= float(def.get("range", 8.5))
+			"aoe_self":
+				should = dist <= float(def.get("radius", 2.7))
+			"frost_nova":
+				should = dist <= float(def.get("radius", 3.0))
+			"guard":
+				should = _player_hp < int(round(float(player_max_hp()) * 0.35))
+		if should:
+			try_skill_slot(i)
+			return
 
 
 ## 自动游玩用：找出正在蓄力（telegraph）且会打到玩家、玩家来得及震刀的敌人（取最快出手的）

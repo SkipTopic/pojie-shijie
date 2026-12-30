@@ -116,7 +116,7 @@
 | 推进对白 | 点击屏幕（打字机中点击＝显示全文，再点＝下一句） | 空格 / 回车 / E |
 | 选择分支 | 点选屏幕中部选项按钮 | 同左 |
 | 挥刀 | 右下角橙色按钮「挥刀」 | J / 空格 / Z |
-| 震刀（弹反） | 右下角蓝色按钮「震刀」（敌人冒「!」时按） | K / L / Shift / X |
+| 技能按钮 1 / 2 / 3 | 右下角大攻击键左上侧弧形排列的 3 个技能按钮（在「状态 → 技能设置」里自由装配 3 个已解锁技能；震刀在按钮 1 时敌人冒「!」按弹反） | K / L / X（或 1 / 2 / 3） |
 | 打开背包 / 状态 / 设置 | 右上角三个图标 | 鼠标点击 |
 | 标题菜单 | 点击按钮 | 空格 / 回车开始；1–6 对应 debug 入口 |
 
@@ -143,6 +143,7 @@ python tools/validate.py
 "$GODOT" --headless --path . -- --ui-test=quizoral        # 课堂口头点名问答（分页 / 选项 / 讲解）
 "$GODOT" --headless --path . -- --ui-test=ridetest        # 上学路途（双车道 / 对向车 / 房子滚动 / 堵车）
 "$GODOT" --headless --path . -- --ui-test=floortest       # 地牢调试菜单快速升 / 下一层楼
+"$GODOT" --headless --path . -- --ui-test=skilltest       # 3 技能按钮（布局/装配/存档/技能设置面板）
 "$GODOT" --headless --path . -- --story-test=2009-03-02   # 3/2 关键日全天（可加 --ride-jam 强制堵车）
 "$GODOT" --headless --path . -- --flow                    # 主线自动回归（约 90–100 秒）
 "$GODOT" --headless --path . -- --check-spawns            # 全量出生点审计

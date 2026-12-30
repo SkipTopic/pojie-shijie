@@ -1,9 +1,10 @@
 class_name SkillsPanel
 extends CanvasLayer
-## 技能面板（状态面板 → 技能，v1.20）
-##  - 左侧：全部 6 个技能（已解锁正常显示，未解锁显示 Lv.n 解锁；可点开查看详情）
-##  - 中间：名称 / 类型 / 描述 / 数值 / 解锁等级 / 设为当前技能
+## 技能设置面板（状态面板 → 技能设置）
+##  - 左侧：全部 6 个技能（已解锁正常显示，未解锁显示 Lv.n 解锁；已装配的显示「按钮 N」）
+##  - 中间：名称 / 类型 / 描述 / 数值 / 解锁等级 / 3 个技能按钮槽位（点击把当前技能装到对应按钮；已装到别处会自动交换）
 ##  - 右侧：分类窄栏（主动 / 被动 / 生活）与右上「返回」
+##  - 右下角的 3 个技能按钮（Btn_skill1/2/3）读取 GameState.skill_slots
 
 signal closed
 
@@ -32,9 +33,9 @@ func open() -> void:
 	_open = true
 	visible = true
 	_cat = "active"
-	_selected = str(GameState.active_skill)
 	var slots := _slots()
-	if not slots.has(_selected):
+	_selected = str(GameState.skill_slot_id(0))
+	if _selected == "" or not slots.has(_selected):
 		_selected = str(slots[0]) if not slots.is_empty() else ""
 	_rebuild()
 
@@ -69,9 +70,11 @@ func _on_select_skill(id: String) -> void:
 	_rebuild()
 
 
-func _on_set_active(id: String) -> void:
-	if GameState.set_active_skill(id):
-		_selected = id
+## 把当前选中的技能装到第 slot 个技能按钮（0/1/2）；已在别的按钮会自动交换
+func _on_assign_slot(slot: int) -> void:
+	if _selected == "":
+		return
+	if GameState.set_skill_slot(slot, _selected):
 		AudioManager.play_sfx("ui_confirm.ogg", -9.0)
 	else:
 		AudioManager.play_sfx("ui_error.ogg", -10.0)
@@ -85,12 +88,23 @@ func _on_cat(cat: String) -> void:
 	_selected = ""
 	if _cat == "active":
 		var slots := _slots()
-		if slots.has(str(GameState.active_skill)):
-			_selected = str(GameState.active_skill)
-		elif not slots.is_empty():
+		for sid_v in GameState.skill_slots_effective():
+			var sid := str(sid_v)
+			if sid != "" and slots.has(sid):
+				_selected = sid
+				break
+		if _selected == "" and not slots.is_empty():
 			_selected = str(slots[0])
 	AudioManager.play_sfx("ui_click.ogg", -12.0)
 	_rebuild()
+
+
+func _skill_name_fsize(nm: String) -> int:
+	if nm.length() <= 4:
+		return 18
+	if nm.length() <= 8:
+		return 15
+	return 13
 
 
 func _rebuild() -> void:
@@ -115,15 +129,18 @@ func _rebuild() -> void:
 	var slots := _slots()
 	if _cat == "active":
 		if _selected == "" or not slots.has(_selected):
-			var cur := str(GameState.active_skill)
-			if slots.has(cur):
-				_selected = cur
-			elif not slots.is_empty():
+			_selected = ""
+			for sid_v in GameState.skill_slots_effective():
+				var sid := str(sid_v)
+				if sid != "" and slots.has(sid):
+					_selected = sid
+					break
+			if _selected == "" and not slots.is_empty():
 				_selected = str(slots[0])
-			else:
-				_selected = ""
 	else:
 		_selected = ""
+
+	var eff_slots: Array = GameState.skill_slots_effective()
 
 	# 左侧：技能条目（6 个，每项 88 高 + 6 间距）
 	var list_panel := UiKit.make_panel(_root, Vector2(36, 40), Vector2(530, 640), C_BOX, C_BOX_BORDER)
@@ -131,11 +148,9 @@ func _rebuild() -> void:
 	if slots.is_empty():
 		UiKit.make_label(list_panel, Loc.t("ui.skills.empty"), Vector2(0, 280), 26, UiKit.C_DIM, 530, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
-		var active_id := str(GameState.active_skill)
 		for i in slots.size():
 			var row_id := str(slots[i])
 			var row_unlocked := bool(GameState.skill_unlocked(row_id))
-			var row_is_cur := active_id == row_id
 			var b := UiKit.make_button(list_panel, Loc.t("skill." + row_id + ".name"), Vector2(25.0, 24.0 + float(i) * 94.0), Vector2(480, 88), 24, row_id == _selected)
 			b.name = "SkillRow_" + row_id
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -145,9 +160,13 @@ func _rebuild() -> void:
 			b.pressed.connect(func() -> void: _on_select_skill(row_id))
 			if not row_unlocked:
 				var row_def := GameState.skill_def(row_id)
-				UiKit.make_label(b, Loc.tf("ui.skills.unlock_level_fmt", {"n": int(row_def.get("unlock_level", 1))}), Vector2(260, 30), 15, Color(0.62, 0.68, 0.8), 200, HORIZONTAL_ALIGNMENT_RIGHT)
-			elif row_is_cur:
-				UiKit.make_label(b, Loc.t("ui.skills.current_skill"), Vector2(260, 30), 15, UiKit.C_GOLD, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+				UiKit.make_label(b, Loc.tf("ui.skills.unlock_level_fmt", {"n": int(row_def.get("unlock_level", 1))}), Vector2(250, 30), 15, Color(0.62, 0.68, 0.8), 210, HORIZONTAL_ALIGNMENT_RIGHT)
+			else:
+				var eq_slot := eff_slots.find(row_id)
+				if eq_slot >= 0:
+					UiKit.make_label(b, Loc.tf("ui.skills.equipped_slot_fmt", {"n": eq_slot + 1}), Vector2(250, 30), 17, UiKit.C_GOLD, 210, HORIZONTAL_ALIGNMENT_RIGHT)
+				else:
+					UiKit.make_label(b, Loc.t("ui.skills.not_equipped"), Vector2(250, 30), 16, Color(0.6, 0.66, 0.8), 210, HORIZONTAL_ALIGNMENT_RIGHT)
 
 	# 中间：详情
 	var detail := UiKit.make_panel(_root, Vector2(584, 40), Vector2(490, 640), C_BOX, C_BOX_BORDER)
@@ -158,7 +177,6 @@ func _rebuild() -> void:
 		var cur_id := _selected
 		var cur_def := GameState.skill_def(cur_id)
 		var cur_unlocked := bool(GameState.skill_unlocked(cur_id))
-		var cur_is_active := str(GameState.active_skill) == cur_id
 		UiKit.make_label(detail, Loc.t("skill." + cur_id + ".name"), Vector2(28, 24), 36, Color(1, 1, 1), 430)
 		UiKit.make_label(detail, Loc.t("ui.skills.cat." + _cat), Vector2(28, 74), 20, UiKit.C_DIM, 430)
 		UiKit.make_wrap_label(detail, Loc.t("skill." + cur_id + ".desc"), Vector2(28, 114), 24, UiKit.C_TEXT, 434, 190)
@@ -169,14 +187,20 @@ func _rebuild() -> void:
 		UiKit.make_label(detail, ul, Vector2(28, 434), 19, Color(0.7, 0.9, 0.72) if cur_unlocked else Color(0.7, 0.74, 0.85), 434)
 		if not cur_unlocked:
 			UiKit.make_label(detail, Loc.t("ui.skills.locked"), Vector2(28, 488), 24, Color(1.0, 0.72, 0.45), 434)
-		elif cur_is_active:
-			UiKit.make_label(detail, Loc.t("ui.skills.current_skill"), Vector2(28, 488), 26, UiKit.C_GOLD, 434)
 		else:
-			var set_btn := UiKit.make_button(detail, Loc.t("ui.skills.set_active"), Vector2(28, 484), Vector2(240, 54), 22)
-			set_btn.name = "Btn_SetActive"
-			set_btn.pressed.connect(func() -> void: _on_set_active(cur_id))
-		if cur_unlocked and not cur_is_active:
-			UiKit.make_label(detail, Loc.t("ui.skills.active_hint"), Vector2(28, 566), 17, Color(0.55, 0.62, 0.78), 434)
+			UiKit.make_label(detail, Loc.t("ui.skills.assign_label"), Vector2(28, 474), 18, UiKit.C_DIM, 434)
+			var cur_eq := eff_slots.find(cur_id)
+			for si in GameState.SKILL_SLOT_COUNT:
+				var bx := 28.0 + float(si) * 148.0
+				var slot_btn := UiKit.make_button(detail, "", Vector2(bx, 502), Vector2(138, 76), 16, cur_eq == si)
+				slot_btn.name = "Btn_Slot_%d" % (si + 1)
+				slot_btn.pressed.connect(func() -> void: _on_assign_slot(si))
+				UiKit.make_label(slot_btn, Loc.tf("ui.skills.slot_btn_fmt", {"n": si + 1}), Vector2(0, 7), 15, Color(0.72, 0.8, 0.94), 138, HORIZONTAL_ALIGNMENT_CENTER)
+				var occ_id := str(eff_slots[si])
+				var occ_name := Loc.t("ui.common.empty") if occ_id == "" else Loc.t("skill." + occ_id + ".name")
+				var occ_col := UiKit.C_GOLD if cur_eq == si else UiKit.C_TEXT
+				UiKit.make_label(slot_btn, occ_name, Vector2(0, 34), _skill_name_fsize(occ_name), occ_col, 138, HORIZONTAL_ALIGNMENT_CENTER)
+			UiKit.make_wrap_label(detail, Loc.t("ui.skills.assign_hint"), Vector2(28, 590), 16, Color(0.58, 0.65, 0.8), 434, 44)
 
 	# 右侧：分类窄栏 + 返回
 	var side := UiKit.make_panel(_root, Vector2(1112, 126), Vector2(118, 554), C_BOX, C_BOX_BORDER)

@@ -357,7 +357,7 @@
   "ui.skills.cat.life": "Life",
   "ui.skills.slot_empty": "——",
   "ui.skills.empty": "No skills learned yet.",
-  "ui.skills.hint": "Skills unlock as you level up; tap below to set your active skill.",
+  "ui.skills.hint": "Skills unlock as you level up; pick 3 skills to equip on your skill buttons.",
   "ui.skills.slash.name": "Slash",
   "ui.skills.slash.desc": "Swing your weapon in a forward arc to hit enemies.",
   "ui.skills.slash.stats": "DMG 20 · Range 1.75m / ±68° · Stagger ×1.5",
@@ -1234,7 +1234,7 @@
   "ui.skills.unlock_level_fmt": "Unlocks at Lv.{n}",
   "ui.skills.current_skill": "Active skill",
   "ui.skills.set_active": "Set as active",
-  "ui.skills.active_hint": "Tap below to set as your active skill",
+  "ui.skills.active_hint": "Tap a button below to equip this skill on that skill button",
   "ui.skills.locked": "Locked",
   "ui.radio.too_fast": "You're too fast—I can't keep up! Give us a little buffer time!",
   "dungeon.toast.climb_limit_reached": "You've climbed 20 floors tonight—time to head back and rest",
@@ -1277,5 +1277,10 @@
   "ui.daily.night.parents_gift": "Mom and Dad tucked first-aid supplies and medicine into your bag. No need to sneak around tonight — they left a light on in the living room.",
   "obj.daily.night_support": "Your parents left a light on. Walk to the bathroom mirror to enter the Mirror World.",
   "event.家长开放日": "Parents' Open Day",
-  "event.高一家长开放日": "Grade 10 Parents' Open Day"
+  "event.高一家长开放日": "Grade 10 Parents' Open Day",
+  "ui.skills.assign_label": "Equip to skill button:",
+  "ui.skills.slot_btn_fmt": "Button {n}",
+  "ui.skills.equipped_slot_fmt": "Button {n}",
+  "ui.skills.not_equipped": "Not equipped",
+  "ui.skills.assign_hint": "Tap a button above to equip this skill. If it is already on another button, the two will swap."
 }
