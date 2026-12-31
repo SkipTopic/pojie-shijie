@@ -657,6 +657,6 @@
 
 ## 当前进度（2026-12-31 · v2.6）
 
-- **v2.6 已交付（本地，未 push）**：6 项体验修复/新增（见上）；APK `build/android/pojie_shijie_v2.6.apk`（45,790,886 字节，2.6(39)，SHA-256 `03cb826dce74d2ec263b6fe04d488a2652f2e854b7d21f9dbe5252f0cd854422`）、Windows `build/windows/pojie_shijie_v2.6.exe`（128,567,016 字节，SHA-256 `ba4e5bd8bea6490d3bf4bc800e200f362fab75e89a2d99a274ba324f3200684c`）+ `pojie_shijie_v2.6_windows_x64.zip`（51,106,609 字节，SHA-256 `17c1d950e4341e22be856cc1d80622448930770403496e6aa482a66aa9b61e58`）。
-- **文档**：`docs/handoff/2026-12-31-v2.6-体验修复与季节服装.md`、`docs/design/2026-12-31-季节服装.md`、`docs/reports/v26_outfits_audit.md`、`docs/design/游戏完整流程.md`、`README-手机版验收.md`、`交接文档.md`。
-- **下一步**：等作者真机/桌面验收 v2.6（重点：桌面 exe 存档、大厅传送选层、走廊称呼与第一天名字、好感度提示、调试新按钮、6–10 月夏装/其余冬装）；push / Release 按作者指令。
+- **v2.6 已交付并发布 Pre-release `v2.6-beta`（2026-12-31）**：6 项体验修复/新增（见上）；APK `build/android/pojie_shijie_v2.6.apk`（45,790,886 字节，2.6(39)，SHA-256 `03cb826dce74d2ec263b6fe04d488a2652f2e854b7d21f9dbe5252f0cd854422`）、Windows `build/windows/pojie_shijie_v2.6.exe`（128,567,016 字节，SHA-256 `ba4e5bd8bea6490d3bf4bc800e200f362fab75e89a2d99a274ba324f3200684c`）+ `pojie_shijie_v2.6_windows_x64.zip`（51,106,609 字节，SHA-256 `17c1d950e4341e22be856cc1d80622448930770403496e6aa482a66aa9b61e58`）。按作者 2026-12-31 指令推送 `story-redesign`（`00c1d49..d7d76da`，含 v2.4/v2.5/v2.6 共 9 个提交）并发布 GitHub Pre-release `v2.6-beta`（https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.6-beta ，Release id `504888888`，tag `v2.6-beta` → `d7d76da`，`prerelease=true`，不覆盖 v1.20.2 正式版 Latest；附件 APK asset `975838281` + Windows zip asset `975840028`，API digest 与本地 SHA-256 一致）。
+- **文档**：`docs/handoff/2026-12-31-v2.6-体验修复与季节服装.md`、`docs/handoff/2026-12-31-step65-v2.6-beta-release.md`、`docs/design/2026-12-31-季节服装.md`、`docs/reports/v26_outfits_audit.md`、`docs/design/游戏完整流程.md`、`README-手机版验收.md`、`交接文档.md`。
+- **下一步**：等作者真机/桌面验收 v2.6（重点：桌面 exe 存档、大厅传送选层、走廊称呼与第一天名字、好感度提示、调试新按钮、6–10 月夏装/其余冬装）。

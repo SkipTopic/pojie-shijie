@@ -5,7 +5,7 @@
 
 ![标题画面](docs/reports/v10_title_zh.png)
 
-**当前本地版本：v2.6**（2026-12-31，体验修复 + 季节服装 · `story-redesign` 分支，尚未发布）· GitHub 最新测试版：[`v2.3-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.3-beta) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
+**当前版本：v2.6**（2026-12-31，体验修复 + 季节服装 · `story-redesign` 分支）· GitHub 最新测试版：[`v2.6-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.6-beta) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
 
 ---
 
@@ -33,7 +33,7 @@
 - **画面**：640×360 内部渲染放大到 1280×720，低模 + 顶点色 / 纯色材质
 - **体量**：41 个独立地图场景（`scenes/maps/*.tscn`）、74 个 GDScript 文件（`scripts/`）、约 4300 条双语对白（4313 key）
 - **语言**：简体中文 / English（UI 与对白全量双语，设置内即时切换）
-- **版本**：本地 v2.6（2026-12-31，体验修复 + 季节服装；未发布），APK 约 43.7 MB，另提供 Windows 64 位包（v2.3-beta 为 GitHub 最新发布）
+- **版本**：v2.6（2026-12-31，体验修复 + 季节服装；`story-redesign` 测试版），APK 约 43.7 MB，另提供 Windows 64 位包（v1.20.2 为 GitHub 最新正式版）
 
 ### 故事背景
 
@@ -88,15 +88,15 @@
 
 ### GitHub Releases（推荐）
 
-最新测试版：[**v2.3-beta · 剧本第二次修改重写 测试版**](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.3-beta)（来自 `story-redesign` 分支；正式版仍为 [`v1.20.2`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.20.2)）
+最新测试版：[**v2.6-beta · 剧情评审实施 + 迷宫/城镇 Blender 重制 + 体验修复与季节服装**](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.6-beta)（来自 `story-redesign` 分支；正式版仍为 [`v1.20.2`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.20.2)）
 
 | 平台 | 文件 | 说明 |
 |---|---|---|
-| Android | `pojie_shijie_v2.3.apk` | 约 41.9 MB；`com.pojieshijie.mobile` 2.3(36)；Android 7.0+；arm64-v8a；横屏；debug 签名（v2+v3） |
-| Windows 64 位 | `pojie_shijie_v2.3_windows_x64.zip` | 约 47.3 MB；解压后运行单文件 `pojie_shijie_v2.3.exe`（内嵌 pck） |
+| Android | `pojie_shijie_v2.6.apk` | 约 43.7 MB；`com.pojieshijie.mobile` 2.6(39)；Android 7.0+；arm64-v8a；横屏；debug 签名（v2+v3） |
+| Windows 64 位 | `pojie_shijie_v2.6_windows_x64.zip` | 约 48.7 MB；解压后运行单文件 `pojie_shijie_v2.6.exe`（内嵌 pck） |
 
-- Android 安装时如提示「未知来源」，允许安装即可；与之前版本同一签名，可直接覆盖安装，主存档在应用内部目录、升级不丢档（v2.3 可读 v1.20.2 旧档，旧版本拒绝读 v2.3 新档）。
-- 历史版本见 [Releases](https://github.com/SkipTopic/pojie-shijie/releases)（v2.3-beta / v1.20.2 正式版 / v1.19 正式版 / v1.18 正式版 / v1.16.1 正式版 / v1.11-beta / v1.8.1-beta / v1.6-beta / v1.1-beta / v0.8）。
+- Android 安装时如提示「未知来源」，允许安装即可；与之前版本同一签名，可直接覆盖安装，主存档在应用内部目录、升级不丢档（v2.6 可读旧档，旧版本拒绝读 v2.6 新档）。
+- 历史版本见 [Releases](https://github.com/SkipTopic/pojie-shijie/releases)（v2.6-beta / v2.3-beta / v1.20.2 正式版 / v1.19 正式版 / v1.18 正式版 / v1.16.1 正式版 / v1.11-beta / v1.8.1-beta / v1.6-beta / v1.1-beta / v0.8）。
 - 手机端更详细的安装与验收说明见 [`README-手机版验收.md`](README-手机版验收.md)。
 
 ### 用 Godot 编辑器打开
