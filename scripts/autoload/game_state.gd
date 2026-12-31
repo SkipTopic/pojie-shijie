@@ -99,6 +99,9 @@ var xp := 0                             # 当前等级内已积累经验
 var active_skill := "parry"             # 兼容旧接口的「当前技能」id（ActionCombat.try_skill 读取）
 var skill_slots: Array = []             # 3 个技能按钮槽位：slot 0/1/2 -> 技能 id（""=空），入存档
 var weapon_ammo: Dictionary = {}        # weapon_id -> 当前弹匣内子弹数（不存则默认满弹匣）
+var weapon_reserve: Dictionary = {}     # v2.8：weapon_id -> 备弹数（不存则默认满备弹；仅大厅补满）
+var teammate_weapon_ammo: Dictionary = {}     # v2.8：char_id -> {weapon_id: 弹匣内子弹数}
+var teammate_weapon_reserve: Dictionary = {}  # v2.8：char_id -> {weapon_id: 备弹数}
 var teammate_weapons: Dictionary = {}   # char_id -> 当前装备武器 id
 var teammate_owned_weapons: Dictionary = {} # char_id -> [已拥有武器 id]
 var teammate_levels: Dictionary = {}    # v1.20.1：char_id -> 队友等级（1..MAX_LEVEL）
@@ -222,6 +225,9 @@ func _init_defaults() -> void:
 	skill_slots = []
 	_normalize_skill_slots()
 	weapon_ammo = {}
+	weapon_reserve = {}
+	teammate_weapon_ammo = {}
+	teammate_weapon_reserve = {}
 	# ---- v1.20：队友默认武器（初始拥有并装备）----
 	teammate_weapons = {}
 	teammate_owned_weapons = {}
@@ -1500,7 +1506,7 @@ func buy_weapon_for(char_id: String, id: String, price_override: int = -1) -> Di
 	return {"ok": true, "reason": ""}
 
 
-# ---------------------------------------------------------------- 弹药（v1.20：无限备弹，只看弹匣）
+# ---------------------------------------------------------------- 弹药（v2.8：有限弹匣 + 有限备弹，仅镜中大厅补满）
 
 ## 热兵器弹匣容量（冷兵器/无效武器 0）
 func magazine_size(weapon_id: String) -> int:
@@ -1528,6 +1534,107 @@ func set_ammo(weapon_id: String, n: int) -> void:
 		weapon_ammo.erase(weapon_id)
 		return
 	weapon_ammo[weapon_id] = clampi(n, 0, mag)
+
+
+# ---------------------------------------------------------------- 备弹（v2.8：有限备弹，仅镜中大厅补满）
+
+## 备弹上限（data/weapons.json 的 reserve；未配置时按弹匣×3 兜底；冷兵器/无效武器 0）
+func reserve_max(weapon_id: String) -> int:
+	var d := weapon_def(weapon_id)
+	if d.is_empty():
+		return 0
+	if str(d.get("type", "melee")) != "ranged":
+		return 0
+	var mag := maxi(0, int(d.get("magazine", 0)))
+	if mag <= 0:
+		return 0
+	return maxi(0, int(d.get("reserve", mag * 3)))
+
+
+## 玩家当前备弹数（weapon_reserve 里没有则返回满备弹；冷兵器 0）
+func reserve_for(weapon_id: String) -> int:
+	var rmax := reserve_max(weapon_id)
+	if rmax <= 0:
+		return 0
+	if weapon_reserve.has(weapon_id):
+		return clampi(int(weapon_reserve[weapon_id]), 0, rmax)
+	return rmax
+
+
+func set_reserve(weapon_id: String, n: int) -> void:
+	var rmax := reserve_max(weapon_id)
+	if rmax <= 0:
+		weapon_reserve.erase(weapon_id)
+		return
+	weapon_reserve[weapon_id] = clampi(n, 0, rmax)
+
+
+## 队友当前弹匣内子弹数（char_id + weapon_id；无记录默认满弹匣）
+func teammate_ammo_for(char_id: String, weapon_id: String) -> int:
+	var mag := magazine_size(weapon_id)
+	if mag <= 0:
+		return 0
+	var dm: Variant = teammate_weapon_ammo.get(char_id, null)
+	if dm is Dictionary and (dm as Dictionary).has(weapon_id):
+		return clampi(int((dm as Dictionary)[weapon_id]), 0, mag)
+	return mag
+
+
+func set_teammate_ammo(char_id: String, weapon_id: String, n: int) -> void:
+	if char_id == "" or magazine_size(weapon_id) <= 0:
+		return
+	if not (teammate_weapon_ammo.get(char_id, null) is Dictionary):
+		teammate_weapon_ammo[char_id] = {}
+	(teammate_weapon_ammo[char_id] as Dictionary)[weapon_id] = clampi(n, 0, magazine_size(weapon_id))
+
+
+## 队友当前备弹数（无记录默认满备弹；冷兵器 0）
+func teammate_reserve_for(char_id: String, weapon_id: String) -> int:
+	var rmax := reserve_max(weapon_id)
+	if rmax <= 0:
+		return 0
+	var dr: Variant = teammate_weapon_reserve.get(char_id, null)
+	if dr is Dictionary and (dr as Dictionary).has(weapon_id):
+		return clampi(int((dr as Dictionary)[weapon_id]), 0, rmax)
+	return rmax
+
+
+func set_teammate_reserve(char_id: String, weapon_id: String, n: int) -> void:
+	if char_id == "" or reserve_max(weapon_id) <= 0:
+		return
+	if not (teammate_weapon_reserve.get(char_id, null) is Dictionary):
+		teammate_weapon_reserve[char_id] = {}
+	(teammate_weapon_reserve[char_id] as Dictionary)[weapon_id] = clampi(n, 0, reserve_max(weapon_id))
+
+
+## v2.8：镜中大厅补满所有弹药（玩家 + 全部队友候选人的所有已配置远程武器：弹匣满 + 备弹满）
+## 返回实际发生变化的条目数（0 表示本来就是满的）
+func refill_ammo() -> int:
+	_load_tables()
+	var changed := 0
+	for wid_v in _weapons.keys():
+		var wid := str(wid_v)
+		var mag := magazine_size(wid)
+		if mag <= 0:
+			continue
+		var rmax := reserve_max(wid)
+		if ammo_for(wid) != mag or reserve_for(wid) != rmax:
+			changed += 1
+		weapon_ammo[wid] = mag
+		weapon_reserve[wid] = rmax
+	for cid_v in PARTY_CANDIDATES:
+		var cid := str(cid_v)
+		for wid2_v in _weapons.keys():
+			var wid2 := str(wid2_v)
+			var mag2 := magazine_size(wid2)
+			if mag2 <= 0:
+				continue
+			var rmax2 := reserve_max(wid2)
+			if teammate_ammo_for(cid, wid2) != mag2 or teammate_reserve_for(cid, wid2) != rmax2:
+				changed += 1
+			set_teammate_ammo(cid, wid2, mag2)
+			set_teammate_reserve(cid, wid2, rmax2)
+	return changed
 
 
 # ---------------------------------------------------------------- 每日爬塔计数（v1.20：每天 20 层）
@@ -1737,6 +1844,9 @@ func to_dict() -> Dictionary:
 		"active_skill": active_skill,
 		"skill_slots": skill_slots_effective(),
 		"weapon_ammo": weapon_ammo.duplicate(true),
+		"weapon_reserve": weapon_reserve.duplicate(true),
+		"teammate_weapon_ammo": teammate_weapon_ammo.duplicate(true),
+		"teammate_weapon_reserve": teammate_weapon_reserve.duplicate(true),
 		"teammate_weapons": teammate_weapons.duplicate(true),
 		"teammate_owned_weapons": teammate_owned_weapons.duplicate(true),
 		"teammate_levels": teammate_levels.duplicate(true),
@@ -1834,6 +1944,9 @@ func from_dict(d: Dictionary) -> void:
 			skill_slots.append(str(sv))
 	_normalize_skill_slots()
 	weapon_ammo = {}
+	weapon_reserve = {}
+	teammate_weapon_ammo = {}
+	teammate_weapon_reserve = {}
 	if d.get("weapon_ammo") is Dictionary:
 		var wasaved: Dictionary = d.get("weapon_ammo", {})
 		for wk in wasaved.keys():
@@ -1841,6 +1954,35 @@ func from_dict(d: Dictionary) -> void:
 			var mag := magazine_size(wid2)
 			if mag > 0:
 				weapon_ammo[wid2] = clampi(int(wasaved[wk]), 0, mag)
+	if d.get("weapon_reserve") is Dictionary:
+		var wrsaved: Dictionary = d.get("weapon_reserve", {})
+		for wrk in wrsaved.keys():
+			var widr := str(wrk)
+			var rmax := reserve_max(widr)
+			if rmax > 0:
+				weapon_reserve[widr] = clampi(int(wrsaved[wrk]), 0, rmax)
+	if d.get("teammate_weapon_ammo") is Dictionary:
+		var twa: Dictionary = d.get("teammate_weapon_ammo", {})
+		for tck in twa.keys():
+			var tcid := str(tck)
+			var tdict_v: Variant = twa[tck]
+			if not (tdict_v is Dictionary):
+				continue
+			for twk in (tdict_v as Dictionary).keys():
+				var twid := str(twk)
+				if magazine_size(twid) > 0:
+					set_teammate_ammo(tcid, twid, int((tdict_v as Dictionary)[twk]))
+	if d.get("teammate_weapon_reserve") is Dictionary:
+		var twr: Dictionary = d.get("teammate_weapon_reserve", {})
+		for trk in twr.keys():
+			var trcid := str(trk)
+			var trdict_v: Variant = twr[trk]
+			if not (trdict_v is Dictionary):
+				continue
+			for trwk in (trdict_v as Dictionary).keys():
+				var trwid := str(trwk)
+				if reserve_max(trwid) > 0:
+					set_teammate_reserve(trcid, trwid, int((trdict_v as Dictionary)[trwk]))
 	# ---- v1.20：队友武器（缺字段 → 默认武器；装备不在已拥有列表 → 回退默认）----
 	teammate_weapons = {}
 	teammate_owned_weapons = {}

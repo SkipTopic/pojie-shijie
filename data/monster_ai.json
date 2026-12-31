@@ -44,7 +44,8 @@
           "weight": 3.0
         }
       ],
-      "node_prefix": "Shard"
+      "node_prefix": "Shard",
+      "anim": "hover"
     },
     "shadow_hand": {
       "model": "shadow_hand.glb",
@@ -88,7 +89,8 @@
           "type": "near_telegraph",
           "weight": 3.0
         }
-      ]
+      ],
+      "anim": "hover"
     },
     "watcher_eye": {
       "model": "watcher_eye.glb",
@@ -130,7 +132,8 @@
       ],
       "bolt_count": 1,
       "bolt_spread": 0.0,
-      "bolt_speed": 6.5
+      "bolt_speed": 6.5,
+      "anim": "hover"
     },
     "cracked_mask": {
       "model": "cracked_mask.glb",
@@ -174,7 +177,8 @@
           "type": "near_telegraph",
           "weight": 3.0
         }
-      ]
+      ],
+      "anim": "hover"
     },
     "shard_guardian": {
       "model": "shard_guardian.glb",
@@ -248,7 +252,8 @@
       ],
       "phase2_sfx": "hit_metal.ogg",
       "phase2_sfx_vol": -6.0,
-      "phase2_sfx_pitch": 0.85
+      "phase2_sfx_pitch": 0.85,
+      "anim": "humanoid"
     },
     "reflection_linzhou": {
       "model": "reflection_linzhou.glb",
@@ -344,7 +349,8 @@
       ],
       "phase2_sfx": "hit_heavy.ogg",
       "phase2_sfx_vol": -6.0,
-      "phase2_sfx_pitch": 0.8
+      "phase2_sfx_pitch": 0.8,
+      "anim": "humanoid"
     },
     "mirror_wisp": {
       "model": "mirror_wisp.glb",
@@ -388,7 +394,8 @@
           "type": "near_telegraph",
           "weight": 3.0
         }
-      ]
+      ],
+      "anim": "hover"
     },
     "glass_spider": {
       "model": "glass_spider.glb",
@@ -433,7 +440,8 @@
           "weight": 3.0,
           "trigger_range": 1.6
         }
-      ]
+      ],
+      "anim": "spider"
     },
     "echo_bat": {
       "model": "echo_bat.glb",
@@ -482,7 +490,8 @@
       "kite_max": 4.6,
       "bolt_count": 1,
       "bolt_spread": 0.0,
-      "bolt_speed": 6.5
+      "bolt_speed": 6.5,
+      "anim": "bat"
     },
     "reflect_mage": {
       "model": "reflect_mage.glb",
@@ -531,7 +540,8 @@
       "kite_max": 5.2,
       "bolt_count": 3,
       "bolt_spread": 0.3,
-      "bolt_speed": 6.5
+      "bolt_speed": 6.5,
+      "anim": "robe"
     },
     "shard_knight": {
       "model": "shard_knight.glb",
@@ -575,7 +585,8 @@
           "type": "near_telegraph",
           "weight": 3.0
         }
-      ]
+      ],
+      "anim": "humanoid"
     },
     "mirror_priest": {
       "model": "mirror_priest.glb",
@@ -628,7 +639,8 @@
       "summon_kind": "mirror_wisp",
       "summon_max": 2,
       "summon_cd": 4.5,
-      "summon_total": 3
+      "summon_total": 3,
+      "anim": "robe"
     },
     "mimic_chest": {
       "model": "mimic_chest.glb",
@@ -679,7 +691,8 @@
         }
       ],
       "ambush": true,
-      "ambush_dist": 3.0
+      "ambush_dist": 3.0,
+      "anim": "waddle"
     },
     "crystal_golem": {
       "model": "crystal_golem.glb",
@@ -723,7 +736,8 @@
           "type": "near_telegraph",
           "weight": 3.0
         }
-      ]
+      ],
+      "anim": "humanoid"
     }
   }
 }

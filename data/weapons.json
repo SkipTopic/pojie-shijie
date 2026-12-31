@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "weapons": [
     {
       "id": "iron_pipe",
@@ -105,7 +105,9 @@
       "initial": false,
       "projectile_speed": 16.0,
       "magazine": 12,
-      "reload": 2.0
+      "reload": 2.0,
+      "reserve": 24,
+      "cs2_ref": "USP-S"
     },
     {
       "id": "shotgun",
@@ -121,8 +123,10 @@
       "initial": false,
       "projectile_speed": 22.0,
       "spread": 0.36,
-      "magazine": 6,
-      "reload": 3.0
+      "magazine": 8,
+      "reload": 3.0,
+      "reserve": 32,
+      "cs2_ref": "Nova"
     },
     {
       "id": "ak47",
@@ -137,8 +141,10 @@
       "price": 2700,
       "initial": false,
       "projectile_speed": 24.0,
-      "magazine": 25,
-      "reload": 2.6
+      "magazine": 30,
+      "reload": 2.6,
+      "reserve": 90,
+      "cs2_ref": "AK-47"
     },
     {
       "id": "sniper",
@@ -154,7 +160,9 @@
       "initial": false,
       "projectile_speed": 40.0,
       "magazine": 5,
-      "reload": 4.0
+      "reload": 4.0,
+      "reserve": 30,
+      "cs2_ref": "AWP"
     },
     {
       "id": "cracked_mirror",

@@ -23,6 +23,10 @@ signal battle_cleared
 
 const MON_DIR := "res://assets/models/monsters/"
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
+## v2.8：队友技能表 + AI 决策（纯静态模块；preload 避免依赖全局 class 缓存）
+const TeammateSkillsScript := preload("res://scripts/systems/teammate_skills.gd")
+## v2.8：怪物程序化关节动画控制器（走路迈步 / 蓄力 / 突进 / 硬直 / 待机浮动）
+const MonsterRigScript := preload("res://scripts/systems/monster_rig.gd")
 
 const PLAYER_MAX_HP := 100
 const ATTACK_RANGE := 1.75
@@ -37,6 +41,15 @@ const PARRY_WINDOW := 0.42
 const PARRY_CD := 0.80
 const PARRY_COUNTER := 24.0
 const PARRY_STAGGER := 1.45
+# v2.8：热武器彻底没子弹（弹匣+备弹=0）时的空仓近身枪托/空手敲保底（避免剧情战无法攻击的软锁）
+const EMPTY_MELEE_RANGE := 1.65
+const EMPTY_MELEE_HALF_ANGLE := 1.05
+const EMPTY_MELEE_CD := 0.78
+const EMPTY_MELEE_DUR := 0.32
+const EMPTY_MELEE_HIT_T0 := 0.09
+const EMPTY_MELEE_MULT := 0.35
+const EMPTY_MELEE_MIN_DMG := 6.0
+const EMPTY_MELEE_STAGGER_BONUS := 1.2
 
 # v2.7：属性（弱点 / 耐性）与破防
 const ELEMENTS := ["slash", "blunt", "pierce", "fire", "thunder", "ice", "light", "dark"]
@@ -340,6 +353,7 @@ var _attack_t := -1.0
 var _attack_cd := 0.0
 var _attack_hit_done := false
 var _attack_yaw := 0.0
+var _empty_melee := false   # v2.8：热武器空仓时的近身敲状态（伤害/范围用 EMPTY_MELEE_* 常量）
 var _parry_t := -1.0
 var _parry_cd := 0.0
 var _move_dist := 0.0
@@ -381,11 +395,13 @@ const TEAMMATE_BODY_RADIUS := 0.3
 # v1.20：热兵器弹药 / 换弹
 var ammo := 0
 var mag_size := 0
+var reserve := 0            # v2.8：备弹（有限；只有镜中大厅补满）
 var reload_time := 0.0
 var reloading := false
 var _reload_t := 0.0
 var _loaded_weapon_key := ""
 var _reload_pending := false
+var _no_ammo_toast_cd := 0.0
 var _ammo_label: Label3D = null
 var _last_ammo_text := ""
 var _last_ammo_show := false
@@ -589,7 +605,8 @@ func setup(p_player: PlayerController, p_hud: ActionHUD, p_joystick: TouchJoysti
 
 ## 读取当前装备的武器（GameState.equipped_weapon -> data/weapons.json），并挂到角色右手
 ## v1.20：热兵器读取 magazine/reload；换武器时从 GameState.ammo_for 取弹匣；同武器保留当前弹药/换弹进度
-func _load_weapon(force_full_ammo: bool = false) -> void:
+## v2.8：同时读取 reserve 备弹；不再提供“凭空满弹”参数（只有镜中大厅 refill_ammo 才补满）
+func _load_weapon() -> void:
 	weapon_id = "iron_pipe"
 	w_type = "melee"
 	w_atk = 20.0
@@ -624,25 +641,22 @@ func _load_weapon(force_full_ammo: bool = false) -> void:
 	if w_type == "ranged":
 		mag_size = maxi(1, int(wd.get("magazine", 1)))
 		reload_time = maxf(0.05, float(wd.get("reload", 2.0)))
-		if force_full_ammo:
-			reloading = false
-			_reload_t = 0.0
-			_reload_pending = false
-			ammo = mag_size
-			_write_ammo_state()
-		elif not same_weapon:
+		reserve = _read_reserve_state(weapon_id)
+		if not same_weapon:
 			reloading = false
 			_reload_t = 0.0
 			_reload_pending = false
 			ammo = _read_ammo_state(weapon_id, mag_size)
 		else:
 			ammo = clampi(ammo, 0, mag_size)
+			reserve = clampi(reserve, 0, _reserve_max_for(weapon_id))
 		_loaded_weapon_key = weapon_id
 		_attack_buffered = false
 		_coyote_candidates.clear()
 	else:
 		mag_size = 0
 		ammo = 0
+		reserve = 0
 		reload_time = 0.0
 		reloading = false
 		_reload_t = 0.0
@@ -663,10 +677,39 @@ func _read_ammo_state(id: String, full: int) -> int:
 	return full
 
 
+func _reserve_max_for(id: String) -> int:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("reserve_max"):
+		return maxi(0, int(gs.reserve_max(id)))
+	var d: Dictionary = {}
+	if gs != null and gs.has_method("weapon_def"):
+		d = gs.weapon_def(id)
+	return maxi(0, int(d.get("reserve", maxi(0, int(d.get("magazine", 0))) * 3)))
+
+
+func _read_reserve_state(id: String) -> int:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("reserve_for"):
+		return clampi(int(gs.reserve_for(id)), 0, _reserve_max_for(id))
+	return _reserve_max_for(id)
+
+
 func _write_ammo_state() -> void:
 	var gs := get_node_or_null("/root/GameState")
-	if gs != null and gs.has_method("set_ammo"):
+	if gs == null:
+		return
+	if gs.has_method("set_ammo"):
 		gs.set_ammo(weapon_id, ammo)
+	if gs.has_method("set_reserve"):
+		gs.set_reserve(weapon_id, reserve)
+
+
+func _toast_no_ammo() -> void:
+	if _no_ammo_toast_cd > 0.0:
+		return
+	_no_ammo_toast_cd = 1.2
+	if hud != null:
+		hud.toast(_tr("combat.no_ammo"), Color(1.0, 0.62, 0.42))
 
 
 ## 头顶 + HUD 弹药显示（热兵器：弹匣/换弹倒计时；冷兵器隐藏）
@@ -689,13 +732,13 @@ func _update_ammo_hud(force: bool = false) -> void:
 			_last_ammo_reloading = reloading
 
 
-## 弹药文本：热兵器 "当前/弹匣"；换弹中显示「换弹中 x.xs」；冷兵器空串
+## 弹药文本：热兵器 "弹匣/备弹"（v2.8：备弹有限）；换弹中显示「换弹中 x.xs」；冷兵器空串
 func get_ammo_text() -> String:
 	if w_type != "ranged" or mag_size <= 0:
 		return ""
 	if reloading:
 		return _tr("combat.reload_fmt", {"t": "%.1f" % maxf(0.0, _reload_t)})
-	return "%d/%d" % [ammo, mag_size]
+	return "%d/%d" % [ammo, reserve]
 
 
 func is_reloading() -> bool:
@@ -1055,7 +1098,7 @@ func _update_skill_projectiles(delta: float) -> void:
 					hit = true
 					break
 		if hit:
-			_explode_fireball(pos, float(pr.get("radius", 2.0)), float(pr.get("mult", 1.8)), str(pr.get("element", "fire")))
+			_explode_fireball(pos, float(pr.get("radius", 2.0)), float(pr.get("mult", 1.8)), str(pr.get("element", "fire")), str(pr.get("killer", "player")), float(pr.get("base_dmg", -1.0)))
 			if is_instance_valid(pnode):
 				pnode.queue_free()
 		else:
@@ -1063,14 +1106,15 @@ func _update_skill_projectiles(delta: float) -> void:
 	_skill_projectiles = keep
 
 
-func _explode_fireball(pos: Vector3, radius: float, mult: float, element := "fire") -> void:
+## v2.8：base_dmg < 0 时沿用玩家武器攻击 × mult（旧行为）；队友技能传入自己的伤害基数与 killer
+func _explode_fireball(pos: Vector3, radius: float, mult: float, element := "fire", killer := "player", base_dmg_override := -1.0) -> void:
 	var center := Vector3(pos.x, 0.0, pos.z)
 	_spawn_ring_flash(center, Color(1.0, 0.55, 0.22, 0.72), radius, 0.34)
 	_spawn_shard_burst(center)
 	if cam != null:
 		cam.add_shake(0.12, 0.12)
 	_sfx("hit_heavy.ogg", -7.0, 1.15)
-	var base_dmg := _weapon_damage() * mult
+	var base_dmg := base_dmg_override if base_dmg_override >= 0.0 else _weapon_damage() * mult
 	var total := _enemies.size()
 	for i in total:
 		var e: Dictionary = _enemies[i]
@@ -1085,7 +1129,7 @@ func _explode_fireball(pos: Vector3, radius: float, mult: float, element := "fir
 		if d > radius:
 			continue
 		var dir := to / d if d > 0.01 else _forward(_face_yaw())
-		_damage_enemy(e, base_dmg, dir, "player", element)
+		_damage_enemy(e, base_dmg, dir, killer, element)
 
 
 func _cast_heal_wave(def: Dictionary) -> void:
@@ -1176,6 +1220,7 @@ func _reset_action_state() -> void:
 	_attack_cd = 0.0
 	_attack_hit_done = false
 	_attack_buffered = false
+	_empty_melee = false
 	_coyote_candidates.clear()
 	_parry_t = -1.0
 	_parry_cd = 0.0
@@ -1198,7 +1243,7 @@ func start_tutorial() -> void:
 	_clear_enemies()
 	_clear_teammates()
 	_loaded_weapon_key = ""
-	_load_weapon(true)
+	_load_weapon()
 	_player_hp = player_max_hp()
 	_step = 0
 	_parried_once = false
@@ -1513,7 +1558,7 @@ func restart_battle() -> void:
 	_clear_enemies()
 	_clear_teammates()
 	_loaded_weapon_key = ""
-	_load_weapon(true)
+	_load_weapon()
 	_player_hp = player_max_hp()
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null:
@@ -1557,10 +1602,7 @@ func stop() -> void:
 	_clear_buffs()
 	_pending_party_state = {}
 	_battle_done = true   # 停止后不再发 battle_cleared，直到下一次 start_battle / restart_battle
-	# 停止后重置换弹与满弹匣
-	if w_type == "ranged" and mag_size > 0:
-		ammo = mag_size
-		_write_ammo_state()
+	# v2.8：停止战斗不再自动补弹（弹药只在镜中大厅补满）
 	_loaded_weapon_key = weapon_id
 	if joystick != null:
 		joystick.value = Vector2.ZERO
@@ -1749,7 +1791,14 @@ func try_attack() -> void:
 		if reloading:
 			return
 		if ammo <= 0:
-			try_reload()
+			if reserve > 0:
+				try_reload()
+				return
+			# v2.8：弹匣+备弹都空 → 不能开枪也不能换弹；改为近身枪托/空手敲（永不软锁）
+			_toast_no_ammo()
+			if _attack_t >= 0.0 or _attack_cd > 0.0:
+				return
+			_start_empty_melee_attack()
 			return
 		if _attack_t >= 0.0 or _attack_cd > 0.0:
 			return
@@ -1766,6 +1815,7 @@ func try_attack() -> void:
 
 ## 冷兵器起手（同时记录命中宽容候选）
 func _start_melee_attack() -> void:
+	_empty_melee = false
 	_face_nearest_enemy(maxf(w_range + 0.6, 2.4))
 	_attack_yaw = _face_yaw()
 	if player.rig != null:
@@ -1777,6 +1827,22 @@ func _start_melee_attack() -> void:
 	_attack_buffered = false
 	_capture_coyote_candidates()
 	_sfx("knife_slice_1.ogg", -7.0, randf_range(0.95, 1.12))
+
+
+## v2.8：热武器彻底没子弹（弹匣+备弹=0）时的近身枪托/空手敲保底（伤害 = 武器攻击×0.35 最少 6，blunt）
+func _start_empty_melee_attack() -> void:
+	_empty_melee = true
+	_face_nearest_enemy(2.4)
+	_attack_yaw = _face_yaw()
+	if player.rig != null:
+		player.rig.play_attack(0, EMPTY_MELEE_DUR)
+	_attack_t = 0.0
+	_attack_hit_done = false
+	_attack_cd = EMPTY_MELEE_CD
+	_shoot_target = {}
+	_attack_buffered = false
+	_coyote_candidates.clear()
+	_sfx("knife_slice_1.ogg", -9.0, 1.15)
 
 
 ## 起手时记录候选敌人（距离 w_range+0.8、角度 w_half_angle+0.35 内的存活敌人）
@@ -1804,13 +1870,16 @@ func _capture_coyote_candidates() -> void:
 		_coyote_candidates.append(e)
 
 
-## 手动换弹（热兵器；换弹期间可移动但不能开枪；弹匣满/冷兵器/已在换弹则忽略）
+## 手动换弹（热兵器；换弹期间可移动但不能开枪；弹匣满/冷兵器/无备弹/已在换弹则忽略）
 func try_reload() -> void:
 	if not active or ui_paused:
 		return
 	if w_type != "ranged" or mag_size <= 0 or reloading:
 		return
 	if ammo >= mag_size:
+		return
+	if reserve <= 0:
+		_toast_no_ammo()
 		return
 	reloading = true
 	_reload_t = maxf(0.05, reload_time)
@@ -1824,6 +1893,7 @@ func try_reload() -> void:
 ## 远程武器（手枪 / 霰弹枪 / AK47 / 狙击步枪）：锁定射程内最近敌人并射击；
 ## 热武器开枪时必须站定（锁 player.locked，收枪后恢复移动）；命中时结算伤害
 func _try_shoot() -> void:
+	_empty_melee = false
 	_face_nearest_enemy(maxf(w_range, 6.0))
 	var yaw := _face_yaw()
 	_attack_yaw = yaw
@@ -1838,11 +1908,11 @@ func _try_shoot() -> void:
 	_coyote_candidates.clear()
 	_attack_buffered = false
 	_reload_pending = false
-	# 消耗一发子弹并写回 GameState；打空后收招结束自动换弹
+	# 消耗一发子弹并写回 GameState；打空且还有备弹时收招结束自动换弹
 	ammo = maxi(0, ammo - 1)
 	_write_ammo_state()
 	if ammo <= 0:
-		_reload_pending = true
+		_reload_pending = reserve > 0
 	_update_ammo_hud(true)
 	var pitch := 1.5
 	if weapon_id == "shotgun":
@@ -1921,7 +1991,13 @@ func try_parry() -> void:
 func _do_player_hit() -> void:
 	var yaw := _attack_yaw
 	var fwd := _forward(yaw)
-	_spawn_slash_arc(player.position, yaw)
+	# v2.8：空仓近身敲使用较短的枪托范围/伤害/钝击属性；正常冷兵器沿用武器数值
+	var eff_range := EMPTY_MELEE_RANGE if _empty_melee else w_range
+	var eff_half := EMPTY_MELEE_HALF_ANGLE if _empty_melee else w_half_angle
+	var eff_stagger := EMPTY_MELEE_STAGGER_BONUS if _empty_melee else w_stagger_bonus
+	var eff_element := "blunt" if _empty_melee else w_element
+	var eff_base_dmg := maxf(EMPTY_MELEE_MIN_DMG, _weapon_damage() * EMPTY_MELEE_MULT) if _empty_melee else _weapon_damage()
+	_spawn_slash_arc(player.position, yaw, eff_range, eff_half)
 	var hits := 0
 	var hit_ids := {}
 	for e in _enemies:
@@ -1933,18 +2009,18 @@ func _do_player_hit() -> void:
 		var to := node.position - player.position
 		to.y = 0.0
 		var d := to.length()
-		if d > w_range + 0.25 or d < 0.01:
+		if d > eff_range + 0.25 or d < 0.01:
 			continue
 		var ang := acos(clampf(fwd.dot(to / d), -1.0, 1.0))
-		if ang > w_half_angle:
+		if ang > eff_half:
 			continue
-		var dmg := _weapon_damage()
+		var dmg := eff_base_dmg
 		if e.state == "stagger":
-			dmg *= w_stagger_bonus
-		_damage_enemy(e, dmg, to / d, "player", w_element)
+			dmg *= eff_stagger
+		_damage_enemy(e, dmg, to / d, "player", eff_element)
 		hit_ids[node.get_instance_id()] = true
 		hits += 1
-	# 冷兵器命中宽容（土狼时间）：起手时在候选范围、命中时短暂离开扇形的敌人仍结算
+	# 冷兵器命中宽容（土狼时间）：起手时在候选范围、命中时短暂离开扇形的敌人仍结算（空仓敲不记录候选）
 	if _coyote_candidates.size() > 0:
 		for ce_v in _coyote_candidates:
 			if not (ce_v is Dictionary):
@@ -1960,15 +2036,15 @@ func _do_player_hit() -> void:
 			var to2 := cn.position - player.position
 			to2.y = 0.0
 			var d2 := to2.length()
-			if d2 < 0.01 or d2 > w_range + 1.0:
+			if d2 < 0.01 or d2 > eff_range + 1.0:
 				continue
 			var ang2 := acos(clampf(fwd.dot(to2 / d2), -1.0, 1.0))
-			if ang2 > w_half_angle + 0.45:
+			if ang2 > eff_half + 0.45:
 				continue
-			var dmg2 := _weapon_damage()
+			var dmg2 := eff_base_dmg
 			if str(ce.state) == "stagger":
-				dmg2 *= w_stagger_bonus
-			_damage_enemy(ce, dmg2, to2 / d2, "player", w_element)
+				dmg2 *= eff_stagger
+			_damage_enemy(ce, dmg2, to2 / d2, "player", eff_element)
 			hit_ids[cn.get_instance_id()] = true
 			hits += 1
 	if hits > 0 and cam != null:
@@ -2158,10 +2234,12 @@ func _kill_enemy(e: Dictionary, killer := "player") -> void:
 					var md: Dictionary = gs.monster_def(kind)
 					if not md.is_empty():
 						xp_gain = int(md.get("xp", 12))
-					# v1.20.2：队友自己击杀 → 经验只加给该队友（不与主角共享）；主角击杀/其它来源仍走 add_xp
+					# v1.20.2：队友自己击杀 → 经验只加给该队友（不与主角共享）；主角击杀/其它来源才走 add_xp
+					var levels := 0
 					if killer != "player" and killer != "" and gs.has_method("add_teammate_xp"):
 						gs.add_teammate_xp(killer, xp_gain)
-					var levels := int(gs.add_xp(xp_gain))
+					elif gs.has_method("add_xp"):
+						levels = int(gs.add_xp(xp_gain))
 					if levels > 0:
 						if hud != null:
 							var lv_raw: Variant = gs.get("level")
@@ -2258,7 +2336,7 @@ func restart_step() -> void:
 	_reset_action_state()
 	_clear_buffs()
 	_loaded_weapon_key = ""
-	_load_weapon(true)
+	_load_weapon()
 	_player_hp = player_max_hp()
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null:
@@ -2505,6 +2583,12 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 	var ps: PackedScene = load(MON_DIR + str(cfg.get("model", "mirror_shard.glb")))
 	var inst: Node3D = ps.instantiate() if ps != null else Node3D.new()
 	root.add_child(inst)
+	# v2.8：程序化怪物动画控制器（模型关节在 GLB 内；无关节的漂浮怪自动降级为整体浮动）
+	var anim := MonsterRigScript.new()
+	anim.name = "MonsterRig"
+	root.add_child(anim)
+	anim.setup(inst, str(cfg.get("anim", "")))
+	anim.set_speed_factor(clampf(float(cfg.get("speed", ENEMY_SPEED)) / maxf(0.1, ENEMY_SPEED), 0.35, 2.4))
 
 	# 预警红圈（地面）
 	var ring := MeshInstance3D.new()
@@ -2601,6 +2685,7 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 		"name_key": str(cfg.get("name_key", "mon.mirror_shard.name")),
 		"is_boss": is_boss,
 		"node": root,
+		"anim": anim,
 		"hp": hp_max,
 		"max_hp": hp_max,
 		"state": "sleep" if ambush else "chase",
@@ -2759,6 +2844,7 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 		return
 	var base_scale: Vector3 = e.base_scale
 	var margin := float(e.get("clamp_margin", 0.5))
+	var prev_pos := node.position
 	# v2.7：破防免疫 / 破防计时（破防结束 → 清 broken 并进入 BREAK_IMMUNE_TIME 免疫）
 	if float(e.get("break_immune_t", 0.0)) > 0.0:
 		e["break_immune_t"] = maxf(0.0, float(e.get("break_immune_t", 0.0)) - delta)
@@ -2850,6 +2936,18 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 				var sef := float(e.get("stagger_end_far_cd", 0.0))
 				if sef > 0.0:
 					e.far_cd = maxf(float(e.get("far_cd", 0.0)), sef)
+	# v2.8：驱动怪物动画（按本帧实际水平位移判断是否在走路；瞬移/被击退大位移不算走路）
+	var anim_v: Variant = e.get("anim", null)
+	if anim_v != null and is_instance_valid(anim_v):
+		var moved_v := node.position - prev_pos
+		moved_v.y = 0.0
+		var moving := false
+		var moved_len := moved_v.length()
+		if moved_len > 0.0015:
+			var max_walk_step := maxf(0.06, float(e.get("speed", ENEMY_SPEED)) * 2.0 * delta + 0.06)
+			if moved_len <= max_walk_step:
+				moving = true
+		anim_v.tick(delta, str(e.get("state", "chase")), moving)
 
 
 ## v2.7 表驱动追逐（intents 非空时使用）：按优先级 + 权重 + 条件选择行动意图，再按移动意图移动
@@ -3533,6 +3631,10 @@ func _set_lock_target(e: Dictionary) -> void:
 func _damage_teammate(tm: TeammateAI, dmg: int) -> void:
 	if tm == null or not tm.alive:
 		return
+	# v2.8：队友护盾/全队无敌期间免疫伤害
+	if tm.invincible_t > 0.0:
+		_spawn_ring_flash(tm.position, Color(0.6, 0.9, 1.0, 0.55), 0.55, 0.18)
+		return
 	# 防御减伤（def 10 为基准不减免；999 仍可击倒任意队友）
 	var d2 := maxi(1, int(round(float(dmg) * 100.0 / (100.0 + maxf(0.0, float(tm.defense) - 10.0)))))
 	var died := tm.take_damage(d2)
@@ -3540,6 +3642,218 @@ func _damage_teammate(tm: TeammateAI, dmg: int) -> void:
 	_sfx("hit_heavy.ogg", -12.0, 1.15)
 	if died and hud != null:
 		hud.toast(_tr("combat.toast.teammate_down_fmt", {"name": _tr("char." + tm.member_id + ".name")}), Color(1.0, 0.55, 0.45))
+	_update_party_hud()
+
+
+## v2.8：给队友技能 AI 组装决策上下文（生命比例 / 附近敌人 / 武器弹药 / 蓄力威胁）
+func _build_teammate_ctx(tm: TeammateAI) -> Dictionary:
+	var near: Array = []
+	var nearest := 999.0
+	for e in _enemies:
+		if not bool(e.get("alive", false)):
+			continue
+		var en: Node3D = e.node
+		if en == null or not is_instance_valid(en):
+			continue
+		var to := en.position - tm.position
+		to.y = 0.0
+		var d := to.length()
+		if d < nearest:
+			nearest = d
+		near.append({
+			"dist": d,
+			"hp_ratio": clampf(float(e.get("hp", 0.0)) / maxf(1.0, float(e.get("max_hp", 1.0))), 0.0, 1.0),
+			"is_boss": bool(e.get("is_boss", false)),
+			"is_elite": bool(e.get("is_elite", false)),
+			"telegraphing": str(e.get("state", "")) == "telegraph",
+		})
+	var ally_ratios: Array = []
+	var p_ratio := 1.0
+	if player != null:
+		p_ratio = clampf(float(_player_hp) / float(maxi(1, player_max_hp())), 0.0, 1.0)
+		ally_ratios.append(p_ratio)
+	var self_ratio := clampf(float(tm.hp) / float(maxi(1, tm.max_hp)), 0.0, 1.0)
+	ally_ratios.append(self_ratio)
+	for tm_v in _teammates:
+		var other: TeammateAI = tm_v as TeammateAI
+		if other == null or other == tm or not other.alive:
+			continue
+		ally_ratios.append(clampf(float(other.hp) / float(maxi(1, other.max_hp)), 0.0, 1.0))
+	return {
+		"skill_cds": tm.skill_cds,
+		"self_hp_ratio": self_ratio,
+		"player_hp_ratio": p_ratio,
+		"ally_hp_ratios": ally_ratios,
+		"near_enemies": near,
+		"enemy_count": near.size(),
+		"nearest_dist": nearest,
+		"weapon_type": tm.weapon_type,
+		"weapon_atk": tm.weapon_atk,
+		"weapon_ammo": tm.ammo,
+		"weapon_reserve": tm.reserve,
+		"reloading": tm.reloading,
+		"enemy_near_player_telegraph": _teammate_telegraph_threat(tm, true),
+		"enemy_near_self_telegraph": _teammate_telegraph_threat(tm, false),
+	}
+
+
+## v2.8：是否有近战怪正在蓄力且够得着玩家（for_player=true）或该队友（false）
+func _teammate_telegraph_threat(tm: TeammateAI, for_player: bool) -> bool:
+	var target_pos := tm.position
+	if for_player and player != null:
+		target_pos = player.position
+	for e in _enemies:
+		if not bool(e.get("alive", false)) or str(e.get("state", "")) != "telegraph":
+			continue
+		if bool(e.get("ranged", false)):
+			continue
+		var en: Node3D = e.node
+		if en == null or not is_instance_valid(en):
+			continue
+		var to := en.position - target_pos
+		to.y = 0.0
+		var reach := float(e.get("hit_range", ENEMY_RANGE + 0.45)) + 0.6
+		if to.length() <= reach:
+			return true
+	return false
+
+
+## v2.8：队友释放技能（冷却 / 动作 / 技能名浮空字 / 按 kind 结算效果）
+func _teammate_cast_skill(tm: TeammateAI, def: Dictionary) -> void:
+	if tm == null or def.is_empty():
+		return
+	var sid := str(def.get("id", ""))
+	var kind := str(def.get("kind", ""))
+	var gs := get_node_or_null("/root/GameState")
+	var lv := 1
+	if gs != null and gs.has_method("teammate_level"):
+		lv = int(gs.teammate_level(tm.member_id))
+	tm.skill_cds[sid] = TeammateSkillsScript.effective_cooldown(def, lv)
+	var cast_t := maxf(0.05, float(def.get("cast_time", 0.4)))
+	tm.cast_lock_t = maxf(tm.cast_lock_t, cast_t)
+	if tm.rig != null:
+		tm.rig.play_attack(int(def.get("cast_anim", 0)), cast_t)
+	tm.attack_cd = maxf(tm.attack_cd, cast_t)
+	tm.set_moving(false)
+	var col := Color(0.8, 0.9, 1.0)
+	var carr_v: Variant = def.get("color", [0.8, 0.9, 1.0])
+	if carr_v is Array and (carr_v as Array).size() >= 3:
+		col = Color(clampf(float(carr_v[0]), 0.0, 1.0), clampf(float(carr_v[1]), 0.0, 1.0), clampf(float(carr_v[2]), 0.0, 1.0))
+	var name_key := str(def.get("name_key", ""))
+	if name_key != "":
+		_spawn_combat_text(tm.position, _tr(name_key), col, 54, 0.0072, 0.8, 0.85, 2.05)
+	var element := _normalize_element(def.get("element", ""))
+	if element == "":
+		element = tm.weapon_element
+	var base_dmg := maxf(1.0, tm.weapon_atk * maxf(0.0, float(def.get("mult", 1.0))))
+	match kind:
+		"aoe_self", "frost_nova":
+			_teammate_cast_aoe(tm, def, col, element, base_dmg, kind == "frost_nova")
+		"fireball":
+			_teammate_cast_fireball(tm, def, col, element, base_dmg)
+		"heal_party":
+			_teammate_cast_support(tm, float(def.get("heal_ratio", 0.0)), 0.0, col)
+		"party_guard":
+			_teammate_cast_support(tm, float(def.get("heal_ratio", 0.0)), float(def.get("invincible", 0.0)), col)
+
+
+func _teammate_cast_aoe(tm: TeammateAI, def: Dictionary, col: Color, element: String, base_dmg: float, is_frost: bool) -> void:
+	var radius := maxf(0.5, float(def.get("radius", 2.5)))
+	var slow := clampf(float(def.get("slow", 0.5)), 0.1, 1.0)
+	var slow_dur := maxf(0.1, float(def.get("slow_dur", 3.0)))
+	_spawn_ring_flash(tm.position, Color(col.r, col.g, col.b, 0.68), radius, 0.34)
+	if cam != null:
+		cam.add_shake(0.08, 0.14)
+	if is_frost:
+		_sfx("hit_glass.ogg", -6.0, 1.25)
+	else:
+		_sfx("knife_slice_1.ogg", -5.0, 0.9)
+	var total := _enemies.size()
+	for idx in total:
+		var e: Dictionary = _enemies[idx]
+		if not bool(e.get("alive", false)):
+			continue
+		var en: Node3D = e.node
+		if en == null or not is_instance_valid(en):
+			continue
+		var to := en.position - tm.position
+		to.y = 0.0
+		var d := to.length()
+		if d > radius + 0.15:
+			continue
+		if is_frost:
+			e["slow_t"] = slow_dur
+			e["slow_factor"] = slow
+		var dir := to / d if d > 0.01 else _forward(tm.rotation.y)
+		_damage_enemy(e, base_dmg, dir, tm.member_id, element)
+
+
+func _teammate_cast_fireball(tm: TeammateAI, def: Dictionary, col: Color, element: String, base_dmg: float) -> void:
+	var max_range := maxf(1.0, float(def.get("range", 8.0)))
+	var radius := maxf(0.5, float(def.get("radius", 2.0)))
+	var dir := _forward(tm.rotation.y)
+	var tgt := _nearest_enemy_to(tm.position, max_range)
+	var from_pos := tm.position + Vector3(0.0, 0.95, 0.0)
+	if not tgt.is_empty():
+		var tn: Node3D = tgt.node
+		if tn != null and is_instance_valid(tn):
+			var to := tn.position - tm.position
+			to.y = 0.0
+			if to.length() > 0.02:
+				dir = to.normalized()
+				tm.rotation.y = atan2(dir.x, dir.z)
+	var speed := 15.0
+	var pnode := Node3D.new()
+	pnode.name = "TeammateSkillFireball"
+	add_child(pnode)
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.26
+	sm.height = 0.52
+	sm.radial_segments = 10
+	sm.rings = 5
+	mi.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(col.r, col.g, col.b, 0.95)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.emission_enabled = true
+	mat.emission = Color(col.r, col.g, col.b)
+	mat.emission_energy_multiplier = 2.0
+	mi.material_override = mat
+	pnode.add_child(mi)
+	pnode.position = from_pos
+	_skill_projectiles.append({
+		"node": pnode,
+		"vel": dir * speed,
+		"life": maxf(0.1, max_range / speed),
+		"radius": radius,
+		"mult": 1.0,
+		"element": element,
+		"killer": tm.member_id,
+		"base_dmg": base_dmg,
+	})
+	_spawn_ring_flash(tm.position, Color(col.r, col.g, col.b, 0.45), 0.7, 0.2)
+	_sfx("knife_draw.ogg", -9.0, 0.55)
+
+
+func _teammate_cast_support(tm: TeammateAI, heal_ratio: float, inv_sec: float, col: Color) -> void:
+	var ratio := clampf(heal_ratio, 0.0, 1.0)
+	if ratio > 0.0 and player != null:
+		heal_player(maxi(1, int(round(float(player_max_hp()) * ratio))))
+		_spawn_ring_flash(player.position, Color(col.r, col.g, col.b, 0.7), 1.4, 0.34)
+	if inv_sec > 0.0:
+		grant_invincible(inv_sec)
+		_spawn_ring_flash(player.position, Color(0.6, 0.92, 1.0, 0.7), 1.6, 0.36)
+	for tm_v in _teammates:
+		var t2: TeammateAI = tm_v as TeammateAI
+		if t2 == null or not t2.alive:
+			continue
+		if ratio > 0.0:
+			t2.hp = mini(t2.max_hp, t2.hp + maxi(1, int(round(float(t2.max_hp) * ratio))))
+		if inv_sec > 0.0:
+			t2.invincible_t = maxf(t2.invincible_t, inv_sec)
+		_spawn_ring_flash(t2.position, Color(col.r, col.g, col.b, 0.62), 0.9, 0.28)
+	_sfx("ui_confirm.ogg", -7.0, 1.05)
 	_update_party_hud()
 
 
@@ -3551,15 +3865,33 @@ func _update_teammates(delta: float) -> void:
 		if tm == null or not tm.alive:
 			continue
 		tm.attack_cd = maxf(0.0, tm.attack_cd - delta)
-		# 远程队友换弹：不移动不攻击，计时结束后补满弹匣
+		if tm.invincible_t > 0.0:
+			tm.invincible_t = maxf(0.0, tm.invincible_t - delta)
+		# v2.8：队友技能冷却递减
+		if not tm.skill_cds.is_empty():
+			for k in tm.skill_cds.keys():
+				tm.skill_cds[k] = maxf(0.0, float(tm.skill_cds[k]) - delta)
+		if tm.cast_lock_t > 0.0:
+			tm.cast_lock_t = maxf(0.0, tm.cast_lock_t - delta)
+		# 换弹计时（可在施法/技能期间后台推进；换弹期间不能开枪，但可释放技能）
 		if tm.reloading:
 			tm._reload_t = maxf(0.0, tm._reload_t - delta)
 			if tm._reload_t <= 0.0:
-				tm.reloading = false
-				tm.ammo = tm.mag_size
-			else:
-				tm.set_moving(false)
-				continue
+				tm.finish_reload()
+		# 施法动作期间站定（不滑步）
+		if tm.cast_lock_t > 0.0:
+			tm.set_moving(false)
+			continue
+		# v2.8：技能 AI——由 TeammateSkills 根据血量/敌人数/蓄力威胁/弹药判断是否放技能
+		# （模块内要求 enemy_count>0 才放治疗/护盾，不会在空房间白刷冷却）
+		var ctx := _build_teammate_ctx(tm)
+		var pick: Dictionary = TeammateSkillsScript.pick_skill(tm.member_id, ctx)
+		if not pick.is_empty():
+			_teammate_cast_skill(tm, pick)
+			continue
+		if tm.reloading:
+			tm.set_moving(false)
+			continue
 		var tgt := _nearest_enemy_to(tm.position, 9.0)
 		if not tgt.is_empty():
 			var tn: Node3D = tgt.node
@@ -3570,34 +3902,58 @@ func _update_teammates(delta: float) -> void:
 			var d := to.length()
 			var dir_e := to / maxf(d, 0.001)
 			if tm.weapon_type == "ranged":
-				# 远程队友：保持距离（过近后退 / 过远靠近），面向敌人后举枪；cd 好且在射程内开火
-				var keep := clampf(tm.weapon_range * 0.6, 2.0, 5.5)
-				var step_r := tm.move_speed * delta
-				if d > keep + 0.2:
-					_move_teammate(tm, dir_e.x * step_r, dir_e.z * step_r)
-					tm.face_yaw(atan2(to.x, to.z), delta)
-					tm.set_moving(true)
-				elif d < keep - 0.1:
-					_move_teammate(tm, -dir_e.x * step_r, -dir_e.z * step_r)
-					tm.face_yaw(atan2(to.x, to.z), delta)
-					tm.set_moving(true)
-				else:
+				# v2.8：弹匣空了先换弹（还有备弹时）
+				if tm.ammo <= 0 and tm.reserve > 0:
+					tm.begin_reload()
 					tm.set_moving(false)
-					tm.face_yaw(atan2(to.x, to.z), delta, 12.0)
-				if tm.attack_cd <= 0.0 and d <= tm.attack_range:
-					tm.attack_cd = tm.attack_interval
-					tm.ammo = maxi(0, tm.ammo - 1)
-					if tm.rig != null:
-						tm.rig.play_attack(2, 0.2)
-					_spawn_tracer(tm.position + Vector3(0.0, 0.95, 0.0), tn.position + Vector3(0.0, 0.5, 0.0))
-					var rdmg := tm.weapon_atk
-					if str(tgt.state) == "stagger":
-						rdmg *= 1.3
-					_damage_enemy(tgt, rdmg, dir_e, tm.member_id, tm.weapon_element)
-					if tm.ammo <= 0:
-						tm.reloading = true
-						tm._reload_t = maxf(0.05, tm.reload_time)
+					continue
+				if tm.out_of_ammo():
+					# v2.8：彻底没子弹（弹匣+备弹都空）：近身枪托/空手敲，等技能冷却或回大厅补弹
+					var melee_reach := 1.6
+					if d > melee_reach:
+						var step_e := tm.move_speed * delta
+						_move_teammate(tm, dir_e.x * step_e, dir_e.z * step_e)
+						tm.face_yaw(atan2(to.x, to.z), delta)
+						tm.set_moving(true)
+					else:
 						tm.set_moving(false)
+						tm.face_yaw(atan2(to.x, to.z), delta, 12.0)
+						if tm.attack_cd <= 0.0:
+							tm.attack_cd = maxf(0.9, tm.weapon_cd)
+							if tm.rig != null:
+								tm.rig.play_attack(0, 0.28)
+							var bdmg := maxf(4.0, tm.weapon_atk * 0.4)
+							if str(tgt.state) == "stagger":
+								bdmg *= 1.3
+							_damage_enemy(tgt, bdmg, dir_e, tm.member_id, "blunt")
+				else:
+					# 远程队友：保持距离（过近后退 / 过远靠近），面向敌人后举枪；cd 好且在射程内开火
+					var keep := clampf(tm.weapon_range * 0.6, 2.0, 5.5)
+					var step_r := tm.move_speed * delta
+					if d > keep + 0.2:
+						_move_teammate(tm, dir_e.x * step_r, dir_e.z * step_r)
+						tm.face_yaw(atan2(to.x, to.z), delta)
+						tm.set_moving(true)
+					elif d < keep - 0.1:
+						_move_teammate(tm, -dir_e.x * step_r, -dir_e.z * step_r)
+						tm.face_yaw(atan2(to.x, to.z), delta)
+						tm.set_moving(true)
+					else:
+						tm.set_moving(false)
+						tm.face_yaw(atan2(to.x, to.z), delta, 12.0)
+					if tm.attack_cd <= 0.0 and d <= tm.attack_range and tm.ammo > 0:
+						tm.attack_cd = tm.attack_interval
+						tm.ammo = maxi(0, tm.ammo - 1)
+						tm.write_ammo_state()
+						if tm.rig != null:
+							tm.rig.play_attack(2, 0.2)
+						_spawn_tracer(tm.position + Vector3(0.0, 0.95, 0.0), tn.position + Vector3(0.0, 0.5, 0.0))
+						var rdmg := tm.weapon_atk
+						if str(tgt.state) == "stagger":
+							rdmg *= 1.3
+						_damage_enemy(tgt, rdmg, dir_e, tm.member_id, tm.weapon_element)
+						if tm.ammo <= 0 and tm.reserve > 0:
+							tm.begin_reload()
 			else:
 				# 近战队友：追击后挥砍（伤害 = 武器攻击力；硬直时 ×1.3）
 				if d > tm.attack_range:
@@ -3648,6 +4004,7 @@ func _process(delta: float) -> void:
 		return
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_parry_cd = maxf(0.0, _parry_cd - delta)
+	_no_ammo_toast_cd = maxf(0.0, _no_ammo_toast_cd - delta)
 	if not skill_cds.is_empty():
 		for k in skill_cds.keys():
 			if str(k) == "parry":
@@ -3665,16 +4022,23 @@ func _process(delta: float) -> void:
 		_parry_t -= delta
 		if _parry_t <= 0.0:
 			_parry_t = -1.0
-	# 换弹计时（换弹期间可移动、不能开枪）
+	# 换弹计时（换弹期间可移动、不能开枪；从备弹补满，备弹打空则换不了）
 	if reloading:
 		_reload_t = maxf(0.0, _reload_t - delta)
 		if _reload_t <= 0.0:
 			reloading = false
 			_reload_pending = false
-			ammo = mag_size
-			_write_ammo_state()
-			if hud != null:
-				hud.toast(_tr("combat.reload_done"), Color(0.75, 0.92, 1.0))
+			if reserve > 0:
+				# v2.8：CS 式换弹——丢弃弹匣余弹，从备弹装填 min(弹匣容量, 备弹)
+				var loaded := mini(mag_size, reserve)
+				reserve -= loaded
+				ammo = loaded
+				_write_ammo_state()
+				if hud != null:
+					hud.toast(_tr("combat.reload_done"), Color(0.75, 0.92, 1.0))
+			else:
+				_reload_pending = false
+				_toast_no_ammo()
 			_update_ammo_hud(true)
 		else:
 			_update_ammo_hud()
@@ -3683,16 +4047,19 @@ func _process(delta: float) -> void:
 		_update_player_knockback(delta)
 	if _attack_t >= 0.0:
 		_attack_t += delta
-		if not _attack_hit_done and _attack_t >= w_hit_t0:
+		var eff_hit_t0 := EMPTY_MELEE_HIT_T0 if _empty_melee else w_hit_t0
+		var eff_attack_dur := EMPTY_MELEE_DUR if _empty_melee else w_dur
+		if not _attack_hit_done and _attack_t >= eff_hit_t0:
 			_attack_hit_done = true
-			if w_type == "ranged":
+			if w_type == "ranged" and not _empty_melee:
 				_do_shoot_hit()
 			else:
 				_do_player_hit()
-		if _attack_t >= w_dur:
+		if _attack_t >= eff_attack_dur:
 			_attack_t = -1.0
+			_empty_melee = false
 			_coyote_candidates.clear()
-			# 只有热武器射击锁了移动才在这里解锁；冷兵器挥砍期间一直可以移动
+			# 只有热武器射击锁了移动才在这里解锁；冷兵器/空仓敲期间一直可以移动
 			if _attack_locks_player and player != null:
 				player.locked = false
 			_attack_locks_player = false
@@ -3751,7 +4118,7 @@ func _auto_step(_delta: float) -> void:
 	var to := node.position - player.position
 	to.y = 0.0
 	var d := to.length()
-	var keep_dist := 4.0 if w_type == "ranged" else 1.45
+	var keep_dist := 4.0 if (w_type == "ranged" and not (ammo <= 0 and reserve <= 0)) else 1.45
 	var allow_parry := mode == "battle" or (mode == "tutorial" and _step == 2 and not _parried_once)
 	if allow_parry:
 		var threat := _auto_telegraph_threat()
@@ -3858,15 +4225,17 @@ func _auto_telegraph_threat() -> Dictionary:
 
 # ---------------------------------------------------------------- 特效
 
-func _spawn_slash_arc(pos: Vector3, yaw: float) -> void:
+func _spawn_slash_arc(pos: Vector3, yaw: float, range_override := -1.0, half_override := -1.0) -> void:
+	var arc_range := w_range if range_override <= 0.0 else range_override
+	var arc_half := w_half_angle if half_override <= 0.0 else half_override
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var segs := 10
 	var r0 := 0.45
-	var r1 := w_range
+	var r1 := arc_range
 	for i in segs:
-		var a0 := -w_half_angle + 2.0 * w_half_angle * float(i) / float(segs)
-		var a1 := -w_half_angle + 2.0 * w_half_angle * float(i + 1) / float(segs)
+		var a0 := -arc_half + 2.0 * arc_half * float(i) / float(segs)
+		var a1 := -arc_half + 2.0 * arc_half * float(i + 1) / float(segs)
 		var d0 := Vector3(sin(a0), 0.0, cos(a0))
 		var d1 := Vector3(sin(a1), 0.0, cos(a1))
 		var p00 := d0 * r0

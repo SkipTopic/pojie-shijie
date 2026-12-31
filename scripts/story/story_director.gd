@@ -405,6 +405,8 @@ func _enter_map(step: Dictionary, token: int) -> bool:
 	elif step.has("slot"):
 		TimeSystem.set_slot(str(step.get("slot", "morning")))
 	GameState.in_mirror_world = bool(step.get("mirror_world", MIRROR_MAPS.has(map_key)))
+	if map_key == "mirror_hall":
+		GameState.refill_ammo()   # v2.8：剧情进入镜中大厅也自动补满武器弹药（与 main 的大厅入口一致）
 	# 屏幕色调
 	_apply_tint(step, props)
 	# 背景音乐

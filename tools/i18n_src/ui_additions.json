@@ -2892,28 +2892,28 @@
     "en": "Shotgun"
   },
   "weapon.shotgun.desc": {
-    "zh": "近距离扇形喷射的霰弹枪，一枪可以同时命中身前多个敌人；弹匣 6 发，打空后自动换弹；开枪时必须站定。",
-    "en": "A close-range shotgun that sprays a cone and can hit several enemies at once. 6-round magazine; reloads automatically when empty. You must stand still while firing."
+    "zh": "近距离扇形喷射的霰弹枪，一枪可以同时命中身前多个敌人；弹匣 8 发 / 备弹 32 发，打空后自动换弹（备弹用完需回镜中大厅补满）；开枪时必须站定。",
+    "en": "A close-range shotgun that sprays a cone and can hit several enemies at once. 8-round magazine / 32 reserve shells; reloads automatically when empty (refill reserve ammo in the Mirror Hall only). You must stand still while firing."
   },
   "weapon.ak47.name": {
     "zh": "AK47",
     "en": "AK47"
   },
   "weapon.ak47.desc": {
-    "zh": "射速极快的突击步枪，价格昂贵，是清空镜室最有效率的武器之一；弹匣 25 发，打空后自动换弹；开枪时必须站定。",
-    "en": "A costly assault rifle with a very high fire rate, one of the most efficient ways to clear a mirror room. 25-round magazine; reloads automatically when empty. You must stand still while firing."
+    "zh": "射速极快的突击步枪，价格昂贵，是清空镜室最有效率的武器之一；弹匣 30 发 / 备弹 90 发，打空后自动换弹（备弹用完需回镜中大厅补满）；开枪时必须站定。",
+    "en": "A costly assault rifle with a very high fire rate, one of the most efficient ways to clear a mirror room. 30-round magazine / 90 reserve rounds; reloads automatically when empty (refill reserve ammo in the Mirror Hall only). You must stand still while firing."
   },
   "weapon.sniper.name": {
     "zh": "狙击步枪",
     "en": "Sniper Rifle"
   },
   "weapon.sniper.desc": {
-    "zh": "射程极远、单发威力惊人的狙击步枪，冷却较长；弹匣 5 发，打空后自动换弹；开枪时必须站定。",
-    "en": "A long-range sniper rifle with devastating single-shot damage and a long cooldown. 5-round magazine; reloads automatically when empty. You must stand still while firing."
+    "zh": "射程极远、单发威力惊人的狙击步枪，冷却较长；弹匣 5 发 / 备弹 30 发，打空后自动换弹（备弹用完需回镜中大厅补满）；开枪时必须站定。",
+    "en": "A long-range sniper rifle with devastating single-shot damage and a long cooldown. 5-round magazine / 30 reserve rounds; reloads automatically when empty (refill reserve ammo in the Mirror Hall only). You must stand still while firing."
   },
   "weapon.pistol.desc": {
-    "zh": "研究所配发的手枪，可以锁定远处的敌人进行射击；弹匣 12 发，打空后自动换弹；开枪时必须站定。",
-    "en": "A pistol issued by the Institute. Lock on to distant enemies and shoot. 12-round magazine; reloads automatically when empty. You must stand still while firing."
+    "zh": "研究所配发的手枪，可以锁定远处的敌人进行射击；弹匣 12 发 / 备弹 24 发，打空后自动换弹（备弹用完需回镜中大厅补满）；开枪时必须站定。",
+    "en": "A pistol issued by the Institute. Lock on to distant enemies and shoot. 12-round magazine / 24 reserve rounds; reloads automatically when empty (refill reserve ammo in the Mirror Hall only). You must stand still while firing."
   },
   "shop.cat.medical": {
     "zh": "医疗用品",
@@ -3128,8 +3128,8 @@
     "en": "Skills unlock as you level up; pick 3 skills to equip on your skill buttons."
   },
   "ui.backpack.weapon_stats_ranged": {
-    "zh": "攻击 {atk} · 射程 {range}m · 冷却 {cd}s · 弹匣 {mag} · 换弹 {reload}s",
-    "en": "ATK {atk} · Range {range}m · CD {cd}s · Mag {mag} · Reload {reload}s"
+    "zh": "攻击 {atk} · 射程 {range}m · 冷却 {cd}s · 弹匣 {mag}/{reserve} · 换弹 {reload}s",
+    "en": "ATK {atk} · Range {range}m · CD {cd}s · Mag {mag}/{reserve} · Reload {reload}s"
   },
   "combat.ammo_fmt": {
     "zh": "{cur}/{max}",
@@ -4646,5 +4646,137 @@
   "schedule.yearbook.events_mixed_locked_fmt": {
     "zh": "今日固定事件：已触发 {played}/{total} · 其余条件未满足",
     "en": "Fixed event today: played {played}/{total} · others locked"
+  },
+  "combat.toast.teammate_skill_fmt": {
+    "zh": "{name} · {skill}",
+    "en": "{name} · {skill}"
+  },
+  "ui.teammates.skills": {
+    "zh": "技能",
+    "en": "Skills"
+  },
+  "ui.teammates.skills_fmt": {
+    "zh": "技能：{list}",
+    "en": "Skills: {list}"
+  },
+  "ui.teammates.skill_sep": {
+    "zh": "、",
+    "en": ", "
+  },
+  "combat.ammo_refilled": {
+    "zh": "弹药已补满",
+    "en": "Ammo refilled"
+  },
+  "combat.no_ammo": {
+    "zh": "子弹打光了，回镜中大厅补充",
+    "en": "Out of ammo — refill in the Mirror Hall"
+  },
+  "combat.ammo_hud_fmt": {
+    "zh": "{mag}/{reserve}",
+    "en": "{mag}/{reserve}"
+  },
+  "combat.ammo_empty_fmt": {
+    "zh": "空仓",
+    "en": "Empty"
+  },
+  "tskill.gl_frost_bloom.name": {
+    "zh": "霜花绽放",
+    "en": "Frost Bloom"
+  },
+  "tskill.gl_frost_bloom.desc": {
+    "zh": "以自身为中心绽放霜华，对周围敌人造成冰属性伤害并减速。",
+    "en": "Bursts frost outward, dealing ice damage and slowing nearby enemies."
+  },
+  "tskill.gl_mirror_aegis.name": {
+    "zh": "镜盾庇护",
+    "en": "Mirror Aegis"
+  },
+  "tskill.gl_mirror_aegis.desc": {
+    "zh": "为全队回复少量生命，并让队伍短暂无敌。",
+    "en": "Restores a little HP to the whole party and briefly makes them invincible."
+  },
+  "tskill.xz_flame_burst.name": {
+    "zh": "橘焰爆燃",
+    "en": "Orange Flame Burst"
+  },
+  "tskill.xz_flame_burst.desc": {
+    "zh": "挥舞双棍引爆橘色火焰，对身边敌人造成火属性伤害。",
+    "en": "Sweeps her rods and ignites a fiery burst, dealing fire damage to nearby enemies."
+  },
+  "tskill.xz_blazing_orb.name": {
+    "zh": "炽焰飞弹",
+    "en": "Blazing Orb"
+  },
+  "tskill.xz_blazing_orb.desc": {
+    "zh": "向最近的敌人掷出火球，命中后爆炸并波及周围敌人。",
+    "en": "Hurls a fireball at the nearest enemy that explodes on impact."
+  },
+  "tskill.zh_pipe_sweep.name": {
+    "zh": "铁管横扫",
+    "en": "Pipe Sweep"
+  },
+  "tskill.zh_pipe_sweep.desc": {
+    "zh": "抡起铁管横扫一圈，对周围敌人造成钝击伤害。",
+    "en": "Swings his iron pipe in a wide arc, dealing blunt damage to nearby enemies."
+  },
+  "tskill.zh_stand_guard.name": {
+    "zh": "稳住阵脚",
+    "en": "Hold the Line"
+  },
+  "tskill.zh_stand_guard.desc": {
+    "zh": "提醒队友稳住阵型，回复全队少量生命并短暂无敌。",
+    "en": "Steadies the party, restoring a little HP to everyone and granting brief invincibility."
+  },
+  "tskill.lz_radiant_edge.name": {
+    "zh": "归镜·辉斩",
+    "en": "Radiant Edge"
+  },
+  "tskill.lz_radiant_edge.desc": {
+    "zh": "归镜的刃光向外扩散，对周围敌人造成光属性伤害。",
+    "en": "Releases a ring of mirror light, dealing light damage to nearby enemies."
+  },
+  "tskill.lz_mirror_benediction.name": {
+    "zh": "归镜·祝福",
+    "en": "Mirror Benediction"
+  },
+  "tskill.lz_mirror_benediction.desc": {
+    "zh": "以镜光为全队回复较多生命。",
+    "en": "Bathes the party in mirror light, restoring a good amount of HP."
+  },
+  "tskill.sy_raven_bolt.name": {
+    "zh": "渡鸦·暗矢",
+    "en": "Raven Bolt"
+  },
+  "tskill.sy_raven_bolt.desc": {
+    "zh": "向最近的敌人射出一枚暗影弹，命中后爆炸。",
+    "en": "Fires a dark bolt at the nearest enemy that bursts on impact."
+  },
+  "tskill.sy_night_rend.name": {
+    "zh": "渡鸦·夜裂",
+    "en": "Night Rend"
+  },
+  "tskill.sy_night_rend.desc": {
+    "zh": "以暗影之力撕开周围，对附近敌人造成暗属性伤害。",
+    "en": "Tears the air with shadow, dealing dark damage to nearby enemies."
+  },
+  "tskill.def_spirit_strike.name": {
+    "zh": "镜灵冲击",
+    "en": "Spirit Strike"
+  },
+  "tskill.def_spirit_strike.desc": {
+    "zh": "以镜灵之力震开身边的敌人，造成伤害。",
+    "en": "Releases a pulse of mirror spirit, damaging nearby enemies."
+  },
+  "tskill.def_mending_light.name": {
+    "zh": "微光愈合",
+    "en": "Mending Glow"
+  },
+  "tskill.def_mending_light.desc": {
+    "zh": "柔和的光为全队回复少量生命。",
+    "en": "Soft light restores a little HP to the whole party."
+  },
+  "ui.hall.ammo_refilled": {
+    "zh": "武器弹药已补满。",
+    "en": "Weapon ammo refilled."
   }
 }

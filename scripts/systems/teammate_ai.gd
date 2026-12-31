@@ -34,10 +34,15 @@ var weapon_spread := 0.0
 var weapon_element := "slash"   # v2.7：当前武器属性（data/weapons.json element；缺省近战 slash / 远程 pierce）
 var mag_size := 0
 var ammo := 0
+var reserve := 0          # v2.8：备弹（有限；只有镜中大厅补满）
 var reload_time := 0.0
 var reloading := false
 var _reload_t := 0.0
 var defense := 10
+# v2.8：队友专属技能冷却 / 护盾无敌计时 / 施法站定计时
+var skill_cds: Dictionary = {}
+var invincible_t := 0.0
+var cast_lock_t := 0.0
 
 
 func setup(p_id: String, model_id: String, pos: Vector3, p_weapon := "") -> void:
@@ -82,9 +87,13 @@ func _load_weapon_stats() -> void:
 	weapon_element = "slash"
 	mag_size = 0
 	ammo = 0
+	reserve = 0
 	reload_time = 0.0
 	reloading = false
 	_reload_t = 0.0
+	skill_cds = {}
+	invincible_t = 0.0
+	cast_lock_t = 0.0
 	attack_range = 1.5
 	attack_interval = 1.0
 	var d: Dictionary = {}
@@ -105,11 +114,63 @@ func _load_weapon_stats() -> void:
 		attack_range = minf(weapon_range, 6.0)
 		mag_size = maxi(1, int(d.get("magazine", 1)))
 		reload_time = maxf(0.05, float(d.get("reload", 2.0)))
+		# v2.8：弹匣/备弹从 GameState 读（默认满）；只有大厅补满
 		ammo = mag_size
+		reserve = 0
+		if gs != null:
+			if gs.has_method("teammate_ammo_for"):
+				ammo = clampi(int(gs.teammate_ammo_for(member_id, weapon_id)), 0, mag_size)
+			if gs.has_method("teammate_reserve_for"):
+				reserve = maxi(0, int(gs.teammate_reserve_for(member_id, weapon_id)))
 	else:
 		attack_range = clampf(weapon_range + 0.2, 1.5, 2.5)
 		mag_size = 0
 		ammo = 0
+		reserve = 0
+
+
+## v2.8：把当前弹匣/备弹写回 GameState（跨房间/跨层/存档保持；仅大厅补满）
+func write_ammo_state() -> void:
+	if weapon_type != "ranged" or member_id == "" or weapon_id == "":
+		return
+	var gs := get_node_or_null("/root/GameState")
+	if gs == null:
+		return
+	if gs.has_method("set_teammate_ammo"):
+		gs.set_teammate_ammo(member_id, weapon_id, ammo)
+	if gs.has_method("set_teammate_reserve"):
+		gs.set_teammate_reserve(member_id, weapon_id, reserve)
+
+
+## v2.8：远程队友是否彻底没子弹（弹匣空且备弹空）
+func out_of_ammo() -> bool:
+	return weapon_type == "ranged" and ammo <= 0 and reserve <= 0
+
+
+## v2.8：开始换弹（有备弹且弹匣未满才允许）
+func begin_reload() -> bool:
+	if weapon_type != "ranged" or mag_size <= 0 or reloading:
+		return false
+	if ammo >= mag_size or reserve <= 0:
+		return false
+	reloading = true
+	_reload_t = maxf(0.05, reload_time)
+	set_moving(false)
+	return true
+
+
+## v2.8：换弹完成：从备弹补满弹匣（CS 式：丢弃弹匣余弹，按备弹量装填）
+func finish_reload() -> void:
+	reloading = false
+	_reload_t = 0.0
+	if weapon_type != "ranged" or mag_size <= 0:
+		return
+	if reserve <= 0:
+		return
+	var loaded := mini(mag_size, reserve)
+	reserve -= loaded
+	ammo = loaded
+	write_ammo_state()
 
 
 ## 武器属性：优先 data/weapons.json element；缺省近战 slash / 远程 pierce（与 ActionCombat 一致）

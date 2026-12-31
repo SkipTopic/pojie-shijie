@@ -277,6 +277,7 @@ func _build_detail(icon_box: Control, parent: Control, id: String) -> void:
 				"range": rng,
 				"cd": cd,
 				"mag": int(d.get("magazine", 0)),
+				"reserve": int(d.get("reserve", maxi(0, int(d.get("magazine", 0))) * 3)),
 				"reload": "%.1f" % float(d.get("reload", 0.0)),
 			})
 		else:

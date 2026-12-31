@@ -205,6 +205,7 @@ func _weapon_stats_text(d: Dictionary) -> String:
 			"range": rng,
 			"cd": cd,
 			"mag": int(d.get("magazine", 0)),
+			"reserve": int(d.get("reserve", maxi(0, int(d.get("magazine", 0))) * 3)),
 			"reload": "%.1f" % float(d.get("reload", 0.0)),
 		})
 	return Loc.tf("ui.backpack.weapon_stats", {"atk": atk, "range": rng, "cd": cd})

@@ -29,6 +29,7 @@ const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
 const SCHOOL_DAY1 := ["xia_zhi", "gu_qinglan", "zhou_hang"]
 const RIDE_JAM_CHANCE := 0.35   # 去上学的路上随机堵车概率（固定剧情/日常车聊之后）
 const SeasonOutfit := preload("res://scripts/systems/season_outfit.gd")
+const TeammateSkillsScript := preload("res://scripts/systems/teammate_skills.gd")
 
 ## 地图场景表（一个地图 = 一个 .tscn，位于 scenes/maps/）
 const MAP_SCENES := {
@@ -2340,6 +2341,7 @@ func _goto_hall() -> void:
 	await hud.fade_to(1.0, 0.45)
 	_clear_world()
 	GameState.in_mirror_world = true
+	GameState.refill_ammo()   # v2.8：进入镜中大厅自动补满武器弹药
 	current_stage = STAGE_HALL
 	_hall_daily_active = false
 	_hall_daily_floor = 1
@@ -2545,6 +2547,7 @@ func _on_stealth_success() -> void:
 func _enter_hall_from_home() -> void:
 	_clear_world()
 	GameState.in_mirror_world = true
+	GameState.refill_ammo()   # v2.8：只有回到镜中大厅才自动补满武器弹药（玩家 + 队友）
 	current_stage = STAGE_HALL
 	_hall_daily_active = false
 	_hall_daily_floor = 1
@@ -2584,6 +2587,7 @@ func _enter_daily_hall(start_floor := -1, from_dungeon := false) -> void:
 		await hud.fade_to(1.0, 0.28)
 	_clear_world()
 	GameState.in_mirror_world = true
+	GameState.refill_ammo()   # v2.8：回到镜中大厅自动补满武器弹药（玩家 + 队友）
 	current_stage = STAGE_HALL
 	_daily3d_phase = "night_hall"
 	_hall_daily_active = true
@@ -3768,6 +3772,7 @@ func _dungeon_auto_step(delta: float) -> void:
 func _enter_hall_quiet(from_floor := false, hall_state := "") -> void:
 	_clear_world()
 	GameState.in_mirror_world = true
+	GameState.refill_ammo()   # v2.8：回到镜中大厅自动补满武器弹药（玩家 + 队友）
 	current_stage = STAGE_HALL
 	_hall_daily_active = false
 	_hall_daily_floor = 1
@@ -7359,6 +7364,9 @@ func _debug_run_ui_test(name: String) -> void:
 		return
 	if name == "v27test":
 		await _debug_v27_test()
+		return
+	if name == "v28test":
+		await _debug_v28_test()
 		return
 	if name == "v26shot_floor" or name == "v26shot_toast":
 		await _debug_v26_shot(name)
@@ -11311,6 +11319,493 @@ func _debug_enter_story_location(key: String) -> void:
 	_unlock_player()
 
 
+## 调试自测（v2.8）：--ui-test=v28test
+## 覆盖：CS2 弹药与备弹（玩家/队友、存档往返与旧档迁移、仅大厅补满）、
+## 队友技能表 + AI 决策（低频治疗/护盾/群攻/火球、冷却、空弹）、
+## 怪物关节动画（人形迈步/镜蛛/蝠翼/伪镜匣/漂浮怪，关节存在且逐帧不累积）。
+func _debug_v28_test() -> void:
+	var ok := true
+	dialogue.auto_play = false
+	_auto_story = false
+	_auto_combat = false
+	_debug_flow = false
+	GameState.suppress_affection_notify = true
+
+	# ---- 1) CS2 弹药数据：每把远程武器的弹匣 + 备弹 ----
+	var cs2_ammo := {"pistol": [12, 24], "shotgun": [8, 32], "ak47": [30, 90], "sniper": [5, 30]}
+	for wid_v in cs2_ammo.keys():
+		var wid := str(wid_v)
+		var wd := GameState.weapon_def(wid)
+		var want_mag := int((cs2_ammo[wid] as Array)[0])
+		var want_res := int((cs2_ammo[wid] as Array)[1])
+		if int(wd.get("magazine", 0)) != want_mag or int(wd.get("reserve", 0)) != want_res or int(GameState.reserve_max(wid)) != want_res:
+			print("UI_TEST fail v28test cs2 ammo ", wid, " mag=", wd.get("magazine", 0), " reserve=", wd.get("reserve", 0), " want=", want_mag, "/", want_res)
+			ok = false
+	if GameState.magazine_size("iron_pipe") != 0 or GameState.reserve_max("iron_pipe") != 0:
+		print("UI_TEST fail v28test melee should have no ammo")
+		ok = false
+
+	# ---- 2) GameState：玩家/队友弹药、存档、旧档、补满 ----
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	if GameState.ammo_for("ak47") != 30 or GameState.reserve_for("ak47") != 90:
+		print("UI_TEST fail v28test ammo defaults=", GameState.ammo_for("ak47"), "/", GameState.reserve_for("ak47"))
+		ok = false
+	GameState.add_weapon("ak47")
+	GameState.equip_weapon("ak47")
+	GameState.set_ammo("ak47", 7)
+	GameState.set_reserve("ak47", 33)
+	if GameState.ammo_for("ak47") != 7 or GameState.reserve_for("ak47") != 33:
+		print("UI_TEST fail v28test set/get ammo=", GameState.ammo_for("ak47"), "/", GameState.reserve_for("ak47"))
+		ok = false
+	GameState.add_weapon_for("xia_zhi", "pistol", true)
+	GameState.set_teammate_ammo("xia_zhi", "pistol", 5)
+	GameState.set_teammate_reserve("xia_zhi", "pistol", 11)
+	if GameState.teammate_ammo_for("xia_zhi", "pistol") != 5 or GameState.teammate_reserve_for("xia_zhi", "pistol") != 11:
+		print("UI_TEST fail v28test teammate ammo=", GameState.teammate_ammo_for("xia_zhi", "pistol"), "/", GameState.teammate_reserve_for("xia_zhi", "pistol"))
+		ok = false
+	var sd := GameState.to_dict()
+	for need_k in ["weapon_reserve", "teammate_weapon_ammo", "teammate_weapon_reserve"]:
+		if not sd.has(str(need_k)):
+			print("UI_TEST fail v28test save missing ", need_k)
+			ok = false
+	GameState.from_dict(sd)
+	if GameState.ammo_for("ak47") != 7 or GameState.reserve_for("ak47") != 33 or GameState.teammate_ammo_for("xia_zhi", "pistol") != 5 or GameState.teammate_reserve_for("xia_zhi", "pistol") != 11:
+		print("UI_TEST fail v28test ammo save roundtrip")
+		ok = false
+	# 旧档缺新字段 → 默认满弹匣满备弹
+	var oldd := sd.duplicate(true)
+	for rm_k in ["weapon_reserve", "teammate_weapon_ammo", "teammate_weapon_reserve"]:
+		oldd.erase(str(rm_k))
+	oldd["weapon_ammo"] = {}
+	GameState.from_dict(oldd)
+	if GameState.ammo_for("ak47") != 30 or GameState.reserve_for("ak47") != 90 or GameState.teammate_ammo_for("xia_zhi", "pistol") != 12 or GameState.teammate_reserve_for("xia_zhi", "pistol") != 24:
+		print("UI_TEST fail v28test old save ammo defaults")
+		ok = false
+	# refill_ammo：玩家 + 全部 4 名队友候选人全部补满，已满返回 0
+	GameState.set_ammo("ak47", 0)
+	GameState.set_reserve("ak47", 0)
+	GameState.set_teammate_ammo("xia_zhi", "pistol", 0)
+	GameState.set_teammate_reserve("xia_zhi", "pistol", 0)
+	for cid_r_v in GameState.PARTY_CANDIDATES:
+		var cid_r := str(cid_r_v)
+		GameState.set_teammate_ammo(cid_r, "ak47", 0)
+		GameState.set_teammate_reserve(cid_r, "ak47", 0)
+	var refilled := GameState.refill_ammo()
+	if refilled <= 0 or GameState.ammo_for("ak47") != 30 or GameState.reserve_for("ak47") != 90 or GameState.teammate_ammo_for("xia_zhi", "pistol") != 12 or GameState.teammate_reserve_for("xia_zhi", "pistol") != 24:
+		print("UI_TEST fail v28test refill_ammo changed=", refilled, " ak=", GameState.ammo_for("ak47"), "/", GameState.reserve_for("ak47"), " xz=", GameState.teammate_ammo_for("xia_zhi", "pistol"), "/", GameState.teammate_reserve_for("xia_zhi", "pistol"))
+		ok = false
+	for cid_r2_v in GameState.PARTY_CANDIDATES:
+		var cid_r2 := str(cid_r2_v)
+		if GameState.teammate_ammo_for(cid_r2, "ak47") != 30 or GameState.teammate_reserve_for(cid_r2, "ak47") != 90:
+			print("UI_TEST fail v28test refill_ammo missing candidate ", cid_r2, "=", GameState.teammate_ammo_for(cid_r2, "ak47"), "/", GameState.teammate_reserve_for(cid_r2, "ak47"))
+			ok = false
+	if GameState.refill_ammo() != 0:
+		print("UI_TEST fail v28test refill_ammo should be idempotent")
+		ok = false
+
+	# ---- 3) 队友技能表 + 纯逻辑 AI 决策 ----
+	for cid_v in GameState.PARTY_CANDIDATES:
+		var cid := str(cid_v)
+		var skl := TeammateSkillsScript.skills_for(cid)
+		if skl.size() < 2:
+			print("UI_TEST fail v28test teammate skills missing ", cid, " n=", skl.size())
+			ok = false
+		else:
+			for sv in skl:
+				if not (sv is Dictionary) or not TeammateSkillsScript.is_valid_kind(str((sv as Dictionary).get("kind", ""))):
+					print("UI_TEST fail v28test bad skill def ", cid, " ", sv)
+					ok = false
+	var base_ctx := {
+		"skill_cds": {}, "self_hp_ratio": 1.0, "player_hp_ratio": 1.0, "ally_hp_ratios": [1.0, 1.0],
+		"near_enemies": [], "enemy_count": 0, "nearest_dist": 999.0,
+		"weapon_type": "melee", "weapon_atk": 24.0, "weapon_ammo": 0, "weapon_reserve": 0, "reloading": false,
+		"enemy_near_player_telegraph": false, "enemy_near_self_telegraph": false,
+	}
+	var low_ctx := base_ctx.duplicate(true)
+	low_ctx["self_hp_ratio"] = 0.3
+	low_ctx["player_hp_ratio"] = 0.3
+	low_ctx["ally_hp_ratios"] = [0.3, 0.3]
+	low_ctx["near_enemies"] = [{"dist": 1.4, "hp_ratio": 1.0, "is_boss": false, "is_elite": false, "telegraphing": false}]
+	low_ctx["enemy_count"] = 1
+	low_ctx["nearest_dist"] = 1.4
+	low_ctx["enemy_near_player_telegraph"] = true
+	var pick_low: Dictionary = TeammateSkillsScript.pick_skill("gu_qinglan", low_ctx)
+	if str(pick_low.get("id", "")) != "gl_mirror_aegis":
+		print("UI_TEST fail v28test low hp should pick aegis got=", pick_low.get("id", ""))
+		ok = false
+	# v2.8 审计修复：低血但场上没有敌人时，不应释放治疗/护盾（避免空房间白刷冷却）
+	var no_enemy_ctx := low_ctx.duplicate(true)
+	no_enemy_ctx["near_enemies"] = []
+	no_enemy_ctx["enemy_count"] = 0
+	no_enemy_ctx["nearest_dist"] = 999.0
+	no_enemy_ctx["enemy_near_player_telegraph"] = false
+	if not TeammateSkillsScript.pick_skill("gu_qinglan", no_enemy_ctx).is_empty():
+		print("UI_TEST fail v28test no-enemy low hp should not cast support")
+		ok = false
+	var aoe_ctx := base_ctx.duplicate(true)
+	aoe_ctx["near_enemies"] = [
+		{"dist": 1.5, "hp_ratio": 1.0, "is_boss": false, "is_elite": false, "telegraphing": false},
+		{"dist": 2.0, "hp_ratio": 1.0, "is_boss": false, "is_elite": false, "telegraphing": false},
+	]
+	aoe_ctx["enemy_count"] = 2
+	aoe_ctx["nearest_dist"] = 1.5
+	var pick_aoe: Dictionary = TeammateSkillsScript.pick_skill("xia_zhi", aoe_ctx)
+	if str(pick_aoe.get("id", "")) != "xz_flame_burst":
+		print("UI_TEST fail v28test 2 near enemies should pick flame burst got=", pick_aoe.get("id", ""))
+		ok = false
+	var cd_ctx := aoe_ctx.duplicate(true)
+	cd_ctx["skill_cds"] = {"xz_flame_burst": 3.0, "xz_blazing_orb": 2.0}
+	if not TeammateSkillsScript.pick_skill("xia_zhi", cd_ctx).is_empty():
+		print("UI_TEST fail v28test cooldown should block skill")
+		ok = false
+	var single_ctx := base_ctx.duplicate(true)
+	single_ctx["near_enemies"] = [{"dist": 4.0, "hp_ratio": 1.0, "is_boss": false, "is_elite": false, "telegraphing": false}]
+	single_ctx["enemy_count"] = 1
+	single_ctx["nearest_dist"] = 4.0
+	single_ctx["weapon_type"] = "ranged"
+	single_ctx["weapon_ammo"] = 10
+	single_ctx["weapon_reserve"] = 30
+	var pick_single: Dictionary = TeammateSkillsScript.pick_skill("xia_zhi", single_ctx)
+	if str(pick_single.get("id", "")) != "xz_blazing_orb":
+		print("UI_TEST fail v28test single enemy should pick fireball got=", pick_single.get("id", ""))
+		ok = false
+
+	# ---- 4) 战斗整合（玩家/队友弹药 + 队友技能只读技能 AI + 怪物动画）----
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	GameState.add_weapon("ak47")
+	GameState.equip_weapon("ak47")
+	# 进地牢前故意留少量弹药：验证进地牢不会补满（只有大厅才补）
+	GameState.set_ammo("ak47", 20)
+	GameState.set_reserve("ak47", 40)
+	await _enter_mirror_dungeon(1, "debug")
+	var ready_c := await _wait_until(func() -> bool:
+		return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked and _stage_action_combat() != null, 45.0)
+	if not ready_c:
+		print("UI_TEST fail v28test dungeon not ready stage=", current_stage, " active=", _dungeon_active, " busy=", busy)
+		ok = false
+	else:
+		var c := _stage_action_combat()
+		c.auto = false
+		await _wait(0.15)
+		c._clear_enemies()
+		# 4.1 玩家弹药：地牢不补弹；开一枪弹匣-1；换弹从备弹装填；备弹不足/为 0 的处理
+		if GameState.ammo_for("ak47") != 20 or GameState.reserve_for("ak47") != 40:
+			print("UI_TEST fail v28test dungeon should not refill ammo gs=", GameState.ammo_for("ak47"), "/", GameState.reserve_for("ak47"))
+			ok = false
+		c._loaded_weapon_key = ""
+		c._load_weapon()
+		if c.mag_size != 30 or c.ammo != 20 or c.reserve != 40 or c.get_ammo_text() != "20/40":
+			print("UI_TEST fail v28test weapon load ammo mag=", c.mag_size, " ammo=", c.ammo, " reserve=", c.reserve, " text=", c.get_ammo_text())
+			ok = false
+		GameState.set_ammo("ak47", 30)
+		GameState.set_reserve("ak47", 90)
+		c.ammo = 30
+		c.reserve = 90
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c.try_attack()
+		await _wait(0.3)
+		if c.ammo != 29 or c.reserve != 90 or c.get_ammo_text() != "29/90" or GameState.ammo_for("ak47") != 29:
+			print("UI_TEST fail v28test ak shot1 ammo=", c.ammo, " res=", c.reserve, " text=", c.get_ammo_text(), " gs=", GameState.ammo_for("ak47"))
+			ok = false
+		c._clear_enemies()
+		c.ammo = 1
+		GameState.set_ammo("ak47", 1)
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c.try_attack()
+		await _wait(0.35)
+		if not c.is_reloading() or c.ammo != 0:
+			print("UI_TEST fail v28test auto reload not started ammo=", c.ammo, " reloading=", c.is_reloading())
+			ok = false
+		else:
+			await _wait(c.reload_time + 0.2)
+			if c.is_reloading() or c.ammo != 30 or c.reserve != 60 or GameState.ammo_for("ak47") != 30 or GameState.reserve_for("ak47") != 60:
+				print("UI_TEST fail v28test reload finish reloading=", c.is_reloading(), " ammo=", c.ammo, " res=", c.reserve, " gs_res=", GameState.reserve_for("ak47"))
+				ok = false
+		# 备弹不够一梭子：只装剩余备弹，备弹归零
+		c.ammo = 0
+		c.reserve = 5
+		c._write_ammo_state()
+		c.try_reload()
+		await _wait(c.reload_time + 0.2)
+		if c.is_reloading() or c.ammo != 5 or c.reserve != 0:
+			print("UI_TEST fail v28test partial reload ammo=", c.ammo, " res=", c.reserve)
+			ok = false
+		# 空仓：不能换弹也不能开枪
+		c.ammo = 0
+		c.reserve = 0
+		c._write_ammo_state()
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c.try_attack()
+		await _wait(0.35)
+		c.try_reload()
+		await _wait(0.2)
+		if c.is_reloading() or c.ammo != 0 or c.reserve != 0:
+			print("UI_TEST fail v28test empty ammo reloading=", c.is_reloading(), " ammo=", c.ammo, " res=", c.reserve)
+			ok = false
+		# 空枪（弹匣+备弹 0）仍可近身枪托/空手敲：不会在剧情战软锁（P0 审计修复）
+		c._clear_enemies()
+		var e_fist: Dictionary = c._spawn_enemy(player.position + Vector3(1.0, 0.0, 0.8), "mirror_shard")
+		var hp_fist0 := float(e_fist.hp)
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c.try_attack()
+		if c.is_reloading():
+			print("UI_TEST fail v28test empty gun should not start reload")
+			ok = false
+		await _wait(0.4)
+		if float(e_fist.hp) >= hp_fist0 or c.ammo != 0 or c.reserve != 0:
+			print("UI_TEST fail v28test empty gun melee fallback hp=", e_fist.hp, "/", hp_fist0, " ammo=", c.ammo, " res=", c.reserve)
+			ok = false
+		c._clear_enemies()
+		# 换弹中暂停：计时冻结、恢复后继续，不刷备弹
+		c.ammo = 10
+		c.reserve = 60
+		c._write_ammo_state()
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c.try_reload()
+		await _wait(0.15)
+		c.set_ui_paused(true)
+		await _wait(0.25)
+		var paused_ammo := c.ammo
+		var paused_res := c.reserve
+		c.set_ui_paused(false)
+		if not c.is_reloading() or paused_ammo != 10 or paused_res != 60 or c.reserve != 60:
+			print("UI_TEST fail v28test pause during reload reloading=", c.is_reloading(), " ammo=", c.ammo, " res=", c.reserve)
+			ok = false
+		await _wait(c.reload_time + 0.2)
+		if c.is_reloading() or c.ammo != 30 or c.reserve != 30:
+			print("UI_TEST fail v28test resume reload ammo=", c.ammo, " res=", c.reserve)
+			ok = false
+
+		# 4.2 队友技能 AI 整合：低血量 + 近身敌人 → 放护盾/治疗（玩家回血或无敌）+ 对敌人造成伤害/减速
+		c.start_battle(["gu_qinglan", "xia_zhi"], {})
+		c.auto = false
+		await _wait(0.12)
+		c._player_hp = 20
+		GameState.stats["hp"] = 20
+		c._update_party_hud()
+		var e_sk1: Dictionary = c._spawn_enemy(player.position + Vector3(1.2, 0.0, 1.1), "mirror_shard")
+		var e_sk2: Dictionary = c._spawn_enemy(player.position + Vector3(-1.2, 0.0, 1.1), "mirror_shard")
+		var hp_sk1 := float(e_sk1.hp)
+		var hp_sk2 := float(e_sk2.hp)
+		await _wait(0.5)
+		var any_skill := false
+		var any_cd := ""
+		for tm_v in c._teammates:
+			var tm0 := tm_v as TeammateAI
+			if tm0 == null:
+				continue
+			for k in tm0.skill_cds.keys():
+				if float(tm0.skill_cds[k]) > 0.0:
+					any_skill = true
+					any_cd = str(k)
+		var enemy_affected := float(e_sk1.hp) < hp_sk1 or float(e_sk2.hp) < hp_sk2 or float(e_sk1.get("slow_t", 0.0)) > 0.0 or float(e_sk2.get("slow_t", 0.0)) > 0.0 or not bool(e_sk1.alive) or not bool(e_sk2.alive)
+		if not any_skill or (c._player_hp <= 20 and c._invincible_t <= 0.0) or not enemy_affected:
+			print("UI_TEST fail v28test teammate skill AI any=", any_skill, " cd=", any_cd, " hp=", c._player_hp, " inv=", c._invincible_t, " enemy_affected=", enemy_affected)
+			ok = false
+		# party_guard 无敌：队友 invincible_t 期间免疫伤害，到期后恢复受伤
+		var tm_g2 := _find_teammate(c, "gu_qinglan")
+		if tm_g2 != null and tm_g2.alive:
+			tm_g2.hp = tm_g2.max_hp
+			tm_g2.invincible_t = 2.0
+			c._damage_teammate(tm_g2, 50)
+			var shield_ok := tm_g2.hp == tm_g2.max_hp
+			tm_g2.invincible_t = 0.0
+			c._damage_teammate(tm_g2, 50)
+			if not shield_ok or tm_g2.hp >= tm_g2.max_hp:
+				print("UI_TEST fail v28test party_guard invincible shield=", shield_ok, " hp=", tm_g2.hp, "/", tm_g2.max_hp)
+				ok = false
+		c._clear_enemies()
+
+		# 4.3 远程队友有限弹药：读档弹匣/备弹、开枪消耗、换弹消耗备弹、备弹 0 不能换弹、空弹放技能
+		GameState.add_weapon_for("xia_zhi", "ak47", true)
+		GameState.set_teammate_ammo("xia_zhi", "ak47", 2)
+		GameState.set_teammate_reserve("xia_zhi", "ak47", 30)
+		c.start_battle(["xia_zhi"], {})
+		c.auto = false
+		await _wait(0.12)
+		var tm_x := _find_teammate(c, "xia_zhi")
+		if tm_x == null or tm_x.weapon_id != "ak47" or tm_x.mag_size != 30 or tm_x.ammo != 2 or tm_x.reserve != 30:
+			print("UI_TEST fail v28test teammate setup weapon=", (tm_x.weapon_id if tm_x != null else "null"), " mag=", (tm_x.mag_size if tm_x != null else -1), " ammo=", (tm_x.ammo if tm_x != null else -1), " res=", (tm_x.reserve if tm_x != null else -1))
+			ok = false
+		else:
+			for s_v in TeammateSkillsScript.skills_for("xia_zhi"):
+				if s_v is Dictionary:
+					tm_x.skill_cds[str((s_v as Dictionary).get("id", ""))] = 999.0
+			var e_t: Dictionary = c._spawn_enemy(player.position + Vector3(2.6, 0.0, 2.4), "crystal_golem")
+			var hp_t0 := float(e_t.hp)
+			await _wait(0.9)
+			var fired := tm_x.ammo < 2 or tm_x.reloading or tm_x.reserve != 30
+			if float(e_t.hp) >= hp_t0 or not fired:
+				print("UI_TEST fail v28test teammate shoot enemy_hp=", e_t.hp, "/", hp_t0, " ammo=", tm_x.ammo, " res=", tm_x.reserve, " reloading=", tm_x.reloading)
+				ok = false
+			# 换弹逻辑：CS 式丢弃弹匣余弹、从备弹装填
+			tm_x.ammo = 0
+			tm_x.reserve = 10
+			tm_x.reloading = false
+			if not tm_x.begin_reload():
+				print("UI_TEST fail v28test teammate begin_reload")
+				ok = false
+			else:
+				tm_x.finish_reload()
+				if tm_x.ammo != 10 or tm_x.reserve != 0 or tm_x.reloading:
+					print("UI_TEST fail v28test teammate finish_reload ammo=", tm_x.ammo, " res=", tm_x.reserve)
+					ok = false
+			tm_x.ammo = 0
+			tm_x.reserve = 0
+			tm_x.write_ammo_state()
+			if GameState.teammate_ammo_for("xia_zhi", "ak47") != 0 or GameState.teammate_reserve_for("xia_zhi", "ak47") != 0:
+				print("UI_TEST fail v28test teammate ammo write state")
+				ok = false
+			if not tm_x.out_of_ammo() or tm_x.begin_reload():
+				print("UI_TEST fail v28test teammate out_of_ammo=", tm_x.out_of_ammo(), " begin_reload should fail")
+				ok = false
+			for k2 in tm_x.skill_cds.keys():
+				tm_x.skill_cds[k2] = 0.0
+			await _wait(0.4)
+			var cast_empty := false
+			for k3 in tm_x.skill_cds.keys():
+				if float(tm_x.skill_cds[k3]) > 0.0:
+					cast_empty = true
+			if not cast_empty:
+				print("UI_TEST fail v28test out-of-ammo teammate should cast skill")
+				ok = false
+			# 队友击杀：经验只给该队友，主角不拿（v1.20.2 规则；审计修复不再双重加经验）
+			var xp_p0 := int(GameState.xp)
+			var xp_x0 := GameState.teammate_xp_value("xia_zhi")
+			c._clear_enemies()
+			var e_xp: Dictionary = c._spawn_enemy(player.position + Vector3(1.6, 0.0, 0.0), "mirror_shard")
+			c._damage_enemy(e_xp, 99999.0, Vector3(1.0, 0.0, 0.0), "xia_zhi")
+			if GameState.teammate_xp_value("xia_zhi") <= xp_x0 or int(GameState.xp) != xp_p0:
+				print("UI_TEST fail v28test teammate kill xp rule player=", xp_p0, "->", GameState.xp, " xia=", xp_x0, "->", GameState.teammate_xp_value("xia_zhi"))
+				ok = false
+		c._clear_enemies()
+
+		# 4.4 怪物关节动画：关节存在；移动时腿/腿组/翅膀摆动且相位推进（不累积发散）
+		c.start_battle([])
+		c.auto = false
+		c.grant_invincible(30.0)
+		var anim_cases := [
+			{"kind": "shard_guardian", "style": "humanoid", "joints": ["LegL", "LegR", "ArmL", "ArmR", "Head"]},
+			{"kind": "reflection_linzhou", "style": "humanoid", "joints": ["LegL", "LegR", "ArmL", "ArmR", "Head"]},
+			{"kind": "shard_knight", "style": "humanoid", "joints": ["LegL", "LegR", "ArmL", "ArmR", "Head"]},
+			{"kind": "crystal_golem", "style": "humanoid", "joints": ["LegL", "LegR", "ArmL", "ArmR", "Head"]},
+			{"kind": "glass_spider", "style": "spider", "joints": ["LegLF", "LegLB", "LegRF", "LegRB"]},
+			{"kind": "echo_bat", "style": "bat", "joints": ["WingL", "WingR"]},
+			{"kind": "mimic_chest", "style": "waddle", "joints": ["LegL", "LegR"]},
+		]
+		for ac_v in anim_cases:
+			var ac: Dictionary = ac_v
+			var ak := str(ac["kind"])
+			c._clear_enemies()
+			var off := Vector3(2.1, 0.0, 1.7) if ak == "mimic_chest" else Vector3(2.6, 0.0, 2.2)
+			var en: Dictionary = c._spawn_enemy(player.position + off, ak)
+			var anim_node: Variant = en.get("anim", null)
+			if anim_node == null:
+				print("UI_TEST fail v28test monster anim missing ", ak)
+				ok = false
+				continue
+			for jn_v in (ac["joints"] as Array):
+				if en.node.find_child(str(jn_v), true, false) == null:
+					print("UI_TEST fail v28test monster joint missing ", ak, " ", jn_v)
+					ok = false
+			# v2.8：非走路状态姿态（蓄力下蹲 / 睡眠蹲伏）——用人形守卫抽样验证
+			if ak == "shard_guardian":
+				anim_node.reset_pose()
+				for _i_t in 3:
+					anim_node.tick(0.1, "telegraph", false)
+				var dbg_t: Dictionary = anim_node.get_animation_debug()
+				anim_node.reset_pose()
+				for _i_s in 3:
+					anim_node.tick(0.1, "sleep", false)
+				var dbg_s: Dictionary = anim_node.get_animation_debug()
+				if float(dbg_t.get("hips_y", 0.0)) >= 0.97 or float(dbg_s.get("hips_y", 0.0)) >= float(dbg_t.get("hips_y", 0.0)) - 0.05:
+					print("UI_TEST fail v28test humanoid state poses tele=", dbg_t.get("hips_y"), " sleep=", dbg_s.get("hips_y"))
+					ok = false
+				anim_node.reset_pose()
+			await _wait(0.25)
+			var dbg1: Dictionary = anim_node.get_animation_debug()
+			await _wait(0.25)
+			var dbg2: Dictionary = anim_node.get_animation_debug()
+			if str(dbg2.get("style", "")) != str(ac["style"]) or float(dbg2.get("phase", 0.0)) <= float(dbg1.get("phase", 0.0)):
+				print("UI_TEST fail v28test monster anim phase ", ak, " style=", dbg2.get("style"), " p1=", dbg1.get("phase"), " p2=", dbg2.get("phase"))
+				ok = false
+			var changed := false
+			match str(ac["style"]):
+				"humanoid":
+					var d1 := float(dbg1.get("leg_l_x", 0.0)) - float(dbg1.get("leg_r_x", 0.0))
+					var d2 := float(dbg2.get("leg_l_x", 0.0)) - float(dbg2.get("leg_r_x", 0.0))
+					changed = absf(d2 - d1) > 0.06 or maxf(absf(d1), absf(d2)) > 0.12
+					if absf(float(dbg2.get("leg_l_x", 0.0))) > 1.3 or absf(float(dbg2.get("leg_r_x", 0.0))) > 1.3:
+						print("UI_TEST fail v28test humanoid leg rotation runaway ", ak, " leg_l=", dbg2.get("leg_l_x"), " leg_r=", dbg2.get("leg_r_x"))
+						ok = false
+				"spider":
+					var s1 := float(dbg1.get("leg_lf_y", 0.0)) - float(dbg1.get("leg_lb_y", 0.0))
+					var s2 := float(dbg2.get("leg_lf_y", 0.0)) - float(dbg2.get("leg_lb_y", 0.0))
+					changed = absf(s2 - s1) > 0.03 or maxf(absf(s1), absf(s2)) > 0.06
+				"bat":
+					changed = absf(float(dbg2.get("wing_l_z", 0.0)) - float(dbg1.get("wing_l_z", 0.0))) > 0.05 or absf(float(dbg2.get("wing_l_z", 0.0))) > 0.05
+				"waddle":
+					changed = absf(float(dbg2.get("leg_l_x", 0.0)) - float(dbg1.get("leg_l_x", 0.0))) > 0.03 or absf(float(dbg2.get("leg_l_x", 0.0))) > 0.05
+			if not changed:
+				print("UI_TEST fail v28test monster anim not swinging ", ak, " d1=", dbg1, " d2=", dbg2)
+				ok = false
+		# 漂浮怪（镜屑）也要有浮动动画
+		c._clear_enemies()
+		var en_h: Dictionary = c._spawn_enemy(player.position + Vector3(2.6, 0.0, 2.2), "mirror_shard")
+		var anim_h: Variant = en_h.get("anim", null)
+		await _wait(0.2)
+		var dbgh1: Dictionary = anim_h.get_animation_debug() if anim_h != null else {}
+		await _wait(0.25)
+		var dbgh2: Dictionary = anim_h.get_animation_debug() if anim_h != null else {}
+		if anim_h == null or str(dbgh2.get("style", "")) != "hover" or float(dbgh2.get("phase", 0.0)) <= float(dbgh1.get("phase", 0.0)) or (absf(float(dbgh2.get("model_y", 0.0)) - float(dbgh1.get("model_y", 0.0))) < 0.002 and absf(float(dbgh2.get("model_rot_z", 0.0)) - float(dbgh1.get("model_rot_z", 0.0))) < 0.002):
+			print("UI_TEST fail v28test hover anim dbg1=", dbgh1, " dbg2=", dbgh2)
+			ok = false
+		c._clear_enemies()
+
+		# 4.5 只有镜中大厅自动补满弹药：清空玩家与队友弹药 → 离开地牢回大厅 → 自动补满
+		GameState.equip_weapon("ak47")
+		c._load_weapon()
+		c.ammo = 0
+		c.reserve = 0
+		c._write_ammo_state()
+		GameState.set_teammate_ammo("xia_zhi", "ak47", 0)
+		GameState.set_teammate_reserve("xia_zhi", "ak47", 0)
+		await _leave_dungeon_to_hall()
+		var hall_ok := await _wait_until(func() -> bool:
+			return current_stage == STAGE_HALL and not busy and player != null, 30.0)
+		if not hall_ok:
+			print("UI_TEST fail v28test leave dungeon to hall")
+			ok = false
+		else:
+			if GameState.ammo_for("ak47") != 30 or GameState.reserve_for("ak47") != 90 or GameState.teammate_ammo_for("xia_zhi", "ak47") != 30 or GameState.teammate_reserve_for("xia_zhi", "ak47") != 90:
+				print("UI_TEST fail v28test hall refill player=", GameState.ammo_for("ak47"), "/", GameState.reserve_for("ak47"), " xz=", GameState.teammate_ammo_for("xia_zhi", "ak47"), "/", GameState.teammate_reserve_for("xia_zhi", "ak47"))
+				ok = false
+			# 4.6 剧情关键日经 StoryDirector 进入 mirror_hall 也要自动补满（P1 审计修复）
+			GameState.set_ammo("ak47", 0)
+			GameState.set_reserve("ak47", 0)
+			var story_map_ok := await story._enter_map({"map": "mirror_hall", "spawn": "default"}, story._run_token)
+			if not story_map_ok or GameState.ammo_for("ak47") != 30 or GameState.reserve_for("ak47") != 90:
+				print("UI_TEST fail v28test story mirror_hall refill ok=", story_map_ok, " ammo=", GameState.ammo_for("ak47"), "/", GameState.reserve_for("ak47"))
+				ok = false
+
+	# ---- 收尾 ----
+	GameState.suppress_affection_notify = false
+	GameState.reset()
+	TimeSystem.reset()
+	current_stage = STAGE_TITLE
+	_active_panel = ""
+	dialogue.auto_play = false
+	print("UI_TEST v28test ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
 ## 调试/截图：直接进入镜界第 f 层地牢（--stage=dungeon[ _N ]）
 ## 调试/截图：把林昼设为指定等级（1..20），按正常升级公式补发经验并校正生命上限
 func _debug_apply_level(lv: int) -> void:
@@ -12363,6 +12858,7 @@ func _debug_enter_evening_study() -> void:
 func _debug_enter_hall() -> void:
 	_clear_world()
 	GameState.in_mirror_world = true
+	GameState.refill_ammo()   # v2.8：大厅自动补满弹药
 	current_stage = STAGE_HALL
 	_hall_daily_active = false
 	_hall_daily_floor = 1
@@ -12756,11 +13252,12 @@ func _debug_v20_test() -> void:
 		var wd2 := GameState.weapon_def(str(wid2))
 		var mag := int(wd2.get("magazine", 0))
 		var rl := float(wd2.get("reload", 0.0))
-		if mag <= 0 or rl < 2.0 or rl > 5.0:
-			print("UI_TEST fail v20test ranged ammo data ", wid2, " mag=", mag, " reload=", rl)
+		var resv := int(wd2.get("reserve", 0))
+		if mag <= 0 or rl < 2.0 or rl > 5.0 or resv <= 0:
+			print("UI_TEST fail v20test ranged ammo data ", wid2, " mag=", mag, " reserve=", resv, " reload=", rl)
 			ok = false
-	if int(GameState.weapon_def("ak47").get("magazine", 0)) != 25:
-		print("UI_TEST fail v20test ak47 magazine != 25")
+	if int(GameState.weapon_def("ak47").get("magazine", 0)) != 30 or int(GameState.weapon_def("ak47").get("reserve", 0)) != 90:
+		print("UI_TEST fail v20test ak47 magazine/reserve != 30/90")
 		ok = false
 	for iid in ["regen_potion", "xp_book", "mystery_box"]:
 		if GameState.item_def(str(iid)).is_empty():
@@ -12852,14 +13349,14 @@ func _debug_v20_test() -> void:
 	if int(prof_p.get("lv", 0)) != 2 or int(prof_p.get("atk", 0)) != 20 or int(prof_x.get("atk", 0)) != 26:
 		print("UI_TEST fail v20test profile lv/atk ", prof_p.get("lv"), " ", prof_p.get("atk"), " / ", prof_x.get("atk"))
 		ok = false
-	if GameState.ammo_for("ak47") != 25:
-		print("UI_TEST fail v20test ammo default=", GameState.ammo_for("ak47"))
+	if GameState.ammo_for("ak47") != 30 or GameState.reserve_for("ak47") != 90:
+		print("UI_TEST fail v20test ammo default=", GameState.ammo_for("ak47"), "/", GameState.reserve_for("ak47"))
 		ok = false
 	GameState.set_ammo("ak47", 7)
 	if GameState.ammo_for("ak47") != 7:
 		print("UI_TEST fail v20test ammo set/get=", GameState.ammo_for("ak47"))
 		ok = false
-	GameState.set_ammo("ak47", 25)
+	GameState.set_ammo("ak47", 30)
 	# 队友经验：自己击杀（这里直接给夏栀 100）+ 每日自然 20（3/3）→ 夏栀 Lv2 100+20=120 升 Lv3；顾清岚/周航只 +20
 	GameState.add_teammate_xp("xia_zhi", 100)
 	GameState.grant_daily_teammate_xp("2009-03-03")
@@ -12871,7 +13368,7 @@ func _debug_v20_test() -> void:
 		ok = false
 	# 存档往返
 	var saved_new := GameState.to_dict()
-	for need_k in ["level", "xp", "active_skill", "skill_slots", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "teammate_levels", "teammate_xp", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
+	for need_k in ["level", "xp", "active_skill", "skill_slots", "weapon_ammo", "weapon_reserve", "teammate_weapon_ammo", "teammate_weapon_reserve", "teammate_weapons", "teammate_owned_weapons", "teammate_levels", "teammate_xp", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
 		if not saved_new.has(str(need_k)):
 			print("UI_TEST fail v20test save field missing ", need_k)
 			ok = false
@@ -12883,7 +13380,7 @@ func _debug_v20_test() -> void:
 		ok = false
 	# 旧档兼容（缺所有新字段 + 旧 stats.atk）
 	var oldd := saved_new.duplicate(true)
-	for rm_k in ["level", "xp", "active_skill", "skill_slots", "weapon_ammo", "teammate_weapons", "teammate_owned_weapons", "teammate_levels", "teammate_xp", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
+	for rm_k in ["level", "xp", "active_skill", "skill_slots", "weapon_ammo", "weapon_reserve", "teammate_weapon_ammo", "teammate_weapon_reserve", "teammate_weapons", "teammate_owned_weapons", "teammate_levels", "teammate_xp", "owned_armors", "equipped_armors", "mirror_climb_date", "mirror_climb_count"]:
 		oldd.erase(rm_k)
 	oldd["stats"] = {"hp": 100, "max_hp": 100, "atk": 20, "def": 10, "iq": 30, "eq": 30, "health": 80, "energy": 100}
 	oldd["weapons"] = ["iron_pipe", "knife"]
@@ -12958,19 +13455,20 @@ func _debug_v20_test() -> void:
 		c.auto = false
 		await _wait(0.15)
 		c._clear_enemies()
-		# 4.1 弹药与换弹
-		GameState.set_ammo("ak47", 25)
+		# 4.1 弹药与换弹（v2.8：弹匣/备弹有限，换弹从备弹装填）
+		GameState.set_ammo("ak47", 30)
+		GameState.set_reserve("ak47", 90)
 		c._loaded_weapon_key = ""
 		c._load_weapon()
-		if c.mag_size != 25 or c.ammo != 25 or c.is_reloading():
-			print("UI_TEST fail v20test ak ammo init mag=", c.mag_size, " ammo=", c.ammo)
+		if c.mag_size != 30 or c.ammo != 30 or c.reserve != 90 or c.is_reloading():
+			print("UI_TEST fail v20test ak ammo init mag=", c.mag_size, " ammo=", c.ammo, " res=", c.reserve)
 			ok = false
 		c._attack_t = -1.0
 		c._attack_cd = 0.0
 		c.try_attack()
 		await _wait(0.3)
-		if c.ammo != 24 or c.get_ammo_text() != "24/25" or GameState.ammo_for("ak47") != 24:
-			print("UI_TEST fail v20test ak shot1 ammo=", c.ammo, " text=", c.get_ammo_text(), " gs=", GameState.ammo_for("ak47"))
+		if c.ammo != 29 or c.get_ammo_text() != "29/90" or GameState.ammo_for("ak47") != 29 or GameState.reserve_for("ak47") != 90:
+			print("UI_TEST fail v20test ak shot1 ammo=", c.ammo, " text=", c.get_ammo_text(), " res=", GameState.reserve_for("ak47"))
 			ok = false
 		if player.locked:
 			print("UI_TEST fail v20test player still locked after shot")
@@ -12986,15 +13484,15 @@ func _debug_v20_test() -> void:
 			print("UI_TEST fail v20test auto reload not started ammo=", c.ammo, " reloading=", c.is_reloading())
 			ok = false
 		else:
-			if c.get_ammo_text() == "0/25":
+			if c.get_ammo_text() == "0/90":
 				print("UI_TEST fail v20test reload text still ammo")
 				ok = false
 			if player.locked:
 				print("UI_TEST fail v20test reload locked player")
 				ok = false
 			await _wait(c.reload_time + 0.2)
-			if c.is_reloading() or c.ammo != 25 or GameState.ammo_for("ak47") != 25:
-				print("UI_TEST fail v20test reload finish reloading=", c.is_reloading(), " ammo=", c.ammo)
+			if c.is_reloading() or c.ammo != 30 or c.reserve != 60 or GameState.ammo_for("ak47") != 30 or GameState.reserve_for("ak47") != 60:
+				print("UI_TEST fail v20test reload finish reloading=", c.is_reloading(), " ammo=", c.ammo, " res=", c.reserve, " gs_res=", GameState.reserve_for("ak47"))
 				ok = false
 		c.ammo = 10
 		GameState.set_ammo("ak47", 10)
@@ -13005,8 +13503,8 @@ func _debug_v20_test() -> void:
 			ok = false
 		else:
 			await _wait(c.reload_time + 0.2)
-			if c.ammo != 25:
-				print("UI_TEST fail v20test manual reload finish ammo=", c.ammo)
+			if c.ammo != 30 or c.reserve != 30:
+				print("UI_TEST fail v20test manual reload finish ammo=", c.ammo, " res=", c.reserve)
 				ok = false
 
 		# 4.2 击退（不穿墙/不出界）
@@ -13090,6 +13588,13 @@ func _debug_v20_test() -> void:
 		await _wait(0.2)
 
 		# 4.4 Buff：回复药剂每秒 +10（10 秒）与暂停不流逝
+		# v2.8：屏蔽在场队友技能（低血量时队友会放护盾/治疗，干扰 regen 精确数值断言）
+		for tm_v in c._teammates:
+			var tm_r := tm_v as TeammateAI
+			if tm_r != null:
+				for s_v in TeammateSkillsScript.skills_for(tm_r.member_id):
+					if s_v is Dictionary:
+						tm_r.skill_cds[str((s_v as Dictionary).get("id", ""))] = 999.0
 		c._player_hp = 40
 		GameState.stats["hp"] = 40
 		c._update_party_hud()
@@ -13126,7 +13631,7 @@ func _debug_v20_test() -> void:
 		await _wait(0.15)
 		var tm_x := _find_teammate(c, "xia_zhi")
 		var tm_g := _find_teammate(c, "gu_qinglan")
-		if tm_x == null or tm_x.weapon_id != "ak47" or tm_x.weapon_type != "ranged" or tm_x.mag_size != 25 or tm_x.max_hp != GameState.max_hp_for("xia_zhi"):
+		if tm_x == null or tm_x.weapon_id != "ak47" or tm_x.weapon_type != "ranged" or tm_x.mag_size != 30 or tm_x.max_hp != GameState.max_hp_for("xia_zhi"):
 			print("UI_TEST fail v20test teammate xia_zhi ranged setup weapon=", (tm_x.weapon_id if tm_x != null else "null"), " type=", (tm_x.weapon_type if tm_x != null else "?"), " mag=", (tm_x.mag_size if tm_x != null else -1), " hp=", (tm_x.max_hp if tm_x != null else -1))
 			ok = false
 		if tm_g == null or tm_g.weapon_id != "frost_line" or tm_g.weapon_type != "melee":
@@ -13139,6 +13644,10 @@ func _debug_v20_test() -> void:
 			var tm_a := tm_v as TeammateAI
 			if tm_a != null:
 				tm_a.attack_cd = 0.0
+				# v2.8：测远程队友枪械射击：先让队友技能进入长冷却，避免只放技能不开枪
+				for s_v in TeammateSkillsScript.skills_for(tm_a.member_id):
+					if s_v is Dictionary:
+						tm_a.skill_cds[str((s_v as Dictionary).get("id", ""))] = 999.0
 		await _wait(1.2)
 		if float(e_tm.hp) >= hp_tm0 or (tm_x != null and tm_x.ammo >= tm_x.mag_size):
 			print("UI_TEST fail v20test ranged teammate attack enemy_hp=", e_tm.hp, "/", hp_tm0, " ammo=", (tm_x.ammo if tm_x != null else -1))
@@ -13787,6 +14296,10 @@ func _debug_weapon_test() -> void:
 			var tmx := tm_v as TeammateAI
 			if tmx != null:
 				tmx.attack_cd = 5.0
+				# v2.8：同时压住队友技能，避免测试霰弹枪时被队友技能干扰
+				for s_v in TeammateSkillsScript.skills_for(tmx.member_id):
+					if s_v is Dictionary:
+						tmx.skill_cds[str((s_v as Dictionary).get("id", ""))] = 999.0
 		GameState.add_weapon("shotgun")
 		GameState.equip_weapon("shotgun")
 		c._load_weapon()

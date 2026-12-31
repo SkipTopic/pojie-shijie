@@ -7,6 +7,8 @@ extends BasePanel
 
 const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
+## v2.8：队友技能表（只读取名字用于详情页展示）
+const TeammateSkillsScript := preload("res://scripts/systems/teammate_skills.gd")
 ## 7 个竖条：宽、高、顶部偏移（刻意不一致）
 const STRIP_SIZES := [
 	Vector2(148, 520), Vector2(132, 470), Vector2(156, 540), Vector2(140, 490),
@@ -156,6 +158,20 @@ func _build_detail() -> void:
 	var xp_txt := Loc.t("ui.teammates.xp_max")
 	if not bool(prof.get("xp_max", false)):
 		xp_txt = Loc.tf("ui.teammates.xp_fmt", {"xp": int(prof.get("xp", 0)), "next": int(prof.get("xp_next", 0))})
+	# v2.8：可上阵队友的专属技能名列表（如「霜花绽放、镜盾庇护」）；非战斗角色不显示兜底技能
+	var skill_names: Array = []
+	if GameState.PARTY_CANDIDATES.has(_selected):
+		for sk_v in TeammateSkillsScript.skills_for(_selected):
+			if sk_v is Dictionary:
+				var nk := str((sk_v as Dictionary).get("name_key", ""))
+				if nk != "":
+					skill_names.append(Loc.t(nk))
+	var skills_txt := ""
+	if not skill_names.is_empty():
+		var sep := Loc.t("ui.teammates.skill_sep")
+		if sep == "" or sep == "ui.teammates.skill_sep":
+			sep = "、"
+		skills_txt = sep.join(PackedStringArray(skill_names))
 	var rows := [
 		["ui.teammates.hp", str(prof.hp_text)],
 		["ui.teammates.xp", xp_txt],
@@ -163,14 +179,19 @@ func _build_detail() -> void:
 		["__armor__", Loc.tf("ui.party.armor_fmt", {"name": armor_name})],
 		["ui.teammates.atk", str(int(prof.atk))],
 		["ui.teammates.def", str(int(prof.def))],
+		["ui.teammates.skills", skills_txt],
 	]
 	for i in rows.size():
-		var y := 54.0 + i * 33.0
+		var y := 52.0 + i * 30.5
 		if str(rows[i][0]) == "__armor__":
-			UiKit.make_label(info, str(rows[i][1]), Vector2(26, y), 22, UiKit.C_TEXT, 600)
+			UiKit.make_label(info, str(rows[i][1]), Vector2(26, y), 21, UiKit.C_TEXT, 600)
 			continue
-		UiKit.make_label(info, Loc.t(str(rows[i][0])), Vector2(26, y), 22, UiKit.C_TEXT, 140)
-		UiKit.make_label(info, str(rows[i][1]), Vector2(150, y), 22, Color(0.94, 0.96, 1.0), 490)
+		var is_skills_row := str(rows[i][0]) == "ui.teammates.skills"
+		UiKit.make_label(info, Loc.t(str(rows[i][0])), Vector2(26, y), 21, UiKit.C_TEXT, 140)
+		var val := str(rows[i][1])
+		if is_skills_row and val == "":
+			val = Loc.t("ui.common.none")
+		UiKit.make_label(info, val, Vector2(150, y), 19 if is_skills_row else 21, Color(0.94, 0.96, 1.0), 490)
 
 	# 下方：个人介绍
 	var intro := UiKit.make_panel(_root, Vector2(240, 384), Vector2(936, 296), C_BOX, C_BOX_BORDER)
