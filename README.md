@@ -5,7 +5,7 @@
 
 ![标题画面](docs/reports/v10_title_zh.png)
 
-**当前版本：v2.7**（2026-12-31，系统深化：好感 10 级 / 日程总表 / 楼层类型 / 弱点破防 + AI 表 / 存档摘要 / 面板基类 · `story-redesign` 分支）· 上一个 GitHub 测试版：[`v2.6-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.6-beta) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
+**当前版本：v2.7**（2026-12-31，系统深化：好感 10 级 / 日程总表 / 楼层类型 / 弱点破防 + AI 表 / 存档摘要 / 面板基类 · `story-redesign` 分支）· GitHub 测试版：[`v2.7-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.7-beta) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
 
 ---
 
@@ -94,16 +94,16 @@
 
 ### GitHub Releases（推荐）
 
-**当前本地构建：v2.7（2026-12-31，尚未发布 GitHub）**；GitHub 最新测试版：[`v2.6-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.6-beta)（来自 `story-redesign` 分支；正式版仍为 [`v1.20.2`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.20.2)）
+**GitHub 测试版：[`v2.7-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.7-beta)**（来自 `story-redesign` 分支，Pre-release；正式版仍为 [`v1.20.2`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.20.2)）
 
 | 平台 | 文件 | 说明 |
 |---|---|---|
-| Android | `build/android/pojie_shijie_v2.7.apk` | 45,897,980 字节（≈43.8 MB）；`com.pojieshijie.mobile` 2.7(40)；Android 7.0+；arm64-v8a；横屏；debug 签名（v2+v3）；SHA-256 `89503906…13ea5d` |
-| Windows 64 位 | `build/windows/pojie_shijie_v2.7_windows_x64.zip` | 51,413,329 字节（≈49.0 MB）；解压后运行单文件 `pojie_shijie_v2.7.exe`（128,705,584 字节，内嵌 pck）；SHA-256 `cde64851…db7f2` |
+| Android | `pojie_shijie_v2.7.apk`（`build/android/pojie_shijie_v2.7.apk`） | 45,897,980 字节（≈43.8 MB）；`com.pojieshijie.mobile` 2.7(40)；Android 7.0+；arm64-v8a；横屏；debug 签名（v2+v3）；SHA-256 `89503906…13ea5d` |
+| Windows 64 位 | `pojie_shijie_v2.7_windows_x64.zip`（`build/windows/pojie_shijie_v2.7_windows_x64.zip`） | 51,413,329 字节（≈49.0 MB）；解压后运行单文件 `pojie_shijie_v2.7.exe`（128,705,584 字节，内嵌 pck）；SHA-256 `cde64851…db7f2` |
 
-- v2.7 为本地交付包（未 push / 未发 Release）；GitHub 上的 v2.6-beta 附件仍是旧版 `pojie_shijie_v2.6.apk` / `pojie_shijie_v2.6_windows_x64.zip`。
+- v2.7-beta 的 APK 与 Windows zip 已作为 GitHub Release 附件上传（`pojie_shijie_v2.7.apk` / `pojie_shijie_v2.7_windows_x64.zip`），本地 `build/` 同名文件为同一构建。
 - Android 安装时如提示「未知来源」，允许安装即可；与之前版本同一签名，可直接覆盖安装，主存档在应用内部目录、升级不丢档（v2.7 可读旧档，旧版本拒绝读 v2.7 新档）。
-- 历史版本见 [Releases](https://github.com/SkipTopic/pojie-shijie/releases)（v2.6-beta / v2.3-beta / v1.20.2 正式版 / v1.19 正式版 / v1.18 正式版 / v1.16.1 正式版 / v1.11-beta / v1.8.1-beta / v1.6-beta / v1.1-beta / v0.8）。
+- 历史版本见 [Releases](https://github.com/SkipTopic/pojie-shijie/releases)（v2.7-beta / v2.6-beta / v2.3-beta / v1.20.2 正式版 / v1.19 正式版 / v1.18 正式版 / v1.16.1 正式版 / v1.11-beta / v1.8.1-beta / v1.6-beta / v1.1-beta / v0.8）。
 - 手机端更详细的安装与验收说明见 [`README-手机版验收.md`](README-手机版验收.md)。
 
 ### 用 Godot 编辑器打开
