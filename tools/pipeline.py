@@ -53,10 +53,10 @@ UI_PASS = {
     "v26test": r"UI_TEST v26test OK",
 }
 STORY_TARGETS = ["vol1", "vol2", "vol3", "vol4", "vol5", "bad", "dad_only", "mom_only", "all"]
-SKIP_DIRS = {".git", ".godot", "build", "tools/_downloads", "可能对你有帮助的资料", "generated-images", "assets"}
-BIG_FILE_ALLOWED = {"build", "tools", "可能对你有帮助的资料", "generated-images", "assets", ".godot", ".git"}
+SKIP_DIRS = {".git", ".godot", "build", "tools/_downloads", "可能对你有帮助的资料", "参考别人的游戏", "generated-images", "assets"}
+BIG_FILE_ALLOWED = {"build", "tools", "可能对你有帮助的资料", "参考别人的游戏", "generated-images", "assets", ".godot", ".git"}
 SECRET_RE = re.compile(r"sk-api-[A-Za-z0-9_\-]{20,}")
-REQUIRED_IGNORES = ["build/", ".godot/", "tools/_downloads/", "可能对你有帮助的资料/"]
+REQUIRED_IGNORES = ["build/", ".godot/", "tools/_downloads/", "可能对你有帮助的资料/", "参考别人的游戏/"]
 
 
 class Stage:
@@ -149,7 +149,7 @@ def stage_hygiene() -> Stage:
         if not p.is_file() or p.suffix.lower() not in exts:
             continue
         rel = p.relative_to(ROOT).as_posix()
-        if any(rel.startswith(x + "/") or f"/{x}/" in f"/{rel}" for x in ["tools/_downloads", "可能对你有帮助的资料", "build", ".godot", ".git"]):
+        if any(rel.startswith(x + "/") or f"/{x}/" in f"/{rel}" for x in ["tools/_downloads", "可能对你有帮助的资料", "参考别人的游戏", "build", ".godot", ".git"]):
             continue
         try:
             txt = p.read_text(encoding="utf-8", errors="ignore")
