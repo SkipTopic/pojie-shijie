@@ -7368,6 +7368,9 @@ func _debug_run_ui_test(name: String) -> void:
 	if name == "v28test":
 		await _debug_v28_test()
 		return
+	if name == "v29test":
+		await _debug_v29_test()
+		return
 	if name == "v26shot_floor" or name == "v26shot_toast":
 		await _debug_v26_shot(name)
 		return
@@ -11803,6 +11806,260 @@ func _debug_v28_test() -> void:
 	_active_panel = ""
 	dialogue.auto_play = false
 	print("UI_TEST v28test ", "OK" if ok else "FAIL")
+	get_tree().quit()
+
+
+## 调试自测（v2.9）：--ui-test=v29test
+## 覆盖：热武器按住连发数据（AK-47 60 发/秒、手枪较慢、霰弹枪更慢、狙击枪半自动单发）、
+## HUD 触屏/鼠标按住与松开状态、AK-47 按住 30 发弹匣连发耗时与逐发伤害、松手停止、打空自动换弹、
+## 手枪/霰弹枪/狙击枪按住对比。
+func _debug_v29_test() -> void:
+	var ok := true
+	dialogue.auto_play = false
+	_auto_story = false
+	_auto_combat = false
+	_debug_flow = false
+	GameState.suppress_affection_notify = true
+
+	# ---- 1) 数据：auto_fire / fire_rate ----
+	var ak_d := GameState.weapon_def("ak47")
+	var pistol_d := GameState.weapon_def("pistol")
+	var shotgun_d := GameState.weapon_def("shotgun")
+	var sniper_d := GameState.weapon_def("sniper")
+	if not bool(ak_d.get("auto_fire", false)) or absf(float(ak_d.get("fire_rate", 0.0)) - 60.0) > 0.01:
+		print("UI_TEST fail v29test ak47 auto data=", ak_d.get("auto_fire", "MISSING"), " rate=", ak_d.get("fire_rate", "MISSING"))
+		ok = false
+	if not bool(pistol_d.get("auto_fire", false)) or float(pistol_d.get("fire_rate", 0.0)) <= 0.0 or float(pistol_d.get("fire_rate", 0.0)) >= 60.0:
+		print("UI_TEST fail v29test pistol auto data=", pistol_d.get("auto_fire", "MISSING"), " rate=", pistol_d.get("fire_rate", "MISSING"))
+		ok = false
+	if not bool(shotgun_d.get("auto_fire", false)) or float(shotgun_d.get("fire_rate", 0.0)) <= 0.0 or float(shotgun_d.get("fire_rate", 0.0)) >= float(pistol_d.get("fire_rate", 1.0)):
+		print("UI_TEST fail v29test shotgun auto data=", shotgun_d.get("auto_fire", "MISSING"), " rate=", shotgun_d.get("fire_rate", "MISSING"))
+		ok = false
+	if bool(sniper_d.get("auto_fire", true)):
+		print("UI_TEST fail v29test sniper should be semi-auto")
+		ok = false
+	for melee_id in ["iron_pipe", "knife", "machete", "axe", "sword", "spear"]:
+		if bool(GameState.weapon_def(str(melee_id)).get("auto_fire", false)):
+			print("UI_TEST fail v29test melee should not auto_fire ", melee_id)
+			ok = false
+	if float(pistol_d.get("fire_rate", 0.0)) <= float(shotgun_d.get("fire_rate", 0.0)):
+		print("UI_TEST fail v29test pistol should be faster than shotgun")
+		ok = false
+
+	# ---- 2) HUD：触屏按住/松开、多点触控、滑出、鼠标按下/松开 ----
+	var hud_t := ActionHUD.new()
+	add_child(hud_t)
+	hud_t.set_active(true)
+	await _wait(0.05)
+	var btn_a := hud_t._btn_attack as Button
+	var press_ev := [0]
+	hud_t.attack_pressed.connect(func() -> void: press_ev[0] += 1)
+	if btn_a == null:
+		print("UI_TEST fail v29test HUD attack button missing")
+		ok = false
+	else:
+		var hit_pos := btn_a.position + btn_a.size * 0.5
+		var ev := InputEventScreenTouch.new()
+		ev.index = 3
+		ev.pressed = true
+		ev.position = hit_pos
+		hud_t._input(ev)
+		if not hud_t.is_attack_held() or press_ev[0] != 1:
+			print("UI_TEST fail v29test touch press held=", hud_t.is_attack_held(), " n=", press_ev[0])
+			ok = false
+		# 另一根手指松开不应结束射击
+		var ev_other := InputEventScreenTouch.new()
+		ev_other.index = 1
+		ev_other.pressed = false
+		ev_other.position = Vector2(100, 600)
+		hud_t._input(ev_other)
+		if not hud_t.is_attack_held():
+			print("UI_TEST fail v29test other finger release cleared hold")
+			ok = false
+		# 手指滑出按钮 → 松开
+		var drag_out := InputEventScreenDrag.new()
+		drag_out.index = 3
+		drag_out.position = Vector2(100, 100)
+		hud_t._input(drag_out)
+		if hud_t.is_attack_held():
+			print("UI_TEST fail v29test drag out did not clear hold")
+			ok = false
+		# 触屏松开
+		ev.pressed = false
+		hud_t._input(ev)
+		if hud_t.is_attack_held():
+			print("UI_TEST fail v29test touch release still held")
+			ok = false
+		# 鼠标按下/松开（Button 信号）
+		var n0: int = int(press_ev[0])
+		btn_a.button_down.emit()
+		if not hud_t.is_attack_held() or press_ev[0] != n0 + 1:
+			print("UI_TEST fail v29test mouse down held=", hud_t.is_attack_held(), " n=", press_ev[0], " want=", n0 + 1)
+			ok = false
+		btn_a.button_up.emit()
+		if hud_t.is_attack_held():
+			print("UI_TEST fail v29test mouse up still held")
+			ok = false
+		# 切隐藏/失活清空按住
+		btn_a.button_down.emit()
+		hud_t.set_active(false)
+		if hud_t.is_attack_held():
+			print("UI_TEST fail v29test set_active(false) kept hold")
+			ok = false
+	hud_t.queue_free()
+	await _wait(0.08)
+
+	# ---- 3) 战斗：AK-47 按住连发 60 发/秒（30 发弹匣约 0.5 秒打空 + 逐发伤害）----
+	_prep_story_state("2009-03-03")
+	TimeSystem.begin("2009-03-03", "late_night")
+	GameState.add_weapon("ak47")
+	GameState.equip_weapon("ak47")
+	await _enter_mirror_dungeon(1, "debug")
+	var ready_c := await _wait_until(func() -> bool:
+		return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked and _stage_action_combat() != null, 45.0)
+	if not ready_c:
+		print("UI_TEST fail v29test dungeon not ready stage=", current_stage, " active=", _dungeon_active, " busy=", busy)
+		ok = false
+	else:
+		var c := _stage_action_combat()
+		c.auto = false
+		await _wait(0.15)
+		c._clear_enemies()
+		c._clear_teammates()
+		c._loaded_weapon_key = ""
+		c._load_weapon()
+		if c.w_type != "ranged" or not c.w_auto_fire or absf(c.w_fire_rate - 60.0) > 0.01:
+			print("UI_TEST fail v29test ak loaded auto=", c.w_auto_fire, " rate=", c.w_fire_rate, " type=", c.w_type)
+			ok = false
+		var e_test: Dictionary = c._spawn_enemy(player.position + Vector3(0.0, 0.0, 3.0), "mirror_shard")
+		e_test["hp"] = 100000.0
+		e_test["max_hp"] = 100000.0
+		e_test["knockback"] = 0.0
+		e_test["state"] = "stagger"
+		e_test["t"] = 30.0
+		e_test["stagger_total"] = 30.0
+		var hit_dmg := c._weapon_damage() * c.w_stagger_bonus
+		var hp_start := float(e_test.hp)
+		c.ammo = 30
+		c.reserve = 90
+		c._write_ammo_state()
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c._pending_shots.clear()
+		action_hud._attack_held = true
+		var t0 := Time.get_ticks_msec()
+		c.try_attack()
+		var got_20 := await _wait_until(func() -> bool: return c.ammo <= 20 or c.is_reloading(), 1.5)
+		var dt_20 := Time.get_ticks_msec() - t0
+		if not got_20 or c.ammo > 20 or dt_20 > 600 or dt_20 < 30:
+			print("UI_TEST fail v29test ak hold 10 shots ok=", got_20, " ammo=", c.ammo, " ms=", dt_20)
+			ok = false
+		var emptied := await _wait_until(func() -> bool: return c.ammo <= 0 or c.is_reloading(), 1.5)
+		action_hud._attack_held = false
+		var dt_empty := Time.get_ticks_msec() - t0
+		if not emptied or c.ammo != 0 or not c.is_reloading() or dt_empty > 1500:
+			print("UI_TEST fail v29test ak hold empty ok=", emptied, " ammo=", c.ammo, " reloading=", c.is_reloading(), " ms=", dt_empty)
+			ok = false
+		await _wait(0.35)
+		var dmg_done := hp_start - float(e_test.hp)
+		if dmg_done < hit_dmg * 27.0 or dmg_done > hit_dmg * 31.0:
+			print("UI_TEST fail v29test ak rapid dmg=", dmg_done, " per_hit=", hit_dmg, " hits≈", dmg_done / maxf(hit_dmg, 0.01))
+			ok = false
+		# 松手后不再开火：等待换弹完成，弹药 30/60 且敌人血量不再变化
+		await _wait(c.reload_time + 0.25)
+		var hp_after_reload := float(e_test.hp)
+		if c.is_reloading() or c.ammo != 30 or c.reserve != 60:
+			print("UI_TEST fail v29test ak reload after auto reloading=", c.is_reloading(), " ammo=", c.ammo, " res=", c.reserve)
+			ok = false
+		await _wait(0.25)
+		if float(e_test.hp) < hp_after_reload - 0.01 or c.ammo != 30:
+			print("UI_TEST fail v29test ak kept firing after release hp=", e_test.hp, "/", hp_after_reload, " ammo=", c.ammo)
+			ok = false
+
+		# ---- 4) 手枪：按住也连发但明显慢于 AK-47（约 8 发/秒）----
+		GameState.add_weapon("pistol")
+		GameState.equip_weapon("pistol")
+		c._loaded_weapon_key = ""
+		c._load_weapon()
+		if not c.w_auto_fire or absf(c.w_fire_rate - 8.0) > 0.01:
+			print("UI_TEST fail v29test pistol loaded auto=", c.w_auto_fire, " rate=", c.w_fire_rate)
+			ok = false
+		c.ammo = 12
+		c.reserve = 24
+		c._write_ammo_state()
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c._pending_shots.clear()
+		action_hud._attack_held = true
+		c.try_attack()
+		await _wait(0.35)
+		action_hud._attack_held = false
+		var pistol_used := 12 - c.ammo
+		if pistol_used < 2 or pistol_used > 5:
+			print("UI_TEST fail v29test pistol hold used=", pistol_used, " ammo=", c.ammo)
+			ok = false
+		var pistol_ammo_after := c.ammo
+		await _wait(0.2)
+		if c.ammo != pistol_ammo_after:
+			print("UI_TEST fail v29test pistol kept firing after release ", c.ammo, " vs ", pistol_ammo_after)
+			ok = false
+
+		# ---- 5) 霰弹枪：按住更慢（约 1.25 发/秒，1 秒只多打 1 发）----
+		GameState.add_weapon("shotgun")
+		GameState.equip_weapon("shotgun")
+		c._loaded_weapon_key = ""
+		c._load_weapon()
+		if not c.w_auto_fire or c.w_fire_rate <= 0.0 or c.w_fire_rate >= 8.0:
+			print("UI_TEST fail v29test shotgun loaded auto=", c.w_auto_fire, " rate=", c.w_fire_rate)
+			ok = false
+		c.ammo = 8
+		c.reserve = 32
+		c._write_ammo_state()
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c._pending_shots.clear()
+		action_hud._attack_held = true
+		c.try_attack()
+		await _wait(1.0)
+		action_hud._attack_held = false
+		var shotgun_used := 8 - c.ammo
+		if shotgun_used < 2 or shotgun_used > 3:
+			print("UI_TEST fail v29test shotgun hold used=", shotgun_used, " ammo=", c.ammo)
+			ok = false
+		await _wait(0.15)
+
+		# ---- 6) 狙击枪：半自动，按住也只打第一发 ----
+		GameState.add_weapon("sniper")
+		GameState.equip_weapon("sniper")
+		c._loaded_weapon_key = ""
+		c._load_weapon()
+		if c.w_auto_fire:
+			print("UI_TEST fail v29test sniper loaded auto_fire=true")
+			ok = false
+		c.ammo = 5
+		c.reserve = 30
+		c._write_ammo_state()
+		c._attack_t = -1.0
+		c._attack_cd = 0.0
+		c._pending_shots.clear()
+		action_hud._attack_held = true
+		c.try_attack()
+		await _wait(0.45)
+		action_hud._attack_held = false
+		if c.ammo != 4:
+			print("UI_TEST fail v29test sniper hold ammo=", c.ammo, " want=4")
+			ok = false
+		await _wait(0.15)
+		c._clear_enemies()
+
+	# ---- 收尾 ----
+	GameState.suppress_affection_notify = false
+	GameState.reset()
+	TimeSystem.reset()
+	current_stage = STAGE_TITLE
+	_active_panel = ""
+	dialogue.auto_play = false
+	print("UI_TEST v29test ", "OK" if ok else "FAIL")
 	get_tree().quit()
 
 

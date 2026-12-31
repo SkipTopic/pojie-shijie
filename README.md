@@ -5,7 +5,7 @@
 
 ![标题画面](docs/reports/v10_title_zh.png)
 
-**当前版本：v2.7**（2026-12-31，系统深化：好感 10 级 / 日程总表 / 楼层类型 / 弱点破防 + AI 表 / 存档摘要 / 面板基类 · `story-redesign` 分支）· GitHub 测试版：[`v2.7-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.7-beta) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
+**当前版本：v2.9**（2026-12-31，热武器按住连发：AK-47 60 发/秒 / 手枪 8 发/秒 / 霰弹枪 1.25 发/秒 / 狙击单发 · `story-redesign` 分支）· GitHub 测试版：[`v2.7-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.7-beta)（v2.9 本地已导出，待作者指令发布）· 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
 
 ---
 
@@ -33,7 +33,7 @@
 - **画面**：640×360 内部渲染放大到 1280×720，低模 + 顶点色 / 纯色材质
 - **体量**：41 个独立地图场景（`scenes/maps/*.tscn`）、84 个 GDScript 文件（`scripts/`）、约 4800 条双语对白（4783 key）
 - **语言**：简体中文 / English（UI 与对白全量双语，设置内即时切换）
-- **版本**：v2.7（2026-12-31，系统深化；`story-redesign`），APK 约 44 MB，另提供 Windows 64 位包（v1.20.2 为 GitHub 最新正式版）
+- **版本**：v2.9（2026-12-31，热武器按住连发；`story-redesign`），APK 约 44 MB，另提供 Windows 64 位包（v1.20.2 为 GitHub 最新正式版；v2.7-beta 为 GitHub 最新测试版）
 
 ### 故事背景
 

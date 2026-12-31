@@ -36,7 +36,7 @@ BUILD_TOOLS = Path(os.environ.get("ANDROID_BUILD_TOOLS", r"D:/Android/sdk/build-
 JAVA_HOME = os.environ.get("JAVA_HOME", r"D:/Android/jdk17")
 APK_PACKAGE = "com.pojieshijie.mobile"
 
-UI_TESTS = ["titleflow", "hubflow", "zoneflow", "dailyflow", "daily3dflow", "ridetest", "floortest", "skilltest", "v20test", "climbtest", "questtest", "v26test", "v27test", "v28test"]
+UI_TESTS = ["titleflow", "hubflow", "zoneflow", "dailyflow", "daily3dflow", "ridetest", "floortest", "skilltest", "v20test", "climbtest", "questtest", "v26test", "v27test", "v28test", "v29test"]
 UI_PASS = {
     "titleflow": r"TITLE_TEST titleflow OK",
     "hubflow": r"UI_TEST hubflow OK",
@@ -53,6 +53,7 @@ UI_PASS = {
     "v26test": r"UI_TEST v26test OK",
     "v27test": r"UI_TEST v27test OK",
     "v28test": r"UI_TEST v28test OK",
+    "v29test": r"UI_TEST v29test OK",
 }
 STORY_TARGETS = ["vol1", "vol2", "vol3", "vol4", "vol5", "bad", "dad_only", "mom_only", "all"]
 SKIP_DIRS = {".git", ".godot", "build", "tools/_downloads", "可能对你有帮助的资料", "参考别人的游戏", "generated-images", "assets"}

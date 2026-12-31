@@ -49,6 +49,8 @@ var _skill_slot_fsize: Array = [SKILL_BTN_FONT, SKILL_BTN_FONT, SKILL_BTN_FONT]
 var _skill_slot_color: Array = [Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1)]
 var _active := false
 var _t := 0.0
+var _attack_held := false        # v2.9：射击按钮/触屏是否正被按住（连发用）
+var _attack_touch_idx := -1      # v2.9：按住射击键的那根手指（多点触控 index）
 var _toast_t := 0.0
 var _hp_ratio := 1.0
 var _enemy_count := 0
@@ -216,7 +218,9 @@ func _ready() -> void:
 	# 右下：大攻击键 + 王者荣耀式弧形 3 个技能按钮（左 → 左上 → 上）
 	_btn_attack = _make_round_btn(Loc.t("combat.attack"), Vector2(1280 - 40 - 164, 720 - 40 - 164), 164, 36, Color(0.86, 0.3, 0.22, 0.92), Color(1.0, 0.72, 0.5, 0.98))
 	_btn_attack.name = "Btn_attack"
-	_btn_attack.pressed.connect(func() -> void: attack_pressed.emit())
+	# v2.9：按下即开火并记录「按住」状态；松开结束连发（Button.pressed 在松开时才发，不适合连发）
+	_btn_attack.button_down.connect(_on_attack_button_down)
+	_btn_attack.button_up.connect(_on_attack_button_up)
 	_root.add_child(_btn_attack)
 	_skill_btns.clear()
 	_skill_btn_slots.clear()
@@ -279,10 +283,39 @@ func _make_round_btn(text: String, pos: Vector2, sz: int, fsize: int, bg: Color,
 func set_active(on: bool) -> void:
 	_active = on
 	visible = on
+	# v2.9：显示状态切换时清掉按住状态，避免切场景/战斗结束后残留连发
+	_attack_held = false
+	_attack_touch_idx = -1
 	if not on:
 		_prompt_panel.visible = false
 		_target_panel.visible = false
 		clear_floor_label()
+
+
+## v2.9：射击按钮是否正被按住（ActionCombat 轮询驱动连发）
+func is_attack_held() -> bool:
+	return _attack_held
+
+
+## v2.9：清空按住状态（面板暂停 / 战斗重置 / 停止时调用）
+func clear_attack_hold() -> void:
+	_attack_held = false
+	_attack_touch_idx = -1
+
+
+func _on_attack_button_down() -> void:
+	if _attack_touch_idx >= 0:
+		return
+	var was_held := _attack_held
+	_attack_held = true
+	if not was_held:
+		attack_pressed.emit()
+
+
+func _on_attack_button_up() -> void:
+	if _attack_touch_idx >= 0:
+		return
+	_attack_held = false
 
 
 ## v2.7 设置地牢层号 + 楼层类型（normal 用旧格式「第 N 层」；特殊类型「第 N 层 · 秘宝镜层」/ "Floor N · Treasure Floor"）
@@ -578,22 +611,41 @@ func _process(delta: float) -> void:
 
 
 ## 触屏兜底：Godot 只把第一根手指模拟为鼠标；这里用原始触摸判断攻击键与 3 个技能按钮
+## v2.9：攻击键支持按住连发——手指按下记录 index 并置 _attack_held，抬起/滑出按钮松开
 func _input(event: InputEvent) -> void:
 	if not _active or not visible:
 		return
-	if event is InputEventScreenTouch and event.pressed:
-		var p: Vector2 = event.position
-		if _in_btn(p, _btn_attack):
-			attack_pressed.emit()
+	if event is InputEventScreenTouch:
+		var tp: Vector2 = event.position
+		if event.pressed:
+			if _in_btn(tp, _btn_attack):
+				var was_held := _attack_held
+				_attack_held = true
+				_attack_touch_idx = event.index
+				if not was_held:
+					attack_pressed.emit()
+				get_viewport().set_input_as_handled()
+				return
+			for i in SKILL_BTN_COUNT:
+				if i < _skill_btns.size():
+					var sb := _skill_btns[i] as Button
+					if sb != null and _in_btn(tp, sb):
+						skill_slot_pressed.emit(i)
+						get_viewport().set_input_as_handled()
+						return
+		elif event.index == _attack_touch_idx:
+			_attack_held = false
+			_attack_touch_idx = -1
 			get_viewport().set_input_as_handled()
 			return
-		for i in SKILL_BTN_COUNT:
-			if i < _skill_btns.size():
-				var sb := _skill_btns[i] as Button
-				if sb != null and _in_btn(p, sb):
-					skill_slot_pressed.emit(i)
-					get_viewport().set_input_as_handled()
-					return
+	elif event is InputEventScreenDrag:
+		if event.index == _attack_touch_idx and not _in_btn(event.position, _btn_attack):
+			# 滑出按钮：停止连发，但保留 index 等手指真正抬起时再清
+			_attack_held = false
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		# 鼠标在按钮外松开时的兜底（正常情况下 _btn_attack.button_up 已处理）
+		if _attack_held and _attack_touch_idx < 0:
+			_attack_held = false
 
 
 func _in_btn(p: Vector2, b: Button) -> bool:

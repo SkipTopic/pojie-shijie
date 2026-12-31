@@ -15,6 +15,9 @@ extends Node3D
 ##  - v2.7：属性（8 元素：slash/blunt/pierce/fire/thunder/ice/light/dark）弱点 ×1.5 / 耐性 ×0.6 /
 ##    弱点累积破防（break_hits → 硬直 + 受伤 ×1.25 + 6 秒破防免疫）、怪物 AI 外置 data/monster_ai.json
 ##    （深合并覆盖 ENEMY_KINDS；intents 意图权重表由 _update_enemy 决策，空表回退旧逻辑）
+##  - v2.9：热武器按住连发（data/weapons.json auto_fire + fire_rate 发/秒；AK-47 60 发/秒、手枪 8 发/秒、
+##    霰弹枪 1.25 发/秒；狙击枪 auto_fire=false 保持单发点射）；连发命中走 _pending_shots 队列逐发结算
+##    （每发都扣弹/算伤害；火光/音效/命中特效做节流，避免 60 发/秒刷爆节点与音频池）
 ##  - auto=true 时自动游玩（靠近 → 攻击 / 敌人蓄力预警时震刀；用于开发侧 --flow / --auto-combat 关键流程自测）
 
 signal tutorial_finished
@@ -377,6 +380,8 @@ var w_hit_t0 := 0.10
 var w_stagger_bonus := 1.5
 var w_proj_speed := 16.0
 var w_spread := 0.0          # 远程扇形（霰弹枪 > 0：命中射程内扇形全部敌人）
+var w_auto_fire := false     # v2.9：按住射击按钮是否连发（data/weapons.json auto_fire；狙击枪 false）
+var w_fire_rate := 0.0       # v2.9：连发射速（发/秒；AK-47 60、手枪 8、霰弹枪 1.25）
 var w_element := "blunt"     # v2.7：当前武器属性（data/weapons.json element；缺省近战 slash / 远程 pierce）
 var _teammates: Array = []
 var _lock_target: Dictionary = {}
@@ -406,6 +411,15 @@ var _ammo_label: Label3D = null
 var _last_ammo_text := ""
 var _last_ammo_show := false
 var _last_ammo_reloading := false
+# v2.9：按住连发（触发保持计时 + 逐发命中队列 + 连发特效节流）
+var _hold_fire_active := false
+var _hold_fire_t := 0.0
+var _pending_shots: Array = []
+var _rapid_hit_vfx_cd := 0.0
+var _rapid_hit_sfx_cd := 0.0
+var _rapid_text_cd := 0.0
+var _rapid_muzzle_cd := 0.0
+var _rapid_fire_sfx_cd := 0.0
 # v1.20：主动技能（第二个按钮）
 var active_skill := "parry"
 var skill_cds: Dictionary = {}
@@ -618,6 +632,8 @@ func _load_weapon() -> void:
 	w_stagger_bonus = 1.5
 	w_proj_speed = 16.0
 	w_spread = 0.0
+	w_auto_fire = false
+	w_fire_rate = 0.0
 	w_element = "blunt"   # 兜底 = 初始武器铁管（blunt）；读到武器表后按 element / type 解析
 	var wd: Dictionary = {}
 	var gs := get_node_or_null("/root/GameState")
@@ -636,9 +652,14 @@ func _load_weapon() -> void:
 			w_stagger_bonus = float(d.get("stagger_bonus", 1.5))
 			w_proj_speed = float(d.get("projectile_speed", 16.0))
 			w_spread = float(d.get("spread", 0.0))
+			w_auto_fire = bool(d.get("auto_fire", false))
+			w_fire_rate = float(d.get("fire_rate", 0.0))
 			w_element = _weapon_element_for(str(d.get("element", "")), w_type)
 	var same_weapon := (_loaded_weapon_key == weapon_id)
 	if w_type == "ranged":
+		if w_auto_fire and w_fire_rate <= 0.0:
+			# 数据只写了 auto_fire 没写 fire_rate：兜底按武器冷却换算（发/秒）
+			w_fire_rate = 1.0 / maxf(w_cd, 0.05)
 		mag_size = maxi(1, int(wd.get("magazine", 1)))
 		reload_time = maxf(0.05, float(wd.get("reload", 2.0)))
 		reserve = _read_reserve_state(weapon_id)
@@ -654,6 +675,8 @@ func _load_weapon() -> void:
 		_attack_buffered = false
 		_coyote_candidates.clear()
 	else:
+		w_auto_fire = false
+		w_fire_rate = 0.0
 		mag_size = 0
 		ammo = 0
 		reserve = 0
@@ -1225,6 +1248,14 @@ func _reset_action_state() -> void:
 	_parry_t = -1.0
 	_parry_cd = 0.0
 	_shoot_target = {}
+	_hold_fire_active = false
+	_hold_fire_t = 0.0
+	_pending_shots.clear()
+	_rapid_hit_vfx_cd = 0.0
+	_rapid_hit_sfx_cd = 0.0
+	_rapid_text_cd = 0.0
+	_rapid_muzzle_cd = 0.0
+	_rapid_fire_sfx_cd = 0.0
 	_reload_pending = false
 	reloading = false
 	_reload_t = 0.0
@@ -1232,6 +1263,8 @@ func _reset_action_state() -> void:
 	_knock_t = 0.0
 	skill_cds.clear()
 	_clear_skill_projectiles()
+	if hud != null:
+		hud.clear_attack_hold()
 
 
 func start_tutorial() -> void:
@@ -1450,6 +1483,10 @@ func set_ui_paused(paused: bool) -> void:
 	ui_paused = paused
 	if paused:
 		_attack_buffered = false
+		_hold_fire_active = false
+		_hold_fire_t = 0.0
+		if hud != null:
+			hud.clear_attack_hold()
 	else:
 		sync_player_hp_from_state()
 		_load_weapon()
@@ -1926,7 +1963,13 @@ func _try_shoot() -> void:
 
 
 func _do_shoot_hit() -> void:
-	var yaw := _attack_yaw
+	_apply_shot_hit(_shoot_target, _attack_yaw, false)
+
+
+## v2.9：结算一发远程命中（普通点射与按住连发共用；rapid=true 时只节流命中特效/音效，伤害逐发结算）
+func _apply_shot_hit(target: Dictionary, yaw: float, rapid := false) -> void:
+	if player == null:
+		return
 	var fwd := _forward(yaw)
 	# 扇形远程（霰弹枪）：命中射程内扇形全部敌人
 	if w_spread > 0.0:
@@ -1949,12 +1992,12 @@ func _do_shoot_hit() -> void:
 			var dmg_e := _weapon_damage()
 			if str(e.state) == "stagger":
 				dmg_e *= w_stagger_bonus
-			_damage_enemy(e, dmg_e, to_e / d_e, "player", w_element)
+			_damage_enemy(e, dmg_e, to_e / d_e, "player", w_element, rapid)
 			any_hit = true
 		if not any_hit:
 			_spawn_tracer(player.position + Vector3(0.0, 0.95, 0.0), player.position + fwd * w_range + Vector3(0.0, 0.95, 0.0))
 		return
-	var e := _shoot_target
+	var e := target
 	if e.is_empty() or not bool(e.get("alive", false)):
 		_spawn_tracer(player.position + Vector3(0.0, 0.95, 0.0), player.position + fwd * minf(w_range, 7.0) + Vector3(0.0, 0.95, 0.0))
 		return
@@ -1969,7 +2012,121 @@ func _do_shoot_hit() -> void:
 	var dmg := _weapon_damage()
 	if e.state == "stagger":
 		dmg *= w_stagger_bonus
-	_damage_enemy(e, dmg, to.normalized(), "player", w_element)
+	_damage_enemy(e, dmg, to.normalized(), "player", w_element, rapid)
+
+
+## v2.9：按住射击按钮 / 键盘攻击键（J、空格、Z）保持触发
+func _is_fire_held() -> bool:
+	if hud != null and hud.is_attack_held():
+		return true
+	if Input.is_key_pressed(KEY_J) or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_Z):
+		return true
+	return false
+
+
+## v2.9：按住连发（仅 ranged 且 weapons.json auto_fire=true；狙击枪/近战不会进入）
+func _update_hold_fire(delta: float) -> void:
+	var held := _is_fire_held()
+	if not held or w_type != "ranged" or not w_auto_fire or w_fire_rate <= 0.0 or player == null:
+		_hold_fire_active = false
+		_hold_fire_t = 0.0
+		return
+	var interval := 1.0 / w_fire_rate
+	if not _hold_fire_active:
+		# 按下那一发已由输入事件触发 try_attack；连发计时从下一帧开始
+		_hold_fire_active = true
+		_hold_fire_t = interval
+		return
+	_hold_fire_t -= delta
+	if reloading or _parry_t > 0.0:
+		# 换弹/震刀期间按住不放：保持在「下次可开火」状态，结束后立刻续射（不攒一帧多发）
+		_hold_fire_t = interval
+		return
+	var shots := 0
+	while _hold_fire_t <= 0.0 and shots < 3:
+		if not _hold_fire_shot():
+			_hold_fire_t = 0.0
+			break
+		_hold_fire_t += interval
+		shots += 1
+	if _hold_fire_t < -interval:
+		_hold_fire_t = 0.0
+
+
+## v2.9：连发单发（扣 1 发子弹 + 写回 GameState + 立即排入命中队列；不重置连发计时）
+func _hold_fire_shot() -> bool:
+	if not active or ui_paused or player == null or _parry_t > 0.0:
+		return false
+	if w_type != "ranged" or reloading:
+		return false
+	if ammo <= 0:
+		if reserve > 0:
+			try_reload()
+		return false
+	_empty_melee = false
+	_face_nearest_enemy(maxf(w_range, 6.0))
+	var yaw := _face_yaw()
+	_attack_yaw = yaw
+	player.locked = true
+	_attack_locks_player = true
+	if player.rig != null:
+		player.rig.play_attack(2, w_dur)
+	# 连发时重置收招计时（命中由 _pending_shots 逐发结算；_attack_hit_done=true 跳过常规单发命中）
+	_attack_t = 0.0
+	_attack_hit_done = true
+	_attack_cd = w_cd
+	_shoot_target = _nearest_enemy(maxf(w_range, 6.0))
+	_coyote_candidates.clear()
+	_attack_buffered = false
+	_reload_pending = false
+	var target := _shoot_target
+	ammo = maxi(0, ammo - 1)
+	_write_ammo_state()
+	if ammo <= 0 and reserve > 0:
+		try_reload()
+	_update_ammo_hud(true)
+	# 60 发/秒时节流枪声与枪口火光（伤害/弹道/扣弹仍逐发结算）
+	if _rapid_fire_sfx_cd <= 0.0:
+		_rapid_fire_sfx_cd = 0.045
+		var pitch := 1.5
+		if weapon_id == "shotgun":
+			pitch = 0.62
+		elif weapon_id == "sniper":
+			pitch = 0.55
+		elif weapon_id == "ak47":
+			pitch = 0.9
+		_sfx("knife_draw.ogg", -8.0, pitch)
+	if _rapid_muzzle_cd <= 0.0:
+		_rapid_muzzle_cd = 0.028
+		_spawn_muzzle_flash(player.position, yaw)
+	_pending_shots.append({"t": maxf(0.0, w_hit_t0), "target": target, "yaw": yaw, "rapid": true})
+	return true
+
+
+## v2.9：连发命中队列结算（到 hit_t0 时结算；目标已死则自动转火最近的存活敌人）
+func _update_pending_shots(delta: float) -> void:
+	if _pending_shots.is_empty():
+		return
+	var queue := _pending_shots.duplicate()
+	_pending_shots.clear()
+	for sh_v in queue:
+		if not active:
+			break
+		if not (sh_v is Dictionary):
+			continue
+		var sh: Dictionary = sh_v
+		sh["t"] = float(sh.get("t", 0.0)) - delta
+		if float(sh["t"]) > 0.0:
+			_pending_shots.append(sh)
+			continue
+		var target: Dictionary = sh.get("target", {})
+		if bool(sh.get("rapid", false)) and (target.is_empty() or not bool(target.get("alive", false)) or target.get("node") == null):
+			var new_t := _nearest_enemy(maxf(w_range, 6.0))
+			if not new_t.is_empty():
+				target = new_t
+		_apply_shot_hit(target, float(sh.get("yaw", _attack_yaw)), bool(sh.get("rapid", false)))
+	if not active:
+		_pending_shots.clear()
 
 
 func try_parry() -> void:
@@ -2053,7 +2210,7 @@ func _do_player_hit() -> void:
 
 ## killer：击杀归属（"player" = 主角；队友 member_id = 该队友自己击杀 → 经验只给该队友，v1.20.2）
 ## element：攻击属性（v2.7；"" = 无属性不触发弱点/耐性；弱点 ×1.5 并累计破防、耐性 ×0.6、破防中额外 ×1.25）
-func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3, killer := "player", element := "") -> void:
+func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3, killer := "player", element := "", rapid := false) -> void:
 	var node: Node3D = e.node
 	if node == null or not is_instance_valid(node):
 		return
@@ -2084,6 +2241,23 @@ func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3, killer := "player", 
 	np.z = clampf(np.z, bounds.position.y + margin, bounds.position.y + bounds.size.y - margin)
 	node.position = np
 	# 命中环闪：破防金色 / 弱点金色 / 耐性冷蓝 / 普通白光
+	var do_vfx := true
+	var do_sfx := true
+	var do_text := true
+	if rapid:
+		# v2.9：60 发/秒连发时节流环闪/命中声/弱点跳字（伤害、扣血、破防累计仍逐发生效）
+		if _rapid_hit_vfx_cd > 0.0:
+			do_vfx = false
+		else:
+			_rapid_hit_vfx_cd = 0.045
+		if _rapid_hit_sfx_cd > 0.0:
+			do_sfx = false
+		else:
+			_rapid_hit_sfx_cd = 0.055
+		if _rapid_text_cd > 0.0:
+			do_text = false
+		else:
+			_rapid_text_cd = 0.20
 	var flash_col := Color(0.95, 0.97, 1.0, 0.6)
 	var flash_radius := 0.55
 	if was_broken:
@@ -2093,14 +2267,18 @@ func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3, killer := "player", 
 		flash_col = Color(1.0, 0.88, 0.42, 0.68)
 	elif is_resist:
 		flash_col = Color(0.55, 0.68, 0.9, 0.55)
-	_spawn_ring_flash(node.position, flash_col, flash_radius, 0.2)
-	_sfx("hit_glass.ogg", -6.0, randf_range(0.95, 1.1))
+	if do_vfx:
+		_spawn_ring_flash(node.position, flash_col, flash_radius, 0.2)
+	if do_sfx:
+		_sfx("hit_glass.ogg", -6.0, randf_range(0.95, 1.1))
 	# 战斗跳字（弱点！/ 耐性）；破防状态由敌人身上的「破防」标记 + 金色血条 / 环闪区分
 	var text_y := float(e.get("mark_y", 1.55)) + 0.30
 	if is_weak:
-		_spawn_combat_text(node.position, _tr("combat.weak"), Color(1.0, 0.86, 0.32, 1.0), 74, 0.008, 0.8, 0.68, text_y)
+		if do_text:
+			_spawn_combat_text(node.position, _tr("combat.weak"), Color(1.0, 0.86, 0.32, 1.0), 74, 0.008, 0.8, 0.68, text_y)
 	elif is_resist:
-		_spawn_combat_text(node.position, _tr("combat.resist"), Color(0.62, 0.74, 0.94, 1.0), 62, 0.0072, 0.65, 0.62, text_y)
+		if do_text:
+			_spawn_combat_text(node.position, _tr("combat.resist"), Color(0.62, 0.74, 0.94, 1.0), 62, 0.0072, 0.65, 0.62, text_y)
 	_update_enemy_hpbar(e)
 	if float(e.hp) <= 0.0:
 		_kill_enemy(e, killer)
@@ -4005,6 +4183,11 @@ func _process(delta: float) -> void:
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_parry_cd = maxf(0.0, _parry_cd - delta)
 	_no_ammo_toast_cd = maxf(0.0, _no_ammo_toast_cd - delta)
+	_rapid_hit_vfx_cd = maxf(0.0, _rapid_hit_vfx_cd - delta)
+	_rapid_hit_sfx_cd = maxf(0.0, _rapid_hit_sfx_cd - delta)
+	_rapid_text_cd = maxf(0.0, _rapid_text_cd - delta)
+	_rapid_muzzle_cd = maxf(0.0, _rapid_muzzle_cd - delta)
+	_rapid_fire_sfx_cd = maxf(0.0, _rapid_fire_sfx_cd - delta)
 	if not skill_cds.is_empty():
 		for k in skill_cds.keys():
 			if str(k) == "parry":
@@ -4045,6 +4228,9 @@ func _process(delta: float) -> void:
 	# 击退位移积分（带碰撞；无敌由 _damage_player 提前 return）
 	if _knock_t > 0.0:
 		_update_player_knockback(delta)
+	# v2.9：按住连发 + 连发命中队列（在常规单发收招计时之前处理）
+	_update_hold_fire(delta)
+	_update_pending_shots(delta)
 	if _attack_t >= 0.0:
 		_attack_t += delta
 		var eff_hit_t0 := EMPTY_MELEE_HIT_T0 if _empty_melee else w_hit_t0
