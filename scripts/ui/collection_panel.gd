@@ -1,15 +1,15 @@
 class_name CollectionPanel
-extends CanvasLayer
+extends BasePanel
 ## v2.4 收藏册（状态面板 → 收藏册；评审条目 11）
 ## 三个标签页：
 ##   相册     —— 纪念品照片墙：photo_family / photo_tanabata / photo_festival / plush_bear
 ##                已获得：像素图标 + 名称 + 一句描述；未获得：灰色？？？ + collect.album_locked
 ##   临江年鉴 —— data/daily/city_2009.json（254 天）：只显示 date <= 今天 的日期，每行「日期 · 城市一句」，
-##                右侧显示该日城市气息与校园一句（取法与 DailyLoopUI.day_intro_lines 一致）
+##                右侧显示该日城市气息与校园一句（取法与 DailyLoopUI.day_intro_lines 一致）；
+##                v2.7 追加 SchedulePlan.yearbook_lines（今晚词条 / 今日契合 / 伙伴支线状态 / 固定事件）
+##                与合并标签（节日·节气·假期·考试·关键日），点选仍只增量刷新右侧详情。
 ##   武器架   —— data/weapons.json（15 把）：图标 + 名称 + 已拥有 / 镜中大厅商店有售 / 尚未获得
-## 数据全部只读 GameState / 数据表；不修改任何状态。
-
-signal closed
+## 数据全部只读 GameState / 数据表；不修改任何状态。v2.7 起继承 BasePanel。
 
 const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
@@ -20,7 +20,6 @@ const CONTENT_Y := 162.0
 const CONTENT_H := 534.0
 
 var _root: Control = null
-var _open := false
 var _tab := "album"
 var _selected_date := ""
 # 临江年鉴（城市气息 254 天）缓存
@@ -39,19 +38,12 @@ var _year_date_label: Label = null
 var _year_tag_label: Label = null
 var _year_city_label: Label = null
 var _year_school_label: Label = null
+var _year_schedule_label: Label = null   # v2.7：日程总表附加行（今晚词条 / 今日契合 / 伙伴支线 / 固定事件）
 
 
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
+func _on_panel_ready() -> void:
 	if not GameState.inventory_changed.is_connected(_on_inventory_changed):
 		GameState.inventory_changed.connect(_on_inventory_changed)
-
-
-func is_open() -> bool:
-	return _open
 
 
 func tab_id() -> String:
@@ -68,25 +60,16 @@ func open(tab: String = "") -> void:
 		_tab = tab
 	elif not TABS.has(_tab):
 		_tab = "album"
-	_open = true
-	visible = true
 	_selected_date = ""
 	_scroll_pending_bottom = true
 	_scroll_retry = 0
 	_year_scroll_v = -1.0
+	_show_panel()
 	_rebuild()
 
 
 func open_tab(tab: String) -> void:
 	open(tab)
-
-
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
 
 
 func select_tab(tab: String) -> void:
@@ -120,11 +103,6 @@ func select_date(ds: String) -> void:
 		# 无解锁日期（列表为空）：没有行可点，保持现状
 		return
 	_rebuild()
-
-
-func _on_locale_changed(_loc: String) -> void:
-	if _open:
-		_rebuild()
 
 
 func _on_inventory_changed() -> void:
@@ -247,6 +225,7 @@ func _rebuild() -> void:
 	_year_tag_label = null
 	_year_city_label = null
 	_year_school_label = null
+	_year_schedule_label = null
 	_root = Control.new()
 	_root.name = "CollectionRoot"
 	_root.position = Vector2.ZERO
@@ -381,17 +360,18 @@ func _build_yearbook() -> void:
 	_year_tag_label = null
 	_year_city_label = null
 	_year_school_label = null
+	_year_schedule_label = null
 	var unlocked := _unlocked_dates()
 	if _selected_date == "" or not unlocked.has(_selected_date):
 		_selected_date = str(unlocked[unlocked.size() - 1]) if not unlocked.is_empty() else ""
 
-	# 左侧：可滚动日期列表
-	var list_panel := UiKit.make_panel(_root, Vector2(36, CONTENT_Y), Vector2(700, CONTENT_H), C_BOX, C_BOX_BORDER)
+	# 左侧：可滚动日期列表（v2.7：宽度 700→640，给右侧日程详情留出空间）
+	var list_panel := UiKit.make_panel(_root, Vector2(36, CONTENT_Y), Vector2(640, CONTENT_H), C_BOX, C_BOX_BORDER)
 	list_panel.name = "YearbookListPanel"
 	var scroll := ScrollContainer.new()
 	scroll.name = "YearScroll"
 	scroll.position = Vector2(14, 14)
-	scroll.size = Vector2(672, 506)
+	scroll.size = Vector2(612, 506)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.scroll_deadzone = 10
@@ -400,16 +380,16 @@ func _build_yearbook() -> void:
 	_year_scroll = scroll
 	var vbox := VBoxContainer.new()
 	vbox.name = "YearList"
-	vbox.custom_minimum_size = Vector2(640, 0)
+	vbox.custom_minimum_size = Vector2(580, 0)
 	vbox.add_theme_constant_override("separation", 6)
 	scroll.add_child(vbox)
 	for dv in unlocked:
 		var ds := str(dv)
 		var cl := _city_line(ds)
 		var label := ds if cl == "" else "%s · %s" % [ds, cl]
-		var b := UiKit.make_button(vbox, label, Vector2.ZERO, Vector2(640, 54), 19, ds == _selected_date)
+		var b := UiKit.make_button(vbox, label, Vector2.ZERO, Vector2(580, 54), 19, ds == _selected_date)
 		b.name = "YearRow_" + ds
-		b.custom_minimum_size = Vector2(640, 54)
+		b.custom_minimum_size = Vector2(580, 54)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -430,38 +410,42 @@ func _build_yearbook() -> void:
 	vs.add_theme_stylebox_override("grabber_highlight", sb_grab)
 	vs.add_theme_stylebox_override("grabber_pressed", sb_grab)
 
-	# 右侧：选中日期详情
-	var detail := UiKit.make_panel(_root, Vector2(752, CONTENT_Y), Vector2(492, CONTENT_H), C_BOX, C_BOX_BORDER)
+	# 右侧：选中日期详情（v2.7：宽 492→552；下方新增日程总表附加行）
+	var detail := UiKit.make_panel(_root, Vector2(692, CONTENT_Y), Vector2(552, CONTENT_H), C_BOX, C_BOX_BORDER)
 	detail.name = "YearbookDetailPanel"
 	_year_detail = detail
 	var ds2 := _selected_date
 	if ds2 == "":
-		UiKit.make_wrap_label(detail, Loc.t("collect.yearbook_empty"), Vector2(30, 200), 24, UiKit.C_DIM, 432, 120, HORIZONTAL_ALIGNMENT_CENTER)
+		UiKit.make_wrap_label(detail, Loc.t("collect.yearbook_empty"), Vector2(24, 200), 24, UiKit.C_DIM, 504, 120, HORIZONTAL_ALIGNMENT_CENTER)
 		return
-	var date_l := UiKit.make_label(detail, "%s　%s" % [ds2, _weekday_text(ds2)], Vector2(24, 18), 30, Color(1, 1, 1), 444)
+	# v2.7：中英长文本自适应布局（英文城市气息最长 160 字符约 4–5 行 ×30px；原有拥挤行距会与下方标题重叠）
+	var date_l := UiKit.make_label(detail, "%s　%s" % [ds2, _weekday_text(ds2)], Vector2(24, 10), 30, Color(1, 1, 1), 504)
 	date_l.name = "YearDetailDate"
 	_year_date_label = date_l
-	var tag := TimeSystem.event_name(ds2)
-	if tag != "" and Loc.has_key("event." + tag):
-		tag = Loc.t("event." + tag)
-	var tag_l := UiKit.make_label(detail, tag, Vector2(24, 60), 20, UiKit.C_GOLD, 444)
+	var tag := _year_tag_text(ds2)
+	var tag_l := UiKit.make_label(detail, tag, Vector2(24, 52), 18, _year_tag_color(ds2), 504)
 	tag_l.name = "YearDetailTag"
+	tag_l.clip_text = true
+	tag_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_year_tag_label = tag_l
 	var div := ColorRect.new()
 	div.color = Color(0.32, 0.42, 0.62, 0.6)
-	div.position = Vector2(24, 94)
-	div.size = Vector2(444, 2)
+	div.position = Vector2(24, 82)
+	div.size = Vector2(504, 2)
 	div.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	detail.add_child(div)
-	UiKit.make_label(detail, Loc.t("ui.daily.city"), Vector2(24, 106), 20, UiKit.C_DIM, 444)
-	var city_l := UiKit.make_wrap_label(detail, _city_line(ds2), Vector2(24, 134), 21, Color(0.9, 0.88, 0.78), 444, 132)
+	UiKit.make_label(detail, Loc.t("ui.daily.city"), Vector2(24, 88), 20, UiKit.C_DIM, 504)
+	var city_l := UiKit.make_wrap_label(detail, _city_line(ds2), Vector2(24, 110), 21, Color(0.9, 0.88, 0.78), 504, 156)
 	city_l.name = "YearDetailCity"
 	_year_city_label = city_l
-	UiKit.make_label(detail, Loc.t("ui.daily.school"), Vector2(24, 282), 20, UiKit.C_DIM, 444)
-	var orig_l := UiKit.make_wrap_label(detail, _orig_line(ds2), Vector2(24, 310), 21, Color(0.84, 0.9, 1.0), 444, 132)
+	UiKit.make_label(detail, Loc.t("ui.daily.school"), Vector2(24, 262), 20, UiKit.C_DIM, 504)
+	var orig_l := UiKit.make_wrap_label(detail, _orig_line(ds2), Vector2(24, 284), 21, Color(0.84, 0.9, 1.0), 504, 126)
 	orig_l.name = "YearDetailSchool"
 	_year_school_label = orig_l
-	UiKit.make_wrap_label(detail, Loc.t("collect.yearbook_hint"), Vector2(24, 464), 16, Color(0.56, 0.64, 0.8), 444, 54)
+	var sched_l := UiKit.make_wrap_label(detail, _schedule_text(ds2), Vector2(24, 408), 16, Color(0.8, 0.9, 1.0), 504, 122)
+	sched_l.name = "YearDetailSchedule"
+	sched_l.add_theme_constant_override("line_spacing", 1)
+	_year_schedule_label = sched_l
 
 	# 恢复/定位滚动位置（重建后延迟一帧）
 	_apply_year_scroll.call_deferred()
@@ -494,7 +478,7 @@ func _set_year_row_selected(b: Button, selected: bool) -> void:
 		b.add_theme_color_override("font_color", Color(0.84, 0.88, 0.98))
 
 
-## 只刷新右侧详情文本（不重建节点）：日期/星期、事件 tag、城市气息、校园一句
+## 只刷新右侧详情文本（不重建节点）：日期/星期、合并 tag、城市气息、校园一句、日程总表附加行
 func _refresh_year_detail() -> void:
 	if _year_detail == null or not is_instance_valid(_year_detail):
 		return
@@ -504,14 +488,38 @@ func _refresh_year_detail() -> void:
 	if _year_date_label != null and is_instance_valid(_year_date_label):
 		_year_date_label.text = "%s　%s" % [ds, _weekday_text(ds)]
 	if _year_tag_label != null and is_instance_valid(_year_tag_label):
-		var tag := TimeSystem.event_name(ds)
-		if tag != "" and Loc.has_key("event." + tag):
-			tag = Loc.t("event." + tag)
-		_year_tag_label.text = tag
+		_year_tag_label.text = _year_tag_text(ds)
+		_year_tag_label.add_theme_color_override("font_color", _year_tag_color(ds))
 	if _year_city_label != null and is_instance_valid(_year_city_label):
 		_year_city_label.text = _city_line(ds)
 	if _year_school_label != null and is_instance_valid(_year_school_label):
 		_year_school_label.text = _orig_line(ds)
+	if _year_schedule_label != null and is_instance_valid(_year_schedule_label):
+		_year_schedule_label.text = _schedule_text(ds)
+
+
+## v2.7：年鉴顶部合并标签（节日/节气/假期/暑假/考试/关键日标题/关键日）
+func _year_tag_text(ds: String) -> String:
+	return SchedulePlan.day_tag_text(ds)
+
+
+## v2.7：关键日/考试标签用亮金色，其余沿用金色
+func _year_tag_color(ds: String) -> Color:
+	var p := SchedulePlan.day_plan(ds)
+	if bool(p.get("is_key_day", false)) or str(p.get("exam_kind", "")) != "":
+		return Color(1.0, 0.8, 0.36)
+	return UiKit.C_GOLD
+
+
+## v2.7：年鉴详情附加行（今晚词条 / 今日契合 / 伙伴支线状态 / 固定事件）
+func _schedule_text(ds: String) -> String:
+	var lines: Array = SchedulePlan.yearbook_lines(ds)
+	var out := ""
+	for i in lines.size():
+		if i > 0:
+			out += "\n"
+		out += str(lines[i])
+	return out
 
 
 ## 重建后延迟一帧恢复/定位滚动位置；打开年鉴时滚到底部（今天）
@@ -584,11 +592,3 @@ func _build_weapons() -> void:
 		nm.name = "WeaponName_" + id
 		var st := UiKit.make_label(cell, Loc.t(status_key), Vector2(60, 30), 16, status_col, 500)
 		st.name = "WeaponStatus_" + id
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()

@@ -13,6 +13,11 @@
 - 每层恰好 1 个 entrance / exit / rift / treasure，0–1 个 shop/rest（二选一），
   0–1 个 elite，普通战斗房数量符合规则；Boss 层（floor % 5 == 0）另有 1 个 boss 房
   且至少 2 个普通 combat 房；第 200 层 Boss = reflection_linzhou，其余 = shard_guardian；
+- 楼层类型 kind（v2.7）：枚举 normal/treasure/horde/elite/rare/boss；Boss 层必须 boss，
+  第 1–4 层必须 normal；第 5 层起非 Boss 层必须等于确定性 FNV 哈希+权重
+  （normal 60 / treasure 14 / horde 14 / elite 7 / rare 5）算出的类型；
+  非 Boss 层分布：normal 50–70%，treasure/horde/elite/rare 各 >= 5 层且各 <= 25%，
+  五类合计 100%（= 160 层）；elite 强敌层必须恰好有 1 间精英房；
 - replica（v2.4 复制品教室）：每层 0–1 间，只允许 30 层起的非 Boss 层（≥30 非 Boss 楼层比例约 12%）；
   无 monsters/elite/chest/portal/event；
 - portals 三键 return/next/rift 齐全、互不相同且与房间 portal 字段一致；
@@ -21,7 +26,8 @@
   全层至少 3 种（第 1–2 层至少 2 种）；战斗房怪物数量按层数范围；精英房 2–4 只且
   26 层起至少含 1 只高阶怪；Boss 房 monsters 为空；
 - 汇总统计：房间数范围、各类型总数、Boss 层数、连通/出口/下一层入口、
-  特殊房比例（>= 50%）、非 Boss 层精英房比例（25–35%）、怪物种类数统计等。
+  特殊房比例（>= 50%）、非 Boss 层精英房比例（30–42%，v2.7 强敌层保底精英房后）、
+  楼层类型分布、怪物种类数统计等。
 
 全部通过退出码 0，否则输出 FAIL 明细并返回 1。
 """
@@ -65,7 +71,19 @@ PORTAL_VALUES = {"", "return", "next", "rift"}
 EVENT_VALUES = {"", "shop", "rest"}
 TOP_KEYS = {"version", "grid_size", "max_floor", "themes", "floors"}
 THEME_KEYS = {"id", "from", "to", "name_key"}
-FLOOR_KEYS = {"floor", "theme", "is_boss", "boss", "rooms", "portals"}
+FLOOR_KINDS = ("normal", "treasure", "horde", "elite", "rare", "boss")
+NON_BOSS_KINDS = ("normal", "treasure", "horde", "elite", "rare")
+SPECIAL_KINDS = ("treasure", "horde", "elite", "rare")
+# v2.7 与 tools/gen_mirror_floors.py 保持一致：确定性 FNV-1a + 权重
+FLOOR_KIND_WEIGHTS = (
+    ("normal", 60),
+    ("treasure", 14),
+    ("horde", 14),
+    ("elite", 7),
+    ("rare", 5),
+)
+FLOOR_KIND_FIXED_NORMAL_MAX = 4
+FLOOR_KEYS = {"floor", "theme", "kind", "is_boss", "boss", "rooms", "portals"}
 ROOM_KEYS = {"id", "type", "col", "row", "links", "monsters", "elite", "chest", "portal", "event"}
 PORTAL_KEYS = {"return", "next", "rift"}
 
@@ -88,6 +106,29 @@ def is_int(v) -> bool:
 
 def is_boss_floor(floor: int) -> bool:
     return (floor % 5 == 0) or (floor in EXTRA_BOSS_FLOORS)
+
+
+def _fnv1a(text: str) -> int:
+    """32 位 FNV-1a（与生成器同一算法，保证类型只由层号决定且可重跑）。"""
+    h = 2166136261
+    for ch in text:
+        h ^= ord(ch)
+        h = (h * 16777619) & 0xFFFFFFFF
+    return h
+
+
+def expected_floor_kind(floor: int) -> str:
+    if is_boss_floor(floor):
+        return "boss"
+    if floor <= FLOOR_KIND_FIXED_NORMAL_MAX:
+        return "normal"
+    roll = _fnv1a("floor_kind|%d" % floor) % 100
+    acc = 0
+    for kind, weight in FLOOR_KIND_WEIGHTS:
+        acc += weight
+        if roll < acc:
+            return kind
+    return "normal"
 
 
 def allowed_monster_kinds(floor: int) -> set[str]:
@@ -146,6 +187,10 @@ def validate(data, file_size_bytes: int | None = None):
         "rift_checked": 0,
         "floor_kind_counts": [],
         "floor12_kind_counts": [],
+        "floor_kind_totals": Counter(),
+        "nonboss_kind_totals": Counter(),
+        "elite_kind_floors": 0,
+        "elite_kind_with_room": 0,
         "kind_appearances": Counter(),
         "kind_floors": Counter(),
         "combat_count_hist": Counter(),
@@ -229,6 +274,22 @@ def validate(data, file_size_bytes: int | None = None):
         stats["theme_floors"][fl.get("theme")] += 1
 
         is_boss = is_boss_floor(fnum)
+        kind = fl.get("kind")
+        expected_kind = expected_floor_kind(fnum)
+        if not isinstance(kind, str) or kind not in FLOOR_KINDS:
+            err("%s: kind=%r 非法（允许 %s）" % (tag, kind, "/".join(FLOOR_KINDS)))
+        else:
+            if kind != expected_kind:
+                err("%s: kind=%r，期望 %r（确定性哈希+权重）" % (tag, kind, expected_kind))
+            stats["floor_kind_totals"][kind] += 1
+            if not is_boss:
+                stats["nonboss_kind_totals"][kind] += 1
+        if is_boss and kind != "boss":
+            err("%s: Boss 层 kind=%r，必须为 boss" % (tag, kind))
+        if (not is_boss) and kind == "boss":
+            err("%s: 非 Boss 层 kind 不能为 boss" % tag)
+        if fnum <= FLOOR_KIND_FIXED_NORMAL_MAX and kind != "normal":
+            err("%s: 第 1–%d 层 kind=%r，必须为 normal" % (tag, FLOOR_KIND_FIXED_NORMAL_MAX, kind))
         if fl.get("is_boss") is not is_boss:
             err("%s: is_boss=%r，期望 %r" % (tag, fl.get("is_boss"), is_boss))
         expected_boss = ""
@@ -324,6 +385,13 @@ def validate(data, file_size_bytes: int | None = None):
             err("%s: shop/rest 总数 %d 超过 1" % (tag, len(shop_ids) + len(rest_ids)))
         if len(elite_ids) > 1:
             err("%s: elite 数量 %d 超过 1" % (tag, len(elite_ids)))
+        # v2.7 强敌层：必须恰好有 1 间精英房（无精英房时生成阶段把最深普通战斗房升级）
+        if kind == "elite":
+            stats["elite_kind_floors"] += 1
+            if len(elite_ids) != 1:
+                err("%s: elite 强敌层应有 1 间精英房，实际 %d" % (tag, len(elite_ids)))
+            else:
+                stats["elite_kind_with_room"] += 1
         # replica（v2.4 复制品教室）：每层最多 1 间、只允许 30 层起的非 Boss 层
         if len(replica_ids) > 1:
             err("%s: replica 数量 %d 超过 1" % (tag, len(replica_ids)))
@@ -634,9 +702,40 @@ def validate(data, file_size_bytes: int | None = None):
     special_ratio = stats["special_floors"] / float(n_floors) if n_floors else 0.0
     if special_ratio < 0.50:
         err("特殊房楼层比例 %.1f%% < 50%%" % (special_ratio * 100.0))
+    # v2.7 非 Boss 层精英房：原有 ~30% 节拍 + 约 7.5% 强敌层保底精英房 → 30%..42%
     elite_ratio = stats["elite_nonboss"] / float(stats["nonboss_floors"]) if stats["nonboss_floors"] else 0.0
-    if not (0.25 <= elite_ratio <= 0.35):
-        err("非 Boss 层精英房比例 %.1f%% 不在 25%%..35%%" % (elite_ratio * 100.0))
+    if not (0.30 <= elite_ratio <= 0.42):
+        err("非 Boss 层精英房比例 %.1f%% 不在 30%%..42%%" % (elite_ratio * 100.0))
+
+    # ---- v2.7 楼层类型 kind 全局校验 ----
+    kind_totals = stats["floor_kind_totals"]
+    nb_kinds = stats["nonboss_kind_totals"]
+    nb_total = stats["nonboss_floors"]
+    if kind_totals.get("boss", 0) != stats["boss_floors"]:
+        err("kind=boss 层数 %d != Boss 层数 %d" % (kind_totals.get("boss", 0), stats["boss_floors"]))
+    if sum(nb_kinds.values()) != nb_total:
+        err("非 Boss 层 kind 合计 %d != %d" % (sum(nb_kinds.values()), nb_total))
+    if nb_total > 0:
+        normal_n = nb_kinds.get("normal", 0)
+        normal_ratio = normal_n / float(nb_total)
+        if not (0.50 <= normal_ratio <= 0.70):
+            err("非 Boss 层 normal 占比 %.1f%%（%d/%d）不在 50%%..70%%" % (
+                normal_ratio * 100.0, normal_n, nb_total))
+        for k in SPECIAL_KINDS:
+            n = nb_kinds.get(k, 0)
+            ratio = n / float(nb_total)
+            if n < 5:
+                err("非 Boss 层 kind=%s 层数 %d < 5" % (k, n))
+            if ratio > 0.25:
+                err("非 Boss 层 kind=%s 层数 %d 占比 %.1f%% > 25%%" % (k, n, ratio * 100.0))
+        if normal_n + sum(nb_kinds.get(k, 0) for k in SPECIAL_KINDS) != nb_total:
+            err("非 Boss 层五类 kind 合计 %d != %d（应占 100%%）" % (
+                normal_n + sum(nb_kinds.get(k, 0) for k in SPECIAL_KINDS), nb_total))
+    if stats["elite_kind_floors"] != nb_kinds.get("elite", 0):
+        err("强敌层统计 %d != kind=elite 层数 %d" % (stats["elite_kind_floors"], nb_kinds.get("elite", 0)))
+    if stats["elite_kind_with_room"] != stats["elite_kind_floors"]:
+        err("强敌层含精英房 %d/%d（每个 elite 强敌层必须恰好 1 间精英房）" % (
+            stats["elite_kind_with_room"], stats["elite_kind_floors"]))
     if stats["floors_valid"] != MAX_FLOOR:
         err("有效楼层数 %d != %d" % (stats["floors_valid"], MAX_FLOOR))
     if len(stats["room_hist"]) and (min(stats["room_hist"]) < 6 or max(stats["room_hist"]) > 10):
@@ -696,6 +795,14 @@ def print_report(path: Path, size_bytes: int, data, stats: dict, errors: list[st
     print("elite: non-boss=%d/%d (%.1f%%)  boss=%d  total=%d" % (
         stats["elite_nonboss"], stats["nonboss_floors"], stats["elite_ratio"] * 100.0,
         stats["elite_boss"], stats["elite_nonboss"] + stats["elite_boss"]))
+    kt = stats["floor_kind_totals"]
+    nk = stats["nonboss_kind_totals"]
+    nb_total = stats["nonboss_floors"]
+    print("floor kinds: " + "  ".join("%s=%d" % (k, kt.get(k, 0)) for k in FLOOR_KINDS))
+    print("  non-boss kinds: " + "  ".join("%s=%d(%.1f%%)" % (
+        k, nk.get(k, 0), (nk.get(k, 0) / float(nb_total) * 100.0) if nb_total else 0.0) for k in NON_BOSS_KINDS))
+    print("  elite-kind floors: %d  with elite room=%d/%d" % (
+        stats["elite_kind_floors"], stats["elite_kind_with_room"], stats["elite_kind_floors"]))
     print("replica rooms: %d/%d floors>=30 non-boss (%.1f%%)  boss=%d" % (
         stats["replica_floors"], stats["replica_eligible"], stats.get("replica_ratio", 0.0) * 100.0,
         stats["replica_boss"]))

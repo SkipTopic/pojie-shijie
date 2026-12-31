@@ -1,10 +1,10 @@
 class_name TownMapPanel
-extends CanvasLayer
+extends BasePanel
 ## 城镇地图（周日自由活动，按手绘「城镇地图」示意图重绘）：
 ## 全屏地图：家 → 弧形公路 → 分岔到广场 / 学校 / 公园；超市在家上方；右上「返回」；
 ## 点击地点：左上角信息卡显示介绍与动作（超市买咖啡 / 广场·公园散步 / 回家跳过下午）
+## v2.7 起继承 BasePanel（统一 ESC / 确认框让路 / 语言切换重建 / closed 信号）。
 
-signal closed
 signal return_home_requested
 signal enter_location_requested(id: String)
 
@@ -13,18 +13,13 @@ const C_BOX := Color(0.055, 0.075, 0.13, 0.95)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
 
 var _root: Control = null
-var _open := false
 var _selected := ""
 var _msg := ""
 var _locs: Array = []
 var _loaded := false
 
 
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
+func _on_panel_ready() -> void:
 	_load_data()
 
 
@@ -38,30 +33,12 @@ func _load_data() -> void:
 			_locs = (d as Dictionary).get("locations", [])
 
 
-func is_open() -> bool:
-	return _open
-
-
 func open() -> void:
-	_open = true
-	visible = true
 	_msg = ""
 	if _selected == "" and not _locs.is_empty():
 		_selected = "home"
+	_show_panel()
 	_rebuild()
-
-
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
-
-
-func _on_locale_changed(_loc: String) -> void:
-	if _open:
-		_rebuild()
 
 
 func _loc_by_id(id: String) -> Dictionary:
@@ -73,7 +50,9 @@ func _loc_by_id(id: String) -> Dictionary:
 
 func _done_flag(id: String) -> String:
 	var key := "supermarket" if id == "market" else id
-	return "town_%s_%s" % [key, TimeSystem.date_str()]
+	var ts := get_node_or_null("/root/TimeSystem")
+	var ds := str(ts.call("date_str")) if ts != null and ts.has_method("date_str") else ""
+	return "town_%s_%s" % [key, ds]
 
 
 func _rebuild() -> void:
@@ -194,14 +173,6 @@ func _on_action(id: String, action: String) -> void:
 	_msg = Loc.t("town.action_ok")
 	AudioManager.play_sfx("ui_confirm.ogg", -9.0)
 	_rebuild()
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()
 
 
 ## 地图底图（按手绘城镇示意图）：深色底 + 弧形公路 + 家 / 超市 / 广场 / 学校 / 公园 的简笔建筑

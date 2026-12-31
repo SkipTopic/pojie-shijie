@@ -4,6 +4,7 @@
     {
       "id": "iron_pipe",
       "type": "melee",
+      "element": "blunt",
       "model": "iron_pipe",
       "atk": 20,
       "range": 1.75,
@@ -18,6 +19,7 @@
     {
       "id": "knife",
       "type": "melee",
+      "element": "slash",
       "model": "knife",
       "atk": 16,
       "range": 1.55,
@@ -32,6 +34,7 @@
     {
       "id": "machete",
       "type": "melee",
+      "element": "slash",
       "model": "machete",
       "atk": 24,
       "range": 1.8,
@@ -46,6 +49,7 @@
     {
       "id": "axe",
       "type": "melee",
+      "element": "slash",
       "model": "axe",
       "atk": 34,
       "range": 1.85,
@@ -60,6 +64,7 @@
     {
       "id": "sword",
       "type": "melee",
+      "element": "slash",
       "model": "sword",
       "atk": 28,
       "range": 2.0,
@@ -74,6 +79,7 @@
     {
       "id": "spear",
       "type": "melee",
+      "element": "thunder",
       "model": "spear",
       "atk": 30,
       "range": 2.5,
@@ -88,6 +94,7 @@
     {
       "id": "pistol",
       "type": "ranged",
+      "element": "pierce",
       "model": "pistol",
       "atk": 22,
       "range": 8.0,
@@ -103,6 +110,7 @@
     {
       "id": "shotgun",
       "type": "ranged",
+      "element": "pierce",
       "model": "shotgun",
       "atk": 20,
       "range": 5.2,
@@ -119,6 +127,7 @@
     {
       "id": "ak47",
       "type": "ranged",
+      "element": "pierce",
       "model": "ak47",
       "atk": 26,
       "range": 10.0,
@@ -134,6 +143,7 @@
     {
       "id": "sniper",
       "type": "ranged",
+      "element": "pierce",
       "model": "sniper",
       "atk": 80,
       "range": 14.0,
@@ -149,6 +159,7 @@
     {
       "id": "cracked_mirror",
       "type": "melee",
+      "element": "slash",
       "model": "knife",
       "atk": 26,
       "range": 1.7,
@@ -165,6 +176,7 @@
     {
       "id": "frost_line",
       "type": "melee",
+      "element": "ice",
       "model": "sword",
       "atk": 28,
       "range": 2.0,
@@ -181,6 +193,7 @@
     {
       "id": "orange_flame",
       "type": "melee",
+      "element": "fire",
       "model": "iron_pipe",
       "atk": 24,
       "range": 1.55,
@@ -197,6 +210,7 @@
     {
       "id": "raven",
       "type": "melee",
+      "element": "dark",
       "model": "spear",
       "atk": 26,
       "range": 1.85,
@@ -213,6 +227,7 @@
     {
       "id": "gui_mirror",
       "type": "melee",
+      "element": "light",
       "model": "knife",
       "atk": 26,
       "range": 1.65,

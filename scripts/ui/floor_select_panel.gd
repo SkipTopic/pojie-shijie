@@ -1,12 +1,15 @@
 class_name FloorSelectPanel
-extends CanvasLayer
+extends BasePanel
 ## 楼层选择面板：可滚动网格选择 1..max_floor（1–200 层）
 ## 镜中大厅「传送装置」与调试菜单「跳转到指定楼层」共用。
+## v2.7：读取 data/mirror_floors.json 的 kind，在每层按钮底部显示楼层类型标签
+## （普通镜层省略；秘宝/怪潮/强敌/奇遇/守卫按类型颜色区分，Boss 层显示「守卫镜层」）。
 ## 信号：floor_chosen(floor_no)（点击某层恰好一次）、closed（面板关闭）。
 ## 节点名：FloorRoot / FloorPanel / FloorTitle / FloorHint / FloorScroll / FloorGrid / Btn_Floor_<n> / Btn_FloorCancel
+## 类型标签节点：Btn_Floor_<n>/KindTag_<n>（Label，mouse_filter=IGNORE，不影响按钮点击/触摸滚动）
+## v2.7 起继承 BasePanel（layer 40；关闭/ESC/确认框让路统一）。
 
 signal floor_chosen(floor_no: int)
-signal closed
 
 const VIEW_W := 1280.0
 const VIEW_H := 720.0
@@ -17,31 +20,36 @@ const SCROLL_POS := Vector2(24.0, 116.0)
 const SCROLL_W := 632.0
 const SCROLL_H := 440.0
 const BTN_W := 110.0
-const BTN_H := 46.0
+const BTN_H := 58.0
 const GRID_COLS := 5
 const GRID_H_SEP := 8
 const GRID_V_SEP := 8
 const MIN_FLOOR := 1
 const MAX_FLOOR := 200
 const C_CADET := Color(0.373, 0.62, 0.627)
+const FLOORS_PATH := "res://data/mirror_floors.json"
+const KIND_TAG_FONT_SIZE := 12
+const KIND_TAG_Y := 37.0
+const KIND_TAG_H := 18.0
 
 var _root: Control = null
-var _open := false
 var _max_floor := 1
 var _title_text := ""
 var _hint_text := ""
 var _highlight := 0
 var _scroll: ScrollContainer = null
 var _highlight_btn: Button = null
+var _floor_kinds: Dictionary = {}
+var _floor_kinds_loaded := false
 
 
-func _ready() -> void:
+func _init() -> void:
 	layer = 40
-	visible = false
 
 
-func is_open() -> bool:
-	return _open
+func _on_locale_changed(_loc: String) -> void:
+	# 本面板文本由 open() 参数传入，语言切换时不重建（保持旧行为）
+	pass
 
 
 ## 打开楼层选择面板：max_floor 限制在 1..200；highlight_floor 为 0 或越界时不高亮
@@ -53,19 +61,10 @@ func open(max_floor: int, title_text: String, hint_text: String, highlight_floor
 		_highlight = highlight_floor
 	else:
 		_highlight = 0
-	_open = true
-	visible = true
+	_load_floor_kinds()
+	_show_panel()
 	_rebuild()
 	_scroll_to_highlight.call_deferred()
-
-
-## 关闭面板（不 emit floor_chosen）；已关闭时重复调用无效
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
 
 
 func _rebuild() -> void:
@@ -132,8 +131,67 @@ func _rebuild() -> void:
 		b.name = "Btn_Floor_%d" % n
 		b.custom_minimum_size = Vector2(BTN_W, BTN_H)
 		b.pressed.connect(_on_floor_pressed.bind(n))
+		_decorate_floor_button(b, n)
 		if n == _highlight:
 			_highlight_btn = b
+
+
+## 读取 200 层 kind（FloorSelectPanel 唯一数据来源；文件缺失时全部按 normal 兜底）
+func _load_floor_kinds() -> void:
+	if _floor_kinds_loaded and not _floor_kinds.is_empty():
+		return
+	_floor_kinds.clear()
+	_floor_kinds_loaded = true
+	if not FileAccess.file_exists(FLOORS_PATH):
+		return
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(FLOORS_PATH))
+	if not (raw is Dictionary):
+		return
+	var arr_v: Variant = (raw as Dictionary).get("floors", [])
+	if not (arr_v is Array):
+		return
+	var arr: Array = arr_v
+	for fv in arr:
+		if not (fv is Dictionary):
+			continue
+		var fd: Dictionary = fv
+		var fno := int(fd.get("floor", 0))
+		if fno >= MIN_FLOOR and fno <= MAX_FLOOR:
+			_floor_kinds[fno] = DungeonFloorKind.normalize(str(fd.get("kind", "normal")))
+
+
+## 某层类型（1..200；无数据/非法时 normal）
+func floor_kind_of(floor_no: int) -> String:
+	if not _floor_kinds_loaded:
+		_load_floor_kinds()
+	return DungeonFloorKind.normalize(str(_floor_kinds.get(floor_no, DungeonFloorKind.KIND_NORMAL)))
+
+
+## v2.7：特殊类型楼层给按钮加底部小标签 + 颜色（普通镜层保持旧样式；不改按钮节点/信号/文本）
+func _decorate_floor_button(b: Button, floor_no: int) -> void:
+	var kind := floor_kind_of(floor_no)
+	if kind == DungeonFloorKind.KIND_NORMAL:
+		return
+	var col := DungeonFloorKind.color(kind)
+	b.add_theme_color_override("font_color", col)
+	b.add_theme_color_override("font_hover_color", col.lightened(0.22))
+	b.add_theme_color_override("font_pressed_color", col.lightened(0.22))
+	b.tooltip_text = Loc.t(DungeonFloorKind.desc_key(kind))
+	var tag := Label.new()
+	tag.name = "KindTag_%d" % floor_no
+	tag.text = Loc.t(DungeonFloorKind.label_key(kind))
+	tag.position = Vector2(2.0, KIND_TAG_Y)
+	tag.size = Vector2(BTN_W - 4.0, KIND_TAG_H)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tag.clip_text = true
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.add_theme_font_override("font", Loc.font())
+	tag.add_theme_font_size_override("font_size", KIND_TAG_FONT_SIZE)
+	tag.add_theme_color_override("font_color", col)
+	tag.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	tag.add_theme_constant_override("outline_size", 3)
+	b.add_child(tag)
 
 
 func _scroll_to_highlight() -> void:
@@ -152,6 +210,7 @@ func _on_floor_pressed(n: int) -> void:
 	# 先隐藏并置为关闭状态，再依次通知：点击后 is_open()==false、floor_chosen 恰好一次、closed 不会被重复触发
 	_open = false
 	visible = false
+	_on_closed()
 	floor_chosen.emit(n)
 	closed.emit()
 
@@ -169,11 +228,3 @@ func _style_scrollbar(scroll: ScrollContainer) -> void:
 	vs.add_theme_stylebox_override("grabber", sb_grab)
 	vs.add_theme_stylebox_override("grabber_highlight", sb_grab)
 	vs.add_theme_stylebox_override("grabber_pressed", sb_grab)
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()

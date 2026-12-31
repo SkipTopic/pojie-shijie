@@ -17,6 +17,12 @@
   rift（镜界裂隙，裂隙房）；return/next/rift 三个 id 始终齐全。
 - 每 5 层一个 Boss 层（floor % 5 == 0）；第 200 层 Boss 为 reflection_linzhou，
   其余 Boss 层为 shard_guardian。
+- v2.7 楼层类型 kind：boss（Boss 层）/ normal / treasure / horde / elite / rare。
+  第 1–4 层固定 normal；第 5 层起非 Boss 层按确定性 FNV 哈希 + 权重
+  （normal 60 / treasure 14 / horde 14 / elite 7 / rare 5）分配，只由层号决定。
+  elite 强敌层保证有精英房：若布局原本没有精英房，生成阶段把最深的普通战斗房
+  升级为精英房（并从合法池生成 2–4 只精英怪，26 层起含高阶招牌怪）；若该布局
+  升级后普通战斗房会少于 2 间，则换派生种子重试（确定性）。
 - 怪物池随层数解锁；每层每个战斗房至少 2 种怪，全层至少 3 种（第 1–2 层至少 2 种）。
 
 确定性：同一层以 floor 作为随机种子（若极少数布局需要重试，则用
@@ -71,6 +77,17 @@ FINAL_BOSS = "reflection_linzhou"
 # 房间类型（与 schema 完全一致）
 ROOM_TYPES = ("entrance", "combat", "elite", "treasure", "shop", "rest", "exit", "boss", "rift", "replica")
 
+# v2.7 楼层类型（kind）：与 scripts/systems/dungeon_floor_kind.gd 的常量保持一致
+FLOOR_KINDS = ("normal", "treasure", "horde", "elite", "rare", "boss")
+FLOOR_KIND_WEIGHTS = [
+    ("normal", 60),
+    ("treasure", 14),
+    ("horde", 14),
+    ("elite", 7),
+    ("rare", 5),
+]
+FLOOR_KIND_FIXED_NORMAL_MAX = 4   # 第 1–4 层固定 normal
+
 # v2.4 复制品教室（replica）：30 层起非 Boss 层约 12% 概率多出一间叶子房
 REPLICA_MIN_FLOOR = 30
 REPLICA_CHANCE = 0.12
@@ -120,6 +137,30 @@ def is_boss_floor(floor: int) -> bool:
 def theme_for(floor: int) -> dict:
     idx = (floor - 1) // 20
     return THEMES[idx]
+
+
+def _fnv1a(text: str) -> int:
+    """32 位 FNV-1a 哈希（不依赖 Python 内置 hash 的随机化，跨进程/跨平台稳定）。"""
+    h = 2166136261
+    for ch in text:
+        h ^= ord(ch)
+        h = (h * 16777619) & 0xFFFFFFFF
+    return h
+
+
+def floor_kind_for(floor: int) -> str:
+    """楼层类型只由层号决定：Boss 层 boss；1–4 层 normal；5 层起非 Boss 权重哈希。"""
+    if is_boss_floor(floor):
+        return "boss"
+    if floor <= FLOOR_KIND_FIXED_NORMAL_MAX:
+        return "normal"
+    roll = _fnv1a("floor_kind|%d" % floor) % 100
+    acc = 0
+    for kind, weight in FLOOR_KIND_WEIGHTS:
+        acc += weight
+        if roll < acc:
+            return kind
+    return "normal"
 
 
 def weighted_choice(rng: random.Random, items: list[tuple]) -> object:
@@ -538,7 +579,7 @@ def build_monsters(floor: int, rng: random.Random, roles: list[str],
 # ---------------------------------------------------------------------------
 
 def basic_floor_ok(floor: int, is_boss: bool, cells, adj, roles, monsters_by_id,
-                   weights) -> bool:
+                   weights, kind: str = "") -> bool:
     n = len(roles)
     if n != len(cells):
         return False
@@ -547,6 +588,9 @@ def basic_floor_ok(floor: int, is_boss: bool, cells, adj, roles, monsters_by_id,
     if counts.get("entrance", 0) != 1 or counts.get("exit", 0) != 1 or counts.get("rift", 0) != 1:
         return False
     if counts.get("treasure", 0) != 1 or counts.get("elite", 0) > 1:
+        return False
+    # v2.7 强敌层必须恰好有 1 间精英房（生成阶段无精英时升级最深战斗房）
+    if kind == "elite" and counts.get("elite", 0) != 1:
         return False
     if counts.get("shop", 0) + counts.get("rest", 0) > 1:
         return False
@@ -629,7 +673,7 @@ def make_room(rid: str, role: str, cell: tuple[int, int], links: list[str],
     }
 
 
-def assemble_floor(floor: int, is_boss: bool, cells, adj, roles, monsters_by_id) -> dict:
+def assemble_floor(floor: int, kind: str, is_boss: bool, cells, adj, roles, monsters_by_id) -> dict:
     n = len(roles)
     rooms = []
     for i in range(n):
@@ -647,6 +691,7 @@ def assemble_floor(floor: int, is_boss: bool, cells, adj, roles, monsters_by_id)
     return {
         "floor": floor,
         "theme": theme_for(floor)["id"],
+        "kind": kind,
         "is_boss": is_boss,
         "boss": boss_name,
         "rooms": rooms,
@@ -654,9 +699,25 @@ def assemble_floor(floor: int, is_boss: bool, cells, adj, roles, monsters_by_id)
     }
 
 
+def upgrade_deepest_combat_to_elite(roles: list[str], dist: list[int]) -> bool:
+    """v2.7 强敌层兜底：把最深的普通战斗房升级为 elite。
+
+    约束：升级后普通战斗房仍需 >= 2 间（check_mirror_floors 的 2..4 规则），
+    所以只有原普通战斗房 >= 3 间时才允许升级，否则返回 False 让调用方换种子重试。
+    深度相同按房间下标（id 顺序）取最小，保证确定性。
+    """
+    combat_ids = [i for i, role in enumerate(roles) if role == "combat"]
+    if len(combat_ids) < 3:
+        return False
+    deepest = max(combat_ids, key=lambda i: (dist[i], -i))
+    roles[deepest] = "elite"
+    return True
+
+
 def generate_floor(floor: int, elite_seq: int):
     """生成单层，返回 (floor_obj, next_elite_seq)。最多重试 200 次（确定性派生种子）。"""
     is_boss = is_boss_floor(floor)
+    kind = floor_kind_for(floor)
     for attempt in range(200):
         seed = floor if attempt == 0 else floor * 1000 + attempt
         rng = random.Random(seed)
@@ -672,15 +733,19 @@ def generate_floor(floor: int, elite_seq: int):
         roles = assign_roles(floor, rng, n, dist, adj, plan, is_boss)
         if roles is None:
             continue
+        # v2.7 强敌层：没有精英房时升级最深的普通战斗房；战斗房不够（升级后会 <2）则重试
+        if kind == "elite" and "elite" not in roles:
+            if not upgrade_deepest_combat_to_elite(roles, dist):
+                continue
         # v2.4 复制品教室：30 层起非 Boss 层约 12% 概率多长一间叶子房（不占任何类型名额）
         if (not is_boss) and floor >= REPLICA_MIN_FLOOR and rng.random() < REPLICA_CHANCE:
             if add_replica_leaf(rng, cells, adj, dist):
                 roles.append("replica")
         weights = monster_weights(floor)
         monsters_by_id = build_monsters(floor, rng, roles, weights, is_boss)
-        if not basic_floor_ok(floor, is_boss, cells, adj, roles, monsters_by_id, weights):
+        if not basic_floor_ok(floor, is_boss, cells, adj, roles, monsters_by_id, weights, kind):
             continue
-        return assemble_floor(floor, is_boss, cells, adj, roles, monsters_by_id), next_seq
+        return assemble_floor(floor, kind, is_boss, cells, adj, roles, monsters_by_id), next_seq
     raise RuntimeError("floor %d: failed to generate a valid layout after 200 attempts" % floor)
 
 
@@ -721,6 +786,7 @@ def dumps_payload(payload: dict) -> str:
         out.append("  {")
         out.append('   "floor": %d,' % fl["floor"])
         out.append('   "theme": %s,' % j(fl["theme"]))
+        out.append('   "kind": %s,' % j(fl["kind"]))
         out.append('   "is_boss": %s,' % j(fl["is_boss"]))
         out.append('   "boss": %s,' % j(fl["boss"]))
         out.append('   "rooms": [')
@@ -754,8 +820,10 @@ def main() -> int:
         f.write(text)
     size_kb = len(text.encode("utf-8")) / 1024.0
     n_rooms = sum(len(fl["rooms"]) for fl in payload["floors"])
+    kind_counts = Counter(fl["kind"] for fl in payload["floors"])
     print("generated: %s" % out_path)
     print("floors=%d rooms=%d themes=%d size=%.1fKB" % (len(payload["floors"]), n_rooms, len(payload["themes"]), size_kb))
+    print("floor kinds: " + " ".join("%s=%d" % (k, kind_counts.get(k, 0)) for k in FLOOR_KINDS))
     return 0
 
 

@@ -4,6 +4,7 @@ extends RefCounted
 ## 语法：
 ##   {"flag": "x"} / {"not_flag": "x"}               旗帜真假
 ##   {"aff_gte": {"su_qing": 80}} / {"aff_lt": {...}} 好感比较（>= / <）
+##   {"aff_rank_gte": {"xia_zhi": 5}} / {"aff_rank_lt": {...}} / {"aff_rank_eq": {...}} 关系等级比较（1..10，v2.7）
 ##   {"has_item": "mirror_core"} / {"owns_weapon": "cracked_mirror"}
 ##   {"all": [cond, ...]} / {"any": [cond, ...]} / {"not": cond}
 ## 空字典 / null 视为成立；未知 key 忽略（视为成立）。
@@ -57,6 +58,24 @@ static func check(cond: Variant) -> bool:
 					var gs4 := _gs()
 					for aid in (v as Dictionary).keys():
 						if gs4 == null or gs4.aff_value(str(aid)) != int((v as Dictionary)[aid]):
+							return false
+			"aff_rank_gte":
+				if v is Dictionary:
+					var gs4b := _gs()
+					for aid in (v as Dictionary).keys():
+						if gs4b == null or gs4b.aff_rank(str(aid)) < int((v as Dictionary)[aid]):
+							return false
+			"aff_rank_lt":
+				if v is Dictionary:
+					var gs4c := _gs()
+					for aid in (v as Dictionary).keys():
+						if gs4c == null or gs4c.aff_rank(str(aid)) >= int((v as Dictionary)[aid]):
+							return false
+			"aff_rank_eq":
+				if v is Dictionary:
+					var gs4d := _gs()
+					for aid in (v as Dictionary).keys():
+						if gs4d == null or gs4d.aff_rank(str(aid)) != int((v as Dictionary)[aid]):
 							return false
 			"heart_unlocked":
 				var gs5 := _gs()

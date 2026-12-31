@@ -31,6 +31,7 @@ var weapon_range := 1.5
 var weapon_cd := 1.0
 var weapon_dur := 0.30
 var weapon_spread := 0.0
+var weapon_element := "slash"   # v2.7：当前武器属性（data/weapons.json element；缺省近战 slash / 远程 pierce）
 var mag_size := 0
 var ammo := 0
 var reload_time := 0.0
@@ -78,6 +79,7 @@ func _load_weapon_stats() -> void:
 	weapon_cd = 1.0
 	weapon_dur = 0.30
 	weapon_spread = 0.0
+	weapon_element = "slash"
 	mag_size = 0
 	ammo = 0
 	reload_time = 0.0
@@ -92,6 +94,7 @@ func _load_weapon_stats() -> void:
 	if d.is_empty():
 		return
 	weapon_type = str(d.get("type", "melee"))
+	weapon_element = _resolve_weapon_element(str(d.get("element", "")), weapon_type)
 	weapon_atk = float(d.get("atk", 10.0))
 	weapon_range = float(d.get("range", 1.5))
 	weapon_cd = float(d.get("cooldown", 1.0))
@@ -107,6 +110,14 @@ func _load_weapon_stats() -> void:
 		attack_range = clampf(weapon_range + 0.2, 1.5, 2.5)
 		mag_size = 0
 		ammo = 0
+
+
+## 武器属性：优先 data/weapons.json element；缺省近战 slash / 远程 pierce（与 ActionCombat 一致）
+func _resolve_weapon_element(el: String, wtype: String) -> String:
+	var e := el.strip_edges().to_lower()
+	if e in ["slash", "blunt", "pierce", "fire", "thunder", "ice", "light", "dark"]:
+		return e
+	return "pierce" if wtype == "ranged" else "slash"
 
 
 func set_moving(on: bool) -> void:

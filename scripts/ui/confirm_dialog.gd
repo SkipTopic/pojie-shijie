@@ -2,10 +2,15 @@ class_name ConfirmDialog
 extends CanvasLayer
 ## 通用确认弹窗（层级最高，盖在对话/战斗之上）：await confirm.ask("…") -> bool
 ## 用于「已经和这个人聊过了，确定还要继续对话吗？」等二次确认。
+## v2.7：暴露全局「是否有确认框打开」状态（is_any_open），供 BasePanel 让出 ESC；
+## 所有关闭路径（确定/取消/外部 cancel/节点退出/异常清理）都会清掉打开状态，避免 ESC 被永久屏蔽。
 
 signal answered(yes: bool)
 
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
+
+## 当前处于打开状态的确认框数量（全局；正常为 0 或 1）
+static var _open_count := 0
 
 var _font: Font
 var _label: Label
@@ -13,6 +18,12 @@ var _btn_yes: Button
 var _btn_no: Button
 var _open := false
 var _result := false
+var _ask_seq := 0
+
+
+## 是否有任意确认框正打开（BasePanel 处理 ESC 前查询；为真时面板不放行 ESC）
+static func is_any_open() -> bool:
+	return _open_count > 0
 
 
 func _ready() -> void:
@@ -96,9 +107,18 @@ func ask(text: String, yes_text := "", no_text := "") -> bool:
 	_btn_yes.text = yes_text if yes_text != "" else Loc.t("ui.confirm.yes_repeat")
 	_btn_no.text = no_text if no_text != "" else Loc.t("ui.confirm.no")
 	_result = false
-	_open = true
+	if _open:
+		# 连续两次 ask：先以「取消」结束上一次等待，避免旧协程永久挂起
+		answered.emit(false)
+	_ask_seq += 1
+	var my_seq := _ask_seq
+	_mark_open()
 	visible = true
 	await answered
+	# 兜底清理：若 answered 被外部直接 emit（未经 _on_answer/cancel）也清掉全局打开标记
+	if _ask_seq == my_seq and _open:
+		_clear_open()
+		visible = false
 	return _result
 
 
@@ -110,7 +130,7 @@ func is_open() -> bool:
 func cancel() -> void:
 	if not _open:
 		return
-	_open = false
+	_clear_open()
 	visible = false
 	_result = false
 	answered.emit(false)
@@ -119,11 +139,34 @@ func cancel() -> void:
 func _on_answer(yes: bool) -> void:
 	if not _open:
 		return
-	_open = false
+	_clear_open()
 	visible = false
 	_result = yes
 	AudioManager.play_sfx("ui_select.ogg" if yes else "ui_click.ogg", -8.0)
 	answered.emit(yes)
+
+
+func _exit_tree() -> void:
+	# 节点被移除/释放时若仍处于打开状态：清掉全局计数并唤醒等待者（返回取消）
+	if _open:
+		_clear_open()
+		visible = false
+		_result = false
+		answered.emit(false)
+
+
+func _mark_open() -> void:
+	if _open:
+		return
+	_open = true
+	_open_count += 1
+
+
+func _clear_open() -> void:
+	if not _open:
+		return
+	_open = false
+	_open_count = maxi(0, _open_count - 1)
 
 
 func _input(event: InputEvent) -> void:

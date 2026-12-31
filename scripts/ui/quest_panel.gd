@@ -1,55 +1,27 @@
 class_name QuestPanel
-extends CanvasLayer
+extends BasePanel
 ## 周任务 / 委托板面板（v2.4）：显示本周委托、进度与奖励，进度达标后可领取奖励。
 ## 数据与逻辑全部走 WeeklyQuests（scripts/systems/weekly_quests.gd）+ data/quests/weekly.json。
-## 独立面板样板同 PartyPanel：layer=38、_ready 里隐藏、is_open()/open()/close()、close() 末尾发 closed。
+## v2.7 起继承 BasePanel（layer=38 / 显隐 / 语言刷新 / ESC / closed 信号由基类统一）。
 ## 打开/关闭时的玩家锁定由 main 负责；关闭后 main 可调用 WeeklyQuests.progress() 刷新提示。
-
-signal closed
 
 const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
 
 var _root: Control = null
-var _open := false
 var _msg := ""
 var _msg_ok := true
 
 
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
-
-
-func is_open() -> bool:
-	return _open
-
-
 func open() -> void:
-	_open = true
-	visible = true
 	_msg = ""
 	_msg_ok = true
+	_show_panel()
 	_rebuild()
-
-
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
 
 
 ## 面板打开期间外部进度变化时刷新（可选；关闭状态无操作）
 func refresh() -> void:
-	if _open:
-		_rebuild()
-
-
-func _on_locale_changed(_loc: String) -> void:
 	if _open:
 		_rebuild()
 
@@ -136,11 +108,3 @@ func _rebuild() -> void:
 	back_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
 		close())
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()

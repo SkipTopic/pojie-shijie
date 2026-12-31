@@ -1,32 +1,20 @@
 class_name CompendiumPanel
-extends CanvasLayer
+extends BasePanel
 ## 怪物图鉴（状态面板 → 怪物图鉴）
 ## 记录在镜界实际遭遇过的怪物（GameState.monsters_seen，随存档保存）；
 ## 3/2 镜中大厅钟博士对话结尾交给主角（flag: monster_compendium），3/3 起生效。
-## 未遭遇的条目显示为「？？？」，遭遇后显示名字 / 分类 / 弱点 / 遭遇次数 / 图鉴描述。
-
-signal closed
+## 未遭遇的条目显示为「？？？」，遭遇后显示名字 / 分类 / 弱点 / 耐性 / 破防提示 / 遭遇次数 / 图鉴描述。
+## v2.7 起继承 BasePanel（统一 ESC / 确认框让路 / 语言切换重建 / closed 信号）。
 
 const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
 const GRID_COLS := 2
 const ENTRY_SIZE := Vector2(268, 64)
+const ELEMENT_IDS := ["slash", "blunt", "pierce", "fire", "thunder", "ice", "light", "dark"]
 
 var _root: Control = null
-var _open := false
 var _selected := ""
 var _locked := false
-
-
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
-
-
-func is_open() -> bool:
-	return _open
 
 
 func is_locked() -> bool:
@@ -34,26 +22,12 @@ func is_locked() -> bool:
 
 
 func open() -> void:
-	_open = true
-	visible = true
+	_show_panel()
 	_rebuild()
-
-
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
 
 
 func select_monster(id: String) -> void:
 	_selected = id
-	if _open:
-		_rebuild()
-
-
-func _on_locale_changed(_loc: String) -> void:
 	if _open:
 		_rebuild()
 
@@ -78,6 +52,47 @@ func _monster_color(id: String) -> Color:
 	if s.begins_with("#") and (s.length() == 7 or s.length() == 9):
 		return Color.html(s)
 	return Color(0.62, 0.76, 0.98)
+
+
+## v2.7：元素 id → 当前语言名称（element.<id>；未知或 key 未合并返回 ""）
+func _element_name(el: Variant) -> String:
+	var e := str(el).strip_edges().to_lower() if el != null else ""
+	if e == "" or not ELEMENT_IDS.has(e):
+		return ""
+	var k := "element." + e
+	if Loc.has_key(k):
+		return Loc.t(k)
+	return ""
+
+
+## 弱点显示名：优先 weak_element → element.<id>；缺省回退旧 mon.<id>.weak 文本
+func _monster_weak_name(id: String) -> String:
+	var md := GameState.monster_def(id)
+	var nm := _element_name(md.get("weak_element", ""))
+	if nm != "":
+		return nm
+	return _monster_text(id, "weak")
+
+
+## 耐性显示名（无耐性或 key 未合并返回 ""）
+func _monster_resist_name(id: String) -> String:
+	var md := GameState.monster_def(id)
+	return _element_name(md.get("resist_element", ""))
+
+
+## 破防所需弱点命中次数（data/monsters.json break_hits；缺省按 role 兜底 小怪2 / 精英3 / Boss4）
+func _monster_break_hits(id: String) -> int:
+	var md := GameState.monster_def(id)
+	var raw: Variant = md.get("break_hits", 0)
+	var n := int(raw) if raw != null else 0
+	if n > 0:
+		return n
+	var role := str(md.get("role", ""))
+	if role.contains("Boss"):
+		return 4
+	if role == "精英":
+		return 3
+	return 2
 
 
 func _rebuild() -> void:
@@ -213,12 +228,25 @@ func _build_unlocked() -> void:
 		q_l.name = "PreviewPlaceholder"
 	if seen_sel:
 		var role := _monster_text(_selected, "role")
-		var weak := _monster_text(_selected, "weak")
+		var weak := _monster_weak_name(_selected)
 		var role_l := UiKit.make_label(detail, Loc.tf("ui.bestiary.role_fmt", {"role": role}), Vector2(28, 122), 22, UiKit.C_DIM, 310)
 		role_l.name = "DetailRole"
 		var weak_l := UiKit.make_label(detail, Loc.tf("ui.bestiary.weak_fmt", {"weak": weak}), Vector2(28, 156), 22, UiKit.C_GOLD, 310)
 		weak_l.name = "DetailWeak"
-		var cnt_l := UiKit.make_label(detail, Loc.tf("ui.bestiary.seen_fmt", {"n": GameState.monster_seen_count(_selected)}), Vector2(28, 190), 20, Color(0.66, 0.78, 0.96), 310)
+		var info_y := 184.0
+		# v2.7：耐性（resist_element → element.<id>；无 key 时静默跳过）
+		var resist_name := _monster_resist_name(_selected)
+		if resist_name != "" and Loc.has_key("ui.bestiary.resist_fmt"):
+			var resist_l := UiKit.make_label(detail, Loc.tf("ui.bestiary.resist_fmt", {"resist": resist_name}), Vector2(28, info_y), 20, Color(0.62, 0.8, 0.98), 310)
+			resist_l.name = "DetailResist"
+			info_y += 23.0
+		# v2.7：破防提示（弱点命中 N 次后破防）
+		var break_hits := _monster_break_hits(_selected)
+		if break_hits > 0 and Loc.has_key("ui.bestiary.break_fmt"):
+			var break_l := UiKit.make_label(detail, Loc.tf("ui.bestiary.break_fmt", {"n": break_hits}), Vector2(28, info_y), 17, Color(0.9, 0.76, 0.48), 310)
+			break_l.name = "DetailBreak"
+			info_y += 21.0
+		var cnt_l := UiKit.make_label(detail, Loc.tf("ui.bestiary.seen_fmt", {"n": GameState.monster_seen_count(_selected)}), Vector2(28, info_y), 19, Color(0.66, 0.78, 0.96), 310)
 		cnt_l.name = "DetailSeen"
 		var bio := _monster_text(_selected, "bio")
 		var bio_l := UiKit.make_wrap_label(detail, bio, Vector2(28, 252), 24, UiKit.C_TEXT, 536, 250)
@@ -227,11 +255,3 @@ func _build_unlocked() -> void:
 		var bio_l2 := UiKit.make_wrap_label(detail, Loc.t("ui.bestiary.unknown_bio"), Vector2(28, 252), 24, UiKit.C_DIM, 520, 180)
 		bio_l2.name = "DetailBio"
 	UiKit.make_label(detail, Loc.t("ui.bestiary.detail_hint"), Vector2(28, 530), 18, Color(0.55, 0.62, 0.78), 536)
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()

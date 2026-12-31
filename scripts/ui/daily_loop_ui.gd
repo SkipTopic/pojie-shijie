@@ -481,6 +481,9 @@ func _do_skip() -> void:
 		"floor": GameState.mirror_floor,
 		"iq": GameState.stat("iq"),
 	})
+	# v2.7：快进说明（自动安排的日子也按日程/夜晚词条记档；key 缺失时跳过）
+	if Loc.has_key("schedule.skip.note"):
+		_summary_text += "\n" + Loc.t("schedule.skip.note")
 	_phase = "summary"
 	AudioManager.play_sfx("ui_confirm.ogg", -10.0)
 	_rebuild()
@@ -492,13 +495,19 @@ func _auto_day(ds: String) -> void:
 	GameState.add_stat("iq", 1)
 	GameState.add_currency(12)
 	GameState.mirror_floor = mini(195, GameState.mirror_floor + 1)
+	# v2.7 快进一致性：按日期确定性记下当晚镜界词条（与 main._enter_mirror_dungeon 同 flag 格式/取值）
+	GameState.set_flag("nightmod_" + ds, true)
+	GameState.set_flag("nightmod_val_" + ds, NightModifier.roll_for_date(ds))
 	var kind := TimeSystem.day_kind(ds)
 	if TimeSystem.is_exam_day(ds):
 		GameState.add_stat("iq", 1)
 	if kind == "school":
-		GameState.add_affection("gu_qinglan", 1)
-		GameState.add_affection("xia_zhi", 1)
-		GameState.add_affection("zhou_hang", 1)
+		# v2.7 今日契合：用日常好感入口（带 1.5 倍向上取整；旧版 GameState 回退原 add_affection）
+		for cid in ["gu_qinglan", "xia_zhi", "zhou_hang"]:
+			if GameState.has_method("add_affection_daily"):
+				GameState.add_affection_daily(cid, 1, ds)
+			else:
+				GameState.add_affection(cid, 1)
 	GameState.set_flag("daily_auto_" + ds, true)
 
 

@@ -102,7 +102,8 @@ static func pending(date_str: String, phase: String) -> Array:
 
 
 ## 伙伴支线：按角色链数组顺序找第一个满足条件的节点。
-## 条件：前面节点 once_flag 已置（链式解锁）；min_aff <= aff；from <= date <= to（缺省不限）；once_flag 未置；cond（可选）。
+## 条件：前面节点 once_flag 已置（链式解锁）；min_aff <= aff；min_rank（可选，v2.7）<= 当前关系等级；
+## from <= date <= to（缺省不限）；once_flag 未置；cond（可选）。同时给 min_aff 与 min_rank 时两个都必须满足。
 ## aff < 0 时自动读取 GameState.aff_value(char_id)。
 ## 返回 {} 或 {scene, effect, once_flag, id, place}；once_flag 由主代理播放后置位。
 static func friend_scene(char_id: String, date_str: String, aff: int) -> Dictionary:
@@ -150,6 +151,10 @@ static func _friend_scene(char_id: String, date_str: String, aff: int, place_fil
 		var min_aff := int(n.get("min_aff", 0))
 		if cur_aff < min_aff:
 			return {}
+		# v2.7：可选 min_rank（关系等级 1..10；与 min_aff 并存时都要满足）
+		var min_rank := int(n.get("min_rank", 0))
+		if min_rank > 0 and int(GameState.aff_rank_for_value(cur_aff)) < min_rank:
+			return {}
 		var from_d := str(n.get("from", ""))
 		var to_d := str(n.get("to", ""))
 		if from_d != "" and ds < from_d:
@@ -171,3 +176,40 @@ static func _friend_scene(char_id: String, date_str: String, aff: int, place_fil
 			out["place"] = node_place
 		return out
 	return {}
+
+
+## v2.7：只读查询伙伴支线进度：{done, total, next_id}
+## done = 已置位（once_flag 缺省 fe_<id>_done）的节点数；total = 链节点总数；
+## next_id = 第一个尚未完成节点的 id（全部完成或没有链时为空字符串）。不修改任何状态、不返回场景内容。
+static func friend_events_progress(char_id: String) -> Dictionary:
+	var out := {"done": 0, "total": 0, "next_id": ""}
+	if char_id == "":
+		return out
+	var data := _read_dict(FRIEND_PATH)
+	var chars_v: Variant = data.get("chars", {})
+	if not (chars_v is Dictionary):
+		return out
+	var chain_v: Variant = (chars_v as Dictionary).get(char_id, [])
+	if not (chain_v is Array):
+		return out
+	var total := 0
+	var done := 0
+	var next_id := ""
+	for node_v in (chain_v as Array):
+		if not (node_v is Dictionary):
+			continue
+		total += 1
+		var n: Dictionary = node_v
+		var nid := str(n.get("id", ""))
+		var nflag := str(n.get("once_flag", ""))
+		if nflag == "" and nid != "":
+			nflag = "fe_%s_done" % nid
+		var is_done := nflag != "" and bool(GameState.get_flag(nflag, false))
+		if is_done:
+			done += 1
+		elif next_id == "":
+			next_id = nid
+	out["done"] = done
+	out["total"] = total
+	out["next_id"] = next_id
+	return out

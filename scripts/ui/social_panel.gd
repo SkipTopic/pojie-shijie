@@ -1,10 +1,9 @@
 class_name SocialPanel
-extends CanvasLayer
+extends BasePanel
 ## 社交面板（按手绘「社交，左边上下滚动」示意图）：
 ## 左侧可上下滚动的人物头像列（框有大有小、不整齐）+ 中间选中人物大立绘；
 ## 右侧：姓名 / 攻击力·防御力·生命 / 个人介绍 + 右上「返回」
-
-signal closed
+## v2.7 起继承 BasePanel（统一 ESC / 确认框让路 / 语言切换重建 / closed 信号）。
 
 const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
@@ -15,42 +14,16 @@ const CARD_SIZES := [
 ]
 
 var _root: Control = null
-var _open := false
 var _selected := "xia_zhi"
 
 
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
-
-
-func is_open() -> bool:
-	return _open
-
-
 func open() -> void:
-	_open = true
-	visible = true
+	_show_panel()
 	_rebuild()
-
-
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
 
 
 func select_char(id: String) -> void:
 	_selected = id
-	if _open:
-		_rebuild()
-
-
-func _on_locale_changed(_loc: String) -> void:
 	if _open:
 		_rebuild()
 
@@ -138,23 +111,84 @@ func _rebuild() -> void:
 		UiKit.make_label(stats_box, str(lines[i][1]), Vector2(230, y), 28, UiKit.C_GOLD, 300)
 
 	var bio_box := UiKit.make_panel(_root, Vector2(640, 326), Vector2(560, 356), C_BOX, C_BOX_BORDER)
-	UiKit.make_wrap_label(bio_box, str(prof.bio), Vector2(26, 22), 24, UiKit.C_TEXT, 508, 236)
-	if int(prof.aff) >= 0:
-		var aff_line := Loc.tf("ui.social.aff_fmt", {"rel": str(prof.relation), "lv": GameState.aff_rank(_selected), "val": int(prof.aff)})
-		UiKit.make_label(bio_box, aff_line, Vector2(26, 262), 20, Color(1.0, 0.78, 0.82), 508)
-		# v2.4 评审条目 6：11/1 结算透明化——父母「心结」未解时好感止步 80，解结后可至 100（仅父母显示）
-		if _selected == "lin_yue" or _selected == "su_qing":
-			var heart_on := GameState.heart_unlocked(_selected)
-			var heart_key := "ui.social.heart_unlocked" if heart_on else "ui.social.heart_locked"
-			var heart_col := Color(1.0, 0.84, 0.58) if heart_on else Color(0.7, 0.78, 0.94)
-			var heart_l := UiKit.make_wrap_label(bio_box, Loc.t(heart_key), Vector2(26, 298), 17, heart_col, 508, 52)
-			heart_l.name = "HeartHint"
+	if int(prof.aff) < 0:
+		UiKit.make_wrap_label(bio_box, str(prof.bio), Vector2(26, 22), 24, UiKit.C_TEXT, 508, 236)
+	else:
+		# v2.7：好感区占掉更多高度，简介收窄到 166（英文最长约 6 行）
+		UiKit.make_wrap_label(bio_box, str(prof.bio), Vector2(26, 14), 20, UiKit.C_TEXT, 508, 166)
+		_build_affection_block(bio_box, prof)
 
 	# 右上「返回」
 	var back := UiKit.make_button(_root, Loc.t("ui.common.back"), Vector2(1096, 40), Vector2(148, 62), 28)
 	back.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
 		close())
+
+
+## v2.7：好感区（关系名 + 关系等级 n/10 · 称号 + 进度条 + 还差多少/已满级 + 伙伴支线进度）
+## 全部用显式 position/size 排布（不依赖容器），并保留 HeartHint 节点名
+func _build_affection_block(parent: Control, prof: Dictionary) -> void:
+	var prog := GameState.aff_rank_progress(_selected)
+	var max_rank := GameState.aff_rank_max()
+	var rank := int(prog.get("rank", 1))
+	var val := int(prog.get("value", 0))
+	var pct := float(prog.get("pct", 0.0))
+	var is_max := bool(prog.get("is_max", false))
+	var rank_name := Loc.t(GameState.aff_rank_name_key(_selected))
+	var rank_text := Loc.tf("ui.social.rank_line_fmt", {
+		"rel": str(prof.get("relation", "")),
+		"lv": rank,
+		"max": max_rank,
+		"rank": rank_name,
+	})
+	var line := UiKit.make_label(parent, rank_text, Vector2(26, 182), 20, Color(1.0, 0.78, 0.82), 508, HORIZONTAL_ALIGNMENT_LEFT, 28)
+	line.name = "RankLine"
+
+	# 进度条：外框 + 填充（到下一门槛的比例）
+	var bar_bg := Panel.new()
+	bar_bg.name = "RankBarBg"
+	bar_bg.position = Vector2(26, 211)
+	bar_bg.size = Vector2(508, 14)
+	bar_bg.add_theme_stylebox_override("panel", UiKit.panel_style(Color(0.10, 0.08, 0.12, 0.95), Color(0.62, 0.46, 0.52, 0.85), 6, 2))
+	bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(bar_bg)
+	var fill_w := 0.0
+	if pct > 0.0:
+		fill_w = clampf(502.0 * pct, 4.0, 502.0)
+	var bar_fill := ColorRect.new()
+	bar_fill.name = "RankBarFill"
+	bar_fill.color = Color(1.0, 0.86, 0.55) if is_max else Color(1.0, 0.66, 0.72)
+	bar_fill.position = Vector2(3, 3)
+	bar_fill.size = Vector2(fill_w, 8)
+	bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar_bg.add_child(bar_fill)
+
+	# 进度文字：还差多少 / 已满级
+	var prog_text := ""
+	if is_max:
+		prog_text = Loc.tf("ui.social.rank_max_fmt", {"val": val})
+	else:
+		var need := maxi(0, int(prog.get("next_threshold", 0)) - val)
+		prog_text = Loc.tf("ui.social.rank_next_fmt", {"val": val, "n": need})
+	var pl := UiKit.make_label(parent, prog_text, Vector2(26, 230), 17, UiKit.C_DIM, 508, HORIZONTAL_ALIGNMENT_LEFT, 24)
+	pl.name = "RankProgressText"
+
+	# 伙伴支线进度（有链才显示；只显示已触发节点数，不透露场景内容）
+	var fe := DateEvents.friend_events_progress(_selected)
+	var ftotal := int(fe.get("total", 0))
+	if ftotal > 0:
+		var fdone := int(fe.get("done", 0))
+		var fkey := "ui.social.friend_progress_done_fmt" if fdone >= ftotal else "ui.social.friend_progress_fmt"
+		var fl := UiKit.make_label(parent, Loc.tf(fkey, {"done": fdone, "total": ftotal}), Vector2(26, 256), 17, Color(0.74, 0.84, 1.0), 508, HORIZONTAL_ALIGNMENT_LEFT, 24)
+		fl.name = "FriendProgress"
+
+	# v2.4 评审条目 6：11/1 结算透明化——父母「心结」未解时好感止步 80，解结后可至 100（仅父母显示）
+	if _selected == "lin_yue" or _selected == "su_qing":
+		var heart_on := GameState.heart_unlocked(_selected)
+		var heart_key := "ui.social.heart_unlocked" if heart_on else "ui.social.heart_locked"
+		var heart_col := Color(1.0, 0.84, 0.58) if heart_on else Color(0.7, 0.78, 0.94)
+		var heart_l := UiKit.make_wrap_label(parent, Loc.t(heart_key), Vector2(26, 280), 17, heart_col, 508, 64)
+		heart_l.name = "HeartHint"
 
 
 func _avatar_card(id: String, sz: Vector2, selected: bool) -> Button:
@@ -188,11 +222,3 @@ func _avatar_card(id: String, sz: Vector2, selected: bool) -> Button:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(l)
 	return b
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()

@@ -1,40 +1,38 @@
 class_name SavePanel
-extends CanvasLayer
+extends BasePanel
 ## 存档点面板（只在存档点交互时打开）：15 个槽位（列表可上下滑动），存档 / 读档；v1.8 增加明文导出 / 导入（带版本校验）
+## v2.7：槽位卡片升级为两行摘要（日期 · 地点[支持参数] · Lv.N · 第 N 层 / 队伍 · HP · 游玩时长），保存时间保留在卡片右上；
+##       摘要字段全部来自 SaveSystem.slot_summary（旧档缺字段时显示默认值）；现有节点名/按钮/信号/导入页结构保持兼容。
+##       v2.7 起继承 BasePanel（统一 ESC / 确认框让路 / 语言切换重建 / closed 信号）。
 
-signal closed
 signal save_requested(slot: int)
 signal load_requested(slot: int)
 signal export_requested(slot: int)
 signal import_requested(slot: int, path: String)
 
 const CARD_W := 716.0
-const CARD_H := 112.0
+const CARD_H := 124.0
 const CARD_GAP := 12.0
+const CARD_TEXT_X := 18.0
+const CARD_TEXT_W := 464.0
+const CARD_BTN_Y := 36.0
+const CARD_EXPORT_X := 492.0
+const CARD_EXPORT_W := 96.0
+const CARD_ACTION_X := 598.0
+const CARD_ACTION_W := 104.0
+const PANEL_POS := Vector2(230, 58)
+const PANEL_SIZE := Vector2(820, 604)
 
 var _root: Control = null
-var _open := false
 var _mode := "save"    # save / load
 var _msg := ""
 var _msg_ok := true
 var _importing := false
 var _import_selected := ""
-var escape_blocked := false
 var _scroll_node: ScrollContainer = null
 var _scroll_node_key := ""
 var _list_scroll_v := 0
 var _import_scroll_v := 0
-
-
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
-
-
-func is_open() -> bool:
-	return _open
 
 
 func open(mode := "save", msg := "") -> void:
@@ -43,19 +41,25 @@ func open(mode := "save", msg := "") -> void:
 	_msg_ok = true
 	_importing = false
 	_import_selected = ""
-	_open = true
-	visible = true
+	_show_panel()
 	_rebuild()
 
 
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
+func _on_closed() -> void:
 	_importing = false
 	_import_selected = ""
-	closed.emit()
+
+
+func _on_escape() -> void:
+	# 导入页 ESC 先退回槽位列表；槽位列表 ESC 再关闭面板
+	if _importing:
+		_importing = false
+		_import_selected = ""
+		_msg = ""
+		_msg_ok = true
+		_rebuild()
+	else:
+		close()
 
 
 func set_message(msg: String, ok := true) -> void:
@@ -77,11 +81,6 @@ func finish_import(msg: String) -> void:
 func set_import_message(msg: String, ok: bool) -> void:
 	_msg = msg
 	_msg_ok = ok
-	if _open:
-		_rebuild()
-
-
-func _on_locale_changed(_loc: String) -> void:
 	if _open:
 		_rebuild()
 
@@ -138,7 +137,7 @@ func _rebuild() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dim)
 
-	var panel := UiKit.make_panel(_root, Vector2(230, 70), Vector2(820, 580))
+	var panel := UiKit.make_panel(_root, PANEL_POS, PANEL_SIZE)
 	if _importing:
 		_build_import_view(panel)
 	else:
@@ -153,7 +152,7 @@ func _build_list_view(panel: Panel) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.name = "SlotScroll"
 	scroll.position = Vector2(40, 88)
-	scroll.size = Vector2(740, 368)
+	scroll.size = Vector2(740, 396)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.scroll_deadzone = 10
@@ -175,37 +174,40 @@ func _build_list_view(panel: Panel) -> void:
 		card.name = "SlotCard_%d" % s
 		card.custom_minimum_size = Vector2(CARD_W, CARD_H)
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
-		UiKit.make_label(card, Loc.tf("save.slot_fmt", {"n": s}), Vector2(20, 14), 26, Color(1, 1, 1), 200)
+		UiKit.make_label(card, Loc.tf("save.slot_fmt", {"n": s}), Vector2(CARD_TEXT_X, 9), 24, Color(1, 1, 1), 170)
 		var sum := SaveSystem.slot_summary(s)
 		var empty := bool(sum.get("empty", true))
 		var compatible := bool(sum.get("compatible", true))
+		if not empty:
+			# 保存时间保留在卡片右上（空槽不显示）
+			UiKit.make_label(card, _saved_at_text(sum), Vector2(190, 16), 13, Color(0.55, 0.64, 0.82), 292, HORIZONTAL_ALIGNMENT_RIGHT)
 		if empty:
-			UiKit.make_label(card, Loc.t("save.empty"), Vector2(20, 54), 22, UiKit.C_DIM, 404)
+			UiKit.make_label(card, Loc.t("save.empty"), Vector2(CARD_TEXT_X, 54), 21, UiKit.C_DIM, CARD_TEXT_W)
 		elif not compatible:
 			var ekey := str(sum.get("error", "save.err_corrupt"))
-			var eargs: Dictionary = sum.get("error_args", {})
+			var eargs: Dictionary = sum.get("error_args", {}) if sum.get("error_args") is Dictionary else {}
 			var etxt := Loc.t(ekey, eargs)
-			UiKit.make_wrap_label(card, etxt, Vector2(20, 44), 18, Color(1.0, 0.58, 0.48), 404, 60)
-			UiKit.make_label(card, str(sum.get("saved_at", "")), Vector2(20, 86), 15, UiKit.C_DIM, 404)
+			UiKit.make_wrap_label(card, etxt, Vector2(CARD_TEXT_X, 44), 16, Color(1.0, 0.58, 0.48), CARD_TEXT_W, 68)
 		else:
-			var place := Loc.t(str(sum.get("place", "save.place.hall")))
-			var line := Loc.tf("save.info_fmt", {"date": str(sum.get("date", "")), "place": place, "hp": int(sum.get("hp", 0))})
-			UiKit.make_label(card, line, Vector2(20, 50), 22, UiKit.C_TEXT, 404)
-			UiKit.make_label(card, str(sum.get("saved_at", "")), Vector2(20, 80), 16, UiKit.C_DIM, 404)
+			var lines := _summary_lines(sum)
+			var l1 := UiKit.make_label(card, str(lines.get("line1", "")), Vector2(CARD_TEXT_X, 46), 17, UiKit.C_TEXT, CARD_TEXT_W, HORIZONTAL_ALIGNMENT_LEFT, 26)
+			_clip_label(l1)
+			var l2 := UiKit.make_label(card, str(lines.get("line2", "")), Vector2(CARD_TEXT_X, 76), 16, Color(0.82, 0.89, 1.0), CARD_TEXT_W, HORIZONTAL_ALIGNMENT_LEFT, 24)
+			_clip_label(l2)
 
-		var exp_b := UiKit.make_button(card, Loc.t("save.export"), Vector2(436, 30), Vector2(112, 52), 21)
+		var exp_b := UiKit.make_button(card, Loc.t("save.export"), Vector2(CARD_EXPORT_X, CARD_BTN_Y), Vector2(CARD_EXPORT_W, 52), 19)
 		exp_b.disabled = empty
 		exp_b.pressed.connect(func() -> void:
 			AudioManager.play_sfx("ui_click.ogg", -9.0)
 			export_requested.emit(s))
 
 		if _mode == "save":
-			var b := UiKit.make_button(card, Loc.t("save.tab_save"), Vector2(560, 30), Vector2(140, 52), 24)
+			var b := UiKit.make_button(card, Loc.t("save.tab_save"), Vector2(CARD_ACTION_X, CARD_BTN_Y), Vector2(CARD_ACTION_W, 52), 21)
 			b.pressed.connect(func() -> void:
 				AudioManager.play_sfx("ui_confirm.ogg", -9.0)
 				save_requested.emit(s))
 		else:
-			var b2 := UiKit.make_button(card, Loc.t("save.tab_load"), Vector2(560, 30), Vector2(140, 52), 24)
+			var b2 := UiKit.make_button(card, Loc.t("save.tab_load"), Vector2(CARD_ACTION_X, CARD_BTN_Y), Vector2(CARD_ACTION_W, 52), 21)
 			b2.disabled = empty or not compatible
 			b2.pressed.connect(func() -> void:
 				AudioManager.play_sfx("ui_confirm.ogg", -9.0)
@@ -214,8 +216,8 @@ func _build_list_view(panel: Panel) -> void:
 	_restore_scroll(scroll, _list_scroll_v)
 
 	if _msg != "":
-		UiKit.make_wrap_label(panel, _msg, Vector2(40, 458), 17, Color(0.55, 0.95, 0.65) if _msg_ok else Color(1.0, 0.55, 0.45), 740, 42)
-	var imp_btn := UiKit.make_button(panel, Loc.t("save.import"), Vector2(436, 506), Vector2(170, 48), 23)
+		UiKit.make_wrap_label(panel, _msg, Vector2(40, 490), 17, Color(0.55, 0.95, 0.65) if _msg_ok else Color(1.0, 0.55, 0.45), 740, 40)
+	var imp_btn := UiKit.make_button(panel, Loc.t("save.import"), Vector2(436, 536), Vector2(170, 48), 23)
 	imp_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
 		_importing = true
@@ -224,7 +226,7 @@ func _build_list_view(panel: Panel) -> void:
 		_import_selected = ""
 		_import_scroll_v = 0
 		_rebuild())
-	var close_btn := UiKit.make_button(panel, Loc.t("ui.common.close"), Vector2(620, 506), Vector2(160, 48), 24)
+	var close_btn := UiKit.make_button(panel, Loc.t("ui.common.close"), Vector2(620, 536), Vector2(160, 48), 24)
 	close_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
 		close())
@@ -274,6 +276,8 @@ func _build_import_view(panel: Panel) -> void:
 
 	var info_text := ""
 	var info_col := UiKit.C_DIM
+	var info_is_error := false
+	var meta_text := ""
 	if _import_selected == "":
 		if not files.is_empty():
 			info_text = Loc.t("save.import_pick_hint")
@@ -288,6 +292,7 @@ func _build_import_view(panel: Panel) -> void:
 		elif not bool(sel.get("ok", false)):
 			info_text = Loc.t(str(sel.get("error", "save.err_corrupt")), sel.get("error_args", {}))
 			info_col = Color(1.0, 0.55, 0.45)
+			info_is_error = true
 		else:
 			var date_s := str(sel.get("date", ""))
 			if date_s == "":
@@ -297,11 +302,17 @@ func _build_import_view(panel: Panel) -> void:
 				gv = "-"
 			info_text = Loc.tf("save.import_file_info_fmt", {"date": date_s, "slot": int(sel.get("slot", 0)), "game": gv, "save_v": int(sel.get("save_version", 1))})
 			info_col = UiKit.C_TEXT
+			meta_text = _import_meta_text(sel)
 	if info_text != "":
-		UiKit.make_wrap_label(panel, info_text, Vector2(40, 262), 17, info_col, 740, 26)
+		if info_is_error:
+			UiKit.make_wrap_label(panel, info_text, Vector2(40, 262), 15, info_col, 740, 42)
+		else:
+			UiKit.make_label(panel, info_text, Vector2(40, 262), 16, info_col, 740, HORIZONTAL_ALIGNMENT_LEFT, 24)
+	if meta_text != "":
+		UiKit.make_label(panel, meta_text, Vector2(40, 286), 15, Color(0.78, 0.86, 1.0), 740, HORIZONTAL_ALIGNMENT_LEFT, 22)
 
 	# 导入目标槽位：15 个按钮按 5 列 × 3 行排布（全部可见）
-	var dest_box := UiKit.make_panel(panel, Vector2(40, 292), Vector2(740, 148), Color(0.035, 0.05, 0.09, 0.55), Color(0.28, 0.36, 0.54, 0.7))
+	var dest_box := UiKit.make_panel(panel, Vector2(40, 314), Vector2(740, 148), Color(0.035, 0.05, 0.09, 0.55), Color(0.28, 0.36, 0.54, 0.7))
 	var grid := GridContainer.new()
 	grid.name = "ImportSlotGrid"
 	grid.columns = 5
@@ -323,8 +334,8 @@ func _build_import_view(panel: Panel) -> void:
 			import_requested.emit(s, _import_selected))
 
 	if _msg != "":
-		UiKit.make_wrap_label(panel, _msg, Vector2(40, 446), 18, Color(0.55, 0.95, 0.65) if _msg_ok else Color(1.0, 0.55, 0.45), 740, 40)
-	var refresh_btn := UiKit.make_button(panel, Loc.t("save.import_refresh"), Vector2(40, 496), Vector2(170, 48), 22)
+		UiKit.make_wrap_label(panel, _msg, Vector2(40, 468), 17, Color(0.55, 0.95, 0.65) if _msg_ok else Color(1.0, 0.55, 0.45), 740, 38)
+	var refresh_btn := UiKit.make_button(panel, Loc.t("save.import_refresh"), Vector2(40, 524), Vector2(170, 48), 22)
 	refresh_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
 		_msg = ""
@@ -333,7 +344,7 @@ func _build_import_view(panel: Panel) -> void:
 		_scroll_node_key = ""   # 不把当前滚动位置记回去（刷新回到顶部）
 		_import_selected = ""
 		_rebuild())
-	var back_btn := UiKit.make_button(panel, Loc.t("ui.common.back"), Vector2(620, 496), Vector2(160, 48), 24)
+	var back_btn := UiKit.make_button(panel, Loc.t("ui.common.back"), Vector2(620, 524), Vector2(160, 48), 24)
 	back_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
 		_importing = false
@@ -343,16 +354,111 @@ func _build_import_view(panel: Panel) -> void:
 		_rebuild())
 
 
-func _input(event: InputEvent) -> void:
-	if not _open or escape_blocked:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		if _importing:
-			_importing = false
-			_import_selected = ""
-			_msg = ""
-			_msg_ok = true
-			_rebuild()
-		else:
-			close()
-		get_viewport().set_input_as_handled()
+# ---------------------------------------------------------------- v2.7 存档卡片摘要（中英双语）
+
+func _saved_at_text(sum: Dictionary) -> String:
+	var raw := str(sum.get("saved_at", "")).strip_edges()
+	if raw == "":
+		return ""
+	return Loc.tf("save.card.saved_at_fmt", {"time": raw})
+
+
+func _clip_label(lbl: Label) -> void:
+	lbl.clip_text = true
+	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
+
+## 卡片两行摘要：line1 = 日期 · 地点（可带楼层参数）· Lv.N [· 第 N 层]；line2 = 队伍 · HP 当前/上限 · 游玩时长
+func _summary_lines(sum: Dictionary) -> Dictionary:
+	var date_txt := str(sum.get("date", "")).strip_edges()
+	if date_txt == "":
+		date_txt = "-"
+	var level_n := int(sum.get("level", 1))
+	if level_n < 1:
+		level_n = 1
+	var place_txt := _place_text(sum)
+	var level_txt := Loc.tf("save.card.level_fmt", {"n": level_n})
+	var line1 := ""
+	var floor_n := int(sum.get("mirror_floor", 0))
+	var pkey := str(sum.get("place", "")).strip_edges()
+	# 地点 key 本身已编码楼层（dungeon_fmt / hall_daily_fmt / floor1）时不再追加“第 N 层”
+	var place_has_floor := pkey == "save.place.dungeon_fmt" or pkey == "save.place.hall_daily_fmt" or pkey == "save.place.floor1"
+	if floor_n > 0 and not place_has_floor:
+		var floor_txt := Loc.tf("save.card.floor_fmt", {"n": floor_n})
+		line1 = Loc.tf("save.card.line1_floor_fmt", {"date": date_txt, "place": place_txt, "level": level_txt, "floor": floor_txt})
+	else:
+		line1 = Loc.tf("save.card.line1_fmt", {"date": date_txt, "place": place_txt, "level": level_txt})
+	var max_hp := int(sum.get("max_hp", 100))
+	if max_hp <= 0:
+		max_hp = 100
+	var line2 := Loc.tf("save.card.line2_fmt", {
+		"party": _party_text(sum),
+		"hp": maxi(0, int(sum.get("hp", 0))),
+		"max_hp": max_hp,
+		"playtime": _playtime_text(float(sum.get("play_seconds", 0.0))),
+	})
+	return {"line1": line1, "line2": line2}
+
+
+## 地点基础文案：place 是 i18n key（如 save.place.hall / save.place.dungeon_fmt），place_args 支持 {floor}/{hall_floor}
+func _place_text(sum: Dictionary) -> String:
+	var pkey := str(sum.get("place", "")).strip_edges()
+	var pargs: Dictionary = sum.get("place_args", {}) if sum.get("place_args") is Dictionary else {}
+	if pkey != "" and Loc.has_key(pkey):
+		return Loc.t(pkey, pargs)
+	return Loc.t("save.place.unknown")
+
+
+## 地点文案 + 楼层（用于导入文件摘要；地点已自带楼层文案时不重复追加“第 N 层”）
+func _place_display(sum: Dictionary) -> String:
+	var place_txt := _place_text(sum)
+	var floor_n := int(sum.get("mirror_floor", 0))
+	var pkey := str(sum.get("place", "")).strip_edges()
+	var place_has_floor := pkey == "save.place.dungeon_fmt" or pkey == "save.place.hall_daily_fmt" or pkey == "save.place.floor1"
+	if floor_n > 0 and not place_has_floor:
+		var floor_txt := Loc.tf("save.card.floor_fmt", {"n": floor_n})
+		place_txt = Loc.tf("save.card.place_floor_fmt", {"place": place_txt, "floor": floor_txt})
+	return place_txt
+
+
+func _party_text(sum: Dictionary) -> String:
+	var ids: Array = []
+	if sum.get("party_ids") is Array:
+		ids = sum.get("party_ids", [])
+	var names: Array = []
+	for id_v in ids:
+		var cid := str(id_v).strip_edges()
+		if cid == "":
+			continue
+		names.append(Loc.char_name(cid))
+	var joined := ""
+	if names.is_empty():
+		joined = Loc.t("save.card.party_empty")
+	else:
+		joined = Loc.t("save.card.party_sep").join(names)
+	return Loc.tf("save.card.party_fmt", {"names": joined})
+
+
+func _playtime_text(seconds: float) -> String:
+	return Loc.tf("save.card.playtime_fmt", {"time": SaveSystem.format_playtime(seconds)})
+
+
+func _import_meta_text(sel: Dictionary) -> String:
+	var place_sum := {
+		"place": str(sel.get("place", "")),
+		"place_args": sel.get("place_args", {}) if sel.get("place_args") is Dictionary else {},
+		"mirror_floor": int(sel.get("mirror_floor", 0)),
+	}
+	var level_n := int(sel.get("level", 1))
+	if level_n < 1:
+		level_n = 1
+	var max_hp := int(sel.get("max_hp", 100))
+	if max_hp <= 0:
+		max_hp = 100
+	return Loc.tf("save.import_file_meta_fmt", {
+		"place": _place_display(place_sum),
+		"level": Loc.tf("save.card.level_fmt", {"n": level_n}),
+		"hp": maxi(0, int(sel.get("hp", 0))),
+		"max_hp": max_hp,
+		"playtime": _playtime_text(float(sel.get("play_seconds", 0.0))),
+	})

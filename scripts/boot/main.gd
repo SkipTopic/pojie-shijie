@@ -104,6 +104,7 @@ var skills_panel: SkillsPanel = null
 var compendium_panel: CompendiumPanel = null
 var _active_panel := ""
 var _hub_sub := ""
+var _all_panels: Array = []   # v2.7：统一面板注册表（传送/回标题时统一关闭，避免手写清单遗漏）
 var _end_mode := "ch1"
 
 var day := 1
@@ -111,6 +112,7 @@ var school_npcs: Array = SCHOOL_DAY1
 var _near_npc: Dictionary = {}
 var _frame := 0
 var _font: Font = null
+var _play_seconds := 0.0   # v2.7：游玩时长累计（秒；存档顶层 play_seconds，旧档缺省 0；标题/面板打开期间不计）
 
 # 流程触发开关
 var _home_living_armed := false
@@ -161,6 +163,9 @@ var quiz_panel: QuizPanel = null
 var exam_panel: ExamPanel = null
 var _auto_story := false
 var _debug_day := ""
+var _debug_schedule := ""        # --schedule[=YYYY-MM-DD]：打印某天日程总表（v2.7）
+var _debug_schedule_set := false
+var _debug_date := ""            # --date=YYYY-MM-DD：配合 --stage/--panel 的调试/截图指定日期（v2.7）
 var _story_test := ""
 var _debug_ending := ""
 var _debug_check_spawns_flag := false
@@ -314,6 +319,14 @@ func _ready() -> void:
 			_debug_ui_test = a.substr(10)
 		elif a.begins_with("--day="):
 			_debug_day = a.substr(6)
+		elif a == "--schedule":
+			_debug_schedule_set = true
+			_debug_schedule = ""
+		elif a.begins_with("--schedule="):
+			_debug_schedule_set = true
+			_debug_schedule = a.substr(11)
+		elif a.begins_with("--date="):
+			_debug_date = a.substr(7)
 		elif a.begins_with("--story-test="):
 			_story_test = a.substr(13)
 		elif a.begins_with("--ending="):
@@ -333,6 +346,14 @@ func _ready() -> void:
 	cam.name = "CameraRig"
 	add_child(cam)
 
+	if _debug_schedule_set:
+		var sched_ds := _debug_schedule
+		if sched_ds == "":
+			sched_ds = _debug_day if _debug_day != "" else TimeSystem.START_DATE
+		var sched_plan := SchedulePlan.day_plan(sched_ds)
+		print(SchedulePlan.format_plan(sched_plan, Loc.locale))
+		get_tree().quit()
+		return
 	if _debug_ui_test != "":
 		_debug_run_ui_test(_debug_ui_test)
 		return
@@ -360,7 +381,12 @@ func _ready() -> void:
 		_on_chapter_selected(_debug_chapter)
 		return
 	if _debug_stage != "":
+		# v2.7：--date 在场景构建前与构建后各应用一次（既让按日期构建的面板/场景读到正确日期，也覆盖调试入口自带的默认日期）
+		if _debug_date != "":
+			TimeSystem.begin(_debug_date, "morning")
 		_debug_jump(_debug_stage)
+		if _debug_date != "":
+			TimeSystem.begin(_debug_date, "morning")
 		if _debug_at_set and player != null:
 			player.position = Vector3(_debug_at.x, 0.0, _debug_at.y)
 		if _debug_bump_preview and current_stage == STAGE_LAB_ENTRANCE and player != null:
@@ -401,6 +427,9 @@ func _build_ui() -> void:
 	add_child(affection_toast)
 	if not GameState.affection_increased.is_connected(_on_affection_increased):
 		GameState.affection_increased.connect(_on_affection_increased)
+	# v2.7：关系等级升级提示（金色卡片）
+	if not GameState.affection_rank_up.is_connected(_on_affection_rank_up):
+		GameState.affection_rank_up.connect(_on_affection_rank_up)
 
 	confirm = ConfirmDialog.new()
 	confirm.name = "Confirm"
@@ -559,6 +588,13 @@ func _build_ui() -> void:
 	story.name = "StoryDirector"
 	add_child(story)
 	story.setup(self)
+	# v2.7：统一面板注册表（含全部弹窗面板；TopMenu/HUD/Dialogue 等非面板不在此列）
+	_all_panels = [
+		floor_select_panel, settings_panel, backpack_panel, status_hub, status_panel,
+		weapon_panel, social_panel, teammate_panel, skills_panel, compendium_panel,
+		collection_panel, town_map, save_panel, shop_panel, party_panel, quest_panel,
+		ring_toss_game, quiz_panel, exam_panel,
+	]
 
 	_night_layer = CanvasLayer.new()
 	_night_layer.name = "NightTint"
@@ -722,6 +758,7 @@ func _start_chapter(idx: int) -> void:
 	busy = false
 	GameState.reset()
 	TimeSystem.reset()
+	_play_seconds = 0.0
 	_reset_daily_runtime_state()
 	_free_end_screen()
 	if _ngplus_requested:
@@ -990,9 +1027,7 @@ func _on_debug_teleport_requested(stage_id: String) -> void:
 
 
 func _close_all_panels_for_teleport() -> void:
-	for p_v in [settings_panel, town_map, save_panel, shop_panel, party_panel, quiz_panel, exam_panel,
-			status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, compendium_panel,
-			collection_panel, quest_panel, ring_toss_game, floor_select_panel]:
+	for p_v in _all_panels:
 		if p_v == null or not is_instance_valid(p_v):
 			continue
 		var p := p_v as Node
@@ -1119,21 +1154,12 @@ func show_title() -> void:
 	if top_menu != null:
 		top_menu.set_panel_open(false)
 		top_menu.set_available(false)
-	if town_map != null and town_map.is_open():
-		town_map.close()
-	if save_panel != null and save_panel.is_open():
-		save_panel.close()
-	if shop_panel != null and shop_panel.is_open():
-		shop_panel.close()
-	if party_panel != null and party_panel.is_open():
-		party_panel.close()
-	if floor_select_panel != null and floor_select_panel.is_open():
-		floor_select_panel.close()
 	if affection_toast != null:
 		affection_toast.clear_all()
 	_hub_sub = ""
-	for p in [status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, compendium_panel, settings_panel, collection_panel, quest_panel, ring_toss_game]:
-		if p != null and p.is_open():
+	# v2.7：按统一面板注册表关闭全部弹窗（不再手写清单，避免漏关新面板）
+	for p in _all_panels:
+		if p != null and is_instance_valid(p) and p.is_open():
 			p.close()
 	_clear_world()
 	_free_end_screen()
@@ -1400,6 +1426,14 @@ func _on_affection_increased(id: String, delta: int, value: int) -> void:
 		return
 	if affection_toast != null:
 		affection_toast.push(id, delta, value)
+
+
+## v2.7：关系等级上升（GameState.affection_rank_up 触发）→ 金色关系升级卡片
+func _on_affection_rank_up(id: String, new_rank: int, _old_rank: int) -> void:
+	if _story_test != "" or _debug_flow or GameState.suppress_affection_notify:
+		return
+	if affection_toast != null:
+		affection_toast.push_rank_up(id, new_rank)
 
 
 func _on_leveled_up(lv: int) -> void:
@@ -2577,7 +2611,13 @@ func _enter_daily_hall(start_floor := -1, from_dungeon := false) -> void:
 	_hall_teleport_need_leave = false
 	_hall_exit_need_leave = false
 	_hall_tower_need_leave = false
-	GameState.set_objective_key("obj.hall.daily_tower_fmt", {"n": _hall_daily_floor})
+	# v2.7：大厅目标附带今晚爬塔剩余层数（只读 SchedulePlan，不提前清零计数）
+	var hall_nb := SchedulePlan.night_brief(TimeSystem.date_str())
+	GameState.set_objective_key("obj.hall.daily_tower_climb_fmt", {
+		"n": _hall_daily_floor,
+		"remaining": int(hall_nb.get("remaining", 0)),
+		"limit": int(hall_nb.get("climb_limit", GameState.CLIMB_LIMIT)),
+	})
 	_update_time_hud()
 	await hud.fade_to(0.0, 0.45)
 	if not from_dungeon:
@@ -2967,10 +3007,25 @@ func _enter_mirror_dungeon(floor_no: int, context: String, bypass_climb := false
 	AudioManager.play_bgm(st.bgm, true, -12.0)
 	await hud.fade_to(0.0, 0.4)
 	var theme_name := Loc.t("dungeon.theme." + st.theme_id)
-	await hud.title_card(Loc.tf("dungeon.title_fmt", {"n": _dungeon_floor}), Loc.tf("dungeon.subtitle_fmt", {"theme": theme_name, "n": _dungeon_floor}), 1.15)
+	var floor_kind := st.floor_kind
+	var kind_name := Loc.t(DungeonFloorKind.label_key(floor_kind))
+	var dungeon_sub := Loc.tf("dungeon.subtitle_fmt", {"theme": theme_name, "n": _dungeon_floor})
+	if floor_kind != "normal":
+		dungeon_sub = Loc.tf("dungeon.subtitle_kind_fmt", {"theme": theme_name, "n": _dungeon_floor, "kind": kind_name})
+	await hud.title_card(Loc.tf("dungeon.title_fmt", {"n": _dungeon_floor}), dungeon_sub, 1.15)
+	# v2.7：每 20 层新主题层区首层播一次层区大标题（第 21、41、61… 层）
+	if _dungeon_floor > 1 and (_dungeon_floor - 1) % 20 == 0:
+		var seg_from := _dungeon_floor
+		var seg_to := mini(200, seg_from + 19)
+		await hud.title_card(
+			Loc.tf("dungeon.theme_sector_title_fmt", {"theme": theme_name}),
+			Loc.tf("dungeon.theme_sector_sub_fmt", {"from": seg_from, "to": seg_to}),
+			0.95)
 	if not _dungeon_active or current_stage != STAGE_DUNGEON:
 		return
 	_setup_dungeon_combat(st)
+	if action_hud != null:
+		action_hud.set_floor_label(_dungeon_floor, floor_kind)
 	_dungeon_room_id = st.spawn_room_id
 	var er: Dictionary = st.get_room(_dungeon_room_id)
 	if not er.is_empty():
@@ -2980,6 +3035,8 @@ func _enter_mirror_dungeon(floor_no: int, context: String, bypass_climb := false
 		action_hud.toast(Loc.tf("dungeon.toast.enter_fmt", {"n": _dungeon_floor, "theme": theme_name}), Color(0.82, 0.94, 1.0))
 		if _dungeon_night_mod != "normal":
 			action_hud.toast(Loc.tf("nightmod.toast_fmt", {"mod": Loc.t(NightModifier.display_key(_dungeon_night_mod))}), Color(0.95, 0.75, 1.0))
+		if floor_kind != "normal":
+			action_hud.toast(Loc.t(DungeonFloorKind.toast_key(floor_kind)), DungeonFloorKind.color(floor_kind))
 		if counted_climb and GameState.climb_today() >= GameState.CLIMB_LIMIT:
 			action_hud.toast(Loc.t("dungeon.toast.climb_limit_reached"), Color(0.95, 0.85, 0.55))
 	_unlock_player()
@@ -3072,7 +3129,9 @@ func _dungeon_start_room_combat(rid: String) -> void:
 		if action_hud != null:
 			action_hud.toast(Loc.tf("dungeon.toast.enter_boss_fmt", {"n": _dungeon_floor}), Color(1.0, 0.68, 0.55))
 	else:
-		var mons: Array = room.get("monsters", [])
+		var base_mons: Array = room.get("monsters", [])
+		# v2.7：楼层类型额外怪（怪潮普通/精英战斗房 +1、强敌层精英房 +1；不写回 room 数据）
+		var mons: Array = DungeonFloorKind.runtime_monster_list(st.floor_kind, rtype, base_mons)
 		var spawns: Array = st.monster_spawns(rid, mons.size())
 		for i in mons.size():
 			if i >= spawns.size():
@@ -3135,13 +3194,15 @@ func _on_dungeon_room_cleared() -> void:
 		reward += 60
 	elif rtype == "boss":
 		reward += 200
-	reward = int(round(float(reward) * NightModifier.coin_mult(_dungeon_night_mod)))   # v2.4 夜晚词条镜币倍率（镜潮×2 / 回音×1.1）
+	# v2.4 夜晚词条镜币倍率（镜潮×2 / 回音×1.1）× v2.7 楼层类型倍率（怪潮×1.2 / 强敌层精英房×1.5）
+	reward = int(round(float(reward) * NightModifier.coin_mult(_dungeon_night_mod) * DungeonFloorKind.coin_mult(st.floor_kind, rtype)))
 	GameState.add_currency(reward)
 	var xp_gain := 10 + _dungeon_floor * 2
 	if rtype == "elite":
 		xp_gain += 25
 	elif rtype == "boss":
 		xp_gain += 60
+	xp_gain = int(round(float(xp_gain) * DungeonFloorKind.xp_mult(st.floor_kind, rtype)))
 	GameState.add_xp(xp_gain)
 	if rtype == "boss":
 		st.set_next_portal_unlocked(true)
@@ -3179,7 +3240,17 @@ func _dungeon_update_objective(st: MirrorDungeonStage) -> void:
 		args = {"n": mini(200, _dungeon_floor + 1)}
 	GameState.set_objective_key(key, args)
 	if action_hud != null:
-		action_hud.set_prompt(Loc.tf(key, args))
+		var prompt_txt := Loc.tf(key, args)
+		# v2.7：日常/大厅爬塔时在目标提示后附带今晚剩余可爬层数
+		if _dungeon_context == "daily" or _dungeon_context == "hall":
+			var nb := SchedulePlan.night_brief(TimeSystem.date_str())
+			var climb_key := "schedule.hud.climb_left_fmt"
+			if Loc.has_key(climb_key):
+				prompt_txt += "　" + Loc.tf(climb_key, {
+					"remaining": int(nb.get("remaining", 0)),
+					"limit": int(nb.get("climb_limit", GameState.CLIMB_LIMIT)),
+				})
+		action_hud.set_prompt(prompt_txt)
 
 
 func _dungeon_process(delta: float) -> void:
@@ -3416,12 +3487,16 @@ func _dungeon_open_chest(room: Dictionary) -> void:
 	var rid := str(room.get("id", ""))
 	if not st.open_chest(rid):
 		return
-	var coins := 80 + _dungeon_floor * 6 + int(room.get("depth", 0)) * 12
+	# v2.7 秘宝镜层：宝箱镜币/经验 ×1.5、额外绷带 +1
+	var floor_kind := st.floor_kind
+	var coins := int(round(float(80 + _dungeon_floor * 6 + int(room.get("depth", 0)) * 12) * DungeonFloorKind.chest_coin_mult(floor_kind)))
 	GameState.add_currency(coins)
-	GameState.add_item("bandage", 1)
-	GameState.add_xp(8 + _dungeon_floor)
+	var extra_items: Dictionary = DungeonFloorKind.chest_extra_items(floor_kind)
+	var bandage_n := 1 + int(extra_items.get("bandage", 0))
+	GameState.add_item("bandage", bandage_n)
+	GameState.add_xp(int(round(float(8 + _dungeon_floor) * DungeonFloorKind.chest_xp_mult(floor_kind))))
 	if action_hud != null:
-		action_hud.toast(Loc.tf("dungeon.toast.chest_fmt", {"name": Loc.t("item.bandage.name"), "n": 1}), Color(1.0, 0.9, 0.58))
+		action_hud.toast(Loc.tf("dungeon.toast.chest_fmt", {"name": Loc.t("item.bandage.name"), "n": bandage_n}), Color(1.0, 0.9, 0.58))
 	_dungeon_delayed_toast(Loc.tf("dungeon.toast.chest_coins_fmt", {"n": coins}), Color(0.95, 0.86, 0.52), 0.75)
 
 
@@ -3453,6 +3528,18 @@ func _dungeon_shop_choice(room: Dictionary) -> void:
 	_merchant_room_id = str(room.get("id", ""))
 	var floor_no := maxi(1, _dungeon_floor)
 	var shop_data := MerchantDB.build_shop(floor_no, GameState.level, _merchant_room_id)
+	# v2.7 奇遇镜层：镜界商人全场 8 折（把折后价写进传入 ShopPanel 的条目，显示与扣款一致）
+	var _stm := stage_obj as MirrorDungeonStage
+	if _stm != null and _stm.floor_kind == DungeonFloorKind.KIND_RARE:
+		var lookup := func(e: Dictionary) -> int:
+			var t := str(e.get("type", "item"))
+			var eid := str(e.get("id", ""))
+			if t == "weapon":
+				return int(GameState.weapon_def(eid).get("price", 0))
+			if t == "armor":
+				return int(GameState.armor_def(eid).get("price", 0))
+			return int(GameState.item_def(eid).get("price", 0))
+		shop_data = DungeonFloorKind.apply_shop_discount(shop_data, _stm.floor_kind, lookup)
 	_shop_from_dungeon = true
 	_lock_player()
 	_active_panel = "shop"
@@ -3486,13 +3573,32 @@ func _dungeon_rest_choice(room: Dictionary) -> void:
 		GameState.stats_changed.emit()
 		if action_hud != null:
 			action_hud.toast(Loc.t("dungeon.toast.rest_fmt"), Color(0.68, 0.94, 1.0))
+		_dungeon_apply_rest_bonus(st)
+
+
+## v2.7 奇遇镜层：镜泉额外奖励（绷带 +1）；手动与自动两条路径共用
+func _dungeon_apply_rest_bonus(st: MirrorDungeonStage) -> void:
+	var floor_kind := "normal"
+	if st != null:
+		floor_kind = st.floor_kind
+	var bonus := DungeonFloorKind.rest_bonus(floor_kind)
+	var items_v: Variant = bonus.get("items", {})
+	if items_v is Dictionary:
+		var items: Dictionary = items_v
+		for iid_v in items.keys():
+			GameState.add_item(str(iid_v), int(items[iid_v]))
+	var tkey := DungeonFloorKind.rest_bonus_toast_key(floor_kind)
+	if tkey != "" and action_hud != null:
+		action_hud.toast(Loc.t(tkey), Color(0.68, 0.94, 1.0))
 
 
 func _dungeon_rift_choice(room: Dictionary) -> void:
 	if busy or dialogue.active:
 		return
 	var nf := mini(200, _dungeon_floor + 1)
-	var reward := 120 + _dungeon_floor * 10
+	var _stm_r := stage_obj as MirrorDungeonStage
+	var _kind_r := _stm_r.floor_kind if _stm_r != null else "normal"
+	var reward := int(round(float(120 + _dungeon_floor * 10) * DungeonFloorKind.rift_reward_mult(_kind_r)))
 	var choices: Array = [
 		{"id": "reward", "text": Loc.tf("dungeon.rift.take_reward", {"n": reward}),
 			"effect": {"dungeon_choice_pick": "reward"}},
@@ -3541,6 +3647,7 @@ func _dungeon_auto_events(room: Dictionary) -> void:
 		GameState.stats_changed.emit()
 		if action_hud != null:
 			action_hud.toast(Loc.t("dungeon.toast.rest_fmt"), Color(0.68, 0.94, 1.0))
+		_dungeon_apply_rest_bonus(st)
 	elif rtype in ["shop", "rift"] and not bool(room.get("event_done", false)):
 		room["event_done"] = true
 
@@ -3804,7 +3911,9 @@ func _open_save_panel(already_locked := false) -> void:
 		if busy:
 			return
 		_lock_player()
+	_active_panel = "save"
 	top_menu.set_panel_open(true)
+	_set_action_combat_ui_paused(true)
 	save_panel.open("save")
 
 
@@ -3830,7 +3939,9 @@ func _open_shop_panel() -> void:
 	if busy or dialogue.active:
 		return
 	_lock_player()
+	_active_panel = "shop"
 	top_menu.set_panel_open(true)
+	_set_action_combat_ui_paused(true)
 	shop_panel.open()
 
 
@@ -3838,7 +3949,9 @@ func _open_party_panel() -> void:
 	if busy or dialogue.active:
 		return
 	_lock_player()
+	_active_panel = "party"
 	top_menu.set_panel_open(true)
+	_set_action_combat_ui_paused(true)
 	party_panel.open()
 
 
@@ -3861,12 +3974,27 @@ func _open_board_panel() -> void:
 		return
 	_settle_previous_week_quest()
 	_lock_player()
+	_active_panel = "board"
 	top_menu.set_panel_open(true)
+	_set_action_combat_ui_paused(true)
 	quest_panel.open()
+
+
+## v2.7：由存档点/商店/队伍/布告板打开的“锁玩家面板”统一关闭收尾（清 active、恢复 TopMenu、解冻战斗、解锁玩家）
+func _finish_owned_panel_close() -> void:
+	_active_panel = ""
+	if top_menu != null:
+		top_menu.set_panel_open(false)
+	_set_action_combat_ui_paused(false)
+	if current_stage != STAGE_TITLE:
+		_unlock_player()
 
 
 func _on_board_panel_closed() -> void:
 	if _teleporting:
+		return
+	if _active_panel == "board":
+		_finish_owned_panel_close()
 		return
 	top_menu.set_panel_open(false)
 	if current_stage != STAGE_TITLE:
@@ -3877,11 +4005,14 @@ func _on_save_panel_closed() -> void:
 	if _teleporting:
 		return
 	top_menu.set_panel_open(false)
-	if _active_panel == "load":
-		_active_panel = ""
 	if daily_loop != null and daily_loop.is_open():
+		_active_panel = ""
+		_set_action_combat_ui_paused(false)
 		busy = false
 		daily_loop._rebuild()
+		return
+	if _active_panel == "save" or _active_panel == "load":
+		_finish_owned_panel_close()
 		return
 	if current_stage != STAGE_TITLE:
 		_unlock_player()
@@ -3904,11 +4035,17 @@ func _on_shop_panel_closed() -> void:
 		_dungeon_portal_cd = 0.8
 		_unlock_player()
 		return
+	if _active_panel == "shop":
+		_finish_owned_panel_close()
+		return
 	_unlock_player()
 
 
 func _on_party_panel_closed() -> void:
 	if _teleporting:
+		return
+	if _active_panel == "party":
+		_finish_owned_panel_close()
 		return
 	top_menu.set_panel_open(false)
 	if current_stage != STAGE_TITLE:
@@ -3916,14 +4053,24 @@ func _on_party_panel_closed() -> void:
 
 
 func _save_place_key() -> String:
+	# v2.7：存档摘要地点文案细化（顺序重要：先具体场景，再日常/剧情兜底；SavePanel 会用 place_args 填楼层）
 	if current_stage == STAGE_HALL:
-		return "save.place.hall"
-	if _daily3d_active or current_stage == STAGE_DAILY or current_stage == STAGE_STORY:
+		if _hall_daily_active and _daily3d_active:
+			return "save.place.hall_daily_fmt"   # 镜界大厅 · 第 {hall_floor} 层
+		return "save.place.hall"                 # 镜中大厅
+	if current_stage == STAGE_SCHOOL_ZONE:
+		var zst := stage_obj as SchoolZoneStage
+		if zst != null and zst.zone == "garden":
+			return "save.place.garden"           # 学校花园 · 小猫身旁
 		return "save.place.day"
 	if current_stage == STAGE_HOME:
-		return "save.place.home"
-	if current_stage == STAGE_FLOOR1 or current_stage == STAGE_DUNGEON:
+		return "save.place.home_desk"            # 林昼家的书桌（家唯一存档点 HomeStage.DESK_POS）
+	if current_stage == STAGE_DUNGEON or current_stage == STAGE_FLOOR1:
+		if GameState.mirror_floor > 0:
+			return "save.place.dungeon_fmt"      # 镜界 · 第 {floor} 层
 		return "save.place.floor1"
+	if _daily3d_active or current_stage == STAGE_DAILY or current_stage == STAGE_STORY:
+		return "save.place.day"
 	return "save.place.hall"
 
 
@@ -3979,6 +4126,7 @@ func _on_save_requested(slot: int) -> void:
 		"daily3d_phase": _daily3d_phase,
 		"hall_daily_active": _hall_daily_active,
 		"hall_daily_floor": _hall_daily_floor,
+		"play_seconds": float(_play_seconds),
 	}
 	var ok := SaveSystem.write_slot(slot, data)
 	save_panel.open("save", Loc.tf("save.saved_fmt", {"n": slot}) if ok else Loc.t("ui.common.error"))
@@ -4034,6 +4182,7 @@ func _do_load_slot(slot: int) -> void:
 	_daily_quiz_slot = "am"
 	GameState.from_dict(d.get("game", {}))
 	TimeSystem.from_dict(d.get("time", {}))
+	_play_seconds = maxf(0.0, float(d.get("play_seconds", 0.0)))
 	await hud.fade_to(1.0, 0.2)
 	if bool(d.get("story_mode", false)):
 		var sdate := str(d.get("story_date", ""))
@@ -4866,7 +5015,8 @@ func _after_talk(id: String) -> void:
 		var ef := "evening_talk_%s_%s" % [TimeSystem.date_str(), id]
 		if not bool(GameState.get_flag(ef, false)):
 			GameState.set_flag(ef, true)
-			GameState.add_affection(id, 1)
+			# v2.7：日常好感走 add_affection_daily（今日契合日 ×1.5，+1 → +2）
+			GameState.add_affection_daily(id, 1, TimeSystem.date_str())
 		_update_evening_objective()
 	elif current_stage == STAGE_SCHOOL:
 		var cls := stage_obj as ClassroomStage
@@ -5186,12 +5336,19 @@ func _daily3d_quiz_subject(slot: String) -> String:
 	return str(subs[idx % subs.size()])
 
 
-## 日常 3D 标题副标题：日期时间 · 今日天气（按日期确定性变化）
+## 日常 3D 标题副标题：日期时间 · 今日天气（按日期确定性变化）· 今日契合（v2.7）
 func _daily3d_title_sub() -> String:
 	var base := TimeSystem.time_text()
 	if not _daily3d_active or _daily3d_date == "":
 		return base
-	return base + " · " + DailyVariation.weather_name(_daily3d_date)
+	var sub := DailyVariation.weather_name(_daily3d_date)
+	var plan := SchedulePlan.day_plan(_daily3d_date)
+	var fid := str(plan.get("focus_id", ""))
+	if fid != "":
+		var focus_key := "ui.affection.focus_bonus_fmt"
+		if Loc.has_key(focus_key):
+			sub += " · " + Loc.tf(focus_key, {"name": Loc.char_name(fid)})
+	return base + " · " + sub
 
 
 ## 播放当日某时段的小变化（旁白一句；效果每天只结算一次，重复进入同一天不重复加属性）
@@ -5274,6 +5431,11 @@ func _daily3d_play_slot_choice(slot_id: String, prompt_lines: Array = []) -> Str
 		var eff: Dictionary = {}
 		if ch.get("effect") is Dictionary:
 			eff = (ch.get("effect") as Dictionary).duplicate(true)
+		# v2.7：日常时段选项的好感获取改走 affection_daily（今日契合日 ×1.5）；父母/剧情效果不走这里
+		if eff.get("affection") is Dictionary:
+			var aff_daily: Dictionary = eff.get("affection")
+			eff.erase("affection")
+			eff["affection_daily"] = aff_daily
 		eff[pick_key] = cid
 		var dc := {
 			"text": Loc.t(lk) if Loc.has_key(lk) else lk,
@@ -5668,11 +5830,22 @@ func _daily3d_night_choice() -> void:
 		var sub_key := "ui.daily.night.sub_xia" if sub_id == "xia_zhi" else "ui.daily.night.sub_gu"
 		choices.append({"id": "substitute", "text": Loc.t(sub_key), "key": sub_key,
 			"effect": {"daily3d_night_pick": "substitute"}})
-	var lines: Array = [
+	var night_lines: Array = [
 		{"speaker": "narration", "text": Loc.t("ui.daily.night.choice_prompt"), "key": "__raw"},
-		{"choice": choices},
 	]
-	dialogue.play_lines(lines, "__daily_night_choice")
+	# v2.7：凌晨 2:47 二选一前提示今晚镜界词条 / 剩余可爬层数 / 睡眠评级（只读日程简报）
+	var night_brief := SchedulePlan.night_brief(TimeSystem.date_str())
+	var night_mod := str(night_brief.get("night_mod", "normal"))
+	night_lines.append({"speaker": "narration", "text": Loc.tf("schedule.night.brief_fmt", {
+		"mod": Loc.t(NightModifier.display_key(night_mod)),
+		"remaining": int(night_brief.get("remaining", 0)),
+		"limit": int(night_brief.get("climb_limit", GameState.CLIMB_LIMIT)),
+	}), "key": "__raw"})
+	var sleep_grade := str(night_brief.get("sleep_grade", "-"))
+	var sleep_txt := Loc.tf("schedule.night.sleep_warn_fmt" if bool(night_brief.get("sleep_exhausted", false)) else "schedule.night.sleep_fmt", {"grade": sleep_grade})
+	night_lines.append({"speaker": "narration", "text": sleep_txt, "key": "__raw"})
+	night_lines.append({"choice": choices})
+	dialogue.play_lines(night_lines, "__daily_night_choice")
 	if dialogue.active:
 		await dialogue.finished
 	_clear_dialogue_focus()
@@ -6212,6 +6385,8 @@ func _on_daily_skip_pressed() -> void:
 			"iq": GameState.stat("iq"),
 		}) + "\n"
 	txt += Loc.tf("ui.daily.skip_done", {"date": target})
+	if Loc.has_key("schedule.skip.note"):
+		txt += "\n" + Loc.t("schedule.skip.note")
 	_daily3d_active = false
 	_daily3d_date = ""
 	_daily3d_phase = ""
@@ -6716,8 +6891,21 @@ func _on_home_exit() -> void:
 	_goto_school(1)
 
 
+## 是否计入游玩时长：正式游戏画面 + 未打开面板 + 非自动测试/截图模式（标题/结局/测试不计）
+func _count_play_time() -> bool:
+	if _debug_ui_test != "" or _story_test != "" or _debug_flow or _debug_check_spawns_flag or _shot_path != "":
+		return false
+	if current_stage == "" or current_stage == STAGE_TITLE or current_stage == STAGE_END:
+		return false
+	if _active_panel != "":
+		return false
+	return true
+
+
 func _process(_delta: float) -> void:
 	_frame += 1
+	if _count_play_time():
+		_play_seconds += _delta
 	if _zone_guard > 0.0:
 		_zone_guard = maxf(0.0, _zone_guard - _delta)
 	if current_stage == STAGE_DUNGEON and _dungeon_active:
@@ -7168,6 +7356,9 @@ func _debug_run_ui_test(name: String) -> void:
 	if name == "v26test":
 		await _debug_v26_test()
 		get_tree().quit()
+		return
+	if name == "v27test":
+		await _debug_v27_test()
 		return
 	if name == "v26shot_floor" or name == "v26shot_toast":
 		await _debug_v26_shot(name)
@@ -7853,8 +8044,10 @@ func _debug_daily_flow_test() -> void:
 					var aff0 := GameState.aff_value("xia_zhi")
 					_talk_to(xz)
 					await _wait_until(func() -> bool: return not busy and not dialogue.active, 30.0)
-					if GameState.aff_value("xia_zhi") != aff0 + 1:
-						print("UI_TEST fail daily evening affection before=", aff0, " after=", GameState.aff_value("xia_zhi"))
+					# v2.7：日常好感走 add_affection_daily（今日契合日 ×1.5 向上取整，3/3 周二契合夏栀 → +2）
+					var aff_gain := int(ceil(1.0 * GameState.affection_boost_mul("xia_zhi", TimeSystem.date_str())))
+					if GameState.aff_value("xia_zhi") != aff0 + aff_gain:
+						print("UI_TEST fail daily evening affection before=", aff0, " after=", GameState.aff_value("xia_zhi"), " want_gain=", aff_gain)
 						ok = false
 					if not bool(GameState.get_flag("evening_talk_2009-03-03_xia_zhi", false)):
 						print("UI_TEST fail daily evening talk flag")
@@ -8077,8 +8270,10 @@ func _debug_daily3d_flow_test() -> void:
 					var aff0 := GameState.aff_value("xia_zhi")
 					_talk_to(xz)
 					await _wait_until(func() -> bool: return not busy and not dialogue.active, 30.0)
-					if GameState.aff_value("xia_zhi") != aff0 + 1 or not bool(GameState.get_flag("evening_talk_2009-03-03_xia_zhi", false)) or est.has_npc_marker("xia_zhi"):
-						print("UI_TEST fail daily3d evening talk aff=", aff0, "->", GameState.aff_value("xia_zhi"))
+					# v2.7：3/3 周二契合夏栀 → +1 变 +2（add_affection_daily 向上取整）
+					var aff_gain := int(ceil(1.0 * GameState.affection_boost_mul("xia_zhi", TimeSystem.date_str())))
+					if GameState.aff_value("xia_zhi") != aff0 + aff_gain or not bool(GameState.get_flag("evening_talk_2009-03-03_xia_zhi", false)) or est.has_npc_marker("xia_zhi"):
+						print("UI_TEST fail daily3d evening talk aff=", aff0, "->", GameState.aff_value("xia_zhi"), " want_gain=", aff_gain)
 						ok = false
 				# 3) 离开教室 → 3D 的凌晨家：2:47 弹窗二选一（去打怪 / 老老实实睡觉）
 				dialogue.auto_play = false
@@ -10412,6 +10607,483 @@ func _debug_v26_test() -> void:
 	current_stage = STAGE_TITLE
 	dialogue.auto_play = false
 	print("UI_TEST v26test ", "OK" if ok else "FAIL")
+
+
+## 调试自测（v2.7）：好感 10 级 rank / 今日契合 / 日程总表 / 楼层类型 / 战斗弱点与破防 / 存档摘要 / 面板 ESC 与确认框
+func _debug_v27_test() -> void:
+	var ok := true
+	dialogue.auto_play = false
+	GameState.suppress_affection_notify = true
+	GameState.reset()
+	TimeSystem.reset()
+	# ---- A. 好感 10 级 / 战斗加成等价 / 升级信号 / 今日契合 ----
+	for pair in [[0, 1], [9, 1], [10, 2], [19, 2], [20, 3], [29, 3], [30, 4], [39, 4], [40, 5], [49, 5], [50, 6], [59, 6], [60, 7], [69, 7], [70, 8], [79, 8], [80, 9], [99, 9], [100, 10]]:
+		if GameState.aff_rank_for_value(int(pair[0])) != int(pair[1]):
+			print("UI_TEST fail v27test aff rank value=", pair[0], " got=", GameState.aff_rank_for_value(int(pair[0])), " want=", pair[1])
+			ok = false
+	var expect_bonus := [{"atk": 0, "def": 0}, {"atk": 5, "def": 0}, {"atk": 10, "def": 0}, {"atk": 10, "def": 5}, {"atk": 15, "def": 10}]
+	for v in [0, 9, 10, 20, 30, 40, 50, 60, 70, 80, 100]:
+		GameState.set_affection("xia_zhi", int(v))
+		var old_tier := clampi(1 + int(int(v) / 20), 1, 5) - 1
+		var got_b := GameState.aff_bonus("xia_zhi")
+		if got_b != expect_bonus[old_tier]:
+			print("UI_TEST fail v27test aff bonus v=", v, " got=", got_b, " want=", expect_bonus[old_tier])
+			ok = false
+	GameState.set_affection("xia_zhi", 55)
+	var pr := GameState.aff_rank_progress("xia_zhi")
+	if int(pr.get("rank", 0)) != 6 or int(pr.get("cur_threshold", 0)) != 50 or int(pr.get("next_threshold", 0)) != 60 or str(GameState.aff_rank_name_key("xia_zhi")) != "aff.rank.6" or absf(float(pr.get("pct", 0.0)) - 0.5) > 0.01:
+		print("UI_TEST fail v27test aff progress=", pr, " key=", GameState.aff_rank_name_key("xia_zhi"))
+		ok = false
+	# 升级信号：只升不降、跨档一次、suppress 压制、from_dict 不触发
+	var rank_events: Array = []
+	var on_rank_up := func(id: String, nr: int, orank: int) -> void:
+		rank_events.append([id, nr, orank])
+	GameState.affection_rank_up.connect(on_rank_up)
+	GameState.suppress_affection_notify = false
+	GameState.set_affection("xia_zhi", 9)
+	GameState.add_affection("xia_zhi", 1)   # 9 → 10：rank 1 → 2（一次）
+	if rank_events.size() != 1 or str(rank_events[0][0]) != "xia_zhi" or int(rank_events[0][1]) != 2 or int(rank_events[0][2]) != 1:
+		print("UI_TEST fail v27test rank up events=", rank_events)
+		ok = false
+	rank_events.clear()
+	GameState.set_affection("xia_zhi", 55)  # 10 → 55：rank 2 → 6（只发一次）
+	if rank_events.size() != 1 or int(rank_events[0][1]) != 6 or int(rank_events[0][2]) != 2:
+		print("UI_TEST fail v27test big rank up events=", rank_events)
+		ok = false
+	rank_events.clear()
+	GameState.set_affection("xia_zhi", 48)  # 55 → 48：rank 6 → 5（下降不发）
+	GameState.add_affection("xia_zhi", -1)
+	if rank_events.size() != 0:
+		print("UI_TEST fail v27test decrease emitted rank up=", rank_events)
+		ok = false
+	GameState.from_dict(GameState.to_dict())
+	if rank_events.size() != 0:
+		print("UI_TEST fail v27test from_dict emitted rank up=", rank_events)
+		ok = false
+	GameState.suppress_affection_notify = true
+	GameState.affection_rank_up.disconnect(on_rank_up)
+	# 关系升级卡片
+	affection_toast.clear_all()
+	affection_toast.push_rank_up("xia_zhi", 6)
+	await _wait(0.25)
+	var rp := affection_toast.find_child("RankPanel", true, false) as Control
+	var rl := affection_toast.find_child("RankLabel", true, false) as Label
+	var want_rank_txt := Loc.tf("ui.affection.rank_up_fmt", {"name": Loc.char_name("xia_zhi"), "rank": Loc.t("aff.rank.6")})
+	if rp == null or not rp.visible or rl == null or rl.text != want_rank_txt:
+		print("UI_TEST fail v27test rank toast panel=", (rp != null), " vis=", (rp.visible if rp != null else false), " text=", (rl.text if rl != null else "?"), " want=", want_rank_txt)
+		ok = false
+	affection_toast.clear_all()
+	# 今日契合：周一顾清岚 / 周二夏栀 / 周三周航 / 周四沈砚 / 周日周航
+	if GameState.affection_focus_for_date("2009-03-01") != "zhou_hang" or GameState.affection_focus_for_date("2009-03-02") != "gu_qinglan" or GameState.affection_focus_for_date("2009-03-03") != "xia_zhi" or GameState.affection_focus_for_date("2009-03-04") != "zhou_hang" or GameState.affection_focus_for_date("2009-03-05") != "shen_yan":
+		print("UI_TEST fail v27test focus map 3/1..3/5=", GameState.affection_focus_for_date("2009-03-01"), "/", GameState.affection_focus_for_date("2009-03-02"), "/", GameState.affection_focus_for_date("2009-03-03"), "/", GameState.affection_focus_for_date("2009-03-04"), "/", GameState.affection_focus_for_date("2009-03-05"))
+		ok = false
+	if absf(GameState.affection_boost_mul("xia_zhi", "2009-03-03") - 1.5) > 0.001 or absf(GameState.affection_boost_mul("xia_zhi", "2009-03-02") - 1.0) > 0.001 or absf(GameState.affection_boost_mul("su_qing", "2009-03-03") - 1.0) > 0.001:
+		print("UI_TEST fail v27test boost mul")
+		ok = false
+	GameState.set_affection("xia_zhi", 10)
+	var gained := GameState.add_affection_daily("xia_zhi", 1, "2009-03-03")
+	if gained != 2 or GameState.aff_value("xia_zhi") != 12:
+		print("UI_TEST fail v27test add_affection_daily focus gained=", gained, " val=", GameState.aff_value("xia_zhi"))
+		ok = false
+	GameState.set_affection("xia_zhi", 10)
+	gained = GameState.add_affection_daily("xia_zhi", 1, "2009-03-02")
+	if gained != 1 or GameState.aff_value("xia_zhi") != 11:
+		print("UI_TEST fail v27test add_affection_daily non-focus gained=", gained, " val=", GameState.aff_value("xia_zhi"))
+		ok = false
+	GameState.set_affection("su_qing", 50)
+	GameState.add_affection_daily("su_qing", 1, "2009-03-03")
+	if GameState.aff_value("su_qing") != 51:
+		print("UI_TEST fail v27test add_affection_daily parent=", GameState.aff_value("su_qing"))
+		ok = false
+	TimeSystem.begin("2009-03-03", "morning")
+	GameState.set_affection("xia_zhi", 10)
+	GameState.apply_effect({"affection_daily": {"xia_zhi": 1}})
+	if GameState.aff_value("xia_zhi") != 12:
+		print("UI_TEST fail v27test affection_daily effect=", GameState.aff_value("xia_zhi"))
+		ok = false
+	GameState.set_affection("xia_zhi", 55)
+	if not StoryCond.check({"aff_rank_gte": {"xia_zhi": 6}}) or StoryCond.check({"aff_rank_gte": {"xia_zhi": 7}}):
+		print("UI_TEST fail v27test StoryCond aff_rank_gte")
+		ok = false
+	GameState.set_affection("xia_zhi", 49)
+	if not StoryCond.check({"aff_rank_lt": {"xia_zhi": 6}}):
+		print("UI_TEST fail v27test StoryCond aff_rank_lt")
+		ok = false
+	GameState.reset()
+	var fp := DateEvents.friend_events_progress("xia_zhi")
+	if int(fp.get("done", -1)) != 0 or int(fp.get("total", 0)) != 3 or str(fp.get("next_id", "")) != "fe_xz_1":
+		print("UI_TEST fail v27test friend progress0=", fp)
+		ok = false
+	GameState.set_flag("fe_xz_1_done", true)
+	fp = DateEvents.friend_events_progress("xia_zhi")
+	if int(fp.get("done", -1)) != 1 or str(fp.get("next_id", "")) != "fe_xz_2":
+		print("UI_TEST fail v27test friend progress1=", fp)
+		ok = false
+	GameState.reset()
+
+	# ---- B. 日程总表 SchedulePlan ----
+	GameState.suppress_affection_notify = true
+	var p033 := SchedulePlan.day_plan("2009-03-03")
+	if str(p033.get("date", "")) != "2009-03-03" or int(p033.get("weekday", 0)) != 2 or str(p033.get("day_kind", "")) != "school" or str(p033.get("focus_id", "")) != "xia_zhi" or str(p033.get("night_mod", "")) != NightModifier.roll_for_date("2009-03-03") or str(p033.get("weather_id", "")) != DailyVariation.weather_id("2009-03-03"):
+		print("UI_TEST fail v27test schedule 3/3 plan=", p033)
+		ok = false
+	var p032 := SchedulePlan.day_plan("2009-03-02")
+	if not bool(p032.get("is_key_day", false)) or str(p032.get("key_day_id", "")) == "" or str(p032.get("title", "")) == "" or str(p032.get("focus_id", "")) != "gu_qinglan":
+		print("UI_TEST fail v27test schedule 3/2 keyday=", p032)
+		ok = false
+	# night_brief 只读：不提前清零/改写爬塔计数
+	GameState.mirror_climb_date = "1999-01-01"
+	GameState.mirror_climb_count = 7
+	var nb0 := SchedulePlan.night_brief("2009-03-03")
+	if int(nb0.get("climb_used", -1)) != 0 or int(nb0.get("climb_limit", 0)) != 20 or int(nb0.get("remaining", -1)) != 20 or str(GameState.mirror_climb_date) != "1999-01-01" or int(GameState.mirror_climb_count) != 7:
+		print("UI_TEST fail v27test night_brief readonly=", nb0, " climb_date=", GameState.mirror_climb_date, " count=", GameState.mirror_climb_count)
+		ok = false
+	GameState.mirror_climb_date = "2009-03-03"
+	GameState.mirror_climb_count = 3
+	var nb1 := SchedulePlan.night_brief("2009-03-03")
+	if int(nb1.get("climb_used", -1)) != 3 or int(nb1.get("remaining", -1)) != 17 or str(nb1.get("sleep_grade", "")) == "":
+		print("UI_TEST fail v27test night_brief used=", nb1)
+		ok = false
+	GameState.mirror_climb_date = ""
+	GameState.mirror_climb_count = 0
+	var yl := SchedulePlan.yearbook_lines("2009-03-15")
+	if yl.is_empty() or str(yl[0]).contains("⟦"):
+		print("UI_TEST fail v27test yearbook_lines=", yl)
+		ok = false
+	if SchedulePlan.format_plan(p033, "zh_CN").contains("⟦") or not SchedulePlan.format_plan(p033, "zh_CN").contains("今日契合") or SchedulePlan.format_plan(p033, "en").contains("⟦") or not SchedulePlan.format_plan(p033, "en").contains("Today's focus"):
+		print("UI_TEST fail v27test format_plan")
+		ok = false
+	if not SchedulePlan.day_tag_text("2009-05-24", "zh_CN").contains("关键日"):
+		print("UI_TEST fail v27test day_tag_text=", SchedulePlan.day_tag_text("2009-05-24", "zh_CN"))
+		ok = false
+	# 临江年鉴 UI：2009-03-15 前可点选，详情含日程附加行
+	TimeSystem.begin("2009-03-15", "morning")
+	collection_panel.open("yearbook")
+	await _wait(0.15)
+	if not collection_panel.is_open() or collection_panel.find_child("YearDetailSchedule", true, false) == null:
+		print("UI_TEST fail v27test yearbook panel/schedule label")
+		ok = false
+	collection_panel.select_date("2009-03-15")
+	await _wait(0.05)
+	if not collection_panel.is_open():
+		ok = false
+	collection_panel.close()
+	await _wait(0.05)
+
+	# ---- C. 地牢楼层类型 ----
+	var floors_raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/mirror_floors.json"))
+	var kind_counts := {}
+	var bad_kind := false
+	if not (floors_raw is Dictionary):
+		print("UI_TEST fail v27test mirror_floors parse")
+		ok = false
+	else:
+		var floors_arr: Array = (floors_raw as Dictionary).get("floors", [])
+		if floors_arr.size() != 200:
+			print("UI_TEST fail v27test floors=", floors_arr.size())
+			ok = false
+		for fv in floors_arr:
+			if not (fv is Dictionary):
+				continue
+			var fd: Dictionary = fv
+			var fn := int(fd.get("floor", 0))
+			var fk := str(fd.get("kind", ""))
+			if not DungeonFloorKind.is_valid(fk):
+				bad_kind = true
+			kind_counts[fk] = int(kind_counts.get(fk, 0)) + 1
+			if fn <= 4 and fk != "normal":
+				bad_kind = true
+			if bool(fd.get("is_boss", false)) and fk != "boss":
+				bad_kind = true
+			if fk == "boss" and not bool(fd.get("is_boss", false)):
+				bad_kind = true
+			if fk == "elite":
+				var ec := 0
+				for rv in fd.get("rooms", []):
+					if rv is Dictionary and str((rv as Dictionary).get("type", "")) == "elite":
+						ec += 1
+				if ec != 1:
+					bad_kind = true
+	if bad_kind or int(kind_counts.get("boss", 0)) != 40 or int(kind_counts.get("normal", 0)) < 80 or int(kind_counts.get("treasure", 0)) < 5 or int(kind_counts.get("horde", 0)) < 5 or int(kind_counts.get("elite", 0)) < 5 or int(kind_counts.get("rare", 0)) < 5:
+		print("UI_TEST fail v27test floor kinds bad=", bad_kind, " counts=", kind_counts)
+		ok = false
+	if DungeonFloorKind.extra_monsters("horde", "combat") != 1 or DungeonFloorKind.extra_monsters("horde", "elite") != 1 or DungeonFloorKind.extra_monsters("elite", "elite") != 1 or DungeonFloorKind.extra_monsters("elite", "combat") != 0 or DungeonFloorKind.extra_monsters("boss", "boss") != 0:
+		print("UI_TEST fail v27test floor kind extra_monsters")
+		ok = false
+	var rm_list := DungeonFloorKind.runtime_monster_list("horde", "combat", ["mirror_shard", "shadow_hand"])
+	if rm_list.size() != 3 or rm_list.size() > DungeonFloorKind.MAX_RUNTIME_MONSTERS:
+		print("UI_TEST fail v27test runtime_monster_list=", rm_list)
+		ok = false
+	if absf(DungeonFloorKind.coin_mult("horde", "combat") - 1.2) > 0.001 or absf(DungeonFloorKind.coin_mult("elite", "elite") - 1.5) > 0.001 or absf(DungeonFloorKind.coin_mult("boss", "boss") - 1.0) > 0.001 or absf(DungeonFloorKind.chest_coin_mult("treasure") - 1.5) > 0.001 or absf(DungeonFloorKind.chest_xp_mult("treasure") - 1.5) > 0.001:
+		print("UI_TEST fail v27test floor kind mults")
+		ok = false
+	if int(DungeonFloorKind.chest_extra_items("treasure").get("bandage", 0)) != 1 or int(DungeonFloorKind.chest_extra_items("normal").get("bandage", 0)) != 0 or DungeonFloorKind.discounted_price(100, "rare") != 80 or absf(DungeonFloorKind.rift_reward_mult("rare") - 1.5) > 0.001 or int((DungeonFloorKind.rest_bonus("rare").get("items", {}) as Dictionary).get("bandage", 0)) != 1:
+		print("UI_TEST fail v27test floor kind rare/treasure helpers")
+		ok = false
+	action_hud.set_floor_label(19, "rare")
+	var fl_txt := action_hud.floor_label_text()
+	if not fl_txt.contains(Loc.t(DungeonFloorKind.label_key("rare"))) or action_hud.find_child("FloorLabel", true, false) == null:
+		print("UI_TEST fail v27test hud floor label=", fl_txt)
+		ok = false
+	action_hud.set_floor_label(1, "normal")
+	if action_hud.floor_label_text() != Loc.tf("dungeon.hud.floor_fmt", {"n": 1}):
+		print("UI_TEST fail v27test hud normal label=", action_hud.floor_label_text())
+		ok = false
+	action_hud.clear_floor_label()
+	floor_select_panel.open(21, Loc.t("ui.debug.floor_jump"), "", 19)
+	await _wait(0.1)
+	if not floor_select_panel.is_open() or floor_select_panel.find_child("KindTag_19", true, false) == null or floor_select_panel.find_child("KindTag_20", true, false) == null or floor_select_panel.find_child("KindTag_1", true, false) != null:
+		print("UI_TEST fail v27test floor select kind tags")
+		ok = false
+	floor_select_panel.close()
+	await _wait(0.05)
+
+	# ---- D. 战斗弱点 / 耐性 / 破防 / AI 数据表 ----
+	if GameState.monster_ids().size() < 14:
+		print("UI_TEST fail v27test monster count=", GameState.monster_ids().size())
+		ok = false
+	for mid in GameState.monster_ids():
+		var md: Dictionary = GameState.monster_def(str(mid))
+		if str(md.get("weak_element", "")) == "" or int(md.get("break_hits", 0)) <= 0:
+			print("UI_TEST fail v27test monster def fields id=", mid, " md=", md)
+			ok = false
+	var weapon_expected := {"iron_pipe": "blunt", "knife": "slash", "machete": "slash", "axe": "slash", "sword": "slash", "spear": "thunder", "pistol": "pierce", "shotgun": "pierce", "ak47": "pierce", "sniper": "pierce", "cracked_mirror": "slash", "frost_line": "ice", "orange_flame": "fire", "raven": "dark", "gui_mirror": "light"}
+	for wid in weapon_expected.keys():
+		if str(GameState.weapon_def(str(wid)).get("element", "")) != str(weapon_expected[wid]):
+			print("UI_TEST fail v27test weapon element id=", wid, " got=", GameState.weapon_def(str(wid)).get("element", ""), " want=", weapon_expected[wid])
+			ok = false
+	var c := ActionCombat.new()
+	c.name = "V27TestCombat"
+	c._font = load("res://assets/fonts/fusion-pixel-12px-zh_hans.woff2")
+	c.bounds = Rect2(-8.0, -8.0, 16.0, 16.0)
+	add_child(c)
+	c._ensure_enemy_kinds()
+	if c.ENEMY_KINDS.size() < 14 or not bool((c.ENEMY_KINDS["reflection_linzhou"] as Dictionary).get("blink", false)) or not ((c.ENEMY_KINDS["mirror_shard"] as Dictionary).get("intents", []) is Array) or ((c.ENEMY_KINDS["mirror_shard"] as Dictionary).get("intents", []) as Array).is_empty():
+		print("UI_TEST fail v27test monster_ai table keys=", c.ENEMY_KINDS.size())
+		ok = false
+	# 弱点 ×1.5 / 无耐性
+	c.spawn_enemy_kind(Vector3(0.0, 0.0, 0.0), "mirror_shard")
+	var e1: Dictionary = c._enemies[c._enemies.size() - 1]
+	if str(e1.get("weak_element", "")) != "slash" or str(e1.get("resist_element", "")) != "" or int(e1.get("break_hits", 0)) != 2:
+		print("UI_TEST fail v27test mirror_shard fields=", e1.get("weak_element"), "/", e1.get("resist_element"), "/", e1.get("break_hits"))
+		ok = false
+	var hp1 := float(e1.hp)
+	c._damage_enemy(e1, 10.0, Vector3.FORWARD, "player", "slash")
+	if absf((hp1 - float(e1.hp)) - 15.0) > 0.01:
+		print("UI_TEST fail v27test weak dmg delta=", hp1 - float(e1.hp))
+		ok = false
+	hp1 = float(e1.hp)
+	c._damage_enemy(e1, 10.0, Vector3.FORWARD, "player", "blunt")
+	if absf((hp1 - float(e1.hp)) - 10.0) > 0.01:
+		print("UI_TEST fail v27test neutral dmg delta=", hp1 - float(e1.hp))
+		ok = false
+	# 耐性 ×0.6 / 弱点火 ×1.5
+	c.spawn_enemy_kind(Vector3(1.0, 0.0, 0.0), "shadow_hand")
+	var e2: Dictionary = c._enemies[c._enemies.size() - 1]
+	if str(e2.get("weak_element", "")) != "fire" or str(e2.get("resist_element", "")) != "slash":
+		print("UI_TEST fail v27test shadow_hand fields=", e2.get("weak_element"), "/", e2.get("resist_element"))
+		ok = false
+	var hp2 := float(e2.hp)
+	c._damage_enemy(e2, 10.0, Vector3.FORWARD, "player", "slash")
+	if absf((hp2 - float(e2.hp)) - 6.0) > 0.01:
+		print("UI_TEST fail v27test resist dmg delta=", hp2 - float(e2.hp))
+		ok = false
+	# 破防：shadow_hand（弱火，break_hits 2）
+	c._damage_enemy(e2, 1.0, Vector3.FORWARD, "player", "fire")
+	if bool(e2.get("broken", false)):
+		print("UI_TEST fail v27test broke after 1 hit")
+		ok = false
+	c._damage_enemy(e2, 1.0, Vector3.FORWARD, "player", "fire")
+	if not bool(e2.get("broken", false)) or str(e2.get("state", "")) != "stagger" or float(e2.get("broken_t", 0.0)) <= 0.0:
+		print("UI_TEST fail v27test break not triggered broken=", e2.get("broken"), " state=", e2.get("state"), " t=", e2.get("broken_t"))
+		ok = false
+	var bm := e2.get("break_mark") as Label3D
+	if bm == null or not bm.visible:
+		print("UI_TEST fail v27test break mark not visible")
+		ok = false
+	var hp_broken := float(e2.hp)
+	c._damage_enemy(e2, 1.0, Vector3.FORWARD, "player", "fire")
+	# 破防中：1 × 弱点1.5 × 破防1.25 = 1.875
+	if absf((hp_broken - float(e2.hp)) - 1.875) > 0.01:
+		print("UI_TEST fail v27test broken dmg delta=", hp_broken - float(e2.hp))
+		ok = false
+	c._end_break(e2)
+	var hp_after := float(e2.hp)
+	c._damage_enemy(e2, 1.0, Vector3.FORWARD, "player", "fire")
+	if bool(e2.get("broken", false)) or float(e2.get("break_immune_t", 0.0)) <= 5.0 or float(e2.get("break_count", 0)) != 0.0 or absf((hp_after - float(e2.hp)) - 1.5) > 0.01:
+		print("UI_TEST fail v27test break immune broken=", e2.get("broken"), " immune=", e2.get("break_immune_t"), " count=", e2.get("break_count"), " delta=", hp_after - float(e2.hp))
+		ok = false
+	# 雷属性长枪（补齐弱雷怪的弱点触发方式）
+	GameState.add_weapon("spear")
+	GameState.equip_weapon("spear")
+	c._load_weapon()
+	if str(c.w_element) != "thunder":
+		print("UI_TEST fail v27test spear w_element=", c.w_element)
+		ok = false
+	remove_child(c)
+	c.queue_free()
+	await _wait(0.05)
+
+	# ---- E. 存档摘要扩展 + 游玩时长 ----
+	if SaveSystem.format_playtime(0) != "00:00" or SaveSystem.format_playtime(754) != "12:34" or SaveSystem.format_playtime(3723) != "1:02:03" or SaveSystem.format_playtime(-5) != "00:00":
+		print("UI_TEST fail v27test format_playtime=", SaveSystem.format_playtime(0), "/", SaveSystem.format_playtime(754), "/", SaveSystem.format_playtime(3723), "/", SaveSystem.format_playtime(-5))
+		ok = false
+	# 备份槽位 15 的所有读取路径（含 Windows 回退档），避免测试失败/中断损坏作者真实存档
+	var slot15_bak: Dictionary = {}
+	for sp15v in SaveSystem.slot_read_paths(15):
+		var p15 := str(sp15v)
+		if FileAccess.file_exists(p15):
+			slot15_bak[p15] = FileAccess.get_file_as_string(p15)
+	SaveSystem.delete_slot(15)
+	GameState.reset()
+	TimeSystem.begin("2009-03-03", "morning")
+	GameState.set_party(["xia_zhi", "zhou_hang"])
+	GameState.level = 5
+	GameState.mirror_floor = 12
+	GameState.currency = 345
+	GameState.stats["max_hp"] = 160
+	GameState.stats["hp"] = 123
+	var test_save := {
+		"game": GameState.to_dict(),
+		"time": TimeSystem.to_dict(),
+		"date_text": "2009-03-03",
+		"place_key": "save.place.hall_daily_fmt",
+		"hp": 123,
+		"stage": "hall",
+		"story_mode": true,
+		"story_date": "2009-03-03",
+		"daily3d_active": true,
+		"daily3d_phase": "night_hall",
+		"hall_daily_active": true,
+		"hall_daily_floor": 3,
+		"play_seconds": 754.0,
+	}
+	if not SaveSystem.write_slot(15, test_save):
+		print("UI_TEST fail v27test write slot 15")
+		ok = false
+	else:
+		var sm := SaveSystem.slot_summary(15)
+		if bool(sm.get("empty", true)) or int(sm.get("level", 0)) != 5 or int(sm.get("mirror_floor", 0)) != 12 or int(sm.get("currency", 0)) != 345 or int(sm.get("max_hp", 0)) != 160 or absf(float(sm.get("play_seconds", 0.0)) - 754.0) > 0.01 or not (sm.get("party_ids", []) as Array).has("xia_zhi") or not (sm.get("party_ids", []) as Array).has("zhou_hang") or str(sm.get("place", "")) != "save.place.hall_daily_fmt" or int((sm.get("place_args", {}) as Dictionary).get("hall_floor", 0)) != 3:
+			print("UI_TEST fail v27test slot_summary=", sm)
+			ok = false
+		save_panel.open("save")
+		await _wait(0.1)
+		if save_panel.find_child("SlotCard_15", true, false) == null:
+			print("UI_TEST fail v27test save card 15 missing")
+			ok = false
+		else:
+			var lines := save_panel._summary_lines(sm)
+			if not str(lines.get("line1", "")).contains("Lv.5") or not str(lines.get("line2", "")).contains("12:34") or not str(lines.get("line2", "")).contains("123/160"):
+				print("UI_TEST fail v27test save card lines=", lines)
+				ok = false
+		save_panel.close()
+		await _wait(0.05)
+	SaveSystem.delete_slot(15)
+	for sp15k in slot15_bak.keys():
+		var fbak := FileAccess.open(str(sp15k), FileAccess.WRITE)
+		if fbak != null:
+			fbak.store_string(str(slot15_bak[sp15k]))
+			fbak.close()
+
+	# ---- F. 面板 BasePanel + 确认框 ESC 让路 ----
+	settings_panel.open(false)
+	await _wait(0.1)
+	var esc_ev := InputEventKey.new()
+	esc_ev.keycode = KEY_ESCAPE
+	esc_ev.pressed = true
+	if not settings_panel.is_open() or ConfirmDialog.is_any_open():
+		print("UI_TEST fail v27test settings open/confirm state")
+		ok = false
+	settings_panel.escape_blocked = true
+	if bool(settings_panel._handle_cancel_event(esc_ev)) or not settings_panel.is_open():
+		print("UI_TEST fail v27test escape_blocked not respected")
+		ok = false
+	settings_panel.escape_blocked = false
+	if not bool(settings_panel._handle_cancel_event(esc_ev)) or settings_panel.is_open():
+		print("UI_TEST fail v27test normal esc did not close settings")
+		ok = false
+	await _wait(0.05)
+	# 调试子页 ESC 先回设置主页，再按一次才关闭
+	settings_panel.open(false)
+	await _wait(0.05)
+	settings_panel.open_debug()
+	await _wait(0.05)
+	if not settings_panel.is_debug_open():
+		print("UI_TEST fail v27test debug subpage open")
+		ok = false
+	settings_panel._handle_cancel_event(esc_ev)
+	await _wait(0.05)
+	if settings_panel.is_debug_open() or not settings_panel.is_open():
+		print("UI_TEST fail v27test debug esc back to settings debug=", settings_panel.is_debug_open(), " open=", settings_panel.is_open())
+		ok = false
+	settings_panel._handle_cancel_event(esc_ev)
+	await _wait(0.05)
+	if settings_panel.is_open():
+		print("UI_TEST fail v27test settings second esc close")
+		ok = false
+	# 确认框打开时面板 ESC 必须让路（不关闭面板、不抢事件）
+	settings_panel.open(false)
+	await _wait(0.05)
+	confirm.call_deferred("ask", "v27test", "yes", "no")
+	await _wait(0.1)
+	if not confirm.is_open() or not ConfirmDialog.is_any_open():
+		print("UI_TEST fail v27test confirm deferred open open=", confirm.is_open(), " any=", ConfirmDialog.is_any_open())
+		ok = false
+	if bool(settings_panel._handle_cancel_event(esc_ev)) or not settings_panel.is_open():
+		print("UI_TEST fail v27test panel stole esc while confirm open")
+		ok = false
+	confirm.cancel()
+	await _wait(0.05)
+	if ConfirmDialog.is_any_open() or not settings_panel.is_open():
+		print("UI_TEST fail v27test confirm cancel state any=", ConfirmDialog.is_any_open(), " settings=", settings_panel.is_open())
+		ok = false
+	if not bool(settings_panel._handle_cancel_event(esc_ev)) or settings_panel.is_open():
+		print("UI_TEST fail v27test panel esc after confirm cancel")
+		ok = false
+	await _wait(0.05)
+
+	# ---- G. main 协调：存档/商店/队伍/布告板面板统一锁玩家 + 关闭恢复（v2.7） ----
+	_debug_jump("hall")
+	await _wait(0.8)
+	if player != null and not busy and not player.locked:
+		for kind in ["party", "shop", "board", "save"]:
+			if kind == "party":
+				_open_party_panel()
+			elif kind == "shop":
+				_open_shop_panel()
+			elif kind == "board":
+				_open_board_panel()
+			else:
+				_open_save_panel()
+			await _wait(0.1)
+			if _active_panel != kind or busy == false or not player.locked:
+				print("UI_TEST fail v27test open locked panel kind=", kind, " active=", _active_panel, " busy=", busy, " locked=", player.locked)
+				ok = false
+			if kind == "party":
+				party_panel.close()
+			elif kind == "shop":
+				shop_panel.close()
+			elif kind == "board":
+				quest_panel.close()
+			else:
+				save_panel.close()
+			await _wait(0.1)
+			if _active_panel != "" or busy or player.locked:
+				print("UI_TEST fail v27test close locked panel kind=", kind, " active=", _active_panel, " busy=", busy, " locked=", player.locked)
+				ok = false
+	else:
+		print("UI_TEST fail v27test hall not ready for panel coordinator test stage=", current_stage, " busy=", busy)
+		ok = false
+
+	# ---- 收尾 ----
+	GameState.suppress_affection_notify = false
+	GameState.reset()
+	TimeSystem.reset()
+	current_stage = STAGE_TITLE
+	_active_panel = ""
+	dialogue.auto_play = false
+	print("UI_TEST v27test ", "OK" if ok else "FAIL")
+	get_tree().quit()
 
 
 ## 调试：直接打开某个面板（--panel=hub|settings|backpack|status|weapons|social|teammates|skills|collection|board，--tab= 可指定人物/页面：collection 取 album|yearbook|weapons，板子面板见 _open_board_panel）

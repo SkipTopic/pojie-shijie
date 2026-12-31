@@ -12,6 +12,9 @@ extends Node3D
 ##  - v1.20：热兵器弹匣/换弹（ammo/mag_size/reload）、6 个主动技能（active_skill/skill_cds）、
 ##    通用 Buff（grant_buff：invincible/regen）、击退积分、冷兵器土狼时间（输入缓冲 + 命中宽容）、
 ##    击杀经验（GameState.add_xp + 升级 toast）、队伍武器/防具/远程队友
+##  - v2.7：属性（8 元素：slash/blunt/pierce/fire/thunder/ice/light/dark）弱点 ×1.5 / 耐性 ×0.6 /
+##    弱点累积破防（break_hits → 硬直 + 受伤 ×1.25 + 6 秒破防免疫）、怪物 AI 外置 data/monster_ai.json
+##    （深合并覆盖 ENEMY_KINDS；intents 意图权重表由 _update_enemy 决策，空表回退旧逻辑）
 ##  - auto=true 时自动游玩（靠近 → 攻击 / 敌人蓄力预警时震刀；用于开发侧 --flow / --auto-combat 关键流程自测）
 
 signal tutorial_finished
@@ -35,6 +38,22 @@ const PARRY_CD := 0.80
 const PARRY_COUNTER := 24.0
 const PARRY_STAGGER := 1.45
 
+# v2.7：属性（弱点 / 耐性）与破防
+const ELEMENTS := ["slash", "blunt", "pierce", "fire", "thunder", "ice", "light", "dark"]
+const WEAK_CN_TO_ELEMENT := {
+	"斩": "slash", "打": "blunt", "贯": "pierce", "火": "fire",
+	"雷": "thunder", "冰": "ice", "光": "light", "暗": "dark",
+}
+const WEAK_MULT := 1.5
+const RESIST_MULT := 0.6
+const BREAK_DMG_MULT := 1.25
+const BREAK_IMMUNE_TIME := 6.0
+const BREAK_STAGGER_NORMAL := 1.5
+const BREAK_STAGGER_ELITE := 1.8
+const BREAK_STAGGER_BOSS := 2.2
+const MONSTER_AI_PATH := "res://data/monster_ai.json"
+const MONSTERS_PATH := "res://data/monsters.json"
+
 # v1.20：击退 / 土狼时间 / 技能兜底（正常从 GameState.skill_def 读取 data/skills.json）
 const KNOCKBACK_SPEED := 7.5
 const KNOCKBACK_TIME := 0.22
@@ -42,10 +61,10 @@ const COYOTE_BUFFER := 0.15
 const SKILL_FALLBACK_ORDER := ["parry", "fireball", "heal_wave", "whirlwind", "frost_nova", "mirror_guard"]
 const SKILL_FALLBACK := {
 	"parry": {"id": "parry", "kind": "parry", "cooldown": 0.8},
-	"fireball": {"id": "fireball", "kind": "fireball", "cooldown": 4.0, "mult": 1.8, "radius": 2.0, "range": 8.5},
-	"heal_wave": {"id": "heal_wave", "kind": "heal_party", "cooldown": 15.0, "heal_ratio": 0.3},
-	"whirlwind": {"id": "whirlwind", "kind": "aoe_self", "cooldown": 6.0, "mult": 1.5, "radius": 2.7},
-	"frost_nova": {"id": "frost_nova", "kind": "frost_nova", "cooldown": 8.0, "mult": 1.2, "radius": 3.0, "slow": 0.5, "slow_dur": 3.0},
+		"fireball": {"id": "fireball", "kind": "fireball", "element": "fire", "cooldown": 4.0, "mult": 1.8, "radius": 2.0, "range": 8.5},
+		"heal_wave": {"id": "heal_wave", "kind": "heal_party", "cooldown": 15.0, "heal_ratio": 0.3},
+		"whirlwind": {"id": "whirlwind", "kind": "aoe_self", "element": "slash", "cooldown": 6.0, "mult": 1.5, "radius": 2.7},
+		"frost_nova": {"id": "frost_nova", "kind": "frost_nova", "element": "ice", "cooldown": 8.0, "mult": 1.2, "radius": 3.0, "slow": 0.5, "slow_dur": 3.0},
 	"mirror_guard": {"id": "mirror_guard", "kind": "guard", "cooldown": 20.0, "invincible": 3.0, "heal_ratio": 0.15},
 }
 
@@ -120,8 +139,9 @@ const BOSS_REFLECTION_FAR_CD := 2.4
 const BOSS_REFLECTION_FAR_CD_INIT := 0.9
 const BOSS_REFLECTION_BLINK_LOCK := 0.38   # 瞬移后短时间不乱跑（给玩家反应）
 
-## 敌人配置表：普通镜屑沿用旧数值；Boss 体型/血条/名字/HUD 目标见各字段
-const ENEMY_KINDS := {
+## 敌人配置表（内置兜底常量）：普通镜屑沿用旧数值；Boss 体型/血条/名字/HUD 目标见各字段
+## v2.7：运行期 ENEMY_KINDS = 本表深合并 data/monster_ai.json（缺文件/缺字段回退本表）
+const ENEMY_KINDS_BASE := {
 	"mirror_shard": {
 		"model": "mirror_shard.glb", "name_key": "mon.mirror_shard.name",
 		"hp": ENEMY_HP, "speed": ENEMY_SPEED, "atk": ENEMY_ATK,
@@ -295,6 +315,12 @@ const ENEMY_KINDS := {
 	},
 }
 
+## v2.7：运行期怪物配置表（= ENEMY_KINDS_BASE 深合并 data/monster_ai.json，由 _ensure_enemy_kinds 懒加载）
+var ENEMY_KINDS: Dictionary = {}
+var _enemy_kinds_loaded := false
+var _monsters_fallback: Dictionary = {}
+var _monsters_fallback_loaded := false
+
 var player: PlayerController = null
 var hud: ActionHUD = null
 var joystick: TouchJoystick = null
@@ -337,6 +363,7 @@ var w_hit_t0 := 0.10
 var w_stagger_bonus := 1.5
 var w_proj_speed := 16.0
 var w_spread := 0.0          # 远程扇形（霰弹枪 > 0：命中射程内扇形全部敌人）
+var w_element := "blunt"     # v2.7：当前武器属性（data/weapons.json element；缺省近战 slash / 远程 pierce）
 var _teammates: Array = []
 var _lock_target: Dictionary = {}
 var _lock_ring: MeshInstance3D = null
@@ -513,6 +540,7 @@ func setup(p_player: PlayerController, p_hud: ActionHUD, p_joystick: TouchJoysti
 	joystick = p_joystick
 	cam = p_cam
 	bounds = p_bounds
+	_ensure_enemy_kinds()   # v2.7：启动时加载 data/monster_ai.json 合并 ENEMY_KINDS
 	_font = load(FONT_PATH)
 	if _ammo_label == null:
 		_ammo_label = Label3D.new()
@@ -573,6 +601,7 @@ func _load_weapon(force_full_ammo: bool = false) -> void:
 	w_stagger_bonus = 1.5
 	w_proj_speed = 16.0
 	w_spread = 0.0
+	w_element = "blunt"   # 兜底 = 初始武器铁管（blunt）；读到武器表后按 element / type 解析
 	var wd: Dictionary = {}
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null:
@@ -590,6 +619,7 @@ func _load_weapon(force_full_ammo: bool = false) -> void:
 			w_stagger_bonus = float(d.get("stagger_bonus", 1.5))
 			w_proj_speed = float(d.get("projectile_speed", 16.0))
 			w_spread = float(d.get("spread", 0.0))
+			w_element = _weapon_element_for(str(d.get("element", "")), w_type)
 	var same_weapon := (_loaded_weapon_key == weapon_id)
 	if w_type == "ranged":
 		mag_size = maxi(1, int(wd.get("magazine", 1)))
@@ -677,6 +707,32 @@ func _weapon_damage() -> float:
 	if gs != null:
 		return float(gs.attack_damage(weapon_id))
 	return w_atk
+
+
+# ---------------------------------------------------------------- 属性 / 破防（v2.7）
+
+## 规范化元素 id（未知/空返回 ""，表示无属性、不触发弱点/耐性）
+func _normalize_element(el: Variant) -> String:
+	if el == null:
+		return ""
+	var s := str(el).strip_edges().to_lower()
+	if ELEMENTS.has(s):
+		return s
+	return ""
+
+
+## 武器属性：优先 data/weapons.json element；缺省按 type 回退（近战 slash / 远程 pierce）
+func _weapon_element_for(el: Variant, wtype: String) -> String:
+	var e := _normalize_element(el)
+	if e != "":
+		return e
+	return "pierce" if wtype == "ranged" else "slash"
+
+
+## 技能属性：读 data/skills.json element；缺省用技能默认（火球 fire / 旋风斩 slash / 镜霜新星 ice）
+func _skill_element(def: Dictionary, fallback: String) -> String:
+	var e := _normalize_element(def.get("element", ""))
+	return e if e != "" else fallback
 
 
 # ---------------------------------------------------------------- 技能（v1.20）
@@ -912,6 +968,7 @@ func _cast_fireball(def: Dictionary) -> void:
 	var mult := float(def.get("mult", 1.8))
 	var radius := float(def.get("radius", 2.0))
 	var max_range := float(def.get("range", 8.5))
+	var element := _skill_element(def, "fire")
 	var from_pos := player.position + Vector3(0.0, 0.95, 0.0)
 	var dir := _forward(_face_yaw())
 	var tgt := _nearest_enemy()
@@ -950,6 +1007,7 @@ func _cast_fireball(def: Dictionary) -> void:
 		"life": maxf(0.1, max_range / speed),
 		"radius": radius,
 		"mult": mult,
+		"element": element,
 	})
 	_spawn_ring_flash(player.position, Color(1.0, 0.62, 0.25, 0.45), 0.7, 0.2)
 	_sfx("knife_draw.ogg", -9.0, 0.55)
@@ -997,7 +1055,7 @@ func _update_skill_projectiles(delta: float) -> void:
 					hit = true
 					break
 		if hit:
-			_explode_fireball(pos, float(pr.get("radius", 2.0)), float(pr.get("mult", 1.8)))
+			_explode_fireball(pos, float(pr.get("radius", 2.0)), float(pr.get("mult", 1.8)), str(pr.get("element", "fire")))
 			if is_instance_valid(pnode):
 				pnode.queue_free()
 		else:
@@ -1005,7 +1063,7 @@ func _update_skill_projectiles(delta: float) -> void:
 	_skill_projectiles = keep
 
 
-func _explode_fireball(pos: Vector3, radius: float, mult: float) -> void:
+func _explode_fireball(pos: Vector3, radius: float, mult: float, element := "fire") -> void:
 	var center := Vector3(pos.x, 0.0, pos.z)
 	_spawn_ring_flash(center, Color(1.0, 0.55, 0.22, 0.72), radius, 0.34)
 	_spawn_shard_burst(center)
@@ -1027,7 +1085,7 @@ func _explode_fireball(pos: Vector3, radius: float, mult: float) -> void:
 		if d > radius:
 			continue
 		var dir := to / d if d > 0.01 else _forward(_face_yaw())
-		_damage_enemy(e, base_dmg, dir)
+		_damage_enemy(e, base_dmg, dir, "player", element)
 
 
 func _cast_heal_wave(def: Dictionary) -> void:
@@ -1048,6 +1106,7 @@ func _cast_heal_wave(def: Dictionary) -> void:
 func _cast_whirlwind(def: Dictionary) -> void:
 	var mult := float(def.get("mult", 1.5))
 	var radius := float(def.get("radius", 2.7))
+	var element := _skill_element(def, "slash")
 	_spawn_ring_flash(player.position, Color(0.85, 0.92, 1.0, 0.62), radius, 0.3)
 	if cam != null:
 		cam.add_shake(0.14, 0.16)
@@ -1067,7 +1126,7 @@ func _cast_whirlwind(def: Dictionary) -> void:
 		if d > radius:
 			continue
 		var dir := to / d if d > 0.01 else _forward(_face_yaw())
-		_damage_enemy(e, base_dmg, dir)
+		_damage_enemy(e, base_dmg, dir, "player", element)
 
 
 func _cast_frost_nova(def: Dictionary) -> void:
@@ -1075,6 +1134,7 @@ func _cast_frost_nova(def: Dictionary) -> void:
 	var radius := float(def.get("radius", 3.0))
 	var slow := float(def.get("slow", 0.5))
 	var slow_dur := float(def.get("slow_dur", 3.0))
+	var element := _skill_element(def, "ice")
 	_spawn_ring_flash(player.position, Color(0.55, 0.82, 1.0, 0.68), radius, 0.38)
 	if cam != null:
 		cam.add_shake(0.1, 0.14)
@@ -1096,7 +1156,7 @@ func _cast_frost_nova(def: Dictionary) -> void:
 		e["slow_t"] = slow_dur
 		e["slow_factor"] = slow
 		var dir := to / d if d > 0.01 else _forward(_face_yaw())
-		_damage_enemy(e, base_dmg, dir)
+		_damage_enemy(e, base_dmg, dir, "player", element)
 
 
 func _cast_mirror_guard(def: Dictionary) -> void:
@@ -1289,7 +1349,7 @@ func spawn_enemy_at(pos: Vector3) -> void:
 ## mirror_wisp | glass_spider | echo_bat | reflect_mage | shard_knight | mirror_priest | mimic_chest | crystal_golem
 ## （若传入 Boss 名会自动转给 spawn_boss）
 func spawn_enemy_kind(pos: Vector3, kind: String) -> void:
-	if kind == "shard_guardian" or kind == "reflection_linzhou":
+	if _is_boss_kind(kind):   # v2.7：Boss 判定来自 data/monster_ai.json is_boss（不再写死名称）
 		spawn_boss(kind, pos)
 		return
 	_spawn_enemy(pos, kind)
@@ -1430,13 +1490,18 @@ func snap_teammates_near(pos: Vector3, radius := 2.2) -> void:
 ## 生成剧情 Boss：kind = "shard_guardian"（碎镜守卫）| "reflection_linzhou"（倒影·林昼）
 ## 调用前请先 start_battle(...)；Boss 加入 _enemies，清场后由 _kill_enemy 正常发出 battle_cleared
 func spawn_boss(kind: String, pos: Vector3 = Vector3.ZERO) -> void:
+	_ensure_enemy_kinds()
 	var k := kind
-	if k != "shard_guardian" and k != "reflection_linzhou":
+	if not _is_boss_kind(k):
 		push_warning("ActionCombat.spawn_boss: unknown kind '%s', fallback to shard_guardian" % kind)
 		k = "shard_guardian"
 	_spawn_enemy(pos, k)
-	if k == "reflection_linzhou" and hud != null:
-		hud.toast(_tr("combat.boss.reflection_start"), Color(1.0, 0.62, 0.56))
+	# v2.7：Boss 登场 toast 由配置 intro_toast_key 驱动（目前仅倒影·林昼）
+	if hud != null:
+		var cfg := _enemy_config(k)
+		var intro_key := str(cfg.get("intro_toast_key", ""))
+		if intro_key != "":
+			hud.toast(_tr(intro_key), _cfg_color(cfg, "intro_toast_color", Color(1.0, 0.62, 0.56)))
 
 
 ## 战败 / 重开通用清理：HP 回满（含 GameState）、清空敌人 / 队友 / 光弹、重置一次性标记。
@@ -1814,7 +1879,7 @@ func _do_shoot_hit() -> void:
 			var dmg_e := _weapon_damage()
 			if str(e.state) == "stagger":
 				dmg_e *= w_stagger_bonus
-			_damage_enemy(e, dmg_e, to_e / d_e)
+			_damage_enemy(e, dmg_e, to_e / d_e, "player", w_element)
 			any_hit = true
 		if not any_hit:
 			_spawn_tracer(player.position + Vector3(0.0, 0.95, 0.0), player.position + fwd * w_range + Vector3(0.0, 0.95, 0.0))
@@ -1834,7 +1899,7 @@ func _do_shoot_hit() -> void:
 	var dmg := _weapon_damage()
 	if e.state == "stagger":
 		dmg *= w_stagger_bonus
-	_damage_enemy(e, dmg, to.normalized())
+	_damage_enemy(e, dmg, to.normalized(), "player", w_element)
 
 
 func try_parry() -> void:
@@ -1876,7 +1941,7 @@ func _do_player_hit() -> void:
 		var dmg := _weapon_damage()
 		if e.state == "stagger":
 			dmg *= w_stagger_bonus
-		_damage_enemy(e, dmg, to / d)
+		_damage_enemy(e, dmg, to / d, "player", w_element)
 		hit_ids[node.get_instance_id()] = true
 		hits += 1
 	# 冷兵器命中宽容（土狼时间）：起手时在候选范围、命中时短暂离开扇形的敌人仍结算
@@ -1903,7 +1968,7 @@ func _do_player_hit() -> void:
 			var dmg2 := _weapon_damage()
 			if str(ce.state) == "stagger":
 				dmg2 *= w_stagger_bonus
-			_damage_enemy(ce, dmg2, to2 / d2)
+			_damage_enemy(ce, dmg2, to2 / d2, "player", w_element)
 			hit_ids[cn.get_instance_id()] = true
 			hits += 1
 	if hits > 0 and cam != null:
@@ -1911,11 +1976,27 @@ func _do_player_hit() -> void:
 
 
 ## killer：击杀归属（"player" = 主角；队友 member_id = 该队友自己击杀 → 经验只给该队友，v1.20.2）
-func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3, killer := "player") -> void:
+## element：攻击属性（v2.7；"" = 无属性不触发弱点/耐性；弱点 ×1.5 并累计破防、耐性 ×0.6、破防中额外 ×1.25）
+func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3, killer := "player", element := "") -> void:
 	var node: Node3D = e.node
+	if node == null or not is_instance_valid(node):
+		return
 	# 睡眠中的伏击怪被命中立刻醒来
 	if str(e.get("state", "")) == "sleep":
 		_wake_ambush(e)
+	# ---- v2.7 属性倍率：弱点 / 耐性 / 破防增伤 ----
+	var el := _normalize_element(element)
+	var weak_el := str(e.get("weak_element", ""))
+	var resist_el := str(e.get("resist_element", ""))
+	var is_weak := el != "" and weak_el != "" and el == weak_el
+	var is_resist := el != "" and resist_el != "" and el == resist_el and not is_weak
+	var was_broken := bool(e.get("broken", false))
+	if is_resist:
+		dmg *= RESIST_MULT
+	if is_weak:
+		dmg *= WEAK_MULT
+	if was_broken:
+		dmg *= BREAK_DMG_MULT
 	# 护甲减伤（默认 1.0；见 ENEMY_KINDS.armor）
 	dmg *= float(e.get("armor", 1.0))
 	e.hp = maxf(0.0, float(e.hp) - dmg)
@@ -1926,13 +2007,108 @@ func _damage_enemy(e: Dictionary, dmg: float, dir: Vector3, killer := "player") 
 	np.x = clampf(np.x, bounds.position.x + margin, bounds.position.x + bounds.size.x - margin)
 	np.z = clampf(np.z, bounds.position.y + margin, bounds.position.y + bounds.size.y - margin)
 	node.position = np
-	_spawn_ring_flash(node.position, Color(0.95, 0.97, 1.0, 0.6), 0.55, 0.2)
+	# 命中环闪：破防金色 / 弱点金色 / 耐性冷蓝 / 普通白光
+	var flash_col := Color(0.95, 0.97, 1.0, 0.6)
+	var flash_radius := 0.55
+	if was_broken:
+		flash_col = Color(1.0, 0.82, 0.34, 0.72)
+		flash_radius = 0.68
+	elif is_weak:
+		flash_col = Color(1.0, 0.88, 0.42, 0.68)
+	elif is_resist:
+		flash_col = Color(0.55, 0.68, 0.9, 0.55)
+	_spawn_ring_flash(node.position, flash_col, flash_radius, 0.2)
 	_sfx("hit_glass.ogg", -6.0, randf_range(0.95, 1.1))
+	# 战斗跳字（弱点！/ 耐性）；破防状态由敌人身上的「破防」标记 + 金色血条 / 环闪区分
+	var text_y := float(e.get("mark_y", 1.55)) + 0.30
+	if is_weak:
+		_spawn_combat_text(node.position, _tr("combat.weak"), Color(1.0, 0.86, 0.32, 1.0), 74, 0.008, 0.8, 0.68, text_y)
+	elif is_resist:
+		_spawn_combat_text(node.position, _tr("combat.resist"), Color(0.62, 0.74, 0.94, 1.0), 62, 0.0072, 0.65, 0.62, text_y)
 	_update_enemy_hpbar(e)
 	if float(e.hp) <= 0.0:
 		_kill_enemy(e, killer)
 		return
+	# 弱点累积破防：破防中不累计；破防结束后的免疫期（BREAK_IMMUNE_TIME）内不累计
+	if is_weak and not was_broken and not bool(e.get("broken", false)) and float(e.get("break_immune_t", 0.0)) <= 0.0:
+		var hits_need := int(e.get("break_hits", 0))
+		if hits_need > 0:
+			e["break_count"] = int(e.get("break_count", 0)) + 1
+			if int(e["break_count"]) >= hits_need:
+				_apply_break(e)
 	_check_boss_phase(e)
+
+
+## 进入破防：累计弱点命中达标 → 与震刀同一套 stagger 硬直状态机 + broken_t 计时 + 破防增伤
+func _apply_break(e: Dictionary) -> void:
+	if not bool(e.get("alive", false)):
+		return
+	var node: Node3D = e.node
+	if node == null or not is_instance_valid(node):
+		return
+	var dur := float(e.get("break_duration", BREAK_STAGGER_NORMAL))
+	if dur <= 0.0:
+		dur = BREAK_STAGGER_NORMAL
+	e["broken"] = true
+	e["broken_t"] = dur
+	e["break_total"] = dur
+	e["break_count"] = 0
+	e["break_immune_t"] = 0.0
+	# 硬直：与震刀硬直共用 state="stagger"（停手/停止移动；t / stagger_total 驱动动画与结束）
+	e["state"] = "stagger"
+	e["t"] = dur
+	e["stagger_total"] = dur
+	e["strike_hit"] = true
+	if e.ring != null:
+		e.ring.visible = false
+	if e.mark != null:
+		e.mark.visible = false
+	_update_break_visual(e)
+	var is_boss := bool(e.get("is_boss", false))
+	_spawn_ring_flash(node.position, Color(1.0, 0.82, 0.35, 0.82), 2.0 if is_boss else 1.35, 0.36)
+	_spawn_shard_burst(node.position)
+	if cam != null:
+		cam.add_shake(0.16 if is_boss else 0.1, 0.18)
+	_sfx("hit_metal.ogg", -4.0, 0.9)
+	_spawn_combat_text(node.position, _tr("combat.break"), Color(1.0, 0.46, 0.22, 1.0), 92 if is_boss else 84, 0.0085, 1.0, 0.82, float(e.get("mark_y", 1.55)) + 0.34)
+
+
+## 破防结束：清 broken 并进入 BREAK_IMMUNE_TIME 秒破防免疫（期间弱点命中不再累计）
+func _end_break(e: Dictionary) -> void:
+	var was := bool(e.get("broken", false))
+	e["broken"] = false
+	e["broken_t"] = 0.0
+	e["break_count"] = 0
+	e["break_immune_t"] = BREAK_IMMUNE_TIME
+	if was:
+		_update_break_visual(e)
+
+
+## 彻底清理破防状态（Boss 阶段切换 / 击杀）：不留下破防标记 / 累积计数 / 免疫计时
+func _clear_enemy_break(e: Dictionary) -> void:
+	e["broken"] = false
+	e["broken_t"] = 0.0
+	e["break_count"] = 0
+	e["break_immune_t"] = 0.0
+	_update_break_visual(e)
+
+
+## 同步破防视觉：敌人头顶「破防」标记 + 血条金色
+func _update_break_visual(e: Dictionary) -> void:
+	var broken := bool(e.get("broken", false))
+	var bm: Variant = e.get("break_mark")
+	if bm is Label3D and is_instance_valid(bm):
+		(bm as Label3D).visible = broken
+		if broken:
+			(bm as Label3D).text = _tr("combat.break_tag")
+	var fill: Variant = e.get("bar_fill")
+	if fill is MeshInstance3D and is_instance_valid(fill):
+		var normal_mat: Variant = e.get("_bar_fill_mat")
+		var gold_mat: Variant = e.get("_bar_fill_broken_mat")
+		if broken and gold_mat is Material:
+			(fill as MeshInstance3D).material_override = gold_mat as Material
+		elif normal_mat is Material:
+			(fill as MeshInstance3D).material_override = normal_mat as Material
 
 
 func _kill_enemy(e: Dictionary, killer := "player") -> void:
@@ -1940,6 +2116,7 @@ func _kill_enemy(e: Dictionary, killer := "player") -> void:
 		return
 	e.alive = false
 	e.state = "dead"
+	_clear_enemy_break(e)   # v2.7：死亡清掉破防标记 / 计时 / 累积
 	WeeklyQuests.notify("hunt", str(e.kind))   # v2.4 周任务：击杀计数（含教学/战斗模式）
 	var node: Node3D = e.node
 	var is_boss := bool(e.get("is_boss", false))
@@ -1951,7 +2128,9 @@ func _kill_enemy(e: Dictionary, killer := "player") -> void:
 		if cam != null:
 			cam.add_shake(0.24, 0.32)
 		if hud != null:
-			var down_key := "combat.boss.reflection_down" if str(e.get("kind", "")) == "reflection_linzhou" else "combat.boss.guardian_down"
+			var down_key := str(_enemy_cfg(e).get("down_toast_key", ""))
+			if down_key == "":
+				down_key = "combat.boss.guardian_down"
 			hud.toast(_tr(down_key), Color(1.0, 0.86, 0.74))
 	else:
 		_spawn_shard_burst(node.position)
@@ -2138,13 +2317,113 @@ func _front_point(dist: float, side: float) -> Vector3:
 	return p
 
 
+# ---------------------------------------------------------------- 怪物 AI 数据表（v2.7）
+
+## 调试/热重载：下次使用怪物配置时重新读取 data/monster_ai.json
+func reload_enemy_kinds() -> void:
+	_enemy_kinds_loaded = false
+	ENEMY_KINDS.clear()
+	_ensure_enemy_kinds()
+
+
+## 懒加载怪物配置表：ENEMY_KINDS_BASE 深合并 data/monster_ai.json（缺失/损坏/字段缺失回退常量）
+func _ensure_enemy_kinds() -> void:
+	if _enemy_kinds_loaded and not ENEMY_KINDS.is_empty():
+		return
+	var merged: Dictionary = ENEMY_KINDS_BASE.duplicate(true)
+	var table := _load_json_file(MONSTER_AI_PATH)
+	var mons_v: Variant = table.get("monsters", {})
+	if mons_v is Dictionary:
+		var mons: Dictionary = mons_v as Dictionary
+		for kind_v in mons.keys():
+			var kind := str(kind_v)
+			if not merged.has(kind) or not (mons[kind_v] is Dictionary):
+				continue
+			if merged[kind] is Dictionary:
+				_deep_merge_cfg(merged[kind] as Dictionary, mons[kind_v] as Dictionary)
+	ENEMY_KINDS = merged
+	_enemy_kinds_loaded = true
+
+
+## 深合并：字典递归覆盖；数组/标量整体覆盖（如 intents 列表整表替换，不与内置常量拼接）
+func _deep_merge_cfg(dst: Dictionary, src: Dictionary) -> void:
+	for k in src.keys():
+		var sv: Variant = src[k]
+		if sv is Dictionary and dst.get(k) is Dictionary:
+			_deep_merge_cfg(dst[k] as Dictionary, sv as Dictionary)
+		elif sv is Array:
+			dst[k] = (sv as Array).duplicate(true)
+		else:
+			dst[k] = sv
+
+
+func _load_json_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var raw := FileAccess.get_file_as_string(path)
+	if raw.strip_edges() == "":
+		return {}
+	var parsed: Variant = JSON.parse_string(raw)
+	if parsed is Dictionary:
+		return parsed
+	push_warning("ActionCombat: JSON 解析失败，回退内置数据: " + path)
+	return {}
+
+
+## 怪物图鉴/属性数据（data/monsters.json）：优先 GameState.monster_def；无 GameState 时直接读文件兜底
+func _monster_data(kind: String) -> Dictionary:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("monster_def"):
+		var gd: Dictionary = gs.monster_def(kind)
+		if not gd.is_empty():
+			return gd
+	if not _monsters_fallback_loaded:
+		_monsters_fallback_loaded = true
+		_monsters_fallback = _load_json_file(MONSTERS_PATH)
+	var arr_v: Variant = _monsters_fallback.get("monsters", [])
+	if arr_v is Array:
+		for item in arr_v:
+			if item is Dictionary and str((item as Dictionary).get("id", "")) == kind:
+				return item as Dictionary
+	return {}
+
+
 func _enemy_config(kind: String) -> Dictionary:
+	_ensure_enemy_kinds()
 	if ENEMY_KINDS.has(kind):
 		return ENEMY_KINDS[kind]
 	return ENEMY_KINDS["mirror_shard"]
 
 
+func _is_boss_kind(kind: String) -> bool:
+	_ensure_enemy_kinds()
+	if not ENEMY_KINDS.has(kind):
+		return false
+	var c: Variant = ENEMY_KINDS[kind]
+	return c is Dictionary and bool((c as Dictionary).get("is_boss", false))
+
+
+## 敌人运行时配置（优先挂载的 cfg 引用，回退按 kind 查表）
+func _enemy_cfg(e: Dictionary) -> Dictionary:
+	var c: Variant = e.get("cfg", null)
+	if c is Dictionary:
+		return c as Dictionary
+	return _enemy_config(str(e.get("kind", "mirror_shard")))
+
+
+## 从配置色组 [r,g,b(,a)] 解析颜色（缺省回退 fallback）
+func _cfg_color(cfg: Dictionary, key: String, fallback: Color) -> Color:
+	var v: Variant = cfg.get(key, null)
+	if v is Array:
+		var arr: Array = v as Array
+		if arr.size() >= 3:
+			var a := float(arr[3]) if arr.size() >= 4 else 1.0
+			return Color(float(arr[0]), float(arr[1]), float(arr[2]), a)
+	return fallback
+
+
 func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
+	_ensure_enemy_kinds()
 	var known := ENEMY_KINDS.has(kind)
 	if not known:
 		push_warning("ActionCombat._spawn_enemy: unknown kind '%s', fallback to mirror_shard" % kind)
@@ -2154,10 +2433,67 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 	if gs != null and gs.has_method("mark_monster_seen"):
 		gs.mark_monster_seen(real_kind)
 	var cfg := _enemy_config(real_kind)
+	var is_boss := bool(cfg.get("is_boss", false))
+	# v2.7：属性 / 破防数据（monsters.json 优先；缺省按 weak 中文映射 / 体型兜底）
+	var md := _monster_data(real_kind)
+	var weak_el := _normalize_element(md.get("weak_element", cfg.get("weak_element", "")))
+	if weak_el == "":
+		weak_el = str(WEAK_CN_TO_ELEMENT.get(str(md.get("weak", cfg.get("weak", ""))).strip_edges(), ""))
+	var resist_el := _normalize_element(md.get("resist_element", cfg.get("resist_element", "")))
+	if resist_el == weak_el:
+		resist_el = ""
+	var bh_raw: Variant = md.get("break_hits", cfg.get("break_hits", 0))
+	var break_hits := int(bh_raw) if bh_raw != null else 0
+	if break_hits <= 0:
+		# 兜底：Boss 4；重甲/召唤/多发光弹（精英特征）3；否则 2
+		if is_boss:
+			break_hits = 4
+		elif float(cfg.get("armor", 1.0)) < 0.999 or str(cfg.get("summon_kind", "")) != "" or int(cfg.get("bolt_count", 1)) >= 3:
+			break_hits = 3
+		else:
+			break_hits = 2
+	var break_dur := float(cfg.get("break_duration", 0.0))
+	if break_dur <= 0.0:
+		if is_boss:
+			break_dur = BREAK_STAGGER_BOSS
+		elif break_hits >= 3:
+			break_dur = BREAK_STAGGER_ELITE
+		else:
+			break_dur = BREAK_STAGGER_NORMAL
+	# v2.7：意图表（data/monster_ai.json intents；空表 → _update_enemy 回退旧逻辑）
+	var intents: Array = []
+	var intents_raw: Variant = cfg.get("intents", [])
+	if intents_raw is Array:
+		for it_v in intents_raw:
+			if it_v is Dictionary:
+				intents.append((it_v as Dictionary).duplicate(true))
 	var ambush := bool(cfg.get("ambush", false))
+	var ambush_dist := float(cfg.get("ambush_dist", 3.0))
+	for it_v in intents:
+		if it_v is Dictionary:
+			var it: Dictionary = it_v
+			if str(it.get("type", "")) == "ambush":
+				ambush = true
+				if it.has("dist"):
+					ambush_dist = float(it.get("dist", ambush_dist))
+				break
+	# v2.7：瞬移 Boss 参数（配置驱动；缺省回退旧常量）
+	var blink_enabled := bool(cfg.get("blink", false))
+	var blink_min := float(cfg.get("blink_min", BOSS_REFLECTION_BLINK_MIN))
+	var blink_max := float(cfg.get("blink_max", BOSS_REFLECTION_BLINK_MAX))
+	var blink_dist := float(cfg.get("blink_dist", BOSS_REFLECTION_BLINK_DIST))
+	var far_dist := float(cfg.get("far_dist", BOSS_REFLECTION_FAR_DIST))
+	var far_cd_time := float(cfg.get("far_cd", BOSS_REFLECTION_FAR_CD))
+	var far_cd_init := float(cfg.get("far_cd_init", BOSS_REFLECTION_FAR_CD_INIT))
+	var blink_lock := float(cfg.get("blink_lock", BOSS_REFLECTION_BLINK_LOCK))
+	var blink_p2_min := float(cfg.get("blink_p2_min", 4.8))
+	var blink_p2_max := float(cfg.get("blink_p2_max", 6.4))
 	_enemy_uid += 1
 	var root := Node3D.new()
-	root.name = ("Shard_%d" % _enemy_uid) if real_kind == "mirror_shard" else ("%s_%d" % [real_kind.to_pascal_case(), _enemy_uid])
+	var node_prefix := str(cfg.get("node_prefix", ""))
+	if node_prefix == "":
+		node_prefix = "Shard" if real_kind == "mirror_shard" else real_kind.to_pascal_case()
+	root.name = "%s_%d" % [node_prefix, _enemy_uid]
 	var margin := float(cfg.get("clamp_margin", 0.5))
 	root.position = Vector3(
 		clampf(pos.x, bounds.position.x + margin, bounds.position.x + bounds.size.x - margin),
@@ -2169,7 +2505,6 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 	var ps: PackedScene = load(MON_DIR + str(cfg.get("model", "mirror_shard.glb")))
 	var inst: Node3D = ps.instantiate() if ps != null else Node3D.new()
 	root.add_child(inst)
-	var is_boss := bool(cfg.get("is_boss", false))
 
 	# 预警红圈（地面）
 	var ring := MeshInstance3D.new()
@@ -2205,6 +2540,25 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 	mark.visible = false
 	root.add_child(mark)
 
+	# v2.7：破防标记（默认隐藏；破防期间显示「破防」金色小字，随敌人节点销毁）
+	var mark_font: Font = _font
+	if mark_font == null:
+		mark_font = load(FONT_PATH) as Font
+	var break_mark := Label3D.new()
+	break_mark.name = "BreakMark"
+	break_mark.text = ""
+	break_mark.font = mark_font
+	break_mark.font_size = 40 if is_boss else 34
+	break_mark.pixel_size = 0.0072
+	break_mark.modulate = Color(1.0, 0.72, 0.28)
+	break_mark.outline_size = 14
+	break_mark.outline_modulate = Color(0, 0, 0, 0.92)
+	break_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	break_mark.no_depth_test = true
+	break_mark.position = Vector3(0.0, float(cfg.get("mark_y", 1.55)) + 0.36, 0.0)
+	break_mark.visible = false
+	root.add_child(break_mark)
+
 	# 血条（底条 + 红条；Boss 加粗 ×1.6 并带头顶名字）
 	var bar := Node3D.new()
 	bar.position = Vector3(0.0, float(cfg.get("bar_y", 1.18)), 0.0)
@@ -2221,7 +2575,9 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 	var bfm := BoxMesh.new()
 	bfm.size = Vector3(0.68, 0.048, 0.035)
 	bar_fill.mesh = bfm
-	bar_fill.material_override = _flat_mat(Color(1.0, 0.24, 0.2, 1.0) if is_boss else Color(1.0, 0.32, 0.26, 1.0))
+	var bar_fill_mat := _flat_mat(Color(1.0, 0.24, 0.2, 1.0) if is_boss else Color(1.0, 0.32, 0.26, 1.0))
+	var bar_fill_broken_mat := _flat_mat(Color(1.0, 0.78, 0.28, 1.0))
+	bar_fill.material_override = bar_fill_mat
 	bar.add_child(bar_fill)
 
 	var name_label: Label3D = null
@@ -2278,17 +2634,47 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 		"phase2_telegraph_mul": float(cfg.get("phase2_telegraph_mul", 1.0)),
 		"phase2_cooldown_mul": float(cfg.get("phase2_cooldown_mul", 1.0)),
 		"phase2_done": false,
-		"blink_cd": randf_range(BOSS_REFLECTION_BLINK_MIN, BOSS_REFLECTION_BLINK_MAX) if real_kind == "reflection_linzhou" else 0.0,
-		"far_cd": BOSS_REFLECTION_FAR_CD_INIT if real_kind == "reflection_linzhou" else 0.0,
+		"blink": blink_enabled,
+		"blink_cd": randf_range(blink_min, blink_max) if blink_enabled else 0.0,
+		"far_cd": far_cd_init if blink_enabled else 0.0,
 		"pending_blink": false,
 		"blink_count": 0,
+		"blink_min": blink_min,
+		"blink_max": blink_max,
+		"blink_dist": blink_dist,
+		"far_dist": far_dist,
+		"far_cd_time": far_cd_time,
+		"blink_lock": blink_lock,
+		"blink_p2_min": blink_p2_min,
+		"blink_p2_max": blink_p2_max,
+		"stagger_end_far_cd": float(cfg.get("stagger_end_far_cd", 0.0)),
+		"dash_hit_range": float(cfg.get("dash_hit_range", 0.0)),
+		"parry_reach_min": float(cfg.get("parry_reach_min", 0.0)),
 		"hint_shown": false,
 		"strike_hit": false,
 		"ring": ring,
 		"mark": mark,
+		"break_mark": break_mark,
 		"bar": bar,
 		"bar_fill": bar_fill,
+		"_bar_fill_mat": bar_fill_mat,
+		"_bar_fill_broken_mat": bar_fill_broken_mat,
 		"name_label": name_label,
+		# v2.7：属性 / 破防（weak_element/resist_element/break_hits 来自 data/monsters.json）
+		"weak_element": weak_el,
+		"resist_element": resist_el,
+		"break_hits": break_hits,
+		"break_count": 0,
+		"broken": false,
+		"broken_t": 0.0,
+		"break_total": 0.0,
+		"break_immune_t": 0.0,
+		"break_duration": break_dur,
+		"is_elite": (not is_boss) and break_hits >= 3,
+		# v2.7：AI 配置引用 / 意图表 / 当前移动意图（空表回退旧逻辑）
+		"cfg": cfg,
+		"intents": intents,
+		"move_intent": "",
 		# 扩展机制字段（默认值保持旧怪物行为不变）
 		"armor": float(cfg.get("armor", 1.0)),
 		"kite": bool(cfg.get("kite", false)),
@@ -2303,7 +2689,7 @@ func _spawn_enemy(pos: Vector3, kind: String = "mirror_shard") -> Dictionary:
 		"summon_cd_time": float(cfg.get("summon_cd", 0.0)),
 		"summon_total": int(cfg.get("summon_total", 0)),
 		"ambush": ambush,
-		"ambush_dist": float(cfg.get("ambush_dist", 3.0)),
+		"ambush_dist": ambush_dist,
 		"slow_t": 0.0,
 		"slow_factor": 1.0,
 	}
@@ -2340,6 +2726,9 @@ func _hide_enemy_decor(e: Dictionary) -> void:
 	var nl: Variant = e.get("name_label")
 	if nl != null and is_instance_valid(nl):
 		(nl as Node3D).visible = false
+	var bm: Variant = e.get("break_mark")
+	if bm != null and is_instance_valid(bm):
+		(bm as Node3D).visible = false
 
 
 func _clear_bolts() -> void:
@@ -2369,14 +2758,20 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 	if node == null or not is_instance_valid(node):
 		return
 	var base_scale: Vector3 = e.base_scale
-	var kind := str(e.get("kind", "mirror_shard"))
 	var margin := float(e.get("clamp_margin", 0.5))
+	# v2.7：破防免疫 / 破防计时（破防结束 → 清 broken 并进入 BREAK_IMMUNE_TIME 免疫）
+	if float(e.get("break_immune_t", 0.0)) > 0.0:
+		e["break_immune_t"] = maxf(0.0, float(e.get("break_immune_t", 0.0)) - delta)
+	if float(e.get("broken_t", 0.0)) > 0.0:
+		e["broken_t"] = maxf(0.0, float(e.get("broken_t", 0.0)) - delta)
+		if float(e.get("broken_t", 0.0)) <= 0.0:
+			_end_break(e)
 	# v1.20：镜霜新星减速（slow_t 递减；仅 chase / kite 移动步长乘 slow_factor）
 	if float(e.get("slow_t", 0.0)) > 0.0:
 		e["slow_t"] = maxf(0.0, float(e.get("slow_t", 0.0)) - delta)
 	var slow_mul := float(e.get("slow_factor", 1.0)) if float(e.get("slow_t", 0.0)) > 0.0 else 1.0
-	# 倒影·林昼的瞬移计时按真实时间推进（不局限在 chase 状态）
-	if kind == "reflection_linzhou":
+	# v2.7：瞬移计时按真实时间推进（由配置 blink 启用，不局限在 chase 状态）
+	if bool(e.get("blink", false)):
 		e.blink_cd = maxf(0.0, float(e.get("blink_cd", 0.0)) - delta)
 		e.far_cd = float(e.get("far_cd", 0.0)) - delta
 	match str(e.state):
@@ -2391,76 +2786,11 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 				_wake_ambush(e)
 		"chase":
 			e.cd = maxf(0.0, float(e.cd) - delta)
-			# 召唤型（镜祷者）：chase 状态下按 cd 召唤随从（不打断自身其它状态）
-			if str(e.get("summon_kind", "")) != "" and int(e.get("summon_total", 0)) > 0:
-				e.summon_cd = maxf(0.0, float(e.get("summon_cd", 0.0)) - delta)
-				if float(e.summon_cd) <= 0.0 and _count_alive_kind(str(e.get("summon_kind", ""))) < int(e.get("summon_max", 0)):
-					_summon_minion(e)
-			# 倒影·林昼：每 6–8 秒或在玩家离得太远时闪烁到玩家附近；二阶段转场也会换位一次
-			if kind == "reflection_linzhou":
-				if bool(e.get("pending_blink", false)):
-					e.pending_blink = false
-					_boss_blink(e, _nearest_party_target(node.position))
-					return
-				var tp_b := _nearest_party_target(node.position)
-				var to_b: Vector3 = tp_b.pos - node.position
-				to_b.y = 0.0
-				var d_b := to_b.length()
-				var timer_blink := float(e.blink_cd) <= 0.0
-				var far_blink := float(e.far_cd) <= 0.0 and d_b > BOSS_REFLECTION_FAR_DIST
-				if timer_blink or far_blink:
-					_boss_blink(e, tp_b)
-					return
-			if bool(e.get("ranged", false)):
-				# 远程怪：悬浮，面向目标；kite=true 时保持与目标的距离（过近远离 / 过远靠近），否则原地不动
-				var tp_r := _nearest_party_target(node.position)
-				var to_r: Vector3 = tp_r.pos - node.position
-				to_r.y = 0.0
-				var d_r := to_r.length()
-				if d_r > 0.01:
-					node.rotation.y = lerp_angle(node.rotation.y, atan2(to_r.x, to_r.z), clampf(delta * 6.0, 0.0, 1.0))
-				var bob_r := float(e.get("bob", 0.06))
-				node.position.y = 0.03 + absf(sin(_t * 2.6 + float(e.seed))) * bob_r
-				node.scale = node.scale.lerp(base_scale, clampf(delta * 10.0, 0.0, 1.0))
-				if bool(e.get("kite", false)) and d_r > 0.01:
-					var spd_k := float(e.get("speed", ENEMY_SPEED))
-					if spd_k > 0.0:
-						var kite_dir := 0.0
-						if d_r < float(e.get("kite_min", 0.0)):
-							kite_dir = -1.0
-						elif d_r > float(e.get("kite_max", 0.0)):
-							kite_dir = 1.0
-						if kite_dir != 0.0:
-							node.position += to_r / d_r * spd_k * kite_dir * slow_mul * delta
-							_clamp_enemy(node, margin)
-							node.position.y = 0.03 + absf(sin(_t * 2.6 + float(e.seed))) * bob_r
-							to_r = tp_r.pos - node.position
-							to_r.y = 0.0
-							d_r = to_r.length()
-							if d_r > 0.01:
-								node.rotation.y = lerp_angle(node.rotation.y, atan2(to_r.x, to_r.z), clampf(delta * 6.0, 0.0, 1.0))
-				if d_r <= float(e.get("range", WATCHER_RANGE)) and float(e.cd) <= 0.0:
-					_start_telegraph(e, to_r / d_r if d_r > 0.01 else _forward(0.0))
-				return
-			var tp := _nearest_party_target(node.position)
-			var to: Vector3 = tp.pos - node.position
-			to.y = 0.0
-			var d := to.length()
-			if d < float(e.get("range", ENEMY_RANGE)) and float(e.cd) <= 0.0:
-				_start_telegraph(e, to / d if d > 0.01 else _forward(0.0))
+			var intents_v: Variant = e.get("intents", [])
+			if intents_v is Array and not (intents_v as Array).is_empty():
+				_update_enemy_chase_intents(e, node, base_scale, margin, delta, slow_mul)
 			else:
-				var spd := float(e.get("speed", ENEMY_SPEED))
-				if d > 0.85 and spd > 0.0:
-					var step := spd * slow_mul * delta
-					node.position += to / maxf(d, 0.001) * step
-					_clamp_enemy(node, margin)
-					node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), clampf(delta * 8.0, 0.0, 1.0))
-					var bob := float(e.get("bob", 0.06))
-					if bob > 0.0:
-						node.position.y = absf(sin(_t * 9.0 + float(e.seed))) * bob
-					else:
-						node.position.y = 0.0
-				node.scale = node.scale.lerp(base_scale, clampf(delta * 10.0, 0.0, 1.0))
+				_update_enemy_chase_legacy(e, node, base_scale, margin, delta, slow_mul)
 		"telegraph":
 			e.t = float(e.t) - delta
 			var tele := maxf(float(e.get("telegraph_time", ENEMY_TELEGRAPH)), 0.01)
@@ -2486,8 +2816,10 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 					_sfx("knife_slice_1.ogg", -13.0, 0.75)
 					e.strike_hit = _enemy_try_hit(e, float(e.get("hit_range", ENEMY_RANGE + 0.45)))
 		"strike":
-			if kind == "reflection_linzhou" and not bool(e.get("strike_hit", false)):
-				if _enemy_try_hit(e, BOSS_REFLECTION_DASH_HIT):
+			# v2.7：突进斩命中判定（配置 dash_hit_range，如倒影·林昼 1.05）
+			var dhr := float(e.get("dash_hit_range", 0.0))
+			if dhr > 0.0 and not bool(e.get("strike_hit", false)):
+				if _enemy_try_hit(e, dhr):
 					e.strike_hit = true
 				if str(e.state) != "strike" or not e.alive:
 					return
@@ -2514,8 +2846,312 @@ func _update_enemy(e: Dictionary, delta: float) -> void:
 				node.scale = base_scale
 				e.state = "chase"
 				e.cd = 0.7
-				if kind == "reflection_linzhou":
-					e.far_cd = maxf(float(e.get("far_cd", 0.0)), 0.8)
+				# v2.7：硬直结束后按配置推迟下一次远距瞬移（倒影 0.8s）
+				var sef := float(e.get("stagger_end_far_cd", 0.0))
+				if sef > 0.0:
+					e.far_cd = maxf(float(e.get("far_cd", 0.0)), sef)
+
+
+## v2.7 表驱动追逐（intents 非空时使用）：按优先级 + 权重 + 条件选择行动意图，再按移动意图移动
+func _update_enemy_chase_intents(e: Dictionary, node: Node3D, base_scale: Vector3, margin: float, delta: float, slow_mul: float) -> void:
+	var tp := _nearest_party_target(node.position)
+	var to: Vector3 = tp.pos - node.position
+	to.y = 0.0
+	var d := to.length()
+	var dir_to := to / d if d > 0.01 else _forward(0.0)
+	var is_ranged := bool(e.get("ranged", false))
+	# 召唤冷却（仅 chase 递减，与原逻辑一致）
+	if str(e.get("summon_kind", "")) != "" and int(e.get("summon_total", 0)) > 0:
+		e.summon_cd = maxf(0.0, float(e.get("summon_cd", 0.0)) - delta)
+	var bob_r := float(e.get("bob", 0.06))
+	# 远程怪：悬浮 + 面向目标 + 待机动画
+	if is_ranged:
+		if d > 0.01:
+			node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), clampf(delta * 6.0, 0.0, 1.0))
+		node.position.y = 0.03 + absf(sin(_t * 2.6 + float(e.seed))) * bob_r
+		node.scale = node.scale.lerp(base_scale, clampf(delta * 10.0, 0.0, 1.0))
+	# 1) 行动意图：blink / summon / near_telegraph / ranged_bolt（按优先级 → 权重 → 条件）
+	var act := _pick_action_intent(e, d)
+	if act == "blink":
+		_boss_blink(e, tp)
+		return
+	if act == "summon":
+		_summon_minion(e)
+		return
+	if act == "near_telegraph" or act == "ranged_bolt":
+		_start_telegraph(e, dir_to)
+		return
+	# 2) 移动意图：chase / kite（粘性选择，避免逐帧抖动）
+	var mv := _pick_move_intent(e, d)
+	if mv == "kite":
+		if is_ranged:
+			# 与旧远程分支一致：保持 [kite_min, kite_max] 距离窗口
+			if d > 0.01 and float(e.get("speed", ENEMY_SPEED)) > 0.0:
+				var kite_dir := 0.0
+				if d < float(e.get("kite_min", 0.0)):
+					kite_dir = -1.0
+				elif d > float(e.get("kite_max", 0.0)):
+					kite_dir = 1.0
+				if kite_dir != 0.0:
+					node.position += to / d * float(e.get("speed", ENEMY_SPEED)) * kite_dir * slow_mul * delta
+					_clamp_enemy(node, margin)
+					node.position.y = 0.03 + absf(sin(_t * 2.6 + float(e.seed))) * bob_r
+					to = tp.pos - node.position
+					to.y = 0.0
+					d = to.length()
+					if d > 0.01:
+						node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), clampf(delta * 6.0, 0.0, 1.0))
+			return
+		# 非远程怪的 kite：过近时后退，保持距离
+		if d > 0.01 and d < float(e.get("kite_min", 0.0)) and float(e.get("speed", ENEMY_SPEED)) > 0.0:
+			var step_k := float(e.get("speed", ENEMY_SPEED)) * slow_mul * delta
+			node.position -= to / d * step_k
+			_clamp_enemy(node, margin)
+			node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), clampf(delta * 8.0, 0.0, 1.0))
+			node.scale = node.scale.lerp(base_scale, clampf(delta * 10.0, 0.0, 1.0))
+		return
+	if mv == "chase":
+		var stop_d := _move_intent_stop_dist(e, 0.85)
+		var spd := float(e.get("speed", ENEMY_SPEED))
+		if d > stop_d and spd > 0.0:
+			var step := spd * slow_mul * delta
+			node.position += to / maxf(d, 0.001) * step
+			_clamp_enemy(node, margin)
+			node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), clampf(delta * 8.0, 0.0, 1.0))
+			if not is_ranged:
+				if bob_r > 0.0:
+					node.position.y = absf(sin(_t * 9.0 + float(e.seed))) * bob_r
+				else:
+					node.position.y = 0.0
+		node.scale = node.scale.lerp(base_scale, clampf(delta * 10.0, 0.0, 1.0))
+		return
+	# 无移动意图（如固定炮台窥眼）：保持原位；近战怪只补缩放复位
+	if not is_ranged:
+		node.scale = node.scale.lerp(base_scale, clampf(delta * 10.0, 0.0, 1.0))
+
+
+## 旧逻辑兜底（intents 为空 / 缺失时使用）：与 v2.6 行为一致（kind 特例已换成配置标志）
+func _update_enemy_chase_legacy(e: Dictionary, node: Node3D, base_scale: Vector3, margin: float, delta: float, slow_mul: float) -> void:
+	# 召唤型（镜祷者）：chase 状态下按 cd 召唤随从（不打断自身其它状态）
+	if str(e.get("summon_kind", "")) != "" and int(e.get("summon_total", 0)) > 0:
+		e.summon_cd = maxf(0.0, float(e.get("summon_cd", 0.0)) - delta)
+		if float(e.summon_cd) <= 0.0 and _count_alive_kind(str(e.get("summon_kind", ""))) < int(e.get("summon_max", 0)):
+			_summon_minion(e)
+	# 瞬移型 Boss：pending_blink 优先；计时到或在玩家离得太远时瞬移到目标附近
+	if bool(e.get("blink", false)):
+		if bool(e.get("pending_blink", false)):
+			e.pending_blink = false
+			_boss_blink(e, _nearest_party_target(node.position))
+			return
+		var tp_b := _nearest_party_target(node.position)
+		var to_b: Vector3 = tp_b.pos - node.position
+		to_b.y = 0.0
+		var d_b := to_b.length()
+		var timer_blink := float(e.blink_cd) <= 0.0
+		var far_blink := float(e.far_cd) <= 0.0 and d_b > float(e.get("far_dist", BOSS_REFLECTION_FAR_DIST))
+		if timer_blink or far_blink:
+			_boss_blink(e, tp_b)
+			return
+	if bool(e.get("ranged", false)):
+		# 远程怪：悬浮，面向目标；kite=true 时保持与目标的距离（过近远离 / 过远靠近），否则原地不动
+		var tp_r := _nearest_party_target(node.position)
+		var to_r: Vector3 = tp_r.pos - node.position
+		to_r.y = 0.0
+		var d_r := to_r.length()
+		if d_r > 0.01:
+			node.rotation.y = lerp_angle(node.rotation.y, atan2(to_r.x, to_r.z), clampf(delta * 6.0, 0.0, 1.0))
+		var bob_r := float(e.get("bob", 0.06))
+		node.position.y = 0.03 + absf(sin(_t * 2.6 + float(e.seed))) * bob_r
+		node.scale = node.scale.lerp(base_scale, clampf(delta * 10.0, 0.0, 1.0))
+		if bool(e.get("kite", false)) and d_r > 0.01:
+			var spd_k := float(e.get("speed", ENEMY_SPEED))
+			if spd_k > 0.0:
+				var kite_dir := 0.0
+				if d_r < float(e.get("kite_min", 0.0)):
+					kite_dir = -1.0
+				elif d_r > float(e.get("kite_max", 0.0)):
+					kite_dir = 1.0
+				if kite_dir != 0.0:
+					node.position += to_r / d_r * spd_k * kite_dir * slow_mul * delta
+					_clamp_enemy(node, margin)
+					node.position.y = 0.03 + absf(sin(_t * 2.6 + float(e.seed))) * bob_r
+					to_r = tp_r.pos - node.position
+					to_r.y = 0.0
+					d_r = to_r.length()
+					if d_r > 0.01:
+						node.rotation.y = lerp_angle(node.rotation.y, atan2(to_r.x, to_r.z), clampf(delta * 6.0, 0.0, 1.0))
+		if d_r <= float(e.get("range", WATCHER_RANGE)) and float(e.cd) <= 0.0:
+			_start_telegraph(e, to_r / d_r if d_r > 0.01 else _forward(0.0))
+		return
+	var tp := _nearest_party_target(node.position)
+	var to: Vector3 = tp.pos - node.position
+	to.y = 0.0
+	var d := to.length()
+	if d < float(e.get("range", ENEMY_RANGE)) and float(e.cd) <= 0.0:
+		_start_telegraph(e, to / d if d > 0.01 else _forward(0.0))
+	else:
+		var spd := float(e.get("speed", ENEMY_SPEED))
+		if d > 0.85 and spd > 0.0:
+			var step := spd * slow_mul * delta
+			node.position += to / maxf(d, 0.001) * step
+			_clamp_enemy(node, margin)
+			node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), clampf(delta * 8.0, 0.0, 1.0))
+			var bob := float(e.get("bob", 0.06))
+			if bob > 0.0:
+				node.position.y = absf(sin(_t * 9.0 + float(e.seed))) * bob
+			else:
+				node.position.y = 0.0
+		node.scale = node.scale.lerp(base_scale, clampf(delta * 10.0, 0.0, 1.0))
+
+
+# ---------------------------------------------------------------- 意图决策（v2.7）
+
+## 行动意图选择：条件满足的候选中取最高 priority，同级按 weight 随机
+func _pick_action_intent(e: Dictionary, d: float) -> String:
+	var intents_v: Variant = e.get("intents", [])
+	if not (intents_v is Array) or (intents_v as Array).is_empty():
+		return ""
+	var intents: Array = intents_v as Array
+	var best_pri := -999999
+	var cands: Array = []
+	for it_v in intents:
+		if not (it_v is Dictionary):
+			continue
+		var it: Dictionary = it_v
+		var t := str(it.get("type", ""))
+		if t == "" or t == "chase" or t == "kite" or t == "ambush":
+			continue
+		if not _intent_conditions_ok(e, it, d):
+			continue
+		if not _action_intent_ready(e, t, it, d):
+			continue
+		var w := maxf(0.0, float(it.get("weight", 1.0)))
+		if w <= 0.0:
+			continue
+		var pri := int(it.get("priority", 0))
+		if pri > best_pri:
+			best_pri = pri
+			cands.clear()
+		if pri == best_pri:
+			cands.append([t, w])
+	return _weighted_pick(cands)
+
+
+## 通用意图条件：阶段 / 距离区间（min_dist / max_dist）
+func _intent_conditions_ok(e: Dictionary, it: Dictionary, d: float) -> bool:
+	var phase := int(e.get("phase", 1))
+	if it.has("phase_min") and phase < int(it.get("phase_min", 0)):
+		return false
+	if it.has("phase_max") and phase > int(it.get("phase_max", 0)):
+		return false
+	var min_d := float(it.get("min_dist", 0.0))
+	if min_d > 0.0 and d < min_d:
+		return false
+	if it.has("max_dist") and d > float(it.get("max_dist", 0.0)):
+		return false
+	return true
+
+
+## 行动意图就绪判定（距离 / 冷却 / 阶段；阶段条件已在 _intent_conditions_ok 处理）
+func _action_intent_ready(e: Dictionary, t: String, it: Dictionary, d: float) -> bool:
+	match t:
+		"near_telegraph":
+			if float(e.get("cd", 0.0)) > 0.0:
+				return false
+			return d <= _intent_trigger_range(e, it)
+		"ranged_bolt":
+			if not bool(e.get("ranged", false)):
+				return false
+			if float(e.get("cd", 0.0)) > 0.0:
+				return false
+			return d <= _intent_trigger_range(e, it)
+		"summon":
+			if str(e.get("summon_kind", "")) == "" or int(e.get("summon_total", 0)) <= 0:
+				return false
+			if float(e.get("summon_cd", 0.0)) > 0.0:
+				return false
+			return _count_alive_kind(str(e.get("summon_kind", ""))) < int(e.get("summon_max", 0))
+		"blink":
+			if not bool(e.get("blink", false)):
+				return false
+			if bool(e.get("pending_blink", false)) or float(e.get("blink_cd", 0.0)) <= 0.0:
+				return true
+			return float(e.get("far_cd", 0.0)) <= 0.0 and d > float(e.get("far_dist", BOSS_REFLECTION_FAR_DIST))
+	return false
+
+
+func _intent_trigger_range(e: Dictionary, it: Dictionary) -> float:
+	var trig := float(e.get("range", ENEMY_RANGE))
+	if it.has("trigger_range"):
+		trig = float(it.get("trigger_range", trig))
+	if it.has("range_mul"):
+		trig *= float(it.get("range_mul", 1.0))
+	return trig
+
+
+## 移动意图：chase / kite（当前意图仍有效则保持，避免逐帧随机切换；否则按权重重选）
+func _pick_move_intent(e: Dictionary, d: float) -> String:
+	var intents_v: Variant = e.get("intents", [])
+	if not (intents_v is Array) or (intents_v as Array).is_empty():
+		return ""
+	var intents: Array = intents_v as Array
+	var cur := str(e.get("move_intent", ""))
+	if cur != "" and _move_intent_valid(e, intents, cur, d):
+		return cur
+	var cands: Array = []
+	for it_v in intents:
+		if not (it_v is Dictionary):
+			continue
+		var it: Dictionary = it_v
+		var t := str(it.get("type", ""))
+		if t != "chase" and t != "kite":
+			continue
+		if not _intent_conditions_ok(e, it, d):
+			continue
+		var w := maxf(0.0, float(it.get("weight", 1.0)))
+		if w <= 0.0:
+			continue
+		cands.append([t, w])
+	var picked := _weighted_pick(cands)
+	e["move_intent"] = picked
+	return picked
+
+
+func _move_intent_valid(e: Dictionary, intents: Array, type_id: String, d: float) -> bool:
+	for it_v in intents:
+		if it_v is Dictionary:
+			var it: Dictionary = it_v
+			if str(it.get("type", "")) == type_id and _intent_conditions_ok(e, it, d):
+				return true
+	return false
+
+
+func _move_intent_stop_dist(e: Dictionary, default_dist: float) -> float:
+	var intents_v: Variant = e.get("intents", [])
+	if intents_v is Array:
+		for it_v in intents_v:
+			if it_v is Dictionary:
+				var it: Dictionary = it_v
+				if str(it.get("type", "")) == "chase":
+					return float(it.get("stop_dist", default_dist))
+	return default_dist
+
+
+func _weighted_pick(cands: Array) -> String:
+	if cands.is_empty():
+		return ""
+	var total := 0.0
+	for c_v in cands:
+		total += float((c_v as Array)[1])
+	if total <= 0.0:
+		return str((cands[0] as Array)[0])
+	var roll := randf() * total
+	for c_v in cands:
+		var c: Array = c_v
+		roll -= float(c[1])
+		if roll <= 0.0:
+			return str(c[0])
+	return str((cands[cands.size() - 1] as Array)[0])
 
 
 func _count_alive_kind(kind: String) -> int:
@@ -2572,13 +3208,17 @@ func _start_telegraph(e: Dictionary, dir: Vector3) -> void:
 	e.dir = dir if dir.length() > 0.01 else _forward(0.0)
 	if e.ring != null:
 		e.ring.visible = true
+		e.ring.scale = Vector3.ONE   # 破防/震刀中断蓄力后重置预警圈缩放
 	if e.mark != null:
 		e.mark.visible = true
 	_sfx("ui_tick.ogg", -11.0, 1.5)
-	if str(e.get("kind", "")) == "shard_guardian" and not bool(e.get("hint_shown", false)):
+	# v2.7：首次蓄力提示（配置 telegraph_toast_key，如碎镜守卫的护盾横扫提示）
+	var cfg := _enemy_cfg(e)
+	var hint_key := str(cfg.get("telegraph_toast_key", ""))
+	if hint_key != "" and not bool(e.get("hint_shown", false)):
 		e.hint_shown = true
 		if hud != null:
-			hud.toast(_tr("combat.boss.guardian_wave"), Color(1.0, 0.85, 0.55))
+			hud.toast(_tr(hint_key), _cfg_color(cfg, "telegraph_toast_color", Color(1.0, 0.85, 0.55)))
 
 
 ## 对最近队伍目标做一次命中判定：在 max_range 内则结算（玩家震刀窗口 → 弹反成功），返回是否已结算
@@ -2611,6 +3251,9 @@ func _parry_success(e: Dictionary) -> void:
 	var node: Node3D = e.node
 	var is_boss := bool(e.get("is_boss", false))
 	var stagger := float(e.get("stagger_time", PARRY_STAGGER))
+	# v2.7：破防中的敌人被震刀时不要把破防硬直缩短；破防计时仍独立走 broken_t（满时清 broken）
+	if bool(e.get("broken", false)):
+		stagger = maxf(stagger, float(e.get("broken_t", 0.0)))
 	e.state = "stagger"
 	e.t = stagger
 	e.stagger_total = stagger
@@ -2628,7 +3271,8 @@ func _parry_success(e: Dictionary) -> void:
 		hud.toast(_tr("combat.toast.parry"), Color(1.0, 0.9, 0.45))
 	_parried_once = true
 	WeeklyQuests.notify("parry")   # v2.4 周任务：震刀弹反计数
-	_damage_enemy(e, float(e.get("parry_counter", PARRY_COUNTER)), e.dir)
+	# v2.7：震刀反击使用当前武器属性（data/weapons.json element）
+	_damage_enemy(e, float(e.get("parry_counter", PARRY_COUNTER)), e.dir, "player", w_element)
 	# 若这一下把敌人打死了，_damage_enemy → _check_step_progress 会推进；否则手动检查一次
 	_check_step_progress()
 
@@ -2647,27 +3291,30 @@ func _check_boss_phase(e: Dictionary) -> void:
 	e.speed = float(e.get("speed", ENEMY_SPEED)) * float(e.get("phase2_speed_mul", 1.0))
 	e.telegraph_time = float(e.get("telegraph_time", ENEMY_TELEGRAPH)) * float(e.get("phase2_telegraph_mul", 1.0))
 	e.cooldown_time = float(e.get("cooldown_time", ENEMY_COOLDOWN)) * float(e.get("phase2_cooldown_mul", 1.0))
-	var kind := str(e.get("kind", ""))
+	# v2.7：阶段切换清理破防状态（不残留 broken / 累积 / 免疫计时）
+	_clear_enemy_break(e)
 	var node: Node3D = e.node
 	if node == null or not is_instance_valid(node):
 		return
-	if kind == "reflection_linzhou":
-		e.blink_cd = minf(float(e.get("blink_cd", 6.0)), randf_range(4.0, 5.5))
-		e.far_cd = minf(float(e.get("far_cd", 0.0)), 0.6)
+	# v2.7：阶段演出改为配置驱动（phase2_toast_key / ring / shake / sfx / blink）
+	var cfg := _enemy_cfg(e)
+	var p2_key := str(cfg.get("phase2_toast_key", ""))
+	if p2_key != "" and hud != null:
+		hud.toast(_tr(p2_key), _cfg_color(cfg, "phase2_toast_color", Color(1.0, 0.82, 0.5)))
+	_spawn_ring_flash(node.position, _cfg_color(cfg, "phase2_ring_color", Color(0.75, 0.92, 1.0, 0.75)),
+		float(cfg.get("phase2_ring_radius", 1.8)), float(cfg.get("phase2_ring_dur", 0.4)))
+	var shake_v: Variant = cfg.get("phase2_shake", [0.18, 0.22])
+	if cam != null and shake_v is Array and (shake_v as Array).size() >= 2:
+		cam.add_shake(float((shake_v as Array)[0]), float((shake_v as Array)[1]))
+	var sfx_name := str(cfg.get("phase2_sfx", "hit_metal.ogg"))
+	if sfx_name != "":
+		_sfx(sfx_name, float(cfg.get("phase2_sfx_vol", -6.0)), float(cfg.get("phase2_sfx_pitch", 0.85)))
+	if bool(cfg.get("phase2_blink", false)) and bool(e.get("blink", false)):
+		var p2_min := float(cfg.get("phase2_blink_cd_min", 4.0))
+		var p2_max := float(cfg.get("phase2_blink_cd_max", 5.5))
+		e.blink_cd = minf(float(e.get("blink_cd", 6.0)), randf_range(p2_min, p2_max))
+		e.far_cd = minf(float(e.get("far_cd", 0.0)), float(cfg.get("phase2_far_cd", 0.6)))
 		e.pending_blink = true   # 硬直/收招结束回到 chase 时立刻换位一次
-		if hud != null:
-			hud.toast(_tr("combat.boss.reflection_phase2"), Color(1.0, 0.56, 0.52))
-		_spawn_ring_flash(node.position, Color(1.0, 0.3, 0.35, 0.7), 2.0, 0.4)
-		if cam != null:
-			cam.add_shake(0.2, 0.26)
-		_sfx("hit_heavy.ogg", -6.0, 0.8)
-	elif kind == "shard_guardian":
-		if hud != null:
-			hud.toast(_tr("combat.boss.guardian_shield_break"), Color(1.0, 0.82, 0.5))
-		_spawn_ring_flash(node.position, Color(0.75, 0.92, 1.0, 0.75), 1.8, 0.4)
-		if cam != null:
-			cam.add_shake(0.18, 0.22)
-		_sfx("hit_metal.ogg", -6.0, 0.85)
 
 
 ## 倒影·林昼瞬移到目标附近（始终留在 bounds 内，带起落特效）
@@ -2675,6 +3322,7 @@ func _boss_blink(e: Dictionary, tp: Dictionary) -> void:
 	var node: Node3D = e.node
 	if node == null or not is_instance_valid(node):
 		return
+	e["pending_blink"] = false   # 消费阶段切换/意图的换位请求，避免每帧重复瞬移
 	var old_pos := node.position
 	var target_pos: Vector3 = tp.pos
 	target_pos.y = 0.0
@@ -2683,6 +3331,7 @@ func _boss_blink(e: Dictionary, tp: Dictionary) -> void:
 	var max_x := bounds.position.x + bounds.size.x - margin
 	var min_z := bounds.position.y + margin
 	var max_z := bounds.position.y + bounds.size.y - margin
+	var blink_dist := float(e.get("blink_dist", BOSS_REFLECTION_BLINK_DIST))
 	var to_p := target_pos - old_pos
 	to_p.y = 0.0
 	var base_ang := atan2(to_p.x, to_p.z) if to_p.length() > 0.05 else 0.0
@@ -2690,13 +3339,13 @@ func _boss_blink(e: Dictionary, tp: Dictionary) -> void:
 	var found := false
 	for i in 12:
 		var ang := base_ang + float(i) * TAU / 12.0
-		var cand := target_pos + Vector3(sin(ang), 0.0, cos(ang)) * BOSS_REFLECTION_BLINK_DIST
+		var cand := target_pos + Vector3(sin(ang), 0.0, cos(ang)) * blink_dist
 		if cand.x >= min_x and cand.x <= max_x and cand.z >= min_z and cand.z <= max_z:
 			dest = cand
 			found = true
 			break
 	if not found:
-		dest = target_pos + Vector3(sin(base_ang), 0.0, cos(base_ang)) * BOSS_REFLECTION_BLINK_DIST
+		dest = target_pos + Vector3(sin(base_ang), 0.0, cos(base_ang)) * blink_dist
 		dest.x = clampf(dest.x, min_x, max_x)
 		dest.z = clampf(dest.z, min_z, max_z)
 	dest.y = 0.0
@@ -2717,12 +3366,12 @@ func _boss_blink(e: Dictionary, tp: Dictionary) -> void:
 		e.mark.visible = false
 	_spawn_ring_flash(dest, Color(1.0, 0.35, 0.38, 0.75), 1.3, 0.32)
 	_sfx("hit_glass.ogg", -10.0, 1.35)
-	e.cd = maxf(float(e.cd), BOSS_REFLECTION_BLINK_LOCK)
+	e.cd = maxf(float(e.cd), float(e.get("blink_lock", BOSS_REFLECTION_BLINK_LOCK)))
 	if int(e.get("phase", 1)) >= 2:
-		e.blink_cd = randf_range(4.8, 6.4)
+		e.blink_cd = randf_range(float(e.get("blink_p2_min", 4.8)), float(e.get("blink_p2_max", 6.4)))
 	else:
-		e.blink_cd = randf_range(BOSS_REFLECTION_BLINK_MIN, BOSS_REFLECTION_BLINK_MAX)
-	e.far_cd = BOSS_REFLECTION_FAR_CD
+		e.blink_cd = randf_range(float(e.get("blink_min", BOSS_REFLECTION_BLINK_MIN)), float(e.get("blink_max", BOSS_REFLECTION_BLINK_MAX)))
+	e.far_cd = float(e.get("far_cd_time", BOSS_REFLECTION_FAR_CD))
 	e.blink_count = int(e.get("blink_count", 0)) + 1
 
 
@@ -2944,7 +3593,7 @@ func _update_teammates(delta: float) -> void:
 					var rdmg := tm.weapon_atk
 					if str(tgt.state) == "stagger":
 						rdmg *= 1.3
-					_damage_enemy(tgt, rdmg, dir_e, tm.member_id)
+					_damage_enemy(tgt, rdmg, dir_e, tm.member_id, tm.weapon_element)
 					if tm.ammo <= 0:
 						tm.reloading = true
 						tm._reload_t = maxf(0.05, tm.reload_time)
@@ -2966,7 +3615,7 @@ func _update_teammates(delta: float) -> void:
 						var mdmg := tm.weapon_atk
 						if str(tgt.state) == "stagger":
 							mdmg *= 1.3
-						_damage_enemy(tgt, mdmg, dir_e, tm.member_id)
+						_damage_enemy(tgt, mdmg, dir_e, tm.member_id, tm.weapon_element)
 		else:
 			var goal := player.position + Vector3(-1.25 + 2.5 * float(i), 0.0, 1.05)
 			var to2 := goal - tm.position
@@ -3196,8 +3845,8 @@ func _auto_telegraph_threat() -> Dictionary:
 		var to := node.position - player.position
 		to.y = 0.0
 		var reach := float(e.get("hit_range", ENEMY_RANGE + 0.45)) + 0.3
-		if str(e.get("kind", "")) == "reflection_linzhou":
-			reach = maxf(reach, 2.7)   # 突进斩：留出余量，突进途中也能弹反
+		# v2.7：突进斩等配置 parry_reach_min（如倒影·林昼 2.7），留出余量以便突进途中也能弹反
+		reach = maxf(reach, float(e.get("parry_reach_min", 0.0)))
 		if to.length() > reach:
 			continue
 		var tt := float(e.t)
@@ -3316,6 +3965,43 @@ func _spawn_ring_flash(pos: Vector3, color: Color, radius: float, dur: float) ->
 	tw.chain().tween_callback(func() -> void:
 		if is_instance_valid(mi):
 			mi.queue_free())
+
+
+## v2.7：战斗跳字（弱点！/ 耐性 / 破防！）：挂在本节点下、上飘淡出后自动释放（不引用敌人节点，敌人销毁也安全）
+func _spawn_combat_text(world_pos: Vector3, text: String, color: Color, font_size := 72, pixel_size := 0.008, rise := 0.85, dur := 0.68, y_offset := 1.8) -> void:
+	if text == "" or text.begins_with("⟦"):
+		return
+	var f: Font = _font
+	if f == null:
+		var loc := get_node_or_null("/root/Loc")
+		if loc != null and loc.has_method("font"):
+			f = loc.font() as Font
+		if f == null:
+			f = load(FONT_PATH) as Font
+		_font = f
+	var lb := Label3D.new()
+	lb.name = "CombatText"
+	lb.text = text
+	lb.font = f
+	lb.font_size = font_size
+	lb.pixel_size = pixel_size
+	lb.modulate = color
+	lb.outline_size = 16
+	lb.outline_modulate = Color(0.0, 0.04, 0.08, 0.95)
+	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lb.no_depth_test = true
+	lb.position = Vector3(world_pos.x, y_offset, world_pos.z)
+	add_child(lb)
+	lb.scale = Vector3(0.65, 0.65, 0.65)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(lb, "position:y", y_offset + rise, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lb, "scale", Vector3(1.0, 1.0, 1.0), maxf(0.08, dur * 0.28)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var fade_dur := maxf(0.12, dur * 0.55)
+	tw.tween_property(lb, "modulate:a", 0.0, fade_dur).set_delay(maxf(0.0, dur - fade_dur))
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(lb):
+			lb.queue_free())
 
 
 func _spawn_shard_burst(pos: Vector3) -> void:

@@ -259,22 +259,119 @@ func slot_summary(slot: int) -> Dictionary:
 	var d := read_slot(slot)
 	if d.is_empty():
 		return {"empty": true}
+	return _summary_from_data(d)
+
+
+## 存档字典 → 摘要（slot_summary / 导出文件列表共用；只读，不修改 d）。
+## v2.7 只追加字段：旧档缺 level/max_hp/mirror_floor/party_ids/play_seconds 等时给默认值，不改存档结构/版本校验。
+func _summary_from_data(d: Dictionary) -> Dictionary:
+	var game: Dictionary = {}
+	if d.get("game") is Dictionary:
+		game = d.get("game", {})
+	var stats: Dictionary = {}
+	if game.get("stats") is Dictionary:
+		stats = game.get("stats", {})
 	var date_text := str(d.get("date_text", ""))
 	if date_text == "":
 		date_text = str(d.get("story_date", ""))
 	var chk := check_save_data(d)
+	var hp := maxi(0, _num_int(d.get("hp", 0), 0))
+	var max_hp := _num_int(stats.get("max_hp", 100), 100)
+	if max_hp <= 0:
+		max_hp = 100
+	var level := maxi(1, _num_int(game.get("level", 1), 1))
+	var mirror_floor := maxi(0, _num_int(game.get("mirror_floor", 0), 0))
+	var currency := maxi(0, _num_int(game.get("currency", 0), 0))
+	var hall_daily_floor := maxi(0, _num_int(d.get("hall_daily_floor", 0), 0))
 	return {
 		"empty": false,
 		"saved_at": str(d.get("saved_at", "")),
 		"date": date_text,
 		"place": str(d.get("place_key", "")),
-		"hp": int(d.get("hp", 0)),
+		"hp": hp,
 		"compatible": bool(chk.get("ok", false)),
 		"error": str(chk.get("error", "")),
 		"error_args": chk.get("args", {}),
-		"save_version": int(d.get("version", 1)),
+		"save_version": _num_int(d.get("version", 1), 1),
 		"game_version": str(d.get("game_version", "")),
+		# ---- v2.7 存档摘要追加字段（旧档缺字段时给默认值）----
+		"level": level,
+		"max_hp": max_hp,
+		"mirror_floor": mirror_floor,
+		"currency": currency,
+		"party_ids": _norm_party_ids(game.get("party_ids", [])),
+		"play_seconds": maxf(0.0, _num_float(d.get("play_seconds", 0.0), 0.0)),
+		"stage": str(d.get("stage", "")),
+		"daily3d_phase": str(d.get("daily3d_phase", "")),
+		"story_mode": bool(d.get("story_mode", false)),
+		"hall_state": str(d.get("hall_state", "")),
+		"hall_daily_active": bool(d.get("hall_daily_active", false)),
+		"place_args": {"floor": mirror_floor, "hall_floor": hall_daily_floor},
 	}
+
+
+## 把游玩秒数格式化为 mm:ss（≥1 小时显示 h:mm:ss；负数/无效值按 0 处理）
+static func format_playtime(seconds: Variant) -> String:
+	var total := int(floor(maxf(0.0, _num_float(seconds, 0.0))))
+	var h := int(floor(float(total) / 3600.0))
+	var m := int(floor(float(total % 3600) / 60.0))
+	var s := total % 60
+	if h > 0:
+		return "%d:%02d:%02d" % [h, m, s]
+	return "%02d:%02d" % [m, s]
+
+
+## 安全转 int（JSON 读回的数字可能是 float/字符串；非法值回退默认值）
+static func _num_int(v: Variant, def: int = 0) -> int:
+	if v is int:
+		return int(v)
+	if v is float:
+		var ff := float(v)
+		if is_nan(ff) or is_inf(ff):
+			return def
+		return int(ff)
+	if v is bool:
+		return 1 if v else 0
+	if v is String:
+		var s := (v as String).strip_edges()
+		if s.is_valid_int():
+			return int(s)
+		if s.is_valid_float():
+			var f := float(s)
+			if not is_nan(f) and not is_inf(f):
+				return int(f)
+	return def
+
+
+## 安全转 float（非法/NaN/Inf 回退默认值）
+static func _num_float(v: Variant, def: float = 0.0) -> float:
+	var f := def
+	if v is int:
+		f = float(v)
+	elif v is float:
+		f = float(v)
+	elif v is String:
+		var s := (v as String).strip_edges()
+		if s.is_valid_float() or s.is_valid_int():
+			f = float(s)
+	if is_nan(f) or is_inf(f):
+		return def
+	return f
+
+
+## 队伍 id 数组规范化：字符串化、去空、去重、保序（非法/缺失 → []）
+static func _norm_party_ids(v: Variant) -> Array:
+	var out: Array = []
+	if not (v is Array):
+		return out
+	for item in (v as Array):
+		if item == null:
+			continue
+		var s := str(item).strip_edges()
+		if s == "" or out.has(s):
+			continue
+		out.append(s)
+	return out
 
 
 # ---------------------------------------------------------------- 版本兼容（高版本兼容低版本，低版本拒绝高版本）
@@ -410,7 +507,8 @@ func export_slot_to_file(slot: int) -> Dictionary:
 	return {"ok": true, "error": "", "args": {}, "path": path, "name": fname, "display_path": export_dir_display() + fname}
 
 
-## 扫描导出目录里的 export_*.json；返回按修改时间倒序的数组（每项含 name/path/ok/error/date/slot/game_version/save_version）
+## 扫描导出目录里的 export_*.json；返回按修改时间倒序的数组
+## 每项含 name/path/ok/error/date/slot/game_version/save_version（旧字段）+ v2.7 摘要字段 level/mirror_floor/place/place_args/hp/max_hp/party_ids/play_seconds
 func list_export_files() -> Array:
 	var out: Array = []
 	if not DirAccess.dir_exists_absolute(_abs(_export_dir)):
@@ -431,15 +529,27 @@ func list_export_files() -> Array:
 			"ok": bool(parsed.get("ok", false)), "error": str(parsed.get("error", "")),
 			"error_args": parsed.get("args", {}), "date": "", "slot": 0,
 			"game_version": "", "save_version": 0,
+			# v2.7：导出文件摘要追加字段（旧导出文件/旧档缺字段给默认值；原有字段不变）
+			"level": 1, "mirror_floor": 0, "place": "", "place_args": {},
+			"hp": 0, "max_hp": 100, "party_ids": [], "play_seconds": 0.0,
 		}
 		var parts := fname.split("_")
 		if parts.size() >= 3 and parts[2].is_valid_int():
 			info["slot"] = int(parts[2])
 		if bool(info["ok"]):
 			var data: Dictionary = parsed.get("data", {})
-			info["date"] = str(data.get("date_text", data.get("story_date", "")))
+			var sm := _summary_from_data(data)
+			info["date"] = str(sm.get("date", ""))
 			info["game_version"] = str(data.get("game_version", ""))
-			info["save_version"] = int(data.get("version", 1))
+			info["save_version"] = int(sm.get("save_version", 1))
+			info["level"] = int(sm.get("level", 1))
+			info["mirror_floor"] = int(sm.get("mirror_floor", 0))
+			info["place"] = str(sm.get("place", ""))
+			info["place_args"] = sm.get("place_args", {})
+			info["hp"] = int(sm.get("hp", 0))
+			info["max_hp"] = int(sm.get("max_hp", 100))
+			info["party_ids"] = sm.get("party_ids", [])
+			info["play_seconds"] = float(sm.get("play_seconds", 0.0))
 		out.append(info)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if int(a.get("mtime", 0)) == int(b.get("mtime", 0)):

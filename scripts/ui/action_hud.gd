@@ -33,6 +33,10 @@ var _buff_label: Label
 var _prompt_panel: Panel
 var _prompt_label: Label
 var _toast_label: Label
+var _floor_label: Label          # v2.7 楼层类型层号标签（左上角，默认隐藏）
+var _floor_no := 0
+var _floor_kind := ""
+var _floor_manual := ""
 var _hit_flash: ColorRect
 var _btn_attack: Button
 var _btn_skill: Button = null   # 兼容旧变量名：指向技能按钮 1（Btn_skill1）
@@ -91,6 +95,14 @@ func _ready() -> void:
 	_hit_flash.size = Vector2(1280, 720)
 	_hit_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_hit_flash)
+
+	# 左上：楼层类型层号标签（v2.7；由 main 在进入地牢时 set_floor_label 设置；默认隐藏，不占位）
+	_floor_label = _mk_label(_root, Vector2(24, 14), 22, Color(0.72, 0.82, 0.94), HORIZONTAL_ALIGNMENT_LEFT)
+	_floor_label.name = "FloorLabel"
+	_floor_label.size = Vector2(380, 32)
+	_floor_label.clip_text = true
+	_floor_label.visible = false
+	_floor_label.text = ""
 
 	# 左侧：队伍血条面板
 	_party_panel = Panel.new()
@@ -270,6 +282,66 @@ func set_active(on: bool) -> void:
 	if not on:
 		_prompt_panel.visible = false
 		_target_panel.visible = false
+		clear_floor_label()
+
+
+## v2.7 设置地牢层号 + 楼层类型（normal 用旧格式「第 N 层」；特殊类型「第 N 层 · 秘宝镜层」/ "Floor N · Treasure Floor"）
+func set_floor_label(floor_no: int, kind: String = "normal") -> void:
+	_floor_no = maxi(1, floor_no)
+	_floor_kind = DungeonFloorKind.normalize(kind)
+	_floor_manual = ""
+	_refresh_floor_label()
+
+
+## v2.7 直接设置层号文本（留给自定义文本/测试；locale 切换不重译）
+func set_floor_label_text(text: String, color := Color(1.0, 0.92, 0.7)) -> void:
+	_floor_no = 0
+	_floor_kind = ""
+	_floor_manual = text
+	if _floor_label == null:
+		return
+	_floor_label.text = text
+	_floor_label.add_theme_color_override("font_color", color)
+	_floor_label.visible = text != ""
+
+
+## v2.7 清空并隐藏层号标签（离开地牢 / ActionHUD.set_active(false) 时自动调用）
+func clear_floor_label() -> void:
+	_floor_no = 0
+	_floor_kind = ""
+	_floor_manual = ""
+	if _floor_label == null:
+		return
+	_floor_label.text = ""
+	_floor_label.visible = false
+
+
+func floor_label_text() -> String:
+	if _floor_label == null:
+		return ""
+	return _floor_label.text
+
+
+func _refresh_floor_label() -> void:
+	if _floor_label == null:
+		return
+	if _floor_manual != "":
+		_floor_label.text = _floor_manual
+		_floor_label.visible = true
+		return
+	if _floor_no <= 0:
+		_floor_label.text = ""
+		_floor_label.visible = false
+		return
+	var k := DungeonFloorKind.normalize(_floor_kind)
+	var txt := ""
+	if k == DungeonFloorKind.KIND_NORMAL:
+		txt = Loc.tf("dungeon.hud.floor_fmt", {"n": _floor_no})
+	else:
+		txt = Loc.tf("dungeon.hud.floor_kind_fmt", {"n": _floor_no, "kind": Loc.t(DungeonFloorKind.label_key(k))})
+	_floor_label.text = txt
+	_floor_label.add_theme_color_override("font_color", DungeonFloorKind.color(k))
+	_floor_label.visible = true
 
 
 func set_hp(hp: int, max_hp: int) -> void:
@@ -533,13 +605,14 @@ func _in_btn(p: Vector2, b: Button) -> bool:
 ## 语言切换：刷新字体与文字
 func _on_locale_changed(_loc: String) -> void:
 	_font = Loc.font()
-	var all_labels: Array = [_name_label, _hp_label, _enemy_label, _buff_label, _prompt_label, _toast_label, _target_name, _target_hp_label, _ammo_label]
+	var all_labels: Array = [_name_label, _hp_label, _enemy_label, _buff_label, _prompt_label, _toast_label, _target_name, _target_hp_label, _ammo_label, _floor_label]
 	for r in _rows:
 		all_labels.append((r as Dictionary)["name_label"])
 		all_labels.append((r as Dictionary)["hp_label"])
 	for l in all_labels:
 		if l != null:
 			l.add_theme_font_override("font", _font)
+	_refresh_floor_label()
 	if _btn_attack != null:
 		_btn_attack.add_theme_font_override("font", _font)
 	for i in range(_skill_btns.size()):

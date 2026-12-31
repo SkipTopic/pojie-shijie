@@ -1,11 +1,10 @@
 class_name BackpackPanel
-extends CanvasLayer
+extends BasePanel
 ## 背包面板（按手绘「背包」示意图重排）：
 ## 左侧可拖动滚动清单（物品名字 × 数量）+ 右侧图标框 / 物品介绍 / 使用按钮 + 右上「返回」
 ## 规则：usable_in = mirror_only 的道具只能在镜世界使用（日常禁用并提示）
 ## 武器列表已移到独立的「武器」面板（状态面板 → 武器）
 
-signal closed
 signal return_hub_requested
 signal effect_applied(id: String, effect: Dictionary)   # 使用道具后的战斗内效果（如无敌药剂）
 signal revive_requested                                 # 使用复活药剂（由 main 判断阵亡队友并扣道具）
@@ -14,46 +13,23 @@ const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
 
 var _root: Control = null
-var _open := false
 var _selected := ""
 var _msg := ""
 var _msg_ok := true
 
 
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
+func _on_panel_ready() -> void:
 	if not GameState.inventory_changed.is_connected(_on_inventory_changed):
 		GameState.inventory_changed.connect(_on_inventory_changed)
 	if not GameState.currency_changed.is_connected(_on_currency_changed):
 		GameState.currency_changed.connect(_on_currency_changed)
 
 
-func is_open() -> bool:
-	return _open
-
-
 func open() -> void:
-	_open = true
-	visible = true
 	_msg = ""
 	_pick_default()
+	_show_panel()
 	_rebuild()
-
-
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
-
-
-func _on_locale_changed(_loc: String) -> void:
-	if _open:
-		_rebuild()
 
 
 func _on_inventory_changed() -> void:
@@ -232,11 +208,3 @@ func _on_use_item(id: String) -> void:
 	_msg_ok = true
 	_pick_default()
 	_rebuild()
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()

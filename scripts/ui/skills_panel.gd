@@ -1,56 +1,28 @@
 class_name SkillsPanel
-extends CanvasLayer
+extends BasePanel
 ## 技能设置面板（状态面板 → 技能设置）
 ##  - 左侧：全部 6 个技能（已解锁正常显示，未解锁显示 Lv.n 解锁；已装配的显示「按钮 N」）
 ##  - 中间：名称 / 类型 / 描述 / 数值 / 解锁等级 / 3 个技能按钮槽位（点击把当前技能装到对应按钮；已装到别处会自动交换）
 ##  - 右侧：分类窄栏（主动 / 被动 / 生活）与右上「返回」
 ##  - 右下角的 3 个技能按钮（Btn_skill1/2/3）读取 GameState.skill_slots
 
-signal closed
-
 const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
 const CATS := ["active", "passive", "life"]
 
 var _root: Control = null
-var _open := false
 var _cat := "active"
 var _selected := "parry"
 
 
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
-
-
-func is_open() -> bool:
-	return _open
-
-
 func open() -> void:
-	_open = true
-	visible = true
 	_cat = "active"
 	var slots := _slots()
 	_selected = str(GameState.skill_slot_id(0))
 	if _selected == "" or not slots.has(_selected):
 		_selected = str(slots[0]) if not slots.is_empty() else ""
+	_show_panel()
 	_rebuild()
-
-
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
-
-
-func _on_locale_changed(_loc: String) -> void:
-	if _open:
-		_rebuild()
 
 
 func _slots() -> Array:
@@ -215,11 +187,3 @@ func _rebuild() -> void:
 	back.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
 		close())
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()

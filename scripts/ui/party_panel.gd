@@ -1,50 +1,22 @@
 class_name PartyPanel
-extends CanvasLayer
+extends BasePanel
 ## 镜中大厅「队伍编成」面板：从可选队友中选择最多 2 名上阵（入存档；镜界战斗读取所选队友）
-
-signal closed
 
 const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
 
 var _root: Control = null
-var _open := false
 var _picked: Array = []
 var _msg := ""
 var _msg_ok := true
 
 
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
-
-
-func is_open() -> bool:
-	return _open
-
-
 func open() -> void:
-	_open = true
-	visible = true
 	_picked = GameState.party_ids_effective().duplicate()
 	_msg = ""
 	_msg_ok = true
+	_show_panel()
 	_rebuild()
-
-
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
-
-
-func _on_locale_changed(_loc: String) -> void:
-	if _open:
-		_rebuild()
 
 
 func _rebuild() -> void:
@@ -153,11 +125,3 @@ func _rebuild() -> void:
 		GameState.set_party(_picked)
 		AudioManager.play_sfx("ui_confirm.ogg", -9.0)
 		close())
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()

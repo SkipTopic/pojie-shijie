@@ -1,12 +1,11 @@
 class_name ShopPanel
-extends CanvasLayer
+extends BasePanel
 ## 商店面板（v1.20：镜中大厅商店 + 地牢商人）
 ##  - 一本书：左页商品清单（每页 5 项），右页选中商品详情 + 购买 / 装备
 ##  - 分类页签：医疗用品 / 武器 / 防具 / 道具；每类可多页，底部「上一页 / 下一页」或键盘 ←/→ 翻页，1..4 切换分类
 ##  - 支持 item / weapon / armor 三类条目；武器 / 防具可选择给予角色（主角或队友），按角色购买与装备
 ##  - open() 打开镜中大厅商店（hall_shop）；open_merchant(shop_data) 打开地牢商人等自定义商店数据
-
-signal closed
+## v2.7 起继承 BasePanel（ESC/确认框让路走基类；保留 ←/→ 翻页与 1..4 切分类按键）。
 
 const C_COVER := Color(0.115, 0.085, 0.135, 0.985)
 const C_COVER_BORDER := Color(0.82, 0.66, 0.36, 0.95)
@@ -28,7 +27,6 @@ const LU_ZHAO_ID := "lu_zhao"
 
 var _root: Control = null
 var _page_root: Control = null
-var _open := false
 var _cat := ""
 var _page := 0
 var _selected := ""
@@ -40,26 +38,16 @@ var _custom_shop: Dictionary = {}
 var _merchant_mode := false
 
 
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
+func _on_panel_ready() -> void:
 	if not GameState.currency_changed.is_connected(_on_changed):
 		GameState.currency_changed.connect(_on_changed)
 	if not GameState.inventory_changed.is_connected(_on_changed):
 		GameState.inventory_changed.connect(_on_changed)
 
 
-func is_open() -> bool:
-	return _open
-
-
 func open() -> void:
 	_custom_shop = {}
 	_merchant_mode = false
-	_open = true
-	visible = true
 	_msg = ""
 	_msg_ok = true
 	_flip_dir = 0
@@ -70,6 +58,7 @@ func open() -> void:
 		_cat = str((cats[0] as Dictionary).get("id", "")) if not cats.is_empty() else ""
 	_page = clampi(_page, 0, _page_count() - 1)
 	_ensure_selected()
+	_show_panel()
 	_rebuild()
 
 
@@ -80,8 +69,6 @@ func open_merchant(shop_data: Dictionary) -> void:
 		return
 	_custom_shop = shop_data.duplicate(true)
 	_merchant_mode = true
-	_open = true
-	visible = true
 	_cat = ""
 	_page = 0
 	_selected = ""
@@ -93,20 +80,8 @@ func open_merchant(shop_data: Dictionary) -> void:
 		_cat = str((cats[0] as Dictionary).get("id", ""))
 	_page = clampi(_page, 0, _page_count() - 1)
 	_ensure_selected()
+	_show_panel()
 	_rebuild()
-
-
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
-
-
-func _on_locale_changed(_loc: String) -> void:
-	if _open:
-		_rebuild()
 
 
 func _on_changed() -> void:
@@ -692,13 +667,12 @@ func _on_equip(id: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _handle_cancel_event(event):
+		return
 	if not _open:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
-			close()
-			get_viewport().set_input_as_handled()
-		elif event.keycode in [KEY_LEFT, KEY_A]:
+		if event.keycode in [KEY_LEFT, KEY_A]:
 			_flip(-1)
 			get_viewport().set_input_as_handled()
 		elif event.keycode in [KEY_RIGHT, KEY_D]:

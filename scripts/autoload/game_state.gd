@@ -9,6 +9,7 @@ signal grades_changed
 signal inventory_changed
 signal affection_changed
 signal affection_increased(id: String, delta: int, value: int)   # 好感度实际上升（delta>0）时发出，供提示框显示
+signal affection_rank_up(id: String, new_rank: int, old_rank: int)   # v2.7：关系等级（10 档派生）上升时发出，供升级提示卡显示
 var suppress_affection_notify := false   # 准备剧情状态/测试批量设置时临时压制提示
 signal currency_changed
 signal leveled_up(new_level: int)
@@ -19,6 +20,12 @@ const WEAPONS_PATH := "res://data/weapons.json"
 const ARMORS_PATH := "res://data/armors.json"
 const SKILLS_PATH := "res://data/skills.json"
 const AFFECTION_PATH := "res://data/affection.json"
+## v2.7：关系等级 10 档（派生展示，不改原始好感数值）；配置字段缺失/非法时用以下默认值
+const DEFAULT_RANK_THRESHOLDS := [0, 10, 20, 30, 40, 50, 60, 70, 80, 100]
+const DEFAULT_RANK_NAME_KEYS := [
+	"aff.rank.1", "aff.rank.2", "aff.rank.3", "aff.rank.4", "aff.rank.5",
+	"aff.rank.6", "aff.rank.7", "aff.rank.8", "aff.rank.9", "aff.rank.10",
+]
 const SeasonOutfit := preload("res://scripts/systems/season_outfit.gd")
 const SHOPS_PATH := "res://data/shops.json"
 const CHARACTERS_PATH := "res://data/characters.json"
@@ -788,7 +795,7 @@ func char_profile(id: String) -> Dictionary:
 	var atk := int(base.get("atk", 10))
 	if affection.has(id):
 		out.aff = aff_value(id)
-		lv += aff_rank(id) - 1
+		lv += aff_tier(id)   # v2.7：沿用旧 5 档等效加成（0..4），显示等级不变
 		var rel := _aff_relation(id)
 		if rel != "":
 			out.relation = Loc.t("aff.relation." + rel)
@@ -841,8 +848,258 @@ func aff_value(id: String) -> int:
 	return int(affection.get(id, 0))
 
 
+## v2.7：关系等级阈值表（从 data/affection.json 的 rank_thresholds 读取；缺失/非法回退 10 档默认）
+func _aff_rank_thresholds() -> Array:
+	_load_tables()
+	var out: Array = []
+	var parsed_ok := true
+	var raw_v: Variant = _affection_cfg.get("rank_thresholds", null)
+	if raw_v is Array:
+		for tv in (raw_v as Array):
+			if tv is int or tv is float:
+				out.append(int(tv))
+			else:
+				parsed_ok = false
+	var ok := parsed_ok and out.size() >= 2 and int(out[0]) == 0
+	if ok:
+		for i in range(1, out.size()):
+			if int(out[i]) <= int(out[i - 1]):
+				ok = false
+				break
+	if not ok:
+		out = DEFAULT_RANK_THRESHOLDS.duplicate()
+	return out
+
+
+## v2.7：关系等级称号 key 列表（与阈值数量一致；缺失/数量不符/空 key 回退默认 aff.rank.N）
+func _aff_rank_name_keys() -> Array:
+	_load_tables()
+	var n := _aff_rank_thresholds().size()
+	var out: Array = []
+	var raw_v: Variant = _affection_cfg.get("rank_names_key", null)
+	if raw_v is Array:
+		for kv in (raw_v as Array):
+			out.append(str(kv))
+	if out.size() != n:
+		out = []
+		for i in n:
+			if i < DEFAULT_RANK_NAME_KEYS.size():
+				out.append(str(DEFAULT_RANK_NAME_KEYS[i]))
+			else:
+				out.append("aff.rank.%d" % (i + 1))
+	else:
+		for i in n:
+			if str(out[i]).strip_edges() == "":
+				if i < DEFAULT_RANK_NAME_KEYS.size():
+					out[i] = str(DEFAULT_RANK_NAME_KEYS[i])
+				else:
+					out[i] = "aff.rank.%d" % (i + 1)
+	return out
+
+
+## v2.7：按任意好感数值算关系等级（1..N；默认 10 档）
+func aff_rank_for_value(value: int) -> int:
+	var th := _aff_rank_thresholds()
+	var rank := 1
+	for i in range(1, th.size()):
+		if value >= int(th[i]):
+			rank = i + 1
+		else:
+			break
+	return rank
+
+
+## v2.7：关系等级 1..10（派生展示，不改原始好感）
 func aff_rank(id: String) -> int:
-	return clampi(1 + int(aff_value(id) / 20), 1, 5)
+	return aff_rank_for_value(aff_value(id))
+
+
+## v2.7：关系等级上限（默认 10）
+func aff_rank_max() -> int:
+	return _aff_rank_thresholds().size()
+
+
+## v2.7：某角色当前关系等级的称号 i18n key（如 aff.rank.5）
+func aff_rank_name_key(id: String) -> String:
+	var r := aff_rank(id)
+	var keys := _aff_rank_name_keys()
+	var k := ""
+	if not keys.is_empty():
+		k = str(keys[clampi(r - 1, 0, keys.size() - 1)])
+	if k == "":
+		k = "aff.rank.%d" % r
+	return k
+
+
+## v2.7：关系等级进度：{rank, value, cur_threshold, next_threshold, pct, is_max}
+## pct ∈ [0,1]（到下一门槛的比例；满级为 1.0）；is_max 时 next_threshold = cur_threshold
+func aff_rank_progress(id: String) -> Dictionary:
+	var th := _aff_rank_thresholds()
+	var val := aff_value(id)
+	var rank := aff_rank_for_value(val)
+	var idx := clampi(rank - 1, 0, th.size() - 1)
+	var cur_t := int(th[idx])
+	var is_max := rank >= th.size()
+	var next_t := cur_t
+	var pct := 1.0
+	if not is_max:
+		next_t = int(th[idx + 1])
+		var span := next_t - cur_t
+		pct = clampf(float(val - cur_t) / float(maxi(1, span)), 0.0, 1.0)
+	return {
+		"rank": rank,
+		"value": val,
+		"cur_threshold": cur_t,
+		"next_threshold": next_t,
+		"pct": pct,
+		"is_max": is_max,
+	}
+
+
+## v2.7：把 10 档关系等级映射回旧 5 档战斗加成序号（0..rank_bonus.size()-1）
+## 默认 10 档 → 1–2→0、3–4→1、5–6→2、7–8→3、9–10→4（旧 20/40/60/80 门槛处数值完全一致）
+func aff_tier_for_rank(rank: int) -> int:
+	_load_tables()
+	var n := maxi(1, _aff_rank_thresholds().size())
+	var bonus_n := 5
+	var rb_v: Variant = _affection_cfg.get("rank_bonus", [])
+	if rb_v is Array and not (rb_v as Array).is_empty():
+		bonus_n = (rb_v as Array).size()
+	var r := clampi(rank, 1, n)
+	return clampi(int(((r - 1) * bonus_n) / n), 0, bonus_n - 1)
+
+
+## v2.7：角色当前好感对应的旧 5 档加成序号（也用于 char_profile 旧等级加成保持）
+func aff_tier(id: String) -> int:
+	return aff_tier_for_rank(aff_rank(id))
+
+
+## v2.7：是否父母（父母好感不参与今日契合，沿用 add_parent_affection 上限规则）
+func _is_affection_parent(id: String) -> bool:
+	if id == "lin_yue" or id == "su_qing":
+		return true
+	var rel := _aff_relation(id)
+	return rel == "father" or rel == "mother"
+
+
+## 今日契合目标是否可用：必须是好感表里的非父母目标；lu_zhao 需 party_unlocked
+func _focus_target_usable(id: String) -> bool:
+	if id == "" or _is_affection_parent(id):
+		return false
+	var found := false
+	for t in affection_targets():
+		if t is Dictionary and str(t.get("id", "")) == id:
+			found = true
+			break
+	if not found:
+		return false
+	if id == "lu_zhao" and not party_unlocked("lu_zhao"):
+		return false
+	return true
+
+
+## 任意 2009 日期算星期几（1=周一 … 7=周日；不依赖 TimeSystem 是否已加载日历）
+func _weekday_for_date(ds: String) -> int:
+	var parts := ds.split("-")
+	if parts.size() != 3:
+		return 7
+	if not parts[0].is_valid_int() or not parts[1].is_valid_int() or not parts[2].is_valid_int():
+		return 7
+	var y := int(parts[0])
+	var m := int(parts[1])
+	var d := int(parts[2])
+	if m < 1 or m > 12 or d < 1 or d > 31:
+		return 7
+	var t := [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]
+	if m < 3:
+		y -= 1
+	var dow0 := (y + int(y / 4) - int(y / 100) + int(y / 400) + int(t[m - 1]) + d) % 7
+	return 7 if dow0 == 0 else dow0
+
+
+## v2.7：某日期的「今日契合」目标（按 weekday_focus；非父母目标循环；lu_zhao 未解锁回退下一个可用目标）
+func affection_focus_for_date(date_str: String = "") -> String:
+	_load_tables()
+	var ds := date_str
+	if ds == "":
+		var ts := get_node_or_null("/root/TimeSystem")
+		if ts != null and ts.has_method("date_str"):
+			ds = str(ts.date_str())
+	if ds == "":
+		return ""
+	var wd := _weekday_for_date(ds)
+	var raw_focus: Variant = _affection_cfg.get("weekday_focus", {})
+	if not (raw_focus is Dictionary):
+		return ""
+	var map: Dictionary = raw_focus
+	var configured := ""
+	if map.has(wd):
+		configured = str(map[wd])
+	elif map.has(str(wd)):
+		configured = str(map[str(wd)])
+	else:
+		for k in map.keys():
+			var ks := str(k)
+			if ks.is_valid_int() and int(ks) == wd:
+				configured = str(map[k])
+				break
+	if configured == "":
+		return ""
+	if _focus_target_usable(configured):
+		return configured
+	# 回退：按好感表非父母目标的顺序，从配置目标的下一个开始找第一个可用目标
+	var candidates: Array = []
+	for t in affection_targets():
+		if t is Dictionary:
+			var cid := str(t.get("id", ""))
+			if cid != "" and not _is_affection_parent(cid):
+				candidates.append(cid)
+	if candidates.is_empty():
+		return ""
+	var start_idx := candidates.find(configured)
+	for i in range(1, candidates.size() + 1):
+		var idx := 0
+		if start_idx >= 0:
+			idx = (start_idx + i) % candidates.size()
+		else:
+			idx = (i - 1) % candidates.size()
+		var cid2 := str(candidates[idx])
+		if _focus_target_usable(cid2):
+			return cid2
+	return ""
+
+
+## v2.7：好感倍率：今日契合目标 1.5，其余（含父母）1.0
+func affection_boost_mul(id: String, date_str: String = "") -> float:
+	if id == "" or _is_affection_parent(id):
+		return 1.0
+	var focus := affection_focus_for_date(date_str)
+	if focus != "" and focus == id:
+		return 1.5
+	return 1.0
+
+
+## v2.7：日常好感增加（非父母目标按今日契合倍率向上取整；delta<=0 不加成；仍走 add_affection 触发提示/升级）
+## 父母误入时安全走 add_parent_affection（保持 80 封顶 / 心结 100 规则，不放大）
+func add_affection_daily(id: String, delta: int, date_str: String = "") -> int:
+	if not affection.has(id):
+		return 0
+	var old := int(affection[id])
+	if delta <= 0:
+		if delta == 0:
+			return 0
+		# 负向 delta 不加成，普通角色与父母都走 add_affection（与直接扣减语义一致）
+		add_affection(id, delta)
+		return int(affection[id]) - old
+	if _is_affection_parent(id):
+		add_parent_affection(id, delta)
+		return int(affection[id]) - old
+	var mul := affection_boost_mul(id, date_str)
+	var add_n := delta
+	if mul > 1.0:
+		add_n = int(ceil(float(delta) * mul))
+	add_affection(id, add_n)
+	return int(affection[id]) - old
 
 
 func _notify_affection_increase(id: String, old_value: int, new_value: int) -> void:
@@ -850,6 +1107,10 @@ func _notify_affection_increase(id: String, old_value: int, new_value: int) -> v
 		return
 	if new_value > old_value:
 		affection_increased.emit(id, new_value - old_value, new_value)
+		var old_rank := aff_rank_for_value(old_value)
+		var new_rank := aff_rank_for_value(new_value)
+		if new_rank > old_rank:
+			affection_rank_up.emit(id, new_rank, old_rank)
 
 
 func add_affection(id: String, delta: int) -> void:
@@ -926,8 +1187,8 @@ func unlock_heart(id: String) -> void:
 
 
 ## 统一应用剧情效果（对白选项 / 台词行 / 日常循环 / 剧情导演共用）
-## 支持：flag、flags、affection、parent_aff、parent_aff_short、set_affection、unlock_heart、
-##       stat、items、weapon、weapons、equip、currency、mirror_floor、xp、sleep_grade、counter；
+## 支持：flag、flags、affection、affection_daily（v2.7 日常好感带今日契合倍率）、parent_aff、parent_aff_short、
+##       set_affection、unlock_heart、stat、items、weapon、weapons、equip、currency、mirror_floor、xp、sleep_grade、counter；
 ##       未知 key 当作 flag 写入
 func apply_effect(eff: Dictionary) -> void:
 	if eff.is_empty():
@@ -947,6 +1208,10 @@ func apply_effect(eff: Dictionary) -> void:
 				if v is Dictionary:
 					for aid in (v as Dictionary).keys():
 						add_affection(str(aid), int((v as Dictionary)[aid]))
+			"affection_daily":
+				if v is Dictionary:
+					for aid in (v as Dictionary).keys():
+						add_affection_daily(str(aid), int((v as Dictionary)[aid]))
 			"parent_aff":
 				if v is Dictionary:
 					for aid in (v as Dictionary).keys():
@@ -1003,7 +1268,7 @@ func apply_effect(eff: Dictionary) -> void:
 func aff_bonus(id: String) -> Dictionary:
 	_load_tables()
 	var arr: Array = _affection_cfg.get("rank_bonus", [])
-	var r := aff_rank(id) - 1
+	var r := aff_tier(id)   # v2.7：10 档关系等级映射回旧 5 档战斗加成，数值与旧版一致
 	if r >= 0 and r < arr.size() and arr[r] is Dictionary:
 		return {"atk": int(arr[r].get("atk", 0)), "def": int(arr[r].get("def", 0))}
 	return {"atk": 0, "def": 0}

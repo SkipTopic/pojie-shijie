@@ -1,10 +1,9 @@
 class_name TeammatePanel
-extends CanvasLayer
+extends BasePanel
 ## 队友状态（按手绘「队友状态第一 / 第二」示意图）：
 ## 第一页：7 个高矮宽窄不一的竖条头像（选择要查看状态的队友）；
 ## 第二页：左侧选中头像 + 正面照 + 姓名/等级/血量/武器/攻击力/防御力 + 个人介绍；右上「返回」
-
-signal closed
+## v2.7 起继承 BasePanel；关闭时重置回选择页（_page=0）、ESC 详情页先退回选择页。
 
 const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
@@ -18,45 +17,30 @@ const STRIP_GAP := 20.0
 const STRIP_X0 := 74.0
 
 var _root: Control = null
-var _open := false
 var _page := 0            # 0 = 选择队友；1 = 详情
 var _selected := "xia_zhi"
 
 
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
-
-
-func is_open() -> bool:
-	return _open
-
-
 func open() -> void:
-	_open = true
-	visible = true
+	_show_panel()
 	_rebuild()
 
 
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
+func _on_closed() -> void:
 	_page = 0
-	closed.emit()
+
+
+func _on_escape() -> void:
+	if _page == 1:
+		_page = 0
+		_rebuild()
+	else:
+		close()
 
 
 func select_char(id: String) -> void:
 	_selected = id
 	_page = 1
-	if _open:
-		_rebuild()
-
-
-func _on_locale_changed(_loc: String) -> void:
 	if _open:
 		_rebuild()
 
@@ -193,19 +177,26 @@ func _build_detail() -> void:
 	UiKit.make_label(intro, Loc.t("ui.teammates.intro"), Vector2(26, 16), 20, UiKit.C_DIM, 400)
 	UiKit.make_wrap_label(intro, str(prof.bio), Vector2(26, 52), 26, UiKit.C_TEXT, 884, 160)
 	if str(prof.title) != "":
-		UiKit.make_label(intro, str(prof.title), Vector2(26, 236), 20, UiKit.C_DIM, 884)
+		UiKit.make_label(intro, str(prof.title), Vector2(26, 224), 20, UiKit.C_DIM, 884)
 	if int(prof.aff) >= 0:
-		var aff_line := Loc.tf("ui.social.aff_fmt", {"rel": str(prof.relation), "lv": GameState.aff_rank(_selected), "val": int(prof.aff)})
-		UiKit.make_label(intro, aff_line, Vector2(480, 236), 20, Color(1.0, 0.78, 0.82), 430, HORIZONTAL_ALIGNMENT_RIGHT)
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		if _page == 1:
-			_page = 0
-			_rebuild()
+		# v2.7：关系等级 / 好感进度一行（关系名 · 关系等级 n/10 · 称号 · 好感 val/100 · 距下一级）
+		var prog := GameState.aff_rank_progress(_selected)
+		var max_rank := GameState.aff_rank_max()
+		var val := int(prog.get("value", 0))
+		var is_max := bool(prog.get("is_max", false))
+		var prog_txt := ""
+		if is_max:
+			prog_txt = Loc.t("ui.affection.rank_max_short")
 		else:
-			close()
-		get_viewport().set_input_as_handled()
+			var need := maxi(0, int(prog.get("next_threshold", 0)) - val)
+			prog_txt = Loc.tf("ui.affection.rank_need_fmt", {"n": need})
+		var aff_line := Loc.tf("ui.affection.rank_summary_fmt", {
+			"rel": str(prof.relation),
+			"lv": int(prog.get("rank", 1)),
+			"max": max_rank,
+			"rank": Loc.t(GameState.aff_rank_name_key(_selected)),
+			"val": val,
+			"progress": prog_txt,
+		})
+		var al := UiKit.make_label(intro, aff_line, Vector2(26, 258), 19, Color(1.0, 0.78, 0.82), 884, HORIZONTAL_ALIGNMENT_LEFT, 28)
+		al.name = "AffLine"

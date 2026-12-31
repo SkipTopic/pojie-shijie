@@ -1,9 +1,7 @@
 class_name StatusPanel
-extends CanvasLayer
+extends BasePanel
 ## 个人状态栏（按手绘「个人状态栏」示意图）：中间人物 3D 立绘 + 周围五个评级框
 ## 成绩 / 勇气 / 手工 / 自我 / 睡眠（GameState.grades，默认值按草图）+ 右上「返回」
-
-signal closed
 
 const GRADE_LAYOUT := [
 	{"key": "study", "rect": Rect2(56, 52, 320, 116), "fsize": 32},
@@ -14,14 +12,9 @@ const GRADE_LAYOUT := [
 ]
 
 var _root: Control = null
-var _open := false
 
 
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
+func _on_panel_ready() -> void:
 	if not GameState.grades_changed.is_connected(_on_changed):
 		GameState.grades_changed.connect(_on_changed)
 	if not GameState.stats_changed.is_connected(_on_changed):
@@ -32,27 +25,9 @@ func _ready() -> void:
 		GameState.leveled_up.connect(_on_leveled_up)
 
 
-func is_open() -> bool:
-	return _open
-
-
 func open() -> void:
-	_open = true
-	visible = true
+	_show_panel()
 	_rebuild()
-
-
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
-
-
-func _on_locale_changed(_loc: String) -> void:
-	if _open:
-		_rebuild()
 
 
 func _on_changed() -> void:
@@ -135,11 +110,3 @@ func _rebuild() -> void:
 	back.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click.ogg", -9.0)
 		close())
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()

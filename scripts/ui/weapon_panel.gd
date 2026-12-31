@@ -1,11 +1,9 @@
 class_name WeaponPanel
-extends CanvasLayer
+extends BasePanel
 ## 装备面板（状态面板 → 武器，v1.20：每角色 × 武器/防具）
 ##  - 顶部：角色切换（林昼 / 顾清岚 / 夏栀 / 周航；v2.3 陆昭 4/1 入队后追加）+ 类型切换（武器 / 防具）+ 右上「返回」
 ##  - 左侧：当前角色 / 类型已拥有的装备清单（可滚动；当前装备显示「已装备」）
 ##  - 右上：图标 + 关键数值框；右下：详情 / 装备按钮
-
-signal closed
 
 const C_BOX := Color(0.055, 0.075, 0.13, 0.94)
 const C_BOX_BORDER := Color(0.35, 0.45, 0.66, 0.85)
@@ -13,48 +11,25 @@ const CHARS := ["lin_zhou", "gu_qinglan", "xia_zhi", "zhou_hang"]
 const LU_ZHAO_ID := "lu_zhao"
 
 var _root: Control = null
-var _open := false
 var _char := "lin_zhou"
 var _kind := "weapon"
 var _selected := ""
 var _msg := ""
 
 
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
+func _on_panel_ready() -> void:
 	if not GameState.inventory_changed.is_connected(_on_inventory_changed):
 		GameState.inventory_changed.connect(_on_inventory_changed)
 
 
-func is_open() -> bool:
-	return _open
-
-
 func open() -> void:
-	_open = true
-	visible = true
 	_msg = ""
 	_char = "lin_zhou"
 	_kind = "weapon"
 	_selected = ""
 	_pick_default()
+	_show_panel()
 	_rebuild()
-
-
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
-
-
-func _on_locale_changed(_loc: String) -> void:
-	if _open:
-		_rebuild()
 
 
 func _on_inventory_changed() -> void:
@@ -323,11 +298,3 @@ func _build_detail(icon_box: Control, parent: Control, id: String) -> void:
 		var btn := UiKit.make_button(parent, Loc.t("ui.common.equip"), Vector2(166, 248), Vector2(164, 46), 22)
 		btn.name = "BtnEquip"
 		btn.pressed.connect(func() -> void: _on_equip(id))
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()

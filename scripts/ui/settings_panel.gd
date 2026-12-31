@@ -1,9 +1,9 @@
 class_name SettingsPanel
-extends CanvasLayer
+extends BasePanel
 ## 设置面板：BGM / 音效音量、语言（简体中文 / English）、返回主菜单、关闭
 ## 注意：没有存档按钮（存档只在存档点进行）
+## v2.7：继承 BasePanel（层级/显隐/语言刷新/ESC/closed 由基类统一；调试子页按 ESC 先退回设置主页）
 
-signal closed
 signal return_to_title_requested
 signal debug_chapter_requested(idx: int)
 signal debug_saturday_requested
@@ -16,23 +16,11 @@ signal debug_floor_down_requested
 signal debug_floor_jump_requested
 
 var _root: Control = null
-var _open := false
 var _from_title := false
 var _debug_open := false
 var _debug_menu: DebugMenu = null
 var _debug_in_dungeon := false
 var _debug_dungeon_floor := 1
-
-
-func _ready() -> void:
-	layer = 38
-	visible = false
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
-
-
-func is_open() -> bool:
-	return _open
 
 
 func is_debug_open() -> bool:
@@ -75,24 +63,23 @@ func set_debug_context(in_dungeon: bool, floor_no: int) -> void:
 func open(from_title := false) -> void:
 	_from_title = from_title
 	_debug_open = false
-	_open = true
-	visible = true
+	_show_panel()
 	_rebuild()
 
 
-func close() -> void:
-	if not _open:
-		return
+## 关闭时清掉调试子页引用（与旧 close() 行为一致）
+func _on_closed() -> void:
 	_debug_open = false
 	_debug_menu = null
-	_open = false
-	visible = false
-	closed.emit()
 
 
-func _on_locale_changed(_loc: String) -> void:
-	if _open:
+## ESC：调试子页打开时先退回设置主页；否则关闭设置面板
+func _on_escape() -> void:
+	if _debug_open:
+		_debug_open = false
 		_rebuild()
+	else:
+		close()
 
 
 func _rebuild() -> void:
@@ -224,15 +211,3 @@ func _build_debug_menu() -> void:
 	dm.closed.connect(func() -> void:
 		_debug_open = false
 		_rebuild())
-
-
-func _input(event: InputEvent) -> void:
-	if not _open:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		if _debug_open:
-			_debug_open = false
-			_rebuild()
-		else:
-			close()
-		get_viewport().set_input_as_handled()

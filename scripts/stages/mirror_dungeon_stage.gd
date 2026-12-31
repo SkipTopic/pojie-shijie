@@ -53,6 +53,8 @@ var _particle_mat_cache: Dictionary = {}
 var _particle_mesh_cache: Dictionary = {}
 
 var floor_num := 1
+## v2.7 楼层类型（读取 data/mirror_floors.json 的 kind）：normal / treasure / horde / elite / rare / boss
+var floor_kind: String = "normal"
 var layout: Dictionary = {}
 var rooms: Dictionary = {}
 var room_order: Array = []
@@ -131,7 +133,7 @@ func _load_floor() -> void:
 	if layout.is_empty():
 		# 兜底：数据缺失时也能玩（一个入口 + 一个战斗房 + 一个镜梯房 + 一个裂隙房）
 		layout = {
-			"floor": floor_num, "theme": "mirror_corridor", "is_boss": false, "boss": "",
+			"floor": floor_num, "theme": "mirror_corridor", "kind": "normal", "is_boss": false, "boss": "",
 			"rooms": [
 				{"id": "r0", "type": "entrance", "col": 2, "row": 2, "links": ["r1", "r2"], "monsters": [], "chest": false, "portal": "return", "event": ""},
 				{"id": "r1", "type": "combat", "col": 3, "row": 2, "links": ["r0", "r2"], "monsters": ["mirror_shard", "mirror_wisp"], "chest": false, "portal": "", "event": ""},
@@ -141,6 +143,7 @@ func _load_floor() -> void:
 			"portals": {"return": "r0", "next": "r2", "rift": "r3"},
 		}
 	theme_id = str(layout.get("theme", "mirror_corridor"))
+	floor_kind = DungeonFloorKind.normalize(str(layout.get("kind", "normal")))
 	is_boss_floor = bool(layout.get("is_boss", false))
 	boss_kind = str(layout.get("boss", ""))
 	if is_boss_floor and boss_kind == "":
@@ -427,6 +430,13 @@ func _build_room(rid: String, style: Dictionary) -> void:
 			room["portal_pos"] = ppos
 			_return_ring_mat = _add_portal(ppos, Color(0.36, 0.86, 1.0), Loc.t("dungeon.portal.return"), false, "return")
 			_add_room_label(Vector3(c.x, 1.85, c.z - ROOM_HALF_H + 1.15), Loc.t("dungeon.room.entrance"), accent, 38)
+			# v2.7 楼层类型标签（入口房北墙上方，颜色按类型区分；普通/特殊/守卫都显示，不挡路、无碰撞）
+			var kind_lb := _add_room_label(
+				Vector3(c.x, 2.44, c.z - ROOM_HALF_H + 1.15),
+				Loc.t(DungeonFloorKind.label_key(floor_kind)),
+				DungeonFloorKind.color(floor_kind),
+				28)
+			kind_lb.name = "FloorKindLabel"
 			# 中央镜纹（地面导引条已由 floor.glb 自带花纹承担）
 			_add_floor_ring(c, 2.1, accent.darkened(0.15), 0.55)
 		"exit":
@@ -1002,6 +1012,8 @@ func monster_spawns(rid: String, count: int) -> Array:
 		return out
 	# v2.4 夜晚词条「安静」：combat_delta=-1 → 普通战斗房怪物数 -1（最少 1）；精英房（type="elite" 或 elite=true）不减。
 	# main 只按返回坐标的个数刷怪（for i in mons.size(): if i >= spawns.size(): break），所以少返回 1 个坐标即可。
+	# v2.7 楼层类型（horde/elite）的额外怪由 main 在传入的 count 里加（DungeonFloorKind.extra_monsters），
+	# 这里仍只做 quiet 的 -1：horde+quiet 普通战斗房净变化 0，精英房不受 quiet 影响。
 	var spawn_count := count
 	var room: Dictionary = rooms[rid]
 	var is_plain_combat := str(room.get("type", "")) == "combat" and not bool(room.get("elite", false))

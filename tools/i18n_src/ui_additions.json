@@ -500,8 +500,8 @@
     "en": "Finale · Nov 1 | 17th Birthday & Seven Days Till the Mirror Closes"
   },
   "ui.title.footer": {
-    "zh": "移动版 v2.6 ｜ 2009 · 临江 ｜ 720P 横屏",
-    "en": "Mobile v2.6 | 2009 · Linjiang | 720P Landscape"
+    "zh": "移动版 v2.7 ｜ 2009 · 临江 ｜ 720P 横屏",
+    "en": "Mobile v2.7 | 2009 · Linjiang | 720P Landscape"
   },
   "ui.title.subtitle": {
     "zh": "序章 · 镜界研究所　→　第一天 · 临江二中　→　第一章 · 镜之门　→　五卷主线 · 3月—11月",
@@ -4094,5 +4094,557 @@
   "ui.floor_select.debug_hint": {
     "zh": "选择 1–200 层，进入后为调试地牢模式",
     "en": "Choose floor 1–200 and enter in debug dungeon mode"
+  },
+  "aff.rank.1": {
+    "zh": "陌生",
+    "en": "Stranger"
+  },
+  "aff.rank.2": {
+    "zh": "初识",
+    "en": "Acquaintance"
+  },
+  "aff.rank.3": {
+    "zh": "眼熟",
+    "en": "Familiar Face"
+  },
+  "aff.rank.4": {
+    "zh": "同路",
+    "en": "Ally"
+  },
+  "aff.rank.5": {
+    "zh": "朋友",
+    "en": "Friend"
+  },
+  "aff.rank.6": {
+    "zh": "好友",
+    "en": "Close Friend"
+  },
+  "aff.rank.7": {
+    "zh": "信赖",
+    "en": "Trusted"
+  },
+  "aff.rank.8": {
+    "zh": "重要的人",
+    "en": "Someone Special"
+  },
+  "aff.rank.9": {
+    "zh": "挚友",
+    "en": "Best Friend"
+  },
+  "aff.rank.10": {
+    "zh": "羁绊",
+    "en": "Bond"
+  },
+  "ui.affection.rank_up_title": {
+    "zh": "关系升级",
+    "en": "Bond Rank Up"
+  },
+  "ui.affection.rank_up_fmt": {
+    "zh": "{name}的关系提升到「{rank}」",
+    "en": "{name}'s bond rose to \"{rank}\""
+  },
+  "ui.affection.rank_summary_fmt": {
+    "zh": "{rel} · 关系等级 {lv}/{max} · {rank} · 好感 {val}/100 · {progress}",
+    "en": "{rel} · Bond Rank {lv}/{max} · {rank} · Affection {val}/100 · {progress}"
+  },
+  "ui.affection.rank_need_fmt": {
+    "zh": "还差 {n}",
+    "en": "{n} to next"
+  },
+  "ui.affection.rank_max_short": {
+    "zh": "已满级",
+    "en": "MAX"
+  },
+  "ui.affection.focus_badge": {
+    "zh": "今日契合",
+    "en": "Today's Boost"
+  },
+  "ui.affection.focus_fmt": {
+    "zh": "今日契合：{name}（好感获取 ×1.5）",
+    "en": "Today's Bond Boost: {name} (affection gain x1.5)"
+  },
+  "ui.affection.focus_bonus_fmt": {
+    "zh": "今日契合 · {name} ×1.5",
+    "en": "Today's Boost · {name} x1.5"
+  },
+  "ui.social.rank_line_fmt": {
+    "zh": "{rel} · 关系等级 {lv}/{max} · {rank}",
+    "en": "{rel} · Bond Rank {lv}/{max} · {rank}"
+  },
+  "ui.social.rank_next_fmt": {
+    "zh": "{val}/100 · 距离下一等级还差 {n}",
+    "en": "{val}/100 · {n} to next rank"
+  },
+  "ui.social.rank_max_fmt": {
+    "zh": "{val}/100 · 已达最高关系等级",
+    "en": "{val}/100 · Highest rank reached"
+  },
+  "ui.social.friend_progress_fmt": {
+    "zh": "伙伴支线：已触发 {done}/{total}",
+    "en": "Bond Story: {done}/{total} seen"
+  },
+  "ui.social.friend_progress_done_fmt": {
+    "zh": "伙伴支线：已触发 {done}/{total}（已完成）",
+    "en": "Bond Story: {done}/{total} (Complete)"
+  },
+  "element.slash": {
+    "zh": "斩",
+    "en": "Slash"
+  },
+  "element.blunt": {
+    "zh": "打",
+    "en": "Blunt"
+  },
+  "element.pierce": {
+    "zh": "贯",
+    "en": "Pierce"
+  },
+  "element.fire": {
+    "zh": "火",
+    "en": "Fire"
+  },
+  "element.thunder": {
+    "zh": "雷",
+    "en": "Thunder"
+  },
+  "element.ice": {
+    "zh": "冰",
+    "en": "Ice"
+  },
+  "element.light": {
+    "zh": "光",
+    "en": "Light"
+  },
+  "element.dark": {
+    "zh": "暗",
+    "en": "Dark"
+  },
+  "combat.weak": {
+    "zh": "弱点！",
+    "en": "Weak!"
+  },
+  "combat.resist": {
+    "zh": "耐性",
+    "en": "Resisted"
+  },
+  "combat.break": {
+    "zh": "破防！",
+    "en": "Break!"
+  },
+  "combat.break_tag": {
+    "zh": "破防",
+    "en": "Broken"
+  },
+  "ui.bestiary.resist_fmt": {
+    "zh": "耐性：{resist}",
+    "en": "Resists: {resist}"
+  },
+  "ui.bestiary.break_fmt": {
+    "zh": "弱点命中 {n} 次破防",
+    "en": "Break after {n} weak hits"
+  },
+  "dungeon.kind.normal.name": {
+    "zh": "普通镜层",
+    "en": "Standard Floor"
+  },
+  "dungeon.kind.treasure.name": {
+    "zh": "秘宝镜层",
+    "en": "Treasure Floor"
+  },
+  "dungeon.kind.horde.name": {
+    "zh": "怪潮镜层",
+    "en": "Horde Floor"
+  },
+  "dungeon.kind.elite.name": {
+    "zh": "强敌镜层",
+    "en": "Elite Floor"
+  },
+  "dungeon.kind.rare.name": {
+    "zh": "奇遇镜层",
+    "en": "Rare Floor"
+  },
+  "dungeon.kind.boss.name": {
+    "zh": "守卫镜层",
+    "en": "Guardian Floor"
+  },
+  "dungeon.kind.normal.desc": {
+    "zh": "普普通通的一层镜界，没有额外效果。",
+    "en": "A perfectly ordinary mirror floor with no special effects."
+  },
+  "dungeon.kind.treasure.desc": {
+    "zh": "本层宝箱的镜币与经验 ×1.5，并额外掉落 1 卷绷带。",
+    "en": "Chests on this floor grant 1.5× coins and XP and drop 1 extra bandage."
+  },
+  "dungeon.kind.horde.desc": {
+    "zh": "本层每个普通/精英战斗镜室多 1 只怪物；清房镜币与经验 ×1.2。",
+    "en": "Every combat and elite room has 1 extra enemy; clearing them grants 1.2× coins and XP."
+  },
+  "dungeon.kind.elite.desc": {
+    "zh": "本层必有精英镜室；精英房多 1 只怪物，精英房镜币与经验 ×1.5。",
+    "en": "This floor always contains an elite room; its elite room has 1 extra enemy and grants 1.5× coins and XP."
+  },
+  "dungeon.kind.rare.desc": {
+    "zh": "本层商人全场 8 折，裂隙奖励 ×1.5，镜泉还会额外留下一卷绷带。",
+    "en": "The merchant offers 20% off, rift rewards are ×1.5, and the mirror spring leaves 1 extra bandage."
+  },
+  "dungeon.kind.boss.desc": {
+    "zh": "守卫盘踞的楼层，击败它才能开启通往下一层的镜梯。",
+    "en": "A guardian rules this floor. Defeat it to unlock the stairs to the next floor."
+  },
+  "dungeon.kind.normal.toast": {
+    "zh": "镜界如常，继续探索吧。",
+    "en": "The mirror is calm. Keep exploring."
+  },
+  "dungeon.kind.treasure.toast": {
+    "zh": "秘宝镜层：宝箱奖励更丰厚！",
+    "en": "Treasure Floor: chests hold richer rewards!"
+  },
+  "dungeon.kind.horde.toast": {
+    "zh": "怪潮镜层：镜室里的怪物变多了！",
+    "en": "Horde Floor: more enemies lurk in every room!"
+  },
+  "dungeon.kind.elite.toast": {
+    "zh": "强敌镜层：本层必有精英镜室！",
+    "en": "Elite Floor: an elite room awaits on this floor!"
+  },
+  "dungeon.kind.rare.toast": {
+    "zh": "奇遇镜层：商店 8 折，裂隙与镜泉有惊喜！",
+    "en": "Rare Floor: 20% off at the shop, with bonus rift and spring rewards!"
+  },
+  "dungeon.kind.boss.toast": {
+    "zh": "守卫镜层：击败守卫才能开启镜梯！",
+    "en": "Guardian Floor: defeat the guardian to open the stairs!"
+  },
+  "dungeon.hud.floor_kind_fmt": {
+    "zh": "第 {n} 层 · {kind}",
+    "en": "Floor {n} · {kind}"
+  },
+  "dungeon.kind.enter_fmt": {
+    "zh": "踏入第 {n} 层 · {kind}：{desc}",
+    "en": "Entering Floor {n} · {kind}: {desc}"
+  },
+  "dungeon.subtitle_kind_fmt": {
+    "zh": "{theme} · 第 {n} 层 · {kind}",
+    "en": "{theme} · Floor {n} · {kind}"
+  },
+  "dungeon.kind.rest_bonus_fmt": {
+    "zh": "镜泉的微光凝成了一卷绷带",
+    "en": "The spring's glow condensed into a bandage."
+  },
+  "dungeon.kind.shop_discount_fmt": {
+    "zh": "奇遇镜层的商人给你打了 8 折",
+    "en": "The merchant offers you 20% off on this rare floor."
+  },
+  "dungeon.theme_sector_title_fmt": {
+    "zh": "镜界新区 · {theme}",
+    "en": "New Mirror Sector · {theme}"
+  },
+  "dungeon.theme_sector_sub_fmt": {
+    "zh": "第 {from}–{to} 层",
+    "en": "Floors {from}–{to}"
+  },
+  "schedule.night.sleep_fmt": {
+    "zh": "睡眠评级：{grade}",
+    "en": "Sleep grade: {grade}"
+  },
+  "schedule.night.sleep_warn_fmt": {
+    "zh": "睡眠评级：{grade} · 今晚再熬夜会猝死！",
+    "en": "Sleep grade: {grade} · Climbing tonight could be fatal!"
+  },
+  "obj.hall.daily_tower_climb_fmt": {
+    "zh": "在大厅整备后，走左侧镜界阶梯从第 1 层开始，或走右侧传送装置从第 {n} 层继续（今晚还可爬 {remaining}/{limit} 层）",
+    "en": "Prepare in the hall, then take the left stairs from Floor 1 or the right teleporter from Floor {n} ({remaining}/{limit} climbs left tonight)"
+  },
+  "save.card.line1_fmt": {
+    "zh": "{date} · {place} · {level}",
+    "en": "{date} · {place} · {level}"
+  },
+  "save.card.line1_floor_fmt": {
+    "zh": "{date} · {place} · {level} · {floor}",
+    "en": "{date} · {place} · {level} · {floor}"
+  },
+  "save.card.place_floor_fmt": {
+    "zh": "{place} · {floor}",
+    "en": "{place} · {floor}"
+  },
+  "save.card.level_fmt": {
+    "zh": "Lv.{n}",
+    "en": "Lv.{n}"
+  },
+  "save.card.floor_fmt": {
+    "zh": "第 {n} 层",
+    "en": "Floor {n}"
+  },
+  "save.card.line2_fmt": {
+    "zh": "{party} · HP {hp}/{max_hp} · {playtime}",
+    "en": "{party} · HP {hp}/{max_hp} · {playtime}"
+  },
+  "save.card.party_fmt": {
+    "zh": "队伍：{names}",
+    "en": "Party: {names}"
+  },
+  "save.card.party_empty": {
+    "zh": "无",
+    "en": "None"
+  },
+  "save.card.party_sep": {
+    "zh": " / ",
+    "en": " / "
+  },
+  "save.card.playtime_fmt": {
+    "zh": "游玩 {time}",
+    "en": "Played {time}"
+  },
+  "save.card.saved_at_fmt": {
+    "zh": "保存于 {time}",
+    "en": "Saved {time}"
+  },
+  "save.place.dungeon_fmt": {
+    "zh": "镜界 · 第 {floor} 层",
+    "en": "Mirror World · Floor {floor}"
+  },
+  "save.place.hall_daily_fmt": {
+    "zh": "镜界大厅 · 第 {hall_floor} 层",
+    "en": "Mirror Hall · Floor {hall_floor}"
+  },
+  "save.place.home_desk": {
+    "zh": "林昼家的书桌",
+    "en": "Lin Zhou's Desk"
+  },
+  "save.place.garden": {
+    "zh": "学校花园 · 小猫身旁",
+    "en": "Garden · Cat"
+  },
+  "save.place.unknown": {
+    "zh": "未知地点",
+    "en": "Unknown Place"
+  },
+  "save.import_file_meta_fmt": {
+    "zh": "{place} · {level} · HP {hp}/{max_hp} · {playtime}",
+    "en": "{place} · {level} · HP {hp}/{max_hp} · {playtime}"
+  },
+  "schedule.log.title_fmt": {
+    "zh": "日程总表 {date} {weekday}",
+    "en": "Schedule {date} {weekday}"
+  },
+  "schedule.log.kind_fmt": {
+    "zh": "类型：{kind}",
+    "en": "Kind: {kind}"
+  },
+  "schedule.log.exam_fmt": {
+    "zh": "考试：{kind}",
+    "en": "Exam: {kind}"
+  },
+  "schedule.log.tag_fmt": {
+    "zh": "标签：{tag}",
+    "en": "Tag: {tag}"
+  },
+  "schedule.log.keyday_fmt": {
+    "zh": "关键日：{id} · {title}",
+    "en": "Key day: {id} · {title}"
+  },
+  "schedule.log.weather_fmt": {
+    "zh": "天气：{weather}",
+    "en": "Weather: {weather}"
+  },
+  "schedule.log.focus_fmt": {
+    "zh": "今日契合：{name}（好感获取 +{pct}%）",
+    "en": "Today's focus: {name} (+{pct}% affinity gain)"
+  },
+  "schedule.log.climb_fmt": {
+    "zh": "今日爬塔：{used}/{limit} 层（剩余 {remaining}）· 睡眠评级 {grade}",
+    "en": "Climb today: {used}/{limit} (remaining {remaining}) · Sleep grade {grade}"
+  },
+  "schedule.log.fixed_header": {
+    "zh": "固定事件：",
+    "en": "Fixed events:"
+  },
+  "schedule.log.fixed_none": {
+    "zh": "固定事件：无",
+    "en": "Fixed events: none"
+  },
+  "schedule.log.friends_header": {
+    "zh": "伙伴支线：",
+    "en": "Side stories:"
+  },
+  "schedule.log.friend_line_fmt": {
+    "zh": "  - {name}：{state}（{from} ~ {to}，需好感 {need}，当前 {cur}）",
+    "en": "  - {name}: {state} ({from} ~ {to}, need {need}, now {cur})"
+  },
+  "schedule.log.slots_fmt": {
+    "zh": "行程：{slots}",
+    "en": "Slots: {slots}"
+  },
+  "schedule.kind.school": {
+    "zh": "上课日",
+    "en": "School day"
+  },
+  "schedule.kind.weekend": {
+    "zh": "周末",
+    "en": "Weekend"
+  },
+  "schedule.kind.holiday": {
+    "zh": "假期",
+    "en": "Holiday"
+  },
+  "schedule.kind.summer": {
+    "zh": "暑假",
+    "en": "Summer break"
+  },
+  "schedule.badge.festival": {
+    "zh": "节日",
+    "en": "Festival"
+  },
+  "schedule.badge.solar_term": {
+    "zh": "节气",
+    "en": "Solar term"
+  },
+  "schedule.badge.summer": {
+    "zh": "暑假",
+    "en": "Summer"
+  },
+  "schedule.badge.key_day": {
+    "zh": "关键日",
+    "en": "Key day"
+  },
+  "schedule.night.normal_desc": {
+    "zh": "一切如常",
+    "en": "calm as usual"
+  },
+  "schedule.night.surge_desc": {
+    "zh": "敌人更强、镜币更多",
+    "en": "stronger foes, more coins"
+  },
+  "schedule.night.quiet_desc": {
+    "zh": "每个镜室少一只怪物",
+    "en": "one fewer monster per room"
+  },
+  "schedule.night.echo_desc": {
+    "zh": "深处低语、镜币略增",
+    "en": "whispers below, slightly more coins"
+  },
+  "schedule.yearbook.night_fmt": {
+    "zh": "今晚镜界：{mod} —— {desc}",
+    "en": "Tonight's mirror: {mod} — {desc}"
+  },
+  "schedule.yearbook.focus_fmt": {
+    "zh": "今日契合：{name}（好感获取 +{pct}%）",
+    "en": "Today's focus: {name} (+{pct}% affinity gain)"
+  },
+  "schedule.yearbook.friend_ready_fmt": {
+    "zh": "可推进：{names}的伙伴支线",
+    "en": "Side story ready: {names}"
+  },
+  "schedule.yearbook.friend_aff_fmt": {
+    "zh": "还差好感：{list}",
+    "en": "Needs more affinity: {list}"
+  },
+  "schedule.yearbook.friend_date_fmt": {
+    "zh": "伙伴支线：{name}（{from} 起）",
+    "en": "Side story: {name} (from {from})"
+  },
+  "schedule.yearbook.friend_expired_fmt": {
+    "zh": "伙伴支线：{name} 已错过",
+    "en": "Side story: {name} — window passed"
+  },
+  "schedule.yearbook.friend_done_all": {
+    "zh": "伙伴支线：已全部完成",
+    "en": "Side stories: all complete"
+  },
+  "schedule.yearbook.events_done_fmt": {
+    "zh": "今日固定事件：已触发（{n}/{total}）",
+    "en": "Fixed event today: played ({n}/{total})"
+  },
+  "schedule.yearbook.events_pending_fmt": {
+    "zh": "今日固定事件：待触发（{n} 件）",
+    "en": "Fixed event today: pending ({n})"
+  },
+  "schedule.yearbook.events_pending_family_fmt": {
+    "zh": "今日固定事件：待触发（{n} 件 · 家庭事件夜）",
+    "en": "Fixed event today: pending ({n} · family night)"
+  },
+  "schedule.yearbook.events_mixed_fmt": {
+    "zh": "今日固定事件：已触发 {played}/{total} · 待触发 {n} 件",
+    "en": "Fixed event today: played {played}/{total} · pending {n}"
+  },
+  "schedule.yearbook.events_locked_fmt": {
+    "zh": "今日固定事件：条件未满足",
+    "en": "Fixed event today: conditions not met"
+  },
+  "schedule.friend.state_done": {
+    "zh": "已完成",
+    "en": "Done"
+  },
+  "schedule.friend.state_ready": {
+    "zh": "可推进",
+    "en": "Ready"
+  },
+  "schedule.friend.state_waiting_aff": {
+    "zh": "还差好感",
+    "en": "Needs affinity"
+  },
+  "schedule.friend.state_waiting_date": {
+    "zh": "日期未到",
+    "en": "Date not yet"
+  },
+  "schedule.friend.state_expired": {
+    "zh": "日期已过",
+    "en": "Window passed"
+  },
+  "schedule.friend.state_locked_prev": {
+    "zh": "未解锁",
+    "en": "Locked"
+  },
+  "schedule.friend.aff_part_fmt": {
+    "zh": "{name}（{cur}/{need}）",
+    "en": "{name} ({cur}/{need})"
+  },
+  "schedule.fixed.line_fmt": {
+    "zh": "  - {scene}（{phase}）· {state}",
+    "en": "  - {scene} ({phase}) · {state}"
+  },
+  "schedule.fixed.state_played": {
+    "zh": "已触发",
+    "en": "Played"
+  },
+  "schedule.fixed.state_pending": {
+    "zh": "待触发",
+    "en": "Pending"
+  },
+  "schedule.fixed.state_locked": {
+    "zh": "条件未满足",
+    "en": "Conditions not met"
+  },
+  "schedule.fixed.family_suffix": {
+    "zh": "（家庭事件夜）",
+    "en": " (family night)"
+  },
+  "schedule.skip.note": {
+    "zh": "自动安排的日子也按当天日程与镜界词条记档。",
+    "en": "Auto-planned days follow each day's schedule and night modifier too."
+  },
+  "schedule.hud.climb_left_fmt": {
+    "zh": "今日爬塔剩余：{remaining}/{limit}",
+    "en": "Climbs left today: {remaining}/{limit}"
+  },
+  "schedule.night.choice_hint_fmt": {
+    "zh": "{mod} · 今日爬塔剩余 {remaining}/{limit} 层",
+    "en": "{mod} · {remaining}/{limit} climbs left today"
+  },
+  "schedule.night.brief_fmt": {
+    "zh": "今晚镜界：{mod}（今日剩余 {remaining}/{limit} 层）",
+    "en": "Tonight's mirror: {mod} ({remaining}/{limit} climbs left today)"
+  },
+  "schedule.friend.rank_part_fmt": {
+    "zh": "{name}（关系 Lv.{cur}/{need}）",
+    "en": "{name} (Bond Lv.{cur}/{need})"
+  },
+  "schedule.yearbook.friend_locked": {
+    "zh": "伙伴支线：还有未满足的条件",
+    "en": "Side story: conditions not met yet"
+  },
+  "schedule.yearbook.events_mixed_locked_fmt": {
+    "zh": "今日固定事件：已触发 {played}/{total} · 其余条件未满足",
+    "en": "Fixed event today: played {played}/{total} · others locked"
   }
 }

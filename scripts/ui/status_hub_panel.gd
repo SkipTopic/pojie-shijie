@@ -1,9 +1,9 @@
 class_name StatusHubPanel
-extends CanvasLayer
+extends BasePanel
 ## 状态面板（手绘「状态面板」示意图）：八块悬浮框像水缸里的鱼一样在屏幕里无规律游走
 ## 背包 / 状态 / 武器 / 社交 / 队友状态 / 技能 / 怪物图鉴 / 收藏册 —— 点击进入对应子面板；右上「返回」关闭
+## v2.7：继承 BasePanel；打开子面板时用 hide_for_sub() 暂时隐藏（保持打开状态），返回时 show_again()
 
-signal closed
 signal tile_requested(tile_id: String)
 
 ## 八块悬浮框：初始位置与大小按手绘示意图比例（1280×720）
@@ -24,51 +24,28 @@ const MARGIN := 16.0
 const BACK_RECT := Rect2(1044, 36, 160, 70)
 
 var _root: Control = null
-var _open := false
 var _tiles: Array = []      # [{id, node: Button, pos, vel, dir, speed, wander, size}]
 var _rng := RandomNumberGenerator.new()
 
 
-func _ready() -> void:
-	layer = 38
-	visible = false
+func _on_panel_ready() -> void:
 	_rng.seed = 20090301
-	if not Loc.locale_changed.is_connected(_on_locale_changed):
-		Loc.locale_changed.connect(_on_locale_changed)
-
-
-func is_open() -> bool:
-	return _open
 
 
 func open() -> void:
-	_open = true
-	visible = true
+	_show_panel()
 	_reset_motion()
 	_rebuild()
 
 
-func close() -> void:
-	if not _open:
-		return
-	_open = false
-	visible = false
-	closed.emit()
-
-
 ## 打开子面板时暂时隐藏（保留打开状态；子面板返回后 show_again）
 func hide_for_sub() -> void:
-	visible = false
+	_hide_panel()
 
 
 func show_again() -> void:
 	if _open:
 		visible = true
-		_rebuild()
-
-
-func _on_locale_changed(_loc: String) -> void:
-	if _open:
 		_rebuild()
 
 
@@ -238,11 +215,3 @@ func _tile_button(text: String, pos: Vector2, sz: Vector2, fsize: int) -> Button
 func _on_tile_pressed(tile_id: String) -> void:
 	AudioManager.play_sfx("ui_click.ogg", -10.0)
 	tile_requested.emit(tile_id)
-
-
-func _input(event: InputEvent) -> void:
-	if not _open or not visible:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
-		get_viewport().set_input_as_handled()
