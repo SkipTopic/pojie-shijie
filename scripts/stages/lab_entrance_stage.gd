@@ -703,7 +703,7 @@ func _create_man_in_black() -> void:
 	rig.position = MAN_START_POS   # GeoRoot 本地坐标（随 GeoRoot 旋转到世界）
 	rig.rotation.y = 0.0
 	_geo_root.add_child(rig)
-	var ps: PackedScene = load(MAN_MODEL)
+	var ps: PackedScene = load(SeasonOutfit.resolve_path(MAN_MODEL))
 	var inst: Node3D = ps.instantiate() if ps != null else Node3D.new()
 	rig.setup(inst)
 	rig.moving = false

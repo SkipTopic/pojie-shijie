@@ -1,7 +1,7 @@
 {
   "id": "npc_school_anime",
-  "name": "阿哲",
-  "name_en": "A Zhe",
+  "name": "漫画迷同学",
+  "name_en": "The Manga Fan",
   "model": "student_a",
   "place": "school_1f",
   "role": "高一（3）班 · 漫画迷",

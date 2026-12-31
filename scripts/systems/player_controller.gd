@@ -2,6 +2,8 @@ class_name PlayerController
 extends Node3D
 ## 玩家控制器：虚拟摇杆 / 键盘移动 + 边界与障碍限制 + 模型朝向与走路起伏
 
+const SeasonOutfit := preload("res://scripts/systems/season_outfit.gd")
+
 var speed := 3.4
 var bounds := Rect2(-2.0, -2.0, 4.0, 4.0)  # XZ 平面：x, z, w, d
 var obstacles: Array[Rect2] = []
@@ -29,7 +31,8 @@ func set_model(model_path: String) -> void:
 	rig.name = "Rig"
 	add_child(rig)
 	model = rig
-	var ps: PackedScene = load(model_path)
+	var resolved := SeasonOutfit.resolve_path(model_path)
+	var ps: PackedScene = load(resolved)
 	var inst: Node3D = ps.instantiate() if ps != null else Node3D.new()
 	rig.setup(inst)
 

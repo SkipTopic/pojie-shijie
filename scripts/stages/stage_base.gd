@@ -4,6 +4,7 @@ extends Node3D
 
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
 const CHAR_DIR := "res://assets/models/characters/"
+const SeasonOutfit := preload("res://scripts/systems/season_outfit.gd")
 
 var npcs: Array[Dictionary] = []   # {id, name, node, pos, radius, prompt}
 var wanderers: Array[WandererNpc] = []   # 背景游走 NPC（不可对话，有碰撞）
@@ -106,7 +107,7 @@ func add_solid_box(pos: Vector3, size: Vector3, color: Color, emission := 0.0, o
 func add_npc(id: String, display_name: String, model_id: String, pos: Vector3, yaw_deg := 0.0, radius := 2.1, prompt := "") -> Dictionary:
 	if prompt == "":
 		prompt = Loc.t("ui.hud.talk")
-	var ps: PackedScene = load(CHAR_DIR + model_id + ".glb")
+	var ps: PackedScene = load(CHAR_DIR + SeasonOutfit.resolve_model_id(model_id) + ".glb")
 	var rig := CharacterRig.new()
 	rig.name = "Npc_" + id
 	rig.position = pos
@@ -131,7 +132,7 @@ func add_wanderer(id: String, model_id: String, pos: Vector3, bounds: Rect2, spe
 
 ## 纯装饰群演（坐姿/站姿，不可对话、不参与交互）：sitting=true 时用坐姿
 func add_decor_npc(id: String, model_id: String, pos: Vector3, yaw_deg := 0.0, sitting := false) -> CharacterRig:
-	var ps: PackedScene = load(CHAR_DIR + model_id + ".glb")
+	var ps: PackedScene = load(CHAR_DIR + SeasonOutfit.resolve_model_id(model_id) + ".glb")
 	var rig := CharacterRig.new()
 	rig.name = "Decor_" + id
 	rig.position = pos

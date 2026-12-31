@@ -3,6 +3,8 @@ extends Node3D
 ## 凌晨潜入的巡逻父母（怪物）：沿固定路线来回走，带视野扇形；被看见/靠太近 → 警觉条 +1
 ## 数值：视野 2.1m / 半角 46° / 盯住 0.45s 触发一次（冷却 2.0s）；距离 < 0.8m 立即触发
 
+const SeasonOutfit := preload("res://scripts/systems/season_outfit.gd")
+
 signal spotted
 
 var rig: CharacterRig = null
@@ -34,7 +36,7 @@ func setup(id: String, model_id: String, start_pos: Vector3, p_waypoints: Array,
 	rig = CharacterRig.new()
 	rig.name = "Rig"
 	add_child(rig)
-	var ps: PackedScene = load("res://assets/models/characters/" + model_id + ".glb")
+	var ps: PackedScene = load("res://assets/models/characters/" + SeasonOutfit.resolve_model_id(model_id) + ".glb")
 	var inst: Node3D = ps.instantiate() if ps != null else Node3D.new()
 	rig.setup(inst)
 	rig.move_speed = 0.55

@@ -1,7 +1,7 @@
 {
   "id": "npc_school_complainer",
-  "name": "吴磊",
-  "name_en": "Wu Lei",
+  "name": "吐槽同学",
+  "name_en": "The Complainer",
   "model": "student_c",
   "place": "school_1f",
   "role": "高一（3）班 · 爱吐槽",

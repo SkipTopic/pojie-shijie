@@ -1,7 +1,7 @@
 {
   "id": "npc_school_reader",
-  "name": "许知微",
-  "name_en": "Xu Zhiwei",
+  "name": "小说迷同学",
+  "name_en": "The Bookworm",
   "model": "student_a",
   "place": "school_1f",
   "role": "高一（1）班 · 小说迷",

@@ -3,6 +3,7 @@ extends Node3D
 ## 队友 AI（镜中世界）：跟随玩家 + 自动攻击最近的敌人 + 受击 / 阵亡（v1.19 起阵亡跨层保持，需复活药剂或离开迷宫）
 ## v1.20：按 GameState 装备读取武器（近战/远程）、弹药/换弹、防御减伤、最大生命（防具/好感）
 
+const SeasonOutfit := preload("res://scripts/systems/season_outfit.gd")
 const DEFAULT_WEAPON := {
 	"gu_qinglan": "frost_line",
 	"xia_zhi": "orange_flame",
@@ -45,7 +46,7 @@ func setup(p_id: String, model_id: String, pos: Vector3, p_weapon := "") -> void
 	rig = CharacterRig.new()
 	rig.name = "Rig"
 	add_child(rig)
-	var ps: PackedScene = load("res://assets/models/characters/" + model_id + ".glb")
+	var ps: PackedScene = load("res://assets/models/characters/" + SeasonOutfit.resolve_model_id(model_id) + ".glb")
 	var inst: Node3D = ps.instantiate() if ps != null else Node3D.new()
 	rig.setup(inst)
 	rig.moving = false

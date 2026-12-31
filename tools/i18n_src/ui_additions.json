@@ -500,8 +500,8 @@
     "en": "Finale · Nov 1 | 17th Birthday & Seven Days Till the Mirror Closes"
   },
   "ui.title.footer": {
-    "zh": "移动版 v2.5 ｜ 2009 · 临江 ｜ 720P 横屏",
-    "en": "Mobile v2.5 | 2009 · Linjiang | 720P Landscape"
+    "zh": "移动版 v2.6 ｜ 2009 · 临江 ｜ 720P 横屏",
+    "en": "Mobile v2.6 | 2009 · Linjiang | 720P Landscape"
   },
   "ui.title.subtitle": {
     "zh": "序章 · 镜界研究所　→　第一天 · 临江二中　→　第一章 · 镜之门　→　五卷主线 · 3月—11月",
@@ -1404,40 +1404,40 @@
     "en": "Skip"
   },
   "char.npc_school_food.name": {
-    "zh": "陈昊",
-    "en": "Chen Hao"
+    "zh": "干饭同学",
+    "en": "The Foodie"
   },
   "char.npc_school_gamer.name": {
-    "zh": "周凯",
-    "en": "Zhou Kai"
+    "zh": "游戏迷同学",
+    "en": "The Gamer"
   },
   "char.npc_school_complainer.name": {
-    "zh": "吴磊",
-    "en": "Wu Lei"
+    "zh": "吐槽同学",
+    "en": "The Complainer"
   },
   "char.npc_school_reader.name": {
-    "zh": "许知微",
-    "en": "Xu Zhiwei"
+    "zh": "小说迷同学",
+    "en": "The Bookworm"
   },
   "char.npc_school_art.name": {
-    "zh": "苏小雅",
-    "en": "Su Xiaoya"
+    "zh": "安静的同学",
+    "en": "The Quiet One"
   },
   "char.npc_school_sports.name": {
-    "zh": "刘强",
-    "en": "Liu Qiang"
+    "zh": "运动健将同学",
+    "en": "The Athlete"
   },
   "char.npc_school_music.name": {
-    "zh": "沈北",
-    "en": "Shen Bei"
+    "zh": "耳机同学",
+    "en": "Headphones Kid"
   },
   "char.npc_school_anime.name": {
-    "zh": "阿哲",
-    "en": "A Zhe"
+    "zh": "漫画迷同学",
+    "en": "The Manga Fan"
   },
   "char.npc_school_club.name": {
-    "zh": "何乐",
-    "en": "He Le"
+    "zh": "社团达人同学",
+    "en": "The Club Regular"
   },
   "char.npc_teacher_zhou.name": {
     "zh": "周老师",
@@ -2180,8 +2180,8 @@
     "en": "Mirror Teleporter"
   },
   "ui.hall.teleport_sub_fmt": {
-    "zh": "可直达 · 第 {n} 层",
-    "en": "Direct to Floor {n}"
+    "zh": "可选 1–{n} 层",
+    "en": "Floors 1–{n} selectable"
   },
   "ui.hall.teleport_confirm_fmt": {
     "zh": "传送装置已记录你的最高到达层。\n从第 {n} 层重新开始爬塔？",
@@ -4034,5 +4034,65 @@
   "town.expo_banner": {
     "zh": "喜迎世博 2010 · 临江",
     "en": "Expo 2010 · Linjiang"
+  },
+  "ui.affection.up_fmt": {
+    "zh": "{name} 的好感度提高了 {n}（当前 {value}）",
+    "en": "{name}'s affection increased by {n} (now {value})"
+  },
+  "ui.floor_select.cancel": {
+    "zh": "返回",
+    "en": "Back"
+  },
+  "ui.floor_select.title": {
+    "zh": "选择楼层",
+    "en": "Select Floor"
+  },
+  "ui.floor_select.hint_fmt": {
+    "zh": "可前往第 1–{max} 层",
+    "en": "Floors 1–{max} available"
+  },
+  "ui.debug.floor_jump": {
+    "zh": "跳转到指定楼层…",
+    "en": "Jump to Floor…"
+  },
+  "ui.debug.affection": {
+    "zh": "好感度拉满…",
+    "en": "Max Affection…"
+  },
+  "ui.debug.aff.title": {
+    "zh": "好感度拉满",
+    "en": "Max Affection"
+  },
+  "ui.debug.aff.hint": {
+    "zh": "点击即把该角色好感度设为 100",
+    "en": "Click to set that character's affection to 100"
+  },
+  "ui.debug.aff.btn_fmt": {
+    "zh": "{name}  {val} → 100",
+    "en": "{name}  {val} → 100"
+  },
+  "ui.debug.aff.all": {
+    "zh": "全部拉满",
+    "en": "Max All"
+  },
+  "ui.hud.unknown_classmate": {
+    "zh": "同班同学",
+    "en": "Classmate"
+  },
+  "ui.floor_select.hall_title": {
+    "zh": "镜界传送装置",
+    "en": "Mirror Teleport"
+  },
+  "ui.floor_select.hall_hint_fmt": {
+    "zh": "选择要前往的楼层（已到达最高第 {max} 层）",
+    "en": "Choose a floor to travel to (highest reached: {max})"
+  },
+  "ui.floor_select.debug_title": {
+    "zh": "调试：跳转到指定楼层",
+    "en": "Debug: Jump to Floor"
+  },
+  "ui.floor_select.debug_hint": {
+    "zh": "选择 1–200 层，进入后为调试地牢模式",
+    "en": "Choose floor 1–200 and enter in debug dungeon mode"
   }
 }

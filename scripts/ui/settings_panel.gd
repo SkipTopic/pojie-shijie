@@ -13,6 +13,7 @@ signal debug_cheat_toggled(kind: String, on: bool)
 signal debug_teleport_requested(stage_id: String)
 signal debug_floor_up_requested
 signal debug_floor_down_requested
+signal debug_floor_jump_requested
 
 var _root: Control = null
 var _open := false
@@ -218,6 +219,8 @@ func _build_debug_menu() -> void:
 		debug_floor_up_requested.emit())
 	dm.floor_down_requested.connect(func() -> void:
 		debug_floor_down_requested.emit())
+	dm.floor_jump_requested.connect(func() -> void:
+		debug_floor_jump_requested.emit())
 	dm.closed.connect(func() -> void:
 		_debug_open = false
 		_rebuild())

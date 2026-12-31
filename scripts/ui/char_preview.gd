@@ -4,6 +4,8 @@ extends SubViewportContainer
 ## mode: "full" 全身 / "bust" 半身 / "face" 头像特写
 ## once=true 时只渲染一帧（列表缩略图省性能）；spin / idle 不为 0 时持续渲染
 
+const SeasonOutfit := preload("res://scripts/systems/season_outfit.gd")
+
 var _vp: SubViewport = null
 var _pivot: Node3D = null
 var _cam: Camera3D = null
@@ -52,8 +54,9 @@ func setup(model_path: String, view_size: Vector2, mode := "full", once := true,
 	_pivot = Node3D.new()
 	_pivot.name = "Pivot"
 	_vp.add_child(_pivot)
-	if model_path != "" and ResourceLoader.exists(model_path):
-		var ps: PackedScene = load(model_path)
+	var resolved_path := SeasonOutfit.resolve_path(model_path)
+	if resolved_path != "" and ResourceLoader.exists(resolved_path):
+		var ps: PackedScene = load(resolved_path)
 		if ps != null:
 			var rig := CharacterRig.new()
 			rig.name = "PreviewRig"

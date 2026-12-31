@@ -1,7 +1,7 @@
 {
   "id": "npc_school_gamer",
-  "name": "周凯",
-  "name_en": "Zhou Kai",
+  "name": "游戏迷同学",
+  "name_en": "The Gamer",
   "model": "student_b",
   "place": "school_1f",
   "role": "高一（4）班 · 游戏迷",

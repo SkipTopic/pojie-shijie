@@ -1,7 +1,7 @@
 {
   "id": "npc_school_music",
-  "name": "沈北",
-  "name_en": "Shen Bei",
+  "name": "耳机同学",
+  "name_en": "Headphones Kid",
   "model": "student_b",
   "place": "school_1f",
   "role": "高一（2）班 · 音乐迷",

@@ -1,7 +1,7 @@
 {
   "id": "npc_school_art",
-  "name": "苏小雅",
-  "name_en": "Su Xiaoya",
+  "name": "安静的同学",
+  "name_en": "The Quiet One",
   "model": "student_b",
   "place": "school_1f",
   "role": "高一（1）班 · 美术社",

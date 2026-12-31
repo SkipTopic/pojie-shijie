@@ -288,7 +288,7 @@ func _build_terminal(node_name: String, pos: Vector3, label_key: String, glow: C
 
 
 ## 运行期：镜界传送装置（大厅最右侧，圆形发光平台 + 四根立柱 + 名牌）
-## 左侧镜界阶梯固定从第 1 层开始；传送装置可从已到达的最高层（teleport_floor）重新开始爬塔
+## 左侧镜界阶梯固定从第 1 层开始；传送装置可在 1..已到达最高层（teleport_floor）之间选择楼层
 func set_teleport_visible(on: bool) -> void:
 	teleport_enabled = on
 	var n := get_node_or_null("TeleportDevice") as Node3D

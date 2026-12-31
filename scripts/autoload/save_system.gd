@@ -11,7 +11,8 @@ extends Node
 ## 导入时扫描导出目录里的 export_*.json 文件，选中后导入指定槽位（校验版本与结构）。
 
 const SLOTS := 15
-const PATH_FMT := "user://save_%d.json"
+const PATH_FMT := "user://save_%d.json"   # 默认路径格式；实际路径由 WritableData 解析（user:// 不可写时回退 exe 同目录 save_data/）
+const WritableData := preload("res://scripts/systems/writable_data.gd")
 const VERSION := 2                 # 存档结构版本（v1.7 及以前为 1）
 const MIN_READABLE_VERSION := 1
 const EXPORT_FORMAT := "pojie_save_export"
@@ -39,7 +40,7 @@ func _resolve_export_dir() -> String:
 				p += "/"
 			if _ensure_dir(p):
 				return p
-	return "user://exports/"
+	return WritableData.make_path("exports/")
 
 
 func _ensure_dir(dir_path: String) -> bool:
@@ -51,9 +52,7 @@ func _ensure_dir(dir_path: String) -> bool:
 
 
 func _abs(p: String) -> String:
-	if p.begins_with("user://") or p.begins_with("res://"):
-		return ProjectSettings.globalize_path(p)
-	return p
+	return WritableData.abs_path(p)
 
 
 func game_version() -> String:
@@ -74,20 +73,76 @@ func export_dir_display() -> String:
 
 
 func slot_path(slot: int) -> String:
-	return PATH_FMT % slot
+	return WritableData.make_path("save_%d.json" % slot)
+
+
+func _slot_read_paths(slot: int) -> Array:
+	return WritableData.read_candidates("save_%d.json" % slot)
+
+
+## 读取候选路径（写目录 + 回退模式下的旧 user:// 路径），供读档/测试备份使用
+func slot_read_paths(slot: int) -> Array:
+	return _slot_read_paths(slot)
 
 
 func has_slot(slot: int) -> bool:
-	return FileAccess.file_exists(slot_path(slot))
+	for p in _slot_read_paths(slot):
+		if FileAccess.file_exists(str(p)):
+			return true
+	return false
 
 
 func read_slot(slot: int) -> Dictionary:
-	if not has_slot(slot):
-		return {}
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(slot_path(slot)))
-	if d is Dictionary:
-		return d
-	return {}
+	var best: Dictionary = {}
+	var best_t := -1.0e18
+	for p in _slot_read_paths(slot):
+		var path := str(p)
+		if not FileAccess.file_exists(path):
+			continue
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if d is Dictionary:
+			var t := float((d as Dictionary).get("saved_unix", 0.0))
+			if best.is_empty() or t >= best_t:
+				best = d
+				best_t = t
+	return best
+
+
+## 写入文本文件：优先 .tmp + rename 原子写；受限目录（如 Windows 低完整性/禁止删除子项）rename 失败时回退直接覆盖写
+func _write_text_file(path: String, text: String) -> bool:
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f != null:
+		f.store_string(text)
+		f.flush()
+		var err := f.get_error()
+		f.close()
+		if err == OK:
+			if FileAccess.file_exists(path):
+				DirAccess.remove_absolute(_abs(path))
+			var rerr := DirAccess.rename_absolute(_abs(tmp), _abs(path))
+			if rerr == OK:
+				return true
+			push_warning("SaveSystem: rename failed err=%d path=%s" % [rerr, path])
+			DirAccess.remove_absolute(_abs(tmp))
+		else:
+			push_warning("SaveSystem: write tmp failed err=%d path=%s" % [err, tmp])
+			DirAccess.remove_absolute(_abs(tmp))
+	else:
+		push_warning("SaveSystem: open tmp failed err=%d path=%s" % [FileAccess.get_open_error(), tmp])
+	# 回退：直接写最终文件（覆盖已有内容，不依赖临时文件/重命名）
+	var f2 := FileAccess.open(path, FileAccess.WRITE)
+	if f2 == null:
+		push_warning("SaveSystem: direct open failed err=%d path=%s" % [FileAccess.get_open_error(), path])
+		return false
+	f2.store_string(text)
+	f2.flush()
+	var err2 := f2.get_error()
+	f2.close()
+	if err2 != OK:
+		push_warning("SaveSystem: direct write failed err=%d path=%s" % [err2, path])
+		return false
+	return true
 
 
 func write_slot(slot: int, data: Dictionary) -> bool:
@@ -96,38 +151,32 @@ func write_slot(slot: int, data: Dictionary) -> bool:
 	d["game_version"] = game_version()
 	d["saved_at"] = Time.get_datetime_string_from_system(false, true)
 	d["saved_unix"] = Time.get_unix_time_from_system()
-	# 先写临时文件再替换，避免写到一半崩溃/磁盘满把旧存档写坏
-	var path := slot_path(slot)
-	var tmp := path + ".tmp"
-	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null:
-		return false
 	var text := JSON.stringify(d, PRETTY_INDENT if READABLE_JSON else "")
 	if not text.ends_with("\n"):
 		text += "\n"
-	f.store_string(text)
-	f.flush()
-	var err := f.get_error()
-	f.close()
-	if err != OK:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
-		return false
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	var rerr := DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path))
-	if rerr != OK:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
-		return false
-	return true
+	return _write_text_file(slot_path(slot), text)
 
 
 # ---------------------------------------------------------------- 结局通关记录（二周目钩子；独立明文 JSON，与存档槽位无关）
 
+func ending_record_path() -> String:
+	return WritableData.make_path("ending_record.json")
+
+
+func _ending_read_paths() -> Array:
+	return WritableData.read_candidates("ending_record.json")
+
+
 ## 读取结局记录；不存在/损坏时返回 {"endings": [], "count": 0}
 func read_ending_record() -> Dictionary:
-	if not FileAccess.file_exists(ENDING_RECORD_PATH):
+	var found := ""
+	for p in _ending_read_paths():
+		if FileAccess.file_exists(str(p)):
+			found = str(p)
+			break
+	if found == "":
 		return {"endings": [], "count": 0}
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ENDING_RECORD_PATH))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(found))
 	if not (parsed is Dictionary):
 		return {"endings": [], "count": 0}
 	var d: Dictionary = (parsed as Dictionary).duplicate(true)
@@ -145,27 +194,10 @@ func write_ending_record(data: Dictionary) -> bool:
 		d["endings"] = []
 	d["count"] = int(d.get("count", 0))
 	d["updated_at"] = Time.get_datetime_string_from_system(false, true)
-	var tmp := ENDING_RECORD_PATH + ".tmp"
-	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null:
-		return false
 	var text := JSON.stringify(d, PRETTY_INDENT if READABLE_JSON else "")
 	if not text.ends_with("\n"):
 		text += "\n"
-	f.store_string(text)
-	f.flush()
-	var err := f.get_error()
-	f.close()
-	if err != OK:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
-		return false
-	if FileAccess.file_exists(ENDING_RECORD_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(ENDING_RECORD_PATH))
-	var rerr := DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(ENDING_RECORD_PATH))
-	if rerr != OK:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
-		return false
-	return true
+	return _write_text_file(ending_record_path(), text)
 
 
 ## 记录一次通关结局（endings 去重追加 mode；count 每次 +1）；失败静默（不影响结局流程）
@@ -194,9 +226,14 @@ func has_any_ending() -> bool:
 
 
 func delete_slot(slot: int) -> bool:
-	if not has_slot(slot):
-		return true
-	return DirAccess.remove_absolute(ProjectSettings.globalize_path(slot_path(slot))) == OK
+	var removed_all := true
+	for p in _slot_read_paths(slot):
+		var path := str(p)
+		if not FileAccess.file_exists(path):
+			continue
+		if DirAccess.remove_absolute(_abs(path)) != OK:
+			removed_all = false
+	return removed_all
 
 
 func latest_slot() -> int:

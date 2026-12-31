@@ -1,7 +1,7 @@
 {
   "id": "npc_school_food",
-  "name": "陈昊",
-  "name_en": "Chen Hao",
+  "name": "干饭同学",
+  "name_en": "The Foodie",
   "model": "student_a",
   "place": "school_1f",
   "role": "高一（3）班 · 吃货",

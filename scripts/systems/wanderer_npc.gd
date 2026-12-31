@@ -3,6 +3,8 @@ extends Node3D
 ## 背景游走 NPC（v0.3）：在指定区域内随机走动，不可对话，有碰撞体积。
 ## 碰撞由 PlayerController 的 dynamic_blockers 处理（玩家会被挡住）；自己也会避开障碍、玩家与其他游走者。
 
+const SeasonOutfit := preload("res://scripts/systems/season_outfit.gd")
+
 var rig: CharacterRig = null
 var bounds := Rect2(-1.5, -10.0, 3.0, 9.0)   # XZ 平面：x, z, w, d
 var obstacles: Array[Rect2] = []
@@ -31,7 +33,7 @@ func setup(id: String, model_id: String, pos: Vector3, walk_bounds: Rect2, walk_
 	rig = CharacterRig.new()
 	rig.name = "Rig"
 	add_child(rig)
-	var ps: PackedScene = load("res://assets/models/characters/" + model_id + ".glb")
+	var ps: PackedScene = load("res://assets/models/characters/" + SeasonOutfit.resolve_model_id(model_id) + ".glb")
 	var inst: Node3D = ps.instantiate() if ps != null else Node3D.new()
 	rig.setup(inst)
 	rig.move_speed = 0.6

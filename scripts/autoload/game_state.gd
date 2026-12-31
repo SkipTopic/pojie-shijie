@@ -8,6 +8,8 @@ signal stats_changed
 signal grades_changed
 signal inventory_changed
 signal affection_changed
+signal affection_increased(id: String, delta: int, value: int)   # 好感度实际上升（delta>0）时发出，供提示框显示
+var suppress_affection_notify := false   # 准备剧情状态/测试批量设置时临时压制提示
 signal currency_changed
 signal leveled_up(new_level: int)
 signal teammate_leveled_up(member_id: String, new_level: int)
@@ -17,6 +19,7 @@ const WEAPONS_PATH := "res://data/weapons.json"
 const ARMORS_PATH := "res://data/armors.json"
 const SKILLS_PATH := "res://data/skills.json"
 const AFFECTION_PATH := "res://data/affection.json"
+const SeasonOutfit := preload("res://scripts/systems/season_outfit.gd")
 const SHOPS_PATH := "res://data/shops.json"
 const CHARACTERS_PATH := "res://data/characters.json"
 const MONSTERS_PATH := "res://data/monsters.json"
@@ -680,13 +683,16 @@ func char_def(id: String) -> Dictionary:
 
 
 func char_model_path(id: String) -> String:
+	var base := ""
 	if CHAR_MODEL_OVERRIDE.has(id):
-		return "res://assets/models/characters/" + str(CHAR_MODEL_OVERRIDE[id]) + ".glb"
-	var d := char_def(id)
-	var m := str(d.get("model", ""))
-	if m == "":
-		m = "res://assets/models/characters/" + id + ".glb"
-	return m
+		base = "res://assets/models/characters/" + str(CHAR_MODEL_OVERRIDE[id]) + ".glb"
+	else:
+		var d := char_def(id)
+		var m := str(d.get("model", ""))
+		if m == "":
+			m = "res://assets/models/characters/" + id + ".glb"
+		base = m
+	return SeasonOutfit.resolve_path(base)
 
 
 # ---------------------------------------------------------------- 怪物图鉴
@@ -839,15 +845,25 @@ func aff_rank(id: String) -> int:
 	return clampi(1 + int(aff_value(id) / 20), 1, 5)
 
 
+func _notify_affection_increase(id: String, old_value: int, new_value: int) -> void:
+	if suppress_affection_notify:
+		return
+	if new_value > old_value:
+		affection_increased.emit(id, new_value - old_value, new_value)
+
+
 func add_affection(id: String, delta: int) -> void:
 	if not affection.has(id):
 		return
+	var old := int(affection[id])
 	if heart_unlocked(id):
 		affection[id] = 100
 		affection_changed.emit()
+		_notify_affection_increase(id, old, 100)
 		return
-	affection[id] = clampi(int(affection[id]) + delta, 0, 100)
+	affection[id] = clampi(old + delta, 0, 100)
 	affection_changed.emit()
+	_notify_affection_increase(id, old, int(affection[id]))
 
 
 ## 父母心结是否已解锁（100% 锁定）：su_qing -> mom_heart_unlocked；lin_yue -> dad_heart_unlocked
@@ -863,11 +879,13 @@ func heart_unlocked(id: String) -> bool:
 func add_parent_affection(id: String, delta: int, cap: int = 80) -> void:
 	if not affection.has(id):
 		return
+	var old := int(affection[id])
 	if heart_unlocked(id):
 		affection[id] = 100
 		affection_changed.emit()
+		_notify_affection_increase(id, old, 100)
 		return
-	var cur := int(affection[id])
+	var cur := old
 	if cur >= 100:
 		return
 	# 日常只增不减；上限为 max(当前值, cap)，避免已超过 80 时被日常互动拉回 80
@@ -876,14 +894,17 @@ func add_parent_affection(id: String, delta: int, cap: int = 80) -> void:
 		return
 	affection[id] = clampi(cur + delta, 0, limit)
 	affection_changed.emit()
+	_notify_affection_increase(id, old, int(affection[id]))
 
 
 ## 直接设定好感值（用于心结 → 100 锁定等剧情效果）
 func set_affection(id: String, value: int) -> void:
 	if not affection.has(id):
 		return
+	var old := int(affection[id])
 	affection[id] = clampi(value, 0, 100)
 	affection_changed.emit()
+	_notify_affection_increase(id, old, int(affection[id]))
 
 
 ## 解锁心结：好感置 100 并锁定（flag 由效果表另行设置或此处补上）
@@ -898,8 +919,10 @@ func unlock_heart(id: String) -> void:
 	if flag != "":
 		flags[flag] = true
 	if affection.has(id):
+		var old := int(affection[id])
 		affection[id] = 100
 		affection_changed.emit()
+		_notify_affection_increase(id, old, 100)
 
 
 ## 统一应用剧情效果（对白选项 / 台词行 / 日常循环 / 剧情导演共用）

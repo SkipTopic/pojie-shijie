@@ -1,7 +1,7 @@
 {
   "id": "npc_school_club",
-  "name": "何乐",
-  "name_en": "He Le",
+  "name": "社团达人同学",
+  "name_en": "The Club Regular",
   "model": "student_c",
   "place": "school_1f",
   "role": "高一（2）班 · 社团积极分子",

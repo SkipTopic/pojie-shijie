@@ -1,7 +1,7 @@
 {
   "id": "npc_school_sports",
-  "name": "刘强",
-  "name_en": "Liu Qiang",
+  "name": "运动健将同学",
+  "name_en": "The Athlete",
   "model": "student_c",
   "place": "school_1f",
   "role": "高一（4）班 · 篮球队",

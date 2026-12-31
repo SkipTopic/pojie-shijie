@@ -28,6 +28,7 @@ const STAGE_END := "end"
 const FONT_PATH := "res://assets/fonts/fusion-pixel-12px-zh_hans.woff2"
 const SCHOOL_DAY1 := ["xia_zhi", "gu_qinglan", "zhou_hang"]
 const RIDE_JAM_CHANCE := 0.35   # 去上学的路上随机堵车概率（固定剧情/日常车聊之后）
+const SeasonOutfit := preload("res://scripts/systems/season_outfit.gd")
 
 ## 地图场景表（一个地图 = 一个 .tscn，位于 scenes/maps/）
 const MAP_SCENES := {
@@ -90,6 +91,8 @@ var end_layer: CanvasLayer = null
 var confirm: ConfirmDialog = null
 var action_hud: ActionHUD = null
 var top_menu: TopMenu = null
+var affection_toast: AffectionToast = null
+var floor_select_panel: FloorSelectPanel = null
 var settings_panel: SettingsPanel = null
 var backpack_panel: BackpackPanel = null
 var status_panel: StatusPanel = null
@@ -189,7 +192,8 @@ var _night_tint: ColorRect = null
 var _hall_exit_armed := false
 var _hall_tower_armed := false
 var _hall_exit_need_leave := false   # 取消离开大厅后需先走远再靠近，避免立刻重新弹出确认框
-var _hall_teleport_need_leave := false  # 取消传送装置确认后需先走远再靠近
+var _hall_teleport_need_leave := false  # 取消传送装置选择后需先走远再靠近
+var _floor_select_mode := ""           # "" / hall（大厅传送装置）/ debug（调试跳楼层）
 # ---- v1.7 日常凌晨：摸镜后先进入镜中大厅整备，再从镜界阶梯进地牢 ----
 var _hall_daily_active := false       # 当前镜中大厅是日常凌晨的“大厅整备”模式（存档/商店/队伍编成/离开）
 var _hall_daily_floor := 1            # 大厅右侧传送装置可直达的层数（已到达的最高层）
@@ -392,9 +396,21 @@ func _build_ui() -> void:
 	add_child(dialogue)
 	dialogue.line_started.connect(_on_dialogue_line)
 
+	affection_toast = AffectionToast.new()
+	affection_toast.name = "AffectionToast"
+	add_child(affection_toast)
+	if not GameState.affection_increased.is_connected(_on_affection_increased):
+		GameState.affection_increased.connect(_on_affection_increased)
+
 	confirm = ConfirmDialog.new()
 	confirm.name = "Confirm"
 	add_child(confirm)
+
+	floor_select_panel = FloorSelectPanel.new()
+	floor_select_panel.name = "FloorSelectPanel"
+	add_child(floor_select_panel)
+	floor_select_panel.floor_chosen.connect(_on_floor_select_chosen)
+	floor_select_panel.closed.connect(_on_floor_select_closed)
 
 	action_hud = ActionHUD.new()
 	action_hud.name = "ActionHUD"
@@ -418,6 +434,7 @@ func _build_ui() -> void:
 	settings_panel.debug_teleport_requested.connect(_on_debug_teleport_requested)
 	settings_panel.debug_floor_up_requested.connect(_on_debug_dungeon_floor_step.bind(1))
 	settings_panel.debug_floor_down_requested.connect(_on_debug_dungeon_floor_step.bind(-1))
+	settings_panel.debug_floor_jump_requested.connect(_on_debug_floor_jump_requested)
 
 	backpack_panel = BackpackPanel.new()
 	backpack_panel.name = "BackpackPanel"
@@ -975,7 +992,7 @@ func _on_debug_teleport_requested(stage_id: String) -> void:
 func _close_all_panels_for_teleport() -> void:
 	for p_v in [settings_panel, town_map, save_panel, shop_panel, party_panel, quiz_panel, exam_panel,
 			status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, compendium_panel,
-			collection_panel, quest_panel, ring_toss_game]:
+			collection_panel, quest_panel, ring_toss_game, floor_select_panel]:
 		if p_v == null or not is_instance_valid(p_v):
 			continue
 		var p := p_v as Node
@@ -1110,6 +1127,10 @@ func show_title() -> void:
 		shop_panel.close()
 	if party_panel != null and party_panel.is_open():
 		party_panel.close()
+	if floor_select_panel != null and floor_select_panel.is_open():
+		floor_select_panel.close()
+	if affection_toast != null:
+		affection_toast.clear_all()
 	_hub_sub = ""
 	for p in [status_hub, backpack_panel, status_panel, weapon_panel, social_panel, teammate_panel, skills_panel, compendium_panel, settings_panel, collection_panel, quest_panel, ring_toss_game]:
 		if p != null and p.is_open():
@@ -1374,6 +1395,13 @@ func _apply_mystery_box() -> void:
 
 
 ## 玩家升级（GameState.add_xp 触发）：战斗 HUD 弹 toast；非战斗且空闲时用对白框旁白提示
+func _on_affection_increased(id: String, delta: int, value: int) -> void:
+	if _story_test != "" or _debug_flow or GameState.suppress_affection_notify:
+		return
+	if affection_toast != null:
+		affection_toast.push(id, delta, value)
+
+
 func _on_leveled_up(lv: int) -> void:
 	var txt := Loc.tf("combat.toast.level_up_fmt", {"lv": lv})
 	if action_hud != null and action_hud.visible:
@@ -1668,9 +1696,29 @@ func _play_dialogue(scene_id: String) -> void:
 	if DialogueDB.scene(scene_id).is_empty():
 		push_warning("missing dialogue scene: " + scene_id)
 		return
+	dialogue.speaker_alias = _dialogue_speaker_aliases()
 	dialogue.play_scene(scene_id)
 	await dialogue.finished
+	dialogue.speaker_alias = {}
 	_clear_dialogue_focus()
+
+
+## 第一天教室：还没对话过的同学不立刻显示真名（提示与对白名牌都显示「同班同学」）
+func _dialogue_speaker_aliases() -> Dictionary:
+	var out: Dictionary = {}
+	if current_stage == STAGE_SCHOOL and day == 1 and not _evening_study_active:
+		var alias := Loc.t("ui.hud.unknown_classmate")
+		for nid in ["xia_zhi", "gu_qinglan", "zhou_hang"]:
+			if not GameState.talked(nid):
+				out[nid] = alias
+	return out
+
+
+func _npc_display_name(id: String) -> String:
+	if current_stage == STAGE_SCHOOL and day == 1 and not _evening_study_active:
+		if ["xia_zhi", "gu_qinglan", "zhou_hang"].has(id) and not GameState.talked(id):
+			return Loc.t("ui.hud.unknown_classmate")
+	return DialogueDB.char_name(id)
 
 
 # ---------------------------------------------------------------- 序章 · 镜界研究所（七年前实验室 · 三张地图）
@@ -2554,20 +2602,67 @@ func _hall_teleport_floor() -> int:
 	return clampi(maxi(1, GameState.mirror_floor), 1, 200)
 
 
-## 右侧镜界传送装置：从已到达的最高层重新开始爬塔
+## 右侧镜界传送装置：弹出楼层选择（1 .. 已到达最高层），选完从该层重新开始爬塔
 func _on_hall_teleport_enter() -> void:
 	if busy or not _hall_tower_armed or dialogue.active:
 		return
+	if floor_select_panel == null or floor_select_panel.is_open():
+		return
 	_lock_player()
-	var tf := _hall_teleport_floor()
-	var yes: bool = await confirm.ask(Loc.tf("ui.hall.teleport_confirm_fmt", {"n": tf}), Loc.t("ui.confirm.yes"), Loc.t("ui.confirm.cancel"))
-	if not yes:
+	_floor_select_mode = "hall"
+	var mx := _hall_teleport_floor()
+	var cur := clampi(GameState.mirror_floor, 1, mx)
+	floor_select_panel.open(mx, Loc.t("ui.floor_select.hall_title"), Loc.tf("ui.floor_select.hall_hint_fmt", {"max": mx}), cur)
+
+
+## 楼层选择面板：选中楼层（面板点击时先发 floor_chosen 再发 closed）
+func _on_floor_select_chosen(floor_no: int) -> void:
+	var mode := _floor_select_mode
+	_floor_select_mode = ""
+	if mode == "hall":
+		_hall_teleport_need_leave = false
+		_hall_tower_armed = false
+		_start_hall_floor(floor_no, true)
+	elif mode == "debug":
+		if current_stage == STAGE_DUNGEON and _dungeon_active:
+			var ctx := _dungeon_context
+			if ctx == "":
+				ctx = "debug"
+			await _enter_mirror_dungeon(floor_no, ctx, true)
+		else:
+			await _on_debug_teleport_requested("dungeon_%d" % floor_no)
+
+
+## 楼层选择面板：取消/关闭（没选楼层）
+func _on_floor_select_closed() -> void:
+	var mode := _floor_select_mode
+	_floor_select_mode = ""
+	if _teleporting or current_stage == STAGE_TITLE:
+		return
+	if mode == "hall":
 		_hall_teleport_need_leave = true
 		_unlock_player()
+	elif mode == "debug":
+		_unlock_player()
+
+
+## 调试菜单「跳转到指定楼层」：关闭设置面板后打开 1–200 层选择
+func _on_debug_floor_jump_requested() -> void:
+	if _teleporting:
 		return
-	_hall_teleport_need_leave = false
-	_hall_tower_armed = false
-	_start_hall_floor(tf, true)
+	if current_stage == STAGE_TITLE:
+		return
+	if floor_select_panel == null or floor_select_panel.is_open():
+		return
+	_close_settings_for_debug()
+	_floor_select_mode = "debug"
+	_lock_player()
+	var cur := 1
+	if current_stage == STAGE_DUNGEON and _dungeon_active:
+		cur = _dungeon_floor
+	else:
+		cur = clampi(maxi(1, GameState.mirror_floor), 1, 200)
+	floor_select_panel.open(200, Loc.t("ui.floor_select.debug_title"), Loc.t("ui.floor_select.debug_hint"), cur)
 
 
 ## 从镜中大厅进入指定层（左侧阶梯=第 1 层 / 右侧传送装置=最高到达层）
@@ -4867,7 +4962,7 @@ func _update_near_npc() -> void:
 	else:
 		_near_save = ""
 		interact_btn.text = Loc.t("ui.hud.talk")
-		hud.set_prompt(Loc.tf("ui.hud.prompt_talk", {"name": DialogueDB.char_name(str(best.id))}))
+		hud.set_prompt(Loc.tf("ui.hud.prompt_talk", {"name": _npc_display_name(str(best.id))}))
 		interact_btn.visible = true
 
 
@@ -4882,6 +4977,7 @@ func _prep_story_state(date_str: String) -> void:
 		else:
 			TimeSystem.set_date(date_str)
 		return
+	GameState.suppress_affection_notify = true
 	GameState.reset()
 	TimeSystem.reset()
 	GameState.set_flag("ch1_done")
@@ -4927,6 +5023,7 @@ func _prep_story_state(date_str: String) -> void:
 		GameState.unlock_heart("su_qing")
 		GameState.mirror_floor = 195
 		# v2.3：旧剧情道具（旧校舍图纸 / 备用车钥匙）不再出现；平安符/急救包/旧手表已在 5/10、6/21 分支补齐
+	GameState.suppress_affection_notify = false
 	TimeSystem.begin(date_str, "morning")
 
 
@@ -6270,8 +6367,8 @@ func _restore_ending_record_backup() -> void:
 	if _ending_record_bak_had:
 		if SaveSystem.has_method("write_ending_record"):
 			SaveSystem.write_ending_record(_ending_record_bak)
-	elif FileAccess.file_exists(SaveSystem.ENDING_RECORD_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveSystem.ENDING_RECORD_PATH))
+	elif FileAccess.file_exists(SaveSystem.ending_record_path()):
+		DirAccess.remove_absolute(SaveSystem.ending_record_path())
 
 
 ## v2.3 结局解析（auto_ending）：
@@ -6359,7 +6456,7 @@ func _debug_story_test_run(what: String) -> void:
 	_auto_combat = true
 	# v2.4：自动测试不污染玩家真实通关记录（先备份；结束/超时还原；_show_story_ending 另有守卫不写）
 	_ending_record_bak_valid = SaveSystem.has_method("read_ending_record") and SaveSystem.has_method("write_ending_record")
-	_ending_record_bak_had = FileAccess.file_exists(SaveSystem.ENDING_RECORD_PATH)
+	_ending_record_bak_had = FileAccess.file_exists(SaveSystem.ending_record_path())
 	_ending_record_bak = SaveSystem.read_ending_record() if _ending_record_bak_valid else {}
 	if story != null:
 		story.auto = true
@@ -7067,6 +7164,13 @@ func _debug_run_ui_test(name: String) -> void:
 		return
 	if name == "halltest":
 		await _debug_hall_return_test()
+		return
+	if name == "v26test":
+		await _debug_v26_test()
+		get_tree().quit()
+		return
+	if name == "v26shot_floor" or name == "v26shot_toast":
+		await _debug_v26_shot(name)
 		return
 	if name == "ridetest":
 		await _debug_ride_test()
@@ -8300,17 +8404,26 @@ func _debug_hall_return_test() -> void:
 		if _hall_teleport_floor() != 6:
 			print("UI_TEST fail halltest teleport floor=", _hall_teleport_floor())
 			ok = false
-		# 右侧传送装置：从已到达最高层（6）重新开始爬塔
+		# 右侧传送装置：弹出楼层选择（1 .. 已到达最高层 6），选第 4 层进入
 		player.position = MirrorHallStage.TELEPORT_POS
-		var c_ok := await _wait_until(func() -> bool: return confirm.is_open(), 3.0)
-		if not c_ok:
-			print("UI_TEST fail halltest teleport confirm not open")
+		var p1 := await _wait_until(func() -> bool: return floor_select_panel.is_open(), 3.0)
+		if not p1:
+			print("UI_TEST fail halltest teleport panel not open")
 			ok = false
 		else:
-			confirm._on_answer(true)
+			var fg1 := floor_select_panel.find_child("FloorGrid", true, false)
+			if fg1 == null or fg1.get_child_count() != 6 or floor_select_panel.find_child("Btn_Floor_7", true, false) != null or floor_select_panel.find_child("Btn_Floor_6", true, false) == null:
+				print("UI_TEST fail halltest teleport panel floors count=", (fg1.get_child_count() if fg1 != null else -1))
+				ok = false
+			var b4 := floor_select_panel.find_child("Btn_Floor_4", true, false) as Button
+			if b4 == null:
+				print("UI_TEST fail halltest teleport floor 4 button missing")
+				ok = false
+			else:
+				b4.pressed.emit()
 			var d6 := await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked, 60.0)
-			if not d6 or _dungeon_floor != 6 or _dungeon_context != "hall":
-				print("UI_TEST fail halltest teleport floor_ok=", d6, " ctx=", _dungeon_context, " floor=", _dungeon_floor)
+			if not d6 or _dungeon_floor != 4 or _dungeon_context != "hall" or floor_select_panel.is_open():
+				print("UI_TEST fail halltest teleport floor_ok=", d6, " ctx=", _dungeon_context, " floor=", _dungeon_floor, " panel=", floor_select_panel.is_open())
 				ok = false
 			else:
 				# 再次返回大厅 → 取消传送确认不立刻重弹 → 走远再回来 → 进日常大厅测试右传送
@@ -8327,30 +8440,37 @@ func _debug_hall_return_test() -> void:
 						print("UI_TEST fail halltest legacy exit state tower=", _hall_tower_armed, " exit=", _hall_exit_armed, " pos=", (player.position if player != null else Vector3.ZERO))
 						ok = false
 					player.position = MirrorHallStage.TELEPORT_POS
-					var c2 := await _wait_until(func() -> bool: return confirm.is_open(), 3.0)
-					if not c2:
-						print("UI_TEST fail halltest teleport confirm 2 not open")
+					var p2 := await _wait_until(func() -> bool: return floor_select_panel.is_open(), 3.0)
+					if not p2:
+						print("UI_TEST fail halltest teleport panel 2 not open")
 						ok = false
 					else:
-						confirm._on_answer(false)
+						var cb := floor_select_panel.find_child("Btn_FloorCancel", true, false) as Button
+						if cb == null:
+							print("UI_TEST fail halltest teleport cancel button missing")
+							ok = false
+						else:
+							cb.pressed.emit()
 						await _wait(0.5)
-						if confirm.is_open() or busy or player.locked:
-							print("UI_TEST fail halltest teleport cancel state confirm=", confirm.is_open(), " busy=", busy, " locked=", player.locked)
+						if floor_select_panel.is_open() or busy or player.locked:
+							print("UI_TEST fail halltest teleport cancel state panel=", floor_select_panel.is_open(), " busy=", busy, " locked=", player.locked)
 							ok = false
 						await _wait(0.3)
-						if confirm.is_open():
-							print("UI_TEST fail halltest teleport confirm reopened")
+						if floor_select_panel.is_open():
+							print("UI_TEST fail halltest teleport panel reopened")
 							ok = false
-						# 走远 >2m 再回来应重新触发确认
+						# 走远 >2m 再回来应重新触发楼层选择
 						player.position = Vector3(0.0, 0.0, 1.5)
 						await _wait(0.25)
 						player.position = MirrorHallStage.TELEPORT_POS
-						var c2b := await _wait_until(func() -> bool: return confirm.is_open(), 3.0)
-						if not c2b:
+						var p2b := await _wait_until(func() -> bool: return floor_select_panel.is_open(), 3.0)
+						if not p2b:
 							print("UI_TEST fail halltest teleport not rearmed after leaving")
 							ok = false
 						else:
-							confirm._on_answer(false)
+							var cb2 := floor_select_panel.find_child("Btn_FloorCancel", true, false) as Button
+							if cb2 != null:
+								cb2.pressed.emit()
 							await _wait(0.4)
 				# 日常大厅旧档迁移：旧 hall_daily_floor=5（mirror_floor+1）→ 以 mirror_floor=4 为准，右传送按最高到达层 4 层
 				_daily3d_active = true
@@ -8365,14 +8485,23 @@ func _debug_hall_return_test() -> void:
 					ok = false
 				else:
 					player.position = MirrorHallStage.TELEPORT_POS
-					var c3 := await _wait_until(func() -> bool: return confirm.is_open(), 3.0)
-					if not c3:
-						print("UI_TEST fail halltest daily teleport confirm not open")
+					var p3 := await _wait_until(func() -> bool: return floor_select_panel.is_open(), 3.0)
+					if not p3:
+						print("UI_TEST fail halltest daily teleport panel not open")
 						ok = false
 					else:
-						confirm._on_answer(true)
+						var fg3 := floor_select_panel.find_child("FloorGrid", true, false)
+						if fg3 == null or fg3.get_child_count() != 4 or floor_select_panel.find_child("Btn_Floor_5", true, false) != null:
+							print("UI_TEST fail halltest daily teleport panel floors count=", (fg3.get_child_count() if fg3 != null else -1))
+							ok = false
+						var b2 := floor_select_panel.find_child("Btn_Floor_2", true, false) as Button
+						if b2 == null:
+							print("UI_TEST fail halltest daily teleport floor 2 button missing")
+							ok = false
+						else:
+							b2.pressed.emit()
 						var d4 := await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and not busy and player != null and not player.locked, 60.0)
-						if not d4 or _dungeon_floor != 4 or _dungeon_context != "daily":
+						if not d4 or _dungeon_floor != 2 or _dungeon_context != "daily":
 							print("UI_TEST fail halltest daily teleport floor_ok=", d4, " ctx=", _dungeon_context, " floor=", _dungeon_floor)
 							ok = false
 	dialogue.auto_play = false
@@ -8925,11 +9054,12 @@ func _debug_save_flow_test() -> void:
 	var ok := true
 	dialogue.auto_play = true
 	_auto_story = true
-	var slot_path := SaveSystem.slot_path(2)
-	var had2 := FileAccess.file_exists(slot_path)
-	var bak2 := FileAccess.get_file_as_string(slot_path) if had2 else ""
-	if had2:
-		SaveSystem.delete_slot(2)
+	var slot2_bak := {}
+	for sp in SaveSystem.slot_read_paths(2):
+		var spath := str(sp)
+		if FileAccess.file_exists(spath):
+			slot2_bak[spath] = FileAccess.get_file_as_string(spath)
+	SaveSystem.delete_slot(2)
 	# A. 第一天家：起床后（客厅对话待触发）
 	show_title()
 	await _wait(0.4)
@@ -9094,7 +9224,7 @@ func _debug_save_flow_test() -> void:
 		await _wait(0.15)
 		_on_save_requested(2)
 		await _wait(0.3)
-		var raw := FileAccess.get_file_as_string(slot_path)
+		var raw := FileAccess.get_file_as_string(SaveSystem.slot_path(2))
 		var dd2 := SaveSystem.read_slot(2)
 		if not raw.contains("\n") or not raw.contains("  \"") or not raw.contains("\"daily3d_phase\": \"night_hall\"") or not raw.contains("\"hall_daily_floor\": 3") or str(dd2.get("daily3d_phase", "")) != "night_hall" or int(dd2.get("hall_daily_floor", 0)) != 3:
 			print("UI_TEST fail saveflow daily hall save plaintext/fields raw_head=", raw.substr(0, 80), " phase=", dd2.get("daily3d_phase", ""), " floor=", dd2.get("hall_daily_floor", -1))
@@ -9137,7 +9267,7 @@ func _debug_save_flow_test() -> void:
 	if not bool(parsed_imp.get("ok", false)):
 		print("UI_TEST fail saveflow export parse=", parsed_imp)
 		ok = false
-	var raw_save := FileAccess.get_file_as_string(slot_path)
+	var raw_save := FileAccess.get_file_as_string(SaveSystem.slot_path(2))
 	if not bool(SaveSystem.parse_export_text(raw_save).get("ok", false)):
 		print("UI_TEST fail saveflow raw save import parse")
 		ok = false
@@ -9201,9 +9331,11 @@ func _debug_save_flow_test() -> void:
 			print("UI_TEST fail saveflow import panel closed unexpectedly")
 			ok = false
 		# v1.11：第 15 个槽位可正常写入/读取（临时写入，测试后恢复）
-		var p15 := SaveSystem.slot_path(15)
-		var had15 := FileAccess.file_exists(p15)
-		var bak15 := FileAccess.get_file_as_string(p15) if had15 else ""
+		var slot15_bak := {}
+		for sp15 in SaveSystem.slot_read_paths(15):
+			var p15 := str(sp15)
+			if FileAccess.file_exists(p15):
+				slot15_bak[p15] = FileAccess.get_file_as_string(p15)
 		var src15 := SaveSystem.read_slot(2)
 		if not src15.is_empty():
 			SaveSystem.delete_slot(15)
@@ -9211,10 +9343,10 @@ func _debug_save_flow_test() -> void:
 				print("UI_TEST fail saveflow slot15 write/read")
 				ok = false
 		SaveSystem.delete_slot(15)
-		if had15:
-			var f15 := FileAccess.open(p15, FileAccess.WRITE)
+		for sp15 in slot15_bak.keys():
+			var f15 := FileAccess.open(str(sp15), FileAccess.WRITE)
 			if f15 != null:
-				f15.store_string(bak15)
+				f15.store_string(str(slot15_bak[sp15]))
 				f15.close()
 		save_panel.close()
 		await _wait(0.2)
@@ -9224,10 +9356,10 @@ func _debug_save_flow_test() -> void:
 				if ep != "" and FileAccess.file_exists(ep):
 					DirAccess.remove_absolute(ProjectSettings.globalize_path(ep))
 	SaveSystem.delete_slot(2)
-	if had2:
-		var fbak := FileAccess.open(slot_path, FileAccess.WRITE)
+	for sp2 in slot2_bak.keys():
+		var fbak := FileAccess.open(str(sp2), FileAccess.WRITE)
 		if fbak != null:
-			fbak.store_string(bak2)
+			fbak.store_string(str(slot2_bak[sp2]))
 			fbak.close()
 	# F. v1.11：15 个槽位列表可上下滑动 + 导入界面 15 个槽位按钮
 	if SaveSystem.SLOTS != 15:
@@ -9917,6 +10049,9 @@ func _debug_debug_menu_test() -> void:
 			if dm.find_child("Btn_FloorUp", true, false) != null or dm.find_child("Btn_FloorDown", true, false) != null:
 				print("UI_TEST fail debugtest title should not have dungeon floor buttons")
 				ok = false
+			if dm.find_child("Btn_FloorJump", true, false) != null or dm.find_child("Btn_Affection", true, false) != null:
+				print("UI_TEST fail debugtest title should not have in-game floor jump/affection buttons")
+				ok = false
 			# 传送页：分类页 → 城镇列表（含广场）→ 逐级返回主调试页
 			var tp_t := dm.find_child("Btn_Teleport", true, false) as Button
 			if tp_t != null:
@@ -9991,6 +10126,39 @@ func _debug_debug_menu_test() -> void:
 		if sdm.find_child("Btn_FloorUp", true, false) != null or sdm.find_child("Btn_FloorDown", true, false) != null:
 			print("UI_TEST fail debugtest settings debug floor buttons outside dungeon")
 			ok = false
+		if sdm.find_child("Btn_FloorJump", true, false) == null or sdm.find_child("Btn_Affection", true, false) == null:
+			print("UI_TEST fail debugtest settings debug missing floor jump/affection button")
+			ok = false
+		else:
+			# 好感度拉满页：点击苏晴 → 100，页面刷新；返回主调试页
+			var old_aff := GameState.aff_value("su_qing")
+			(sdm.find_child("Btn_Affection", true, false) as Button).pressed.emit()
+			await _wait(0.15)
+			var b_aff := settings_panel._debug_menu.find_child("Btn_Aff_su_qing", true, false) as Button
+			if b_aff == null or settings_panel._debug_menu.find_child("Btn_AffAll", true, false) == null:
+				print("UI_TEST fail debugtest affection page buttons missing")
+				ok = false
+			else:
+				b_aff.pressed.emit()
+				await _wait(0.15)
+				if GameState.aff_value("su_qing") != 100:
+					print("UI_TEST fail debugtest affection max value=", GameState.aff_value("su_qing"))
+					ok = false
+				var b_aff2 := settings_panel._debug_menu.find_child("Btn_Aff_su_qing", true, false) as Button
+				if b_aff2 == null or not b_aff2.text.contains("100"):
+					print("UI_TEST fail debugtest affection page not refreshed text=", (b_aff2.text if b_aff2 != null else "?"))
+					ok = false
+			var ab := settings_panel._debug_menu.find_child("Btn_AffBack", true, false) as Button
+			if ab == null:
+				print("UI_TEST fail debugtest affection back button missing")
+				ok = false
+			else:
+				ab.pressed.emit()
+				await _wait(0.15)
+				if settings_panel._debug_menu.find_child("Btn_Skip1", true, false) == null:
+					print("UI_TEST fail debugtest affection back to main failed")
+					ok = false
+			GameState.set_affection("su_qing", old_aff)
 		# 跳过 +1 → 3/8 关键日（妇女节 c2_02）
 		var sk1 := sdm.find_child("Btn_Skip1", true, false) as Button
 		if sk1 != null:
@@ -10047,8 +10215,36 @@ func _debug_debug_menu_test() -> void:
 			if not has_town:
 				print("UI_TEST fail debugtest 3/15 town option missing")
 				ok = false
-			# 游戏内章节直达：第一章（重置到 3/2 新队长第一天）
+			# 调试「跳转到指定楼层」：1–200 选择面板 → 第 15 层调试地牢
 			await _wait(0.2)
+			_open_debug_panel_for_test()
+			await _wait(0.2)
+			if settings_panel._debug_menu == null or settings_panel._debug_menu.find_child("Btn_FloorJump", true, false) == null:
+				print("UI_TEST fail debugtest floor jump button missing (2)")
+				ok = false
+			else:
+				(settings_panel._debug_menu.find_child("Btn_FloorJump", true, false) as Button).pressed.emit()
+				var fp_ok := await _wait_until(func() -> bool: return floor_select_panel.is_open(), 3.0)
+				if not fp_ok:
+					print("UI_TEST fail debugtest floor select panel not open")
+					ok = false
+				else:
+					var dfg := floor_select_panel.find_child("FloorGrid", true, false)
+					if dfg == null or dfg.get_child_count() != 200 or floor_select_panel.find_child("Btn_Floor_200", true, false) == null:
+						print("UI_TEST fail debugtest floor select grid count=", (dfg.get_child_count() if dfg != null else -1))
+						ok = false
+					var fb15 := floor_select_panel.find_child("Btn_Floor_15", true, false) as Button
+					if fb15 == null:
+						print("UI_TEST fail debugtest floor select 15 missing")
+						ok = false
+					else:
+						fb15.pressed.emit()
+					var f15_ok := await _wait_until(func() -> bool: return current_stage == STAGE_DUNGEON and _dungeon_active and _dungeon_floor == 15 and _dungeon_context == "debug" and not busy and player != null and not player.locked, 60.0)
+					if not f15_ok or floor_select_panel.is_open() or settings_panel.is_open():
+						print("UI_TEST fail debugtest floor jump 15 ok=", f15_ok, " floor=", _dungeon_floor, " ctx=", _dungeon_context, " panel=", floor_select_panel.is_open(), " settings=", settings_panel.is_open())
+						ok = false
+			# 游戏内章节直达：第一章（重置到 3/2 新队长第一天）
+			await _wait(0.25)
 			_open_debug_panel_for_test()
 			await _wait(0.2)
 			if settings_panel._debug_menu != null:
@@ -10070,6 +10266,152 @@ func _debug_debug_menu_test() -> void:
 		print("UI_TEST fail debugtest restore cheats")
 		ok = false
 	print("UI_TEST debugtest ", "OK" if ok else "FAIL")
+
+
+## 截图辅助（配 --shot= --frames=N；不退出由截图流程退出）
+func _debug_v26_shot(kind: String) -> void:
+	await _wait(0.3)
+	if kind == "v26shot_floor":
+		floor_select_panel.open(15, Loc.t("ui.floor_select.hall_title"), Loc.tf("ui.floor_select.hall_hint_fmt", {"max": 15}), 7)
+	else:
+		GameState.reset()
+		GameState.add_parent_affection("su_qing", 5)
+
+
+## 调试自测（v2.6）：走廊学生称呼 / 第一天同学名字隐藏 / 好感度提升提示 / 季节服装解析
+func _debug_v26_test() -> void:
+	var ok := true
+	dialogue.auto_play = true
+	# 1) 学校走廊 9 个学生 NPC：非真实姓名、有特点、中英与 i18n 一致
+	var old_names := ["陈昊", "周凯", "吴磊", "许知微", "苏小雅", "刘强", "沈北", "阿哲", "何乐"]
+	var seen := {}
+	for nid in ["npc_school_food", "npc_school_gamer", "npc_school_complainer", "npc_school_reader", "npc_school_art", "npc_school_sports", "npc_school_music", "npc_school_anime", "npc_school_club"]:
+		var d := NpcDialogueDB.def(nid)
+		if d.is_empty():
+			print("UI_TEST fail v26test missing npc def ", nid)
+			ok = false
+			continue
+		var nm := DialogueDB.char_name(nid)
+		if nm == "" or old_names.has(nm) or seen.has(nm):
+			print("UI_TEST fail v26test bad alias ", nid, " = ", nm)
+			ok = false
+		seen[nm] = true
+		var raw_name := str(d.get("name", ""))
+		var raw_en := str(d.get("name_en", ""))
+		if Loc.locale == "zh_CN":
+			if raw_name != nm:
+				print("UI_TEST fail v26test zh mismatch ", nid, " raw=", raw_name, " i18n=", nm)
+				ok = false
+		else:
+			if raw_en != nm:
+				print("UI_TEST fail v26test en mismatch ", nid, " raw=", raw_en, " i18n=", nm)
+				ok = false
+	if DialogueDB.char_name("npc_teacher_zhou") != Loc.t("char.npc_teacher_zhou.name"):
+		print("UI_TEST fail v26test teacher name changed")
+		ok = false
+	# 2) 第一天教室：没对话过的同学不显示真名（提示 + 对白名牌都显示「同班同学」）
+	GameState.reset()
+	TimeSystem.reset()
+	current_stage = STAGE_SCHOOL
+	day = 1
+	_evening_study_active = false
+	var alias_txt := Loc.t("ui.hud.unknown_classmate")
+	if _npc_display_name("xia_zhi") != alias_txt or _npc_display_name("gu_qinglan") != alias_txt or _npc_display_name("zhou_hang") != alias_txt:
+		print("UI_TEST fail v26test day1 prompt names not hidden: ", _npc_display_name("xia_zhi"), "/", _npc_display_name("gu_qinglan"), "/", _npc_display_name("zhou_hang"))
+		ok = false
+	if _npc_display_name("chen_li") != DialogueDB.char_name("chen_li"):
+		print("UI_TEST fail v26test day1 teacher prompt hidden")
+		ok = false
+	var als := _dialogue_speaker_aliases()
+	if str(als.get("xia_zhi", "")) != alias_txt or str(als.get("gu_qinglan", "")) != alias_txt or str(als.get("zhou_hang", "")) != alias_txt or als.has("chen_li"):
+		print("UI_TEST fail v26test day1 speaker alias map=", als)
+		ok = false
+	dialogue.speaker_alias = als
+	dialogue.play_lines([{"speaker": "xia_zhi", "text": "x"}], "__v26_alias")
+	await _wait(0.05)
+	if dialogue._name_label.text != alias_txt:
+		print("UI_TEST fail v26test day1 dialogue name label=", dialogue._name_label.text)
+		ok = false
+	dialogue.cancel(true)
+	await _wait(0.1)
+	GameState.add_talk("xia_zhi")
+	if _npc_display_name("xia_zhi") != DialogueDB.char_name("xia_zhi"):
+		print("UI_TEST fail v26test talked name still hidden")
+		ok = false
+	als = _dialogue_speaker_aliases()
+	if als.has("xia_zhi") or not als.has("gu_qinglan"):
+		print("UI_TEST fail v26test alias after talk=", als)
+		ok = false
+	dialogue.speaker_alias = {}
+	# 3) 好感度提高提示：实际上升才显示、文本正确、批量准备/下降不显示
+	GameState.reset()
+	GameState.suppress_affection_notify = true
+	GameState.add_parent_affection("su_qing", 10)
+	GameState.suppress_affection_notify = false
+	await _wait(0.1)
+	if affection_toast.is_showing():
+		print("UI_TEST fail v26test suppressed affection still toasted")
+		ok = false
+	affection_toast.clear_all()
+	var before := GameState.aff_value("su_qing")
+	GameState.add_parent_affection("su_qing", 5)
+	await _wait(0.1)
+	var want := Loc.tf("ui.affection.up_fmt", {"name": Loc.char_name("su_qing"), "n": 5, "value": GameState.aff_value("su_qing")})
+	var tl := affection_toast.find_child("ToastLabel", true, false) as Label
+	if not affection_toast.is_showing() or tl == null or tl.text != want:
+		print("UI_TEST fail v26test affection toast showing=", affection_toast.is_showing(), " text=", (tl.text if tl != null else "?"), " want=", want)
+		ok = false
+	if GameState.aff_value("su_qing") != before + 5:
+		print("UI_TEST fail v26test affection value=", GameState.aff_value("su_qing"), " before=", before)
+		ok = false
+	affection_toast.clear_all()
+	GameState.set_affection("shen_yan", 20)
+	await _wait(0.05)
+	affection_toast.clear_all()
+	GameState.set_affection("shen_yan", 10)
+	await _wait(0.05)
+	if affection_toast.is_showing():
+		print("UI_TEST fail v26test affection decrease toasted")
+		ok = false
+	affection_toast.clear_all()
+	# 4) 季节服装解析：6–10 月夏装、其余冬装
+	if SeasonOutfit.season_for_month(5) != "winter" or SeasonOutfit.season_for_month(6) != "summer" or SeasonOutfit.season_for_month(10) != "summer" or SeasonOutfit.season_for_month(11) != "winter":
+		print("UI_TEST fail v26test season_for_month")
+		ok = false
+	if SeasonOutfit.season_for_date("2009-05-31") != "winter" or SeasonOutfit.season_for_date("2009-06-01") != "summer" or SeasonOutfit.season_for_date("2009-10-31") != "summer" or SeasonOutfit.season_for_date("2009-11-01") != "winter":
+		print("UI_TEST fail v26test season_for_date")
+		ok = false
+	TimeSystem.begin("2009-07-01", "morning")
+	if SeasonOutfit.current_season() != "summer":
+		print("UI_TEST fail v26test current_season summer")
+		ok = false
+	var summer_lz := GameState.char_model_path("lin_zhou")
+	var summer_zh := GameState.char_model_path("zhou_hang")
+	if not summer_lz.ends_with("/lin_zhou_summer.glb"):
+		print("UI_TEST fail v26test summer lin_zhou path=", summer_lz)
+		ok = false
+	if not summer_zh.ends_with("/student_c_summer.glb"):
+		print("UI_TEST fail v26test summer zhou_hang path=", summer_zh)
+		ok = false
+	TimeSystem.begin("2009-03-02", "morning")
+	if SeasonOutfit.current_season() != "winter":
+		print("UI_TEST fail v26test current_season winter")
+		ok = false
+	var winter_lz := GameState.char_model_path("lin_zhou")
+	if not winter_lz.ends_with("/lin_zhou_winter.glb"):
+		print("UI_TEST fail v26test winter lin_zhou path=", winter_lz)
+		ok = false
+	if SeasonOutfit.resolve_model_id("gu_qinglan", "summer") != "gu_qinglan_summer" or SeasonOutfit.resolve_model_id("gu_qinglan", "winter") != "gu_qinglan_winter":
+		print("UI_TEST fail v26test stage base resolve_model_id")
+		ok = false
+	if not ResourceLoader.exists("res://assets/models/characters/lin_zhou_summer.glb") or not ResourceLoader.exists("res://assets/models/characters/lin_zhou_winter.glb"):
+		print("UI_TEST fail v26test seasonal glb missing")
+		ok = false
+	GameState.reset()
+	TimeSystem.reset()
+	current_stage = STAGE_TITLE
+	dialogue.auto_play = false
+	print("UI_TEST v26test ", "OK" if ok else "FAIL")
 
 
 ## 调试：直接打开某个面板（--panel=hub|settings|backpack|status|weapons|social|teammates|skills|collection|board，--tab= 可指定人物/页面：collection 取 album|yearbook|weapons，板子面板见 _open_board_panel）

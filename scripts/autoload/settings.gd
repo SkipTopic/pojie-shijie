@@ -4,6 +4,7 @@ extends Node
 signal changed
 
 const PATH := "user://settings.cfg"
+const WritableData := preload("res://scripts/systems/writable_data.gd")
 
 var bgm_volume := 80   # 0..100
 var sfx_volume := 80   # 0..100
@@ -20,9 +21,16 @@ func _ready() -> void:
 	apply()
 
 
+func _load_path() -> String:
+	for p in WritableData.read_candidates("settings.cfg"):
+		if FileAccess.file_exists(p):
+			return str(p)
+	return WritableData.make_path("settings.cfg")
+
+
 func load_settings() -> void:
 	var cf := ConfigFile.new()
-	if cf.load(PATH) == OK:
+	if cf.load(_load_path()) == OK:
 		bgm_volume = clampi(int(cf.get_value("audio", "bgm", 80)), 0, 100)
 		sfx_volume = clampi(int(cf.get_value("audio", "sfx", 80)), 0, 100)
 		locale = str(cf.get_value("general", "locale", "zh_CN"))
@@ -41,7 +49,7 @@ func save_settings() -> void:
 	cf.set_value("debug", "infinite_money", debug_infinite_money)
 	cf.set_value("debug", "infinite_hp", debug_infinite_hp)
 	cf.set_value("debug", "no_floor_limit", debug_no_floor_limit)
-	cf.save(PATH)
+	cf.save(WritableData.make_path("settings.cfg"))
 
 
 func apply() -> void:

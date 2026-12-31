@@ -13,6 +13,7 @@ signal debug_saturday_requested
 signal debug_sunday_requested
 signal debug_cheat_toggled(kind: String, on: bool)
 signal debug_teleport_requested(stage_id: String)
+signal debug_floor_jump_requested
 
 const VIEW_W := 1280.0
 const VIEW_H := 720.0
@@ -250,6 +251,9 @@ func _build_debug_panel() -> void:
 	dm.teleport_requested.connect(func(stage_id: String) -> void:
 		_debug_open = false
 		debug_teleport_requested.emit(stage_id))
+	dm.floor_jump_requested.connect(func() -> void:
+		_debug_open = false
+		debug_floor_jump_requested.emit())
 	dm.closed.connect(func() -> void:
 		_debug_open = false
 		_build_ui())

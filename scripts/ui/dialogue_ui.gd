@@ -11,6 +11,7 @@ const CPS := 42.0  # 每秒显示字数
 var _font: Font
 var active := false
 var auto_play := false
+var speaker_alias: Dictionary = {}   # speaker id -> 显示用替代名（第一天还没对话的同学显示「同班同学」）
 var _auto_cd := 0
 var _scene_id := ""
 var _lines: Array = []
@@ -204,7 +205,10 @@ func _show_line(ln: Dictionary) -> void:
 		_text_label.add_theme_color_override("font_color", Color(0.84, 0.88, 0.96))
 	else:
 		_name_label.visible = true
-		_name_label.text = DialogueDB.char_name(speaker) + (Loc.t("ui.dialogue.think") if is_think else "")
+		var shown_name := str(speaker_alias.get(speaker, ""))
+		if shown_name == "":
+			shown_name = DialogueDB.char_name(speaker)
+		_name_label.text = shown_name + (Loc.t("ui.dialogue.think") if is_think else "")
 		_name_label.add_theme_color_override("font_color", DialogueDB.char_color(speaker))
 		if is_think:
 			_text_label.add_theme_color_override("font_color", Color(0.72, 0.84, 1.0))
