@@ -1,5 +1,7 @@
 # 《破裂的世界》移动版 v2.9 · 手机验收说明
 
+> **已发布 GitHub Pre-release：[`v2.9-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.9-beta)**（2027-01-01 按作者指令推送 `story-redesign` 并发布；Release id `506050808`，tag `v2.9-beta` → `dee353a`；APK asset id `981391311`、Windows zip asset id `981393269`；Latest 正式版仍为 `v1.20.2`）。
+>
 > **v2.9（2026-12-31，`story-redesign` 分支，热武器按住连发）**：Android `build/android/pojie_shijie_v2.9.apk`（**45,984,428 字节 / ≈43.86 MiB，SHA-256 `9c11154e8ee9e01b926add370e85300c1a7d1186d2ab5565eadbf562ea3abe0f`**；包名 `com.pojieshijie.mobile`，版本 `2.9`（versionCode 42）；arm64-v8a；screenOrientation=11；`pipeline.py apk` PASS）；Windows 64 位 `build/windows/pojie_shijie_v2.9.exe`（128,806,928 字节，SHA-256 `739fdd3e394e8bce0d72722ecfabe04041c6d45e25c3abe2ff8d02263dda57e4`，导出包内 `--ui-test=v29test` 冒烟 OK）与 `build/windows/pojie_shijie_v2.9_windows_x64.zip`（51,499,772 字节，SHA-256 `63c5446f2c06d39f1c54ee5ebbab4b62e089b209a25a40a3287ad13e10649a4b`）。
 >
 > **v2.9 内容**：热武器支持**按住右下角射击按钮连续射击**——AK-47 每秒 **60 发**（30 发弹匣约 0.5 秒打空，打空自动换弹，换弹时一直按住则换好后继续连射）；手枪约 8 发/秒、霰弹枪约 1.25 发/秒（明显更慢）；**狙击枪保持半自动**，按住也只打一发，仍需逐发点射。触屏按住/松开、手指滑出按钮会停火；鼠标和键盘 J/空格/Z 按住同样连发。连发每发都正常扣子弹、算伤害、累计弱点和破防；枪声/枪口火光/命中光圈与跳字适当减少频次避免卡顿与刷屏。版本号 2.8 → 2.9，旧存档兼容。
@@ -8,7 +10,7 @@
 >
 > **v2.9 开发侧自测（交接记录）**：`pipeline.py check` PASS；`--ui-test=v29test`（数据/HUD 按住松开/触屏多指滑出/AK 30 发约 0.5s 打空+自动换弹+逐发伤害+松手停火/手枪 8 发每秒/霰弹 1.25/狙击单发）headless 与 `opengl3_angle` 真渲染均 OK；回归 `v28test`/`v20test`/`weapontest`/`skilltest`/`mirroruitest` OK（`v20test`/`mirroruitest` 测试时临时把 `settings.cfg` 的 `infinite_hp/infinite_money` 改 false，跑完已还原）；设计 `docs/design/2026-12-31-v2.9-热武器按住连发.md`、交接 `docs/handoff/2026-12-31-v2.9-热武器按住连发.md`。
 >
-> **v2.9 已知限制**：① 60 发/秒按帧时间差驱动，设备帧率低于 60fps 时每帧补 2~3 发维持平均射速；② 本次只改玩家手持热武器，队友仍按自己的 AI 节奏射击；③ 手枪 8 发/秒、霰弹枪 1.25 发/秒是按作者「看枪支情况来更改」自定，可随时在 `data/weapons.json` 调整；④ 未 push / 未发 GitHub Release；⑤ 本机 `settings.cfg` 已复位 `infinite_money=true`、`infinite_hp=true`、`locale=zh_CN`。
+> **v2.9 已知限制**：① 60 发/秒按帧时间差驱动，设备帧率低于 60fps 时每帧补 2~3 发维持平均射速；② 本次只改玩家手持热武器，队友仍按自己的 AI 节奏射击；③ 手枪 8 发/秒、霰弹枪 1.25 发/秒是按作者「看枪支情况来更改」自定，可随时在 `data/weapons.json` 调整；④ 已发布 GitHub Pre-release `v2.9-beta`（2027-01-01）；⑤ 本机 `settings.cfg` 已复位 `infinite_money=true`、`infinite_hp=true`、`locale=zh_CN`。
 >
 > ---
 >

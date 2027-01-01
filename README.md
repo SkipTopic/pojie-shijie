@@ -5,7 +5,7 @@
 
 ![标题画面](docs/reports/v10_title_zh.png)
 
-**当前版本：v2.9**（2026-12-31，热武器按住连发：AK-47 60 发/秒 / 手枪 8 发/秒 / 霰弹枪 1.25 发/秒 / 狙击单发 · `story-redesign` 分支）· GitHub 测试版：[`v2.7-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.7-beta)（v2.9 本地已导出，待作者指令发布）· 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
+**当前版本：v2.9**（2026-12-31，热武器按住连发：AK-47 60 发/秒 / 手枪 8 发/秒 / 霰弹枪 1.25 发/秒 / 狙击单发 · `story-redesign` 分支）· GitHub 测试版：[`v2.9-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.9-beta) · 平台：Android（arm64-v8a，横屏 720P）+ Windows 64 位
 
 ---
 
@@ -94,16 +94,16 @@
 
 ### GitHub Releases（推荐）
 
-**GitHub 测试版：[`v2.7-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.7-beta)**（来自 `story-redesign` 分支，Pre-release；正式版仍为 [`v1.20.2`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.20.2)）
+**GitHub 测试版：[`v2.9-beta`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v2.9-beta)**（来自 `story-redesign` 分支，Pre-release；正式版仍为 [`v1.20.2`](https://github.com/SkipTopic/pojie-shijie/releases/tag/v1.20.2)）
 
 | 平台 | 文件 | 说明 |
 |---|---|---|
-| Android | `pojie_shijie_v2.7.apk`（`build/android/pojie_shijie_v2.7.apk`） | 45,897,980 字节（≈43.8 MB）；`com.pojieshijie.mobile` 2.7(40)；Android 7.0+；arm64-v8a；横屏；debug 签名（v2+v3）；SHA-256 `89503906…13ea5d` |
-| Windows 64 位 | `pojie_shijie_v2.7_windows_x64.zip`（`build/windows/pojie_shijie_v2.7_windows_x64.zip`） | 51,413,329 字节（≈49.0 MB）；解压后运行单文件 `pojie_shijie_v2.7.exe`（128,705,584 字节，内嵌 pck）；SHA-256 `cde64851…db7f2` |
+| Android | `pojie_shijie_v2.9.apk`（`build/android/pojie_shijie_v2.9.apk`） | 45,984,428 字节（≈43.9 MB）；`com.pojieshijie.mobile` 2.9(42)；Android 7.0+；arm64-v8a；横屏；debug 签名（v2+v3）；SHA-256 `9c11154e…e0f` |
+| Windows 64 位 | `pojie_shijie_v2.9_windows_x64.zip`（`build/windows/pojie_shijie_v2.9_windows_x64.zip`） | 51,499,772 字节（≈49.1 MB）；解压后运行单文件 `pojie_shijie_v2.9.exe`（128,806,928 字节，内嵌 pck）；SHA-256 `63c5446f…a4b` |
 
-- v2.7-beta 的 APK 与 Windows zip 已作为 GitHub Release 附件上传（`pojie_shijie_v2.7.apk` / `pojie_shijie_v2.7_windows_x64.zip`），本地 `build/` 同名文件为同一构建。
-- Android 安装时如提示「未知来源」，允许安装即可；与之前版本同一签名，可直接覆盖安装，主存档在应用内部目录、升级不丢档（v2.7 可读旧档，旧版本拒绝读 v2.7 新档）。
-- 历史版本见 [Releases](https://github.com/SkipTopic/pojie-shijie/releases)（v2.7-beta / v2.6-beta / v2.3-beta / v1.20.2 正式版 / v1.19 正式版 / v1.18 正式版 / v1.16.1 正式版 / v1.11-beta / v1.8.1-beta / v1.6-beta / v1.1-beta / v0.8）。
+- v2.9-beta 的 APK 与 Windows zip 已作为 GitHub Release 附件上传（`pojie_shijie_v2.9.apk` / `pojie_shijie_v2.9_windows_x64.zip`），本地 `build/` 同名文件为同一构建。
+- Android 安装时如提示「未知来源」，允许安装即可；与之前版本同一签名，可直接覆盖安装，主存档在应用内部目录、升级不丢档（v2.9 可读旧档，旧版本拒绝读 v2.9 新档）。
+- 历史版本见 [Releases](https://github.com/SkipTopic/pojie-shijie/releases)（v2.9-beta / v2.7-beta / v2.6-beta / v2.3-beta / v1.20.2 正式版 / v1.19 正式版 / v1.18 正式版 / v1.16.1 正式版 / v1.11-beta / v1.8.1-beta / v1.6-beta / v1.1-beta / v0.8）。
 - 手机端更详细的安装与验收说明见 [`README-手机版验收.md`](README-手机版验收.md)。
 
 ### 用 Godot 编辑器打开
@@ -123,7 +123,7 @@
 | 对话 / 交互 | 走近后点右下角圆形按钮 | E 键 或 点按钮 |
 | 推进对白 | 点击屏幕（打字机中点击＝显示全文，再点＝下一句） | 空格 / 回车 / E |
 | 选择分支 | 点选屏幕中部选项按钮 | 同左 |
-| 挥刀 | 右下角橙色按钮「挥刀」 | J / 空格 / Z |
+| 挥刀 / 射击 | 右下角橙色按钮「挥刀」（热武器按住可连发：AK-47 约 60 发/秒、手枪约 8 发/秒、霰弹枪约 1.25 发/秒；狙击枪单发点射） | J / 空格 / Z（按住同样连发） |
 | 技能按钮 1 / 2 / 3 | 右下角大攻击键左上侧弧形排列的 3 个技能按钮（在「状态 → 技能设置」里自由装配 3 个已解锁技能；震刀在按钮 1 时敌人冒「!」按弹反） | K / L / X（或 1 / 2 / 3） |
 | 打开背包 / 状态 / 设置 | 右上角三个图标 | 鼠标点击 |
 | 标题菜单 | 点击按钮 | 空格 / 回车开始；1–6 对应 debug 入口 |
